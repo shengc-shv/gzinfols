@@ -279,11 +279,8 @@ function priorityRefIndex(title: string, urls: string[], priorities: PriorityVie
   return 0;
 }
 
-function refCard(n: number, title: string): string {
-  return `<div class="dv-ref">
-  <a class="dv-ref-link" href="#dv-priority-${n}">已纳入今日经营重点 #${n}，点击查看 ↑</a>
-  <span class="dv-ref-title">${escapeHtml(title)}</span>
-</div>`;
+function priorityRefLine(n: number): string {
+  return `<div class="dv-priority-ref"><a href="#dv-priority-${n}">已纳入今日经营重点 #${n}，点击查看 ↑</a></div>`;
 }
 
 /** 整卡点击热区：原生 a 覆盖全卡，手机 WebView 不依赖 window.open。 */
@@ -338,7 +335,7 @@ function mustReadCard(
 }
 
 /** 商机洞察卡：机会 + 客群 + 影响（事实呈现，不写操作指令）。 */
-function opportunityCard(it: ReportInsight, bodyMap: Map<string, ReportItem>): string {
+function opportunityCard(it: ReportInsight, bodyMap: Map<string, ReportItem>, priorityRef = 0): string {
   // 命中信息挂在正文条目上（来源 url 反查）：商机卡没有自己的 url，
   // 取第一条能对上正文的来源作为代表 —— 与「找原文」用的是同一落点。
   const hitBody = (it.sources ?? []).map((s) => (s?.url ? bodyMap.get(s.url) : undefined)).find((b) => b?.focus_hits?.length);
@@ -365,6 +362,7 @@ function opportunityCard(it: ReportInsight, bodyMap: Map<string, ReportItem>): s
   ${stage ? `<div class="dv-chips"><span class="dv-chip">${stage}</span>${deltaText(it.delta) ? `<span class="dv-chip dv-chip-delta">${escapeHtml(deltaText(it.delta))}</span>` : ""}</div>` : ""}
   ${it.impact ? `<p class="dv-infer"><b>经营影响</b> ${escapeHtml(it.impact)}</p>` : ""}
   ${segs ? `<div class="dv-tags"><span class="dv-tag-label">关联客群</span>${segs}</div>` : ""}
+  ${priorityRef ? priorityRefLine(priorityRef) : ""}
   ${expandButton()}
 </article>`;
 }
@@ -379,7 +377,7 @@ function riskSourceLabel(src: { title?: string; url: string }, topic?: string): 
 }
 
 /** 风险预警卡：风险事项 + 事实依据 + 潜在影响 + 证据等级 + 来源。 */
-function riskBlock(r: RiskItem | undefined, bodyMap: Map<string, ReportItem>): string {
+function riskBlock(r: RiskItem | undefined, bodyMap: Map<string, ReportItem>, priorityRef = 0): string {
   if (!r) return "";
   const src = (r.sources ?? []).find((s) => s?.url) ?? (r.url ? { url: r.url, title: r.topic } : undefined);
   const hitBody = (r.sources ?? []).map((s) => (s?.url ? bodyMap.get(s.url) : undefined)).find((b) => b?.focus_hits?.length);
@@ -394,6 +392,7 @@ function riskBlock(r: RiskItem | undefined, bodyMap: Map<string, ReportItem>): s
   ${r.evidence ? `<p class="dv-fact"><b>事实依据</b> ${escapeHtml(r.evidence)}</p>` : ""}
   ${r.impact ? `<p class="dv-infer"><b>潜在影响</b> ${escapeHtml(r.impact)}</p>` : ""}
   <div class="dv-card-foot">来源：${link}</div>
+  ${priorityRef ? priorityRefLine(priorityRef) : ""}
   ${expandButton()}
 </article>`;
 }
@@ -695,13 +694,18 @@ export function renderDecisionView(report: DailyReport, date: string, nowHm: str
     : "";
 
   // ---- ④ 商机洞察 ----
+  // 已纳入第二层的商机仍渲染同款卡片，只在卡底追加红色「已纳入」链接；
+  // 不再拆成矮引用条（11-29 实拍：矮条与 200px 卡并排出大块留白）。
   const oppCards = opps.map((o) => {
     const n = priorityRefIndex(o.topic, (o.sources ?? []).map((s) => s?.url ?? ""), priorities);
-    return n ? refCard(n, o.topic) : opportunityCard(o, bodyMap);
+    return opportunityCard(o, bodyMap, n);
   });
+  const oppHasRef = opps.some((o) =>
+    priorityRefIndex(o.topic, (o.sources ?? []).map((s) => s?.url ?? ""), priorities),
+  );
   const opportunity = `<section class="dv-mod" id="dv-opportunity">
   <div class="dv-mod-head"><h2>商机洞察</h2><span class="dv-mod-sub">公开变化中的业务线索 · 非已确认客户需求</span></div>
-  ${oppCards.length ? `<div class="dv-scroller">${oppCards.join("")}</div>${swipeHint(oppCards.length)}` : empty("今日暂无可研判的经营机会。")}
+  ${oppCards.length ? `<div class="dv-scroller${oppHasRef ? " has-ref" : ""}">${oppCards.join("")}</div>${swipeHint(oppCards.length)}` : empty("今日暂无可研判的经营机会。")}
   ${ipoLeadsBlock}
   ${backToTop()}
 </section>`;
@@ -718,9 +722,7 @@ export function renderDecisionView(report: DailyReport, date: string, nowHm: str
   <div class="dv-mod-head"><h2>风险预警</h2><span class="dv-mod-sub">重大风险独立展示 · 等级依来源客观标注</span></div>
   ${
     report.risk
-      ? riskRef
-        ? `<div class="dv-scroller">${refCard(riskRef, report.risk.topic)}</div>`
-        : `<div class="dv-scroller">${riskBlock(report.risk, bodyMap)}</div>`
+      ? `<div class="dv-scroller${riskRef ? " has-ref" : ""}">${riskBlock(report.risk, bodyMap, riskRef)}</div>`
       : empty("今日暂无重大风险预警。")
   }
   ${backToTop()}
@@ -1077,11 +1079,11 @@ export const DECISION_VIEW_CSS = `
     background:var(--card); color:inherit; text-decoration:none; }
   .dv-change:active { background:var(--card-alt); }
   .dv-change-more { display:block; margin-top:0.3rem; font-size:0.7rem; color:var(--link); }
-  /* 第三层去重后的关联引用条：不再重复整卡 */
-  .dv-ref { flex:0 0 auto; width:min(82vw,332px); padding:0.7rem 0.8rem; border:1px dashed var(--rule);
-    border-radius:var(--r-md); background:var(--bg); }
-  .dv-ref-link { display:block; font-size:0.84rem; font-weight:600; color:var(--accent-brand); text-decoration:none; }
-  .dv-ref-title { display:block; margin-top:0.25rem; font-size:0.78rem; line-height:1.5; color:var(--fg-soft); }
+  /* 已纳入第二层的商机/风险：仍用同款卡片，只在卡底追加红色引用 */
+  .dv-priority-ref { margin-top:auto; padding-top:0.4rem; border-top:1px dashed var(--rule); }
+  .dv-priority-ref a { font-size:0.76rem; font-weight:600; color:#b42318; text-decoration:none; }
+  #dv-opportunity .dv-scroller.has-ref > .dv-card { height:200px; }
+  #dv-risk .dv-scroller.has-ref > .dv-card { height:304px; }
   .dv-change-head { display:flex; align-items:flex-start; gap:0.45rem; }
   .dv-change-n { flex:0 0 auto; font-size:0.78rem; font-weight:700; color:var(--accent-brand);
     font-variant-numeric:tabular-nums; line-height:1.5; }
@@ -1211,7 +1213,7 @@ export function generateDecisionViewScript(): string {
     e.preventDefault();
     smoothTo(t);
     // 第一层变化 / 第三层关联引用 → 目标经营重点卡 1.2s 边框高亮
-    if(a.classList.contains('dv-change')||a.classList.contains('dv-ref-link')){
+    if(a.classList.contains('dv-change')||a.closest('.dv-priority-ref')){
       t.classList.remove('is-flash');
       void t.offsetWidth;
       t.classList.add('is-flash');

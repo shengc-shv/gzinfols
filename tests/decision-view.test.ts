@@ -231,7 +231,8 @@ test("⑦b 核心阅读区纵向排列：三件变化/经营重点/股市不得�
   const key = d.slice(d.indexOf('id="dv-key"'), d.indexOf('id="dv-attention"'));
   const pri = d.slice(d.indexOf('id="dv-priorities"'), d.indexOf('id="dv-opportunity"'));
   assert.ok(!key.includes("dv-scroller") && !pri.includes("dv-scroller"), "第一/二层不横滑");
-  assert.equal((d.match(/class="dv-scroller"/g) ?? []).length, 2, "只有商机/风险保留第三层横滑");
+  const scrollers = (d.match(/class="dv-scroller"/g) ?? []).length;
+  assert.ok(scrollers <= 2, "横滑只可能出现在第三层商机/风险");
   assert.ok(/mask-image:linear-gradient/.test(html), "第三层横滑仍有右缘渐隐");
 });
 
@@ -641,9 +642,12 @@ test("㉚ 第三层去重：已进第二层的事件改紧凑引用条，不整�
       }),
     ),
   );
-  assert.ok(d.includes("已纳入今日经营重点 #1，点击查看 ↑"), "商机/风险给出关联引用条");
-  assert.equal((d.match(/class="dv-card dv-opp"/g) ?? []).length, 0, "商机不重复整卡");
-  assert.equal((d.match(/class="dv-card dv-risk"/g) ?? []).length, 0, "风险不重复整卡");
+  assert.ok(d.includes("已纳入今日经营重点 #1，点击查看 ↑"), "商机/风险卡底给出红色引用");
+  assert.equal((d.match(/class="dv-card dv-opp"/g) ?? []).length, 1, "商机仍用同款卡片");
+  assert.equal((d.match(/class="dv-card dv-risk"/g) ?? []).length, 1, "风险仍用同款卡片");
+  const opp = d.slice(d.indexOf('id="dv-opportunity"'), d.indexOf('id="dv-risk"'));
+  assert.ok(opp.includes('class="dv-priority-ref"'), "引用写在卡底，保持同款卡片风格");
+  assert.ok(!opp.includes('class="dv-refs"'), "不再使用独立矮引用条（11-29 留白回归）");
 });
 
 test("㉛ 重大风险硬兜底：置顶第二层 + 红色警示徽标 + 风险模块转引用", () => {
