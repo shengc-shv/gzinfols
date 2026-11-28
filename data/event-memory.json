@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-28",
+  "updatedAt": "2026-11-29",
   "events": {
     "信贷|利率|客群": {
       "id": "信贷|利率|客群",
@@ -9489,36 +9489,6 @@
       ],
       "peakScore": 0
     },
-    "ev-ec0aaw": {
-      "id": "ev-ec0aaw",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-10-14",
-      "lastBroadcastAt": "2026-10-14",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-14",
-          "section": "insights",
-          "title": "银行校招转向技术复合岗",
-          "text": "银行校招转向技术复合岗 零售条线数字化岗位配置与人才储备的竞争前移，懂金融的技术人成为同业争夺焦点。",
-          "facts": [],
-          "broadcastAt": "2026-10-14T06:28:40+08:00",
-          "url": "https://finance.cctv.com/2026/10/13/ARTI7vV5h6DNh8EX8gp4wXu5261013.shtml",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "银行校招转向技术复合岗 银行校招转向技术复合岗 零售条线数字化岗位配置与人才储备的竞争前移，懂金融的技术人成为同业争夺焦点。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
     "#27.46万亿|信贷": {
       "id": "#27.46万亿|信贷",
       "topicTags": [
@@ -16582,8 +16552,114 @@
     }
   },
   "today": {
-    "date": "2026-11-28",
-    "entries": []
+    "date": "2026-11-29",
+    "entries": [
+      {
+        "date": "2026-11-29",
+        "section": "must_read",
+        "title": "国常会释放明确稳市信号",
+        "text": "国常会释放明确稳市信号 稳市基调进一步明确，增量政策预期升温，权益类客户沟通的政策背景发生变化。",
+        "facts": [],
+        "broadcastAt": "2026-11-29T07:19:48+08:00",
+        "url": "https://finance.eastmoney.com/a/202611283942235631.html",
+        "score": 54,
+        "novelty": 1
+      },
+      {
+        "date": "2026-11-29",
+        "section": "must_read",
+        "title": "住户定期及其他存款占比升至75%",
+        "text": "住户定期及其他存款占比升至75% 五十万亿存款未搬家，负债端稳定性上升，但期限拉长推高付息成本压力。",
+        "facts": [
+          "#75%"
+        ],
+        "broadcastAt": "2026-11-29T07:19:48+08:00",
+        "url": "https://m.21jingji.com/article/20261128/herald/5b1136c1815b2d3b4f53f96e86b9b1b1.html",
+        "score": 61,
+        "novelty": 0.5587209302325581,
+        "angle": "数据验证"
+      },
+      {
+        "date": "2026-11-29",
+        "section": "must_read",
+        "title": "VIX恐慌指数直线跳水",
+        "text": "VIX恐慌指数直线跳水 全球风险情绪回暖，跨境与结售汇客户的交易窗口和汇率预期随之变化。",
+        "facts": [],
+        "broadcastAt": "2026-11-29T07:19:48+08:00",
+        "url": "https://finance.eastmoney.com/a/202611283942152758.html",
+        "score": 21,
+        "novelty": 1
+      },
+      {
+        "date": "2026-11-29",
+        "section": "insights",
+        "title": "存款定期化推高付息成本",
+        "text": "存款定期化推高付息成本 客户资金在定期账户沉淀时间拉长，付息成本刚性上升，期限结构与定价空间被压缩。",
+        "facts": [],
+        "broadcastAt": "2026-11-29T07:19:48+08:00",
+        "url": "https://m.21jingji.com/article/20261128/herald/5b1136c1815b2d3b4f53f96e86b9b1b1.html",
+        "novelty": 0.25609756097560976,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-11-29",
+        "section": "insights",
+        "title": "中心五区增加新房供给",
+        "text": "中心五区增加新房供给 住房供应节奏明确，按揭投放的项目来源与区域分布将随项目清单落地而变化。",
+        "facts": [
+          "!落地"
+        ],
+        "broadcastAt": "2026-11-29T07:19:48+08:00",
+        "url": "https://news.dayoo.com/guangzhou/202611/28/139995_55028399.htm",
+        "novelty": 0.9299999999999999,
+        "angle": "受影响人群"
+      },
+      {
+        "date": "2026-11-29",
+        "section": "insights",
+        "title": "同业整合节奏出现变化",
+        "text": "同业整合节奏出现变化 重要吸收合并终止，代销与合作方格局重排，高端客户的机构选择随之调整。",
+        "facts": [],
+        "broadcastAt": "2026-11-29T07:19:48+08:00",
+        "url": "https://m.21jingji.com/article/20261128/herald/e806bad7bfe98675cec263c8ea7cda5c.html",
+        "novelty": 1
+      },
+      {
+        "date": "2026-11-29",
+        "section": "insights",
+        "title": "航运物流与跨境结算场景",
+        "text": "航运物流与跨境结算场景 航运龙头与地方互动增多，产业链上下游的跨境结算与资金归集需求显现。",
+        "facts": [],
+        "broadcastAt": "2026-11-29T07:19:48+08:00",
+        "url": "https://news.dayoo.com/guangzhou/202611/28/139995_55028394.htm",
+        "novelty": 1
+      },
+      {
+        "date": "2026-11-29",
+        "section": "insights",
+        "title": "运营商数智转型带动配套企业",
+        "text": "运营商数智转型带动配套企业 制造业数字化改造推进，其上下游配套企业的结算与融资需求同步显现。",
+        "facts": [],
+        "broadcastAt": "2026-11-29T07:19:48+08:00",
+        "url": "https://www.cnr.cn/gd/guangdonglueying/20261128/t20261128_527885893.shtml",
+        "novelty": 1
+      },
+      {
+        "date": "2026-11-29",
+        "section": "risk",
+        "title": "存款定价自律约束趋严",
+        "text": "存款定价自律约束趋严 央行就人民币存贷款利率发布新规，涉及存款定价与利率自律，并要求对照梳理在售产品与合同条款。 财富与个贷条线在售产品的定价空间收窄，存款付息成本与合同条款合规性同时受压，风控需复核存量合同。",
+        "facts": [
+          "!发布",
+          "@央行"
+        ],
+        "broadcastAt": "2026-11-29T07:19:48+08:00",
+        "score": 87,
+        "novelty": 0.5543981481481481,
+        "angle": "同业动作"
+      }
+    ],
+    "runId": "46201016372"
   },
   "deliveries": [
     {
@@ -17104,9 +17180,6 @@
     }
   ],
   "ipoVoicing": {
-    "金力传动": [
-      "2026-11-21"
-    ],
     "袁记云饺下周启动香港IPO预路演，拟募资约4亿港元，最早11月27日招股": [
       "2026-11-22"
     ],
@@ -17121,6 +17194,15 @@
     ],
     "深圳飞扬骏研新材料股份有限公司北交所上市辅导验收": [
       "2026-11-28"
+    ],
+    "深视智能辅导验收": [
+      "2026-11-29"
+    ],
+    "飞扬骏研北交所上市辅导验收": [
+      "2026-11-29"
+    ],
+    "金力传动": [
+      "2026-11-21"
     ],
     "“赢在广州”复赛路演走进华农，超千岗位送进校园": [
       "2026-11-19"
