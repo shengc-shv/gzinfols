@@ -1331,8 +1331,8 @@
       ],
       "kind": "generic",
       "firstBroadcastAt": "2026-09-17",
-      "lastBroadcastAt": "2026-11-13",
-      "broadcastCount": 4,
+      "lastBroadcastAt": "2026-11-29",
+      "broadcastCount": 5,
       "sections": [
         "hero",
         "must_read",
@@ -1343,26 +1343,10 @@
         "政策变化",
         "市场反应",
         "受影响人群",
-        "数据验证"
+        "数据验证",
+        "同业动作"
       ],
       "samples": [
-        {
-          "date": "2026-09-17",
-          "section": "must_read",
-          "title": "美联储重启加息25基点",
-          "text": "美联储重启加息25基点 美元利率中枢抬升，跨境资产波动加大，广州外向型客群结售汇与外币配置需求将被激活。",
-          "facts": [
-            "#25基点",
-            "!加息",
-            "@美联储",
-            "@广州"
-          ],
-          "broadcastAt": "2026-09-17T07:43:46+08:00",
-          "url": "https://finance.eastmoney.com/a/202609173876448964.html",
-          "score": 34,
-          "novelty": 0.24654255319148938,
-          "angle": "政策变化"
-        },
         {
           "date": "2026-09-17",
           "section": "insights",
@@ -1435,6 +1419,20 @@
           "score": 74,
           "novelty": 0.2839622641509434,
           "angle": "数据验证"
+        },
+        {
+          "date": "2026-11-29",
+          "section": "risk",
+          "title": "存款定价自律约束趋严",
+          "text": "存款定价自律约束趋严 央行就人民币存贷款利率发布新规，涉及存款定价与利率自律，并要求对照梳理在售产品与合同条款。 财富与个贷条线在售产品的定价空间收窄，存款付息成本与合同条款合规性同时受压，风控需复核存量合同。",
+          "facts": [
+            "!发布",
+            "@央行"
+          ],
+          "broadcastAt": "2026-11-29T07:19:48+08:00",
+          "score": 87,
+          "novelty": 0.5543981481481481,
+          "angle": "同业动作"
         }
       ],
       "broadcastedTexts": [
@@ -1444,7 +1442,8 @@
         "美联储加息外溢汇率风险 美联储加息外溢汇率风险 美联储重启加息25个基点并预计年内或再升息一次，美债收益率狂飙、美国房贷利率突破7.2%。 财富端外币理财净值波动加大，私行客户海外资产咨询增多；个贷端美元负债客户还款成本上升；风控需关注汇率敞口集中度。 财富部应更新外币产品风险提示口径，风控部应排查美元负债客户敞口，公司部同步提示跨境结算客户锁汇。",
         "加拿大央行加息25基点至2.5% 加拿大央行加息25基点至2.5% 非美经济体利率上行，全球利差结构变化，外币资产配置的相对吸引力出现再平衡。",
         "广交会带动跨境客群 广交会带动跨境客群 广交会与APEC合作叠加，跨境结算与外汇服务的客群关注度上升，同业在跨境品牌上的投入加大。",
-        "央行货政报告拆解存款结构 央行货政报告拆解存款结构 资金定期化与理财分流并存，存款到期承接的客群分层逻辑正在改变，负债成本与AUM结构同步受影响。"
+        "央行货政报告拆解存款结构 央行货政报告拆解存款结构 资金定期化与理财分流并存，存款到期承接的客群分层逻辑正在改变，负债成本与AUM结构同步受影响。",
+        "存款定价自律约束趋严 存款定价自律约束趋严 央行就人民币存贷款利率发布新规，涉及存款定价与利率自律，并要求对照梳理在售产品与合同条款。 财富与个贷条线在售产品的定价空间收窄，存款付息成本与合同条款合规性同时受压，风控需复核存量合同。"
       ],
       "broadcastedFacts": [
         "#25基点",
@@ -1454,7 +1453,8 @@
         "#25个基点",
         "#7.2%",
         "#2.5%",
-        "@央行"
+        "@央行",
+        "!发布"
       ],
       "peakScore": 87
     },
@@ -7003,30 +7003,18 @@
       ],
       "kind": "policy",
       "firstBroadcastAt": "2026-10-01",
-      "lastBroadcastAt": "2026-11-06",
-      "broadcastCount": 6,
+      "lastBroadcastAt": "2026-11-29",
+      "broadcastCount": 7,
       "sections": [
         "must_read",
         "insights"
       ],
       "anglesUsed": [
         "政策变化",
-        "市场反应"
+        "市场反应",
+        "受影响人群"
       ],
       "samples": [
-        {
-          "date": "2026-10-01",
-          "section": "must_read",
-          "title": "财政央行协同延伸至住房消费",
-          "text": "财政央行协同延伸至住房消费 促内需工具延伸至住房消费，住房金融政策组合仍在加码，可跟踪后续细则并提前储备按揭项目。",
-          "facts": [
-            "@央行"
-          ],
-          "broadcastAt": "2026-10-01T06:35:25+08:00",
-          "url": "https://www.cnfin.com/hg-lb/detail/20260930/4477007_1.html",
-          "score": 34,
-          "novelty": 1
-        },
         {
           "date": "2026-10-10",
           "section": "must_read",
@@ -7093,6 +7081,19 @@
           "score": 34,
           "novelty": 0.3425531914893617,
           "angle": "政策变化"
+        },
+        {
+          "date": "2026-11-29",
+          "section": "insights",
+          "title": "中心五区增加新房供给",
+          "text": "中心五区增加新房供给 住房供应节奏明确，按揭投放的项目来源与区域分布将随项目清单落地而变化。",
+          "facts": [
+            "!落地"
+          ],
+          "broadcastAt": "2026-11-29T07:19:48+08:00",
+          "url": "https://news.dayoo.com/guangzhou/202611/28/139995_55028399.htm",
+          "novelty": 0.9299999999999999,
+          "angle": "受影响人群"
         }
       ],
       "broadcastedTexts": [
@@ -7101,10 +7102,12 @@
         "从化城中村安置房供地 从化城中村安置房供地 从化两宗城中村改造复建安置房完成供地，改造片区居民的回迁时点明确，按揭与装修类资金需求在片区集中形成。",
         "央行上海专班92项任务 央行上海专班92项任务 科技、绿色、普惠考核趋细，各地五篇大文章的工作要求正从方向转向可量化任务。",
         "离岸人民币急跌200点 离岸人民币急跌200点 央行出手后汇率快速回调，外贸企业结汇节奏与汇率风险敞口管理成为近期市场焦点。",
-        "央行行长重磅发声 央行行长重磅发声 央行行长潘功胜最新表态信息量巨大，货币政策与金融稳定取向释放新信号，影响四季度资产配置判断。"
+        "央行行长重磅发声 央行行长重磅发声 央行行长潘功胜最新表态信息量巨大，货币政策与金融稳定取向释放新信号，影响四季度资产配置判断。",
+        "中心五区增加新房供给 中心五区增加新房供给 住房供应节奏明确，按揭投放的项目来源与区域分布将随项目清单落地而变化。"
       ],
       "broadcastedFacts": [
-        "@央行"
+        "@央行",
+        "!落地"
       ],
       "peakScore": 79
     },
@@ -11391,12 +11394,13 @@
       ],
       "anchors": [
         "代发",
-        "存款"
+        "存款",
+        "#75%"
       ],
       "kind": "market",
       "firstBroadcastAt": "2026-10-25",
-      "lastBroadcastAt": "2026-11-24",
-      "broadcastCount": 4,
+      "lastBroadcastAt": "2026-11-29",
+      "broadcastCount": 5,
       "sections": [
         "must_read",
         "insights"
@@ -11404,7 +11408,8 @@
       "anglesUsed": [
         "政策变化",
         "市场反应",
-        "受影响人群"
+        "受影响人群",
+        "数据验证"
       ],
       "samples": [
         {
@@ -11451,15 +11456,44 @@
           "url": "https://finance.sina.com.cn/money/bank/gsdt/2026-11-23/doc-inizsqqn8391894.shtml",
           "novelty": 0.2916666666666667,
           "angle": "受影响人群"
+        },
+        {
+          "date": "2026-11-29",
+          "section": "must_read",
+          "title": "住户定期及其他存款占比升至75%",
+          "text": "住户定期及其他存款占比升至75% 五十万亿存款未搬家，负债端稳定性上升，但期限拉长推高付息成本压力。",
+          "facts": [
+            "#75%"
+          ],
+          "broadcastAt": "2026-11-29T07:19:48+08:00",
+          "url": "https://m.21jingji.com/article/20261128/herald/5b1136c1815b2d3b4f53f96e86b9b1b1.html",
+          "score": 61,
+          "novelty": 0.5587209302325581,
+          "angle": "数据验证"
+        },
+        {
+          "date": "2026-11-29",
+          "section": "insights",
+          "title": "存款定期化推高付息成本",
+          "text": "存款定期化推高付息成本 客户资金在定期账户沉淀时间拉长，付息成本刚性上升，期限结构与定价空间被压缩。",
+          "facts": [],
+          "broadcastAt": "2026-11-29T07:19:48+08:00",
+          "url": "https://m.21jingji.com/article/20261128/herald/5b1136c1815b2d3b4f53f96e86b9b1b1.html",
+          "novelty": 0.25609756097560976,
+          "angle": "政策变化"
         }
       ],
       "broadcastedTexts": [
         "前三季度财政收支运行平稳 前三季度财政收支运行平稳 财政资金投放节奏平稳推进，对公端项目资金流转与代发等零售联动机会的时点值得跟踪。",
         "数字人民币代发升温 数字人民币代发升温 数币发工资应用扩散，代发企业与个人钱包场景的对接需求上升，对公代发客户的方案选择出现分化。",
         "银行提前备战开门红 银行提前备战开门红 大行低调推进、中小行集中动员，零售存款与代发、首卡等核心指标的争夺时点整体前移，同业竞争节奏比往年更早启动。",
-        "中小机构退场客户迁移 中小机构退场客户迁移 区域中小金融机构持续出清，同业客户的存款与结算关系面临重新选择，承接窗口打开。"
+        "中小机构退场客户迁移 中小机构退场客户迁移 区域中小金融机构持续出清，同业客户的存款与结算关系面临重新选择，承接窗口打开。",
+        "住户定期及其他存款占比升至75% 住户定期及其他存款占比升至75% 五十万亿存款未搬家，负债端稳定性上升，但期限拉长推高付息成本压力。",
+        "存款定期化推高付息成本 存款定期化推高付息成本 客户资金在定期账户沉淀时间拉长，付息成本刚性上升，期限结构与定价空间被压缩。"
       ],
-      "broadcastedFacts": [],
+      "broadcastedFacts": [
+        "#75%"
+      ],
       "peakScore": 61
     },
     "ev-rs723k": {
@@ -16549,117 +16583,163 @@
         "#15%"
       ],
       "peakScore": 21
+    },
+    "ev-kfqajs": {
+      "id": "ev-kfqajs",
+      "topicTags": [],
+      "anchors": [],
+      "kind": "policy",
+      "firstBroadcastAt": "2026-11-29",
+      "lastBroadcastAt": "2026-11-29",
+      "broadcastCount": 1,
+      "sections": [
+        "must_read"
+      ],
+      "anglesUsed": [],
+      "samples": [
+        {
+          "date": "2026-11-29",
+          "section": "must_read",
+          "title": "国常会释放明确稳市信号",
+          "text": "国常会释放明确稳市信号 稳市基调进一步明确，增量政策预期升温，权益类客户沟通的政策背景发生变化。",
+          "facts": [],
+          "broadcastAt": "2026-11-29T07:19:48+08:00",
+          "url": "https://finance.eastmoney.com/a/202611283942235631.html",
+          "score": 54,
+          "novelty": 1
+        }
+      ],
+      "broadcastedTexts": [
+        "国常会释放明确稳市信号 国常会释放明确稳市信号 稳市基调进一步明确，增量政策预期升温，权益类客户沟通的政策背景发生变化。"
+      ],
+      "broadcastedFacts": [],
+      "peakScore": 54
+    },
+    "ev-3479ii": {
+      "id": "ev-3479ii",
+      "topicTags": [],
+      "anchors": [],
+      "kind": "market",
+      "firstBroadcastAt": "2026-11-29",
+      "lastBroadcastAt": "2026-11-29",
+      "broadcastCount": 1,
+      "sections": [
+        "must_read"
+      ],
+      "anglesUsed": [],
+      "samples": [
+        {
+          "date": "2026-11-29",
+          "section": "must_read",
+          "title": "VIX恐慌指数直线跳水",
+          "text": "VIX恐慌指数直线跳水 全球风险情绪回暖，跨境与结售汇客户的交易窗口和汇率预期随之变化。",
+          "facts": [],
+          "broadcastAt": "2026-11-29T07:19:48+08:00",
+          "url": "https://finance.eastmoney.com/a/202611283942152758.html",
+          "score": 21,
+          "novelty": 1
+        }
+      ],
+      "broadcastedTexts": [
+        "VIX恐慌指数直线跳水 VIX恐慌指数直线跳水 全球风险情绪回暖，跨境与结售汇客户的交易窗口和汇率预期随之变化。"
+      ],
+      "broadcastedFacts": [],
+      "peakScore": 21
+    },
+    "ev-nvor1f": {
+      "id": "ev-nvor1f",
+      "topicTags": [],
+      "anchors": [],
+      "kind": "generic",
+      "firstBroadcastAt": "2026-11-29",
+      "lastBroadcastAt": "2026-11-29",
+      "broadcastCount": 1,
+      "sections": [
+        "insights"
+      ],
+      "anglesUsed": [],
+      "samples": [
+        {
+          "date": "2026-11-29",
+          "section": "insights",
+          "title": "同业整合节奏出现变化",
+          "text": "同业整合节奏出现变化 重要吸收合并终止，代销与合作方格局重排，高端客户的机构选择随之调整。",
+          "facts": [],
+          "broadcastAt": "2026-11-29T07:19:48+08:00",
+          "url": "https://m.21jingji.com/article/20261128/herald/e806bad7bfe98675cec263c8ea7cda5c.html",
+          "novelty": 1
+        }
+      ],
+      "broadcastedTexts": [
+        "同业整合节奏出现变化 同业整合节奏出现变化 重要吸收合并终止，代销与合作方格局重排，高端客户的机构选择随之调整。"
+      ],
+      "broadcastedFacts": [],
+      "peakScore": 0
+    },
+    "ev-6hyp5o": {
+      "id": "ev-6hyp5o",
+      "topicTags": [],
+      "anchors": [],
+      "kind": "market",
+      "firstBroadcastAt": "2026-11-29",
+      "lastBroadcastAt": "2026-11-29",
+      "broadcastCount": 1,
+      "sections": [
+        "insights"
+      ],
+      "anglesUsed": [],
+      "samples": [
+        {
+          "date": "2026-11-29",
+          "section": "insights",
+          "title": "航运物流与跨境结算场景",
+          "text": "航运物流与跨境结算场景 航运龙头与地方互动增多，产业链上下游的跨境结算与资金归集需求显现。",
+          "facts": [],
+          "broadcastAt": "2026-11-29T07:19:48+08:00",
+          "url": "https://news.dayoo.com/guangzhou/202611/28/139995_55028394.htm",
+          "novelty": 1
+        }
+      ],
+      "broadcastedTexts": [
+        "航运物流与跨境结算场景 航运物流与跨境结算场景 航运龙头与地方互动增多，产业链上下游的跨境结算与资金归集需求显现。"
+      ],
+      "broadcastedFacts": [],
+      "peakScore": 0
+    },
+    "ev-b6g4tb": {
+      "id": "ev-b6g4tb",
+      "topicTags": [],
+      "anchors": [],
+      "kind": "generic",
+      "firstBroadcastAt": "2026-11-29",
+      "lastBroadcastAt": "2026-11-29",
+      "broadcastCount": 1,
+      "sections": [
+        "insights"
+      ],
+      "anglesUsed": [],
+      "samples": [
+        {
+          "date": "2026-11-29",
+          "section": "insights",
+          "title": "运营商数智转型带动配套企业",
+          "text": "运营商数智转型带动配套企业 制造业数字化改造推进，其上下游配套企业的结算与融资需求同步显现。",
+          "facts": [],
+          "broadcastAt": "2026-11-29T07:19:48+08:00",
+          "url": "https://www.cnr.cn/gd/guangdonglueying/20261128/t20261128_527885893.shtml",
+          "novelty": 1
+        }
+      ],
+      "broadcastedTexts": [
+        "运营商数智转型带动配套企业 运营商数智转型带动配套企业 制造业数字化改造推进，其上下游配套企业的结算与融资需求同步显现。"
+      ],
+      "broadcastedFacts": [],
+      "peakScore": 0
     }
   },
   "today": {
     "date": "2026-11-29",
-    "entries": [
-      {
-        "date": "2026-11-29",
-        "section": "must_read",
-        "title": "国常会释放明确稳市信号",
-        "text": "国常会释放明确稳市信号 稳市基调进一步明确，增量政策预期升温，权益类客户沟通的政策背景发生变化。",
-        "facts": [],
-        "broadcastAt": "2026-11-29T07:19:48+08:00",
-        "url": "https://finance.eastmoney.com/a/202611283942235631.html",
-        "score": 54,
-        "novelty": 1
-      },
-      {
-        "date": "2026-11-29",
-        "section": "must_read",
-        "title": "住户定期及其他存款占比升至75%",
-        "text": "住户定期及其他存款占比升至75% 五十万亿存款未搬家，负债端稳定性上升，但期限拉长推高付息成本压力。",
-        "facts": [
-          "#75%"
-        ],
-        "broadcastAt": "2026-11-29T07:19:48+08:00",
-        "url": "https://m.21jingji.com/article/20261128/herald/5b1136c1815b2d3b4f53f96e86b9b1b1.html",
-        "score": 61,
-        "novelty": 0.5587209302325581,
-        "angle": "数据验证"
-      },
-      {
-        "date": "2026-11-29",
-        "section": "must_read",
-        "title": "VIX恐慌指数直线跳水",
-        "text": "VIX恐慌指数直线跳水 全球风险情绪回暖，跨境与结售汇客户的交易窗口和汇率预期随之变化。",
-        "facts": [],
-        "broadcastAt": "2026-11-29T07:19:48+08:00",
-        "url": "https://finance.eastmoney.com/a/202611283942152758.html",
-        "score": 21,
-        "novelty": 1
-      },
-      {
-        "date": "2026-11-29",
-        "section": "insights",
-        "title": "存款定期化推高付息成本",
-        "text": "存款定期化推高付息成本 客户资金在定期账户沉淀时间拉长，付息成本刚性上升，期限结构与定价空间被压缩。",
-        "facts": [],
-        "broadcastAt": "2026-11-29T07:19:48+08:00",
-        "url": "https://m.21jingji.com/article/20261128/herald/5b1136c1815b2d3b4f53f96e86b9b1b1.html",
-        "novelty": 0.25609756097560976,
-        "angle": "政策变化"
-      },
-      {
-        "date": "2026-11-29",
-        "section": "insights",
-        "title": "中心五区增加新房供给",
-        "text": "中心五区增加新房供给 住房供应节奏明确，按揭投放的项目来源与区域分布将随项目清单落地而变化。",
-        "facts": [
-          "!落地"
-        ],
-        "broadcastAt": "2026-11-29T07:19:48+08:00",
-        "url": "https://news.dayoo.com/guangzhou/202611/28/139995_55028399.htm",
-        "novelty": 0.9299999999999999,
-        "angle": "受影响人群"
-      },
-      {
-        "date": "2026-11-29",
-        "section": "insights",
-        "title": "同业整合节奏出现变化",
-        "text": "同业整合节奏出现变化 重要吸收合并终止，代销与合作方格局重排，高端客户的机构选择随之调整。",
-        "facts": [],
-        "broadcastAt": "2026-11-29T07:19:48+08:00",
-        "url": "https://m.21jingji.com/article/20261128/herald/e806bad7bfe98675cec263c8ea7cda5c.html",
-        "novelty": 1
-      },
-      {
-        "date": "2026-11-29",
-        "section": "insights",
-        "title": "航运物流与跨境结算场景",
-        "text": "航运物流与跨境结算场景 航运龙头与地方互动增多，产业链上下游的跨境结算与资金归集需求显现。",
-        "facts": [],
-        "broadcastAt": "2026-11-29T07:19:48+08:00",
-        "url": "https://news.dayoo.com/guangzhou/202611/28/139995_55028394.htm",
-        "novelty": 1
-      },
-      {
-        "date": "2026-11-29",
-        "section": "insights",
-        "title": "运营商数智转型带动配套企业",
-        "text": "运营商数智转型带动配套企业 制造业数字化改造推进，其上下游配套企业的结算与融资需求同步显现。",
-        "facts": [],
-        "broadcastAt": "2026-11-29T07:19:48+08:00",
-        "url": "https://www.cnr.cn/gd/guangdonglueying/20261128/t20261128_527885893.shtml",
-        "novelty": 1
-      },
-      {
-        "date": "2026-11-29",
-        "section": "risk",
-        "title": "存款定价自律约束趋严",
-        "text": "存款定价自律约束趋严 央行就人民币存贷款利率发布新规，涉及存款定价与利率自律，并要求对照梳理在售产品与合同条款。 财富与个贷条线在售产品的定价空间收窄，存款付息成本与合同条款合规性同时受压，风控需复核存量合同。",
-        "facts": [
-          "!发布",
-          "@央行"
-        ],
-        "broadcastAt": "2026-11-29T07:19:48+08:00",
-        "score": 87,
-        "novelty": 0.5543981481481481,
-        "angle": "同业动作"
-      }
-    ],
-    "runId": "46201016372"
+    "entries": []
   },
   "deliveries": [
     {
@@ -17177,6 +17257,13 @@
       "runId": "46084408991",
       "reportRunId": "46081780691",
       "reportSha": "bc5d6b9356fce741336f96461e0281adde8959c6"
+    },
+    {
+      "date": "2026-11-29",
+      "pushedAt": "2026-11-29T07:47:31+08:00",
+      "runId": "46203257389",
+      "reportRunId": "46201016372",
+      "reportSha": "c860482d59bb0f0e313653f9f76392a3875fd0be"
     }
   ],
   "ipoVoicing": {
