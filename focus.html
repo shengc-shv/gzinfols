@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>经营重点追踪 · 2026-11-29</title>
+<style>
+  :root { --bg:#f6f6f8; --card:#fff; --ink:#1a1a1c; --muted:#6b6b73; --line:#e4e4e9;
+          --accent:#185fa5; --warm:#b4520c; --warm-bg:#fdf3e7; --hot:#8a1f1f; --hot-bg:#fbeeee; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:20px 14px 48px; background:var(--bg); color:var(--ink);
+         font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+  .wrap { max-width:760px; margin:0 auto; }
+  h1 { margin:0 0 4px; font-size:22px; letter-spacing:.3px; }
+  .sub { margin:0 0 14px; font-size:13px; color:var(--muted); line-height:1.7; }
+  .back { display:inline-flex; align-items:center; gap:.25rem; min-height:36px; padding:6px 14px;
+          margin:0 0 12px; border:1px solid var(--line); border-radius:999px; background:var(--card);
+          color:var(--ink); font-size:14px; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+  .back:hover { border-color:var(--accent); color:var(--accent); }
+  .back:active { transform:scale(.98); }
+  @media (max-width:719.98px) { .back { min-height:44px; padding:8px 16px; font-size:15px; } }
+
+  /* 筛选条：横向可滑，不换行（手机端一行放不下时横滑，不堆成三行） */
+  .bar { display:flex; gap:6px; margin:0 0 6px; overflow-x:auto; -webkit-overflow-scrolling:touch;
+         padding-bottom:2px; scrollbar-width:none; }
+  .bar::-webkit-scrollbar { display:none; }
+  .bar .lbl { flex:0 0 auto; align-self:center; font-size:12px; color:var(--muted); margin-right:2px; }
+  .chip { flex:0 0 auto; display:inline-flex; align-items:center; min-height:34px; padding:4px 12px;
+          border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--fg,#1a1a1c);
+          font:inherit; font-size:13px; line-height:1.4; cursor:pointer;
+          -webkit-tap-highlight-color:transparent; }
+  .chip[aria-pressed="true"] { background:#eaf1fa; border-color:#b9cdf0; color:var(--accent); font-weight:600; }
+  .chip:active { transform:scale(.98); }
+  @media (max-width:719.98px) { .chip { min-height:44px; padding:8px 14px; font-size:14px; } }
+
+  h2 { margin:22px 0 10px; font-size:15px; color:var(--muted); font-weight:600; letter-spacing:.2px; }
+  .hint { margin:0 0 12px; font-size:12.5px; color:#9a9aa2; line-height:1.7; }
+
+  /* 重点卡 */
+  .fcard { padding:13px 14px; background:var(--card); border:1px solid var(--line); border-radius:12px;
+           margin:0 0 8px; }
+  .fhead { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .fname { font-size:16px; font-weight:600; line-height:1.5; }
+  .ftag { font-size:11.5px; line-height:1.6; padding:0 6px; border-radius:6px;
+          border:1px solid var(--line); color:var(--muted); }
+  .ftag.hot { background:var(--warm-bg); border-color:transparent; color:var(--warm); font-weight:600; }
+  .fmeta { margin:5px 0 0; font-size:13px; color:var(--muted); line-height:1.6; }
+  .fstat { margin:7px 0 0; display:flex; gap:12px; flex-wrap:wrap; font-size:13px; }
+  .fstat b { font-size:15px; color:var(--accent); }
+  .fstat .zero { color:#9a9aa2; }
+  .fdef { margin:9px 0 0; border-top:1px dashed var(--line); padding-top:8px; }
+  .fdef summary { cursor:pointer; font-size:12.5px; color:var(--muted); min-height:32px;
+                  display:flex; align-items:center; }
+  .fdef[open] summary { margin-bottom:6px; }
+  .kw { display:flex; flex-wrap:wrap; gap:5px; }
+  .kw span { font-size:12px; padding:1px 7px; border-radius:5px; background:#f2f2f5; color:#5c5c66; }
+  .kw span.core { background:#eaf1fa; color:var(--accent); font-weight:600; }
+  .kw span.ex { background:var(--hot-bg); color:var(--hot); }
+  .dl { margin:8px 0 0; font-size:12.5px; color:var(--muted); line-height:1.7; }
+
+  /* 时间线 */
+  .fday { margin:0 0 16px; }
+  .fday-h { display:flex; align-items:baseline; gap:8px; margin:0 0 8px; font-size:14px;
+            color:var(--muted); font-weight:600; }
+  .fday-h .n { font-weight:400; font-size:12.5px; color:#9a9aa2; }
+  .flist { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+  .fh { position:relative; padding:12px 14px; background:var(--card); border:1px solid var(--line);
+        border-radius:12px; }
+  .fh:active { background:#f2f6fb; }
+  .fh-t { color:var(--accent); text-decoration:none; font-size:16px; line-height:1.5; display:block; }
+  .fh-t::after { content:""; position:absolute; inset:0; z-index:0; }
+  .fh-m { position:relative; z-index:1; margin:5px 0 0; font-size:13px; color:var(--muted); line-height:1.55; }
+  .fh-r { position:relative; z-index:1; margin:3px 0 0; font-size:12.5px; color:#8a8a93; line-height:1.6; }
+  .fh-tags { position:relative; z-index:1; display:flex; flex-wrap:wrap; gap:5px; margin:7px 0 0; }
+  .pill { font-size:11.5px; line-height:1.6; padding:0 7px; border-radius:6px; border:1px solid var(--line);
+          color:var(--muted); }
+  .pill.annual { background:#f2f2f5; }
+  .pill.quarterly { background:var(--warm-bg); border-color:transparent; color:var(--warm); font-weight:600; }
+  .pill.temporary { background:var(--hot-bg); border-color:transparent; color:var(--hot); font-weight:600; }
+  .pill.m3 { background:#eaf1fa; border-color:transparent; color:var(--accent); }
+  .pill.mustread { background:#eef7ee; border-color:transparent; color:#2f6b36; font-weight:600; }
+  .pill.insight { background:#f0f0fb; border-color:transparent; color:#4a4a8f; font-weight:600; }
+  .pill.risk { background:var(--hot-bg); border-color:transparent; color:var(--hot); font-weight:600; }
+
+  .empty { padding:28px 18px; text-align:center; color:var(--muted); font-size:14px;
+           background:var(--card); border:1px dashed var(--line); border-radius:12px; line-height:1.8; }
+  .empty b { display:block; color:var(--ink); font-size:15px; margin-bottom:6px; }
+  footer { margin-top:22px; font-size:12px; color:#9a9aa2; line-height:1.8; }
+  .hidden { display:none !important; }
+  @media (max-width:719.98px) {
+    body { padding:16px 12px 40px; }
+    .fh { padding:13px 14px; }
+  }
+</style>
+</head>
+<body data-today="2026-11-29">
+<div class="wrap">
+  <a class="back" href="./2026-11-29/2026-11-29.html">← 返回日报</a>
+  <h1>经营重点追踪</h1>
+  <p class="sub">按年度 / 季度 / 临时重点聚合各期日报的命中情报。只列 <b>M2 高度相关以上</b> 的实质命中；
+  M1 弱相关只计入「相关 N 条」。当前覆盖 1 个期次（最新 2026-11-29），累计 0 条实质命中。</p>
+
+  <div class="bar" role="group" aria-label="时间窗">
+    <span class="lbl">时间</span>
+    <button type="button" class="chip" data-filter-days="1" aria-pressed="false">今日</button>
+    <button type="button" class="chip" data-filter-days="7" aria-pressed="false">7 天</button>
+    <button type="button" class="chip" data-filter-days="30" aria-pressed="true">30 天</button>
+    <button type="button" class="chip" data-filter-days="0" aria-pressed="false">全部</button>
+  </div>
+  <div class="bar" role="group" aria-label="按重点筛选">
+    <span class="lbl">重点</span>
+    <button type="button" class="chip" data-filter-focus="" aria-pressed="true">全部</button>
+    <button type="button" class="chip" data-filter-focus="a26_aum" aria-pressed="false">AUM 规模与结构优化</button><button type="button" class="chip" data-filter-focus="a26_private_banking" aria-pressed="false">高端客群与私行经营</button><button type="button" class="chip" data-filter-focus="a26_inclusive_sme" aria-pressed="false">小微普惠</button><button type="button" class="chip" data-filter-focus="q4_high_end_aum" aria-pressed="false">中高端客户 AUM 提升</button><button type="button" class="chip" data-filter-focus="q4_inclusive_sme" aria-pressed="false">普惠小微扩面增量</button><button type="button" class="chip" data-filter-focus="q4_housing_finance" aria-pressed="false">住房金融结构优化</button><button type="button" class="chip" data-filter-focus="q4_consumer_protection" aria-pressed="false">消保与投诉治理</button>
+  </div>
+  <div class="bar" role="group" aria-label="排序">
+    <span class="lbl">排序</span>
+    <button type="button" class="chip" data-sort="recent" aria-pressed="true">最新</button>
+    <button type="button" class="chip" data-sort="importance" aria-pressed="false">重要性</button>
+  </div>
+  <p class="hint">「相关」为台账全量口径（含弱相关），不随时间窗变化；其余计数按所选时间窗。</p>
+
+  <h2>在跟的重点</h2>
+  <ul class="flist" style="gap:8px"><li class="fcard" data-focus="a26_aum">
+    <div class="fhead">
+      <span class="fname">AUM 规模与结构优化</span>
+      <span class="ftag">年度重点</span>
+      <span class="ftag">S 级</span>
+    </div>
+    <p class="fmeta">2026-01-01 ~ 2026-12-31 · 关联领域 财富管理与AUM / 客户经营与客群增长<br>客户金融资产总量与结构（存款/理财/基金/保险）的迁移，以及同业提升户均资产的做法</p>
+    <p class="fstat">
+      <span>实质命中 <b>0</b> 条</span>
+      <span class="zero">精准 0</span>
+      <span class="zero">必读 0</span>
+      <span class="zero">商机 0</span>
+      <span class="zero">风险 0</span>
+      <span class="zero">相关 1 条</span>
+    </p>
+    <details class="fdef"><summary>当时的判定词表（13 个）</summary>
+      <div class="kw"><span class="core">AUM</span><span class="core">金融资产</span><span class="core">存款搬家</span><span>理财规模</span><span>代销</span><span>存款利率</span><span>定存</span><span>大额存单</span><span>户均</span><span>资产结构</span><span>存款付息率</span><span>存款竞争</span><span>资金回流</span><span class="ex">AUM 计算口径争议</span><span class="ex">上市公司理财</span></div>
+      <p class="dl">来源：年度经营重点</p>
+    </details>
+  </li><li class="fcard" data-focus="a26_private_banking">
+    <div class="fhead">
+      <span class="fname">高端客群与私行经营</span>
+      <span class="ftag">年度重点</span>
+      <span class="ftag">S 级</span>
+    </div>
+    <p class="fmeta">2026-01-01 ~ 2026-12-31 · 关联领域 财富管理与AUM / 客户经营与客群增长<br>私行与高净值客群的获客、分层经营、家族信托与跨境配置</p>
+    <p class="fstat">
+      <span>实质命中 <b>0</b> 条</span>
+      <span class="zero">精准 0</span>
+      <span class="zero">必读 0</span>
+      <span class="zero">商机 0</span>
+      <span class="zero">风险 0</span>
+      <span class="zero">相关 0 条</span>
+    </p>
+    <details class="fdef"><summary>当时的判定词表（21 个）</summary>
+      <div class="kw"><span class="core">私行</span><span class="core">私人银行</span><span class="core">高净值</span><span>高端客户</span><span>超高净值</span><span>财富顾问</span><span>家族办公室</span><span>家族信托</span><span>传承</span><span>客户分层</span><span>客户迁徙</span><span>资产提升</span><span>跨境理财</span><span>跨境客群</span><span>跨境配置</span><span>跨境持仓</span><span>结售汇</span><span>外资行</span><span>外资银行</span><span>企业家</span><span>企业主</span><span class="ex">财富世界500强</span><span class="ex">富豪榜</span><span class="ex">高净值人群榜单</span></div>
+      <p class="dl">来源：年度经营重点</p>
+    </details>
+  </li><li class="fcard" data-focus="a26_inclusive_sme">
+    <div class="fhead">
+      <span class="fname">小微普惠</span>
+      <span class="ftag">年度重点</span>
+      <span class="ftag">S 级</span>
+    </div>
+    <p class="fmeta">2026-01-01 ~ 2026-12-31 · 关联领域 零售信贷与住房金融 / 客户经营与客群增长<br>普惠小微贷款的量价、客群下沉、首贷续贷与融资成本变化</p>
+    <p class="fstat">
+      <span>实质命中 <b>0</b> 条</span>
+      <span class="zero">精准 0</span>
+      <span class="zero">必读 0</span>
+      <span class="zero">商机 0</span>
+      <span class="zero">风险 0</span>
+      <span class="zero">相关 0 条</span>
+    </p>
+    <details class="fdef"><summary>当时的判定词表（16 个）</summary>
+      <div class="kw"><span class="core">普惠小微</span><span class="core">普惠贷款</span><span class="core">小微企业</span><span class="core">小微</span><span>普惠金融</span><span>经营贷</span><span>首贷</span><span>续贷</span><span>个体工商户</span><span>大行下沉</span><span>民营</span><span>融资成本</span><span>担保</span><span>助贷</span><span>信用贷</span><span>涉农</span><span class="ex">对公普惠系统采购</span></div>
+      <p class="dl">来源：年度经营重点</p>
+    </details>
+  </li><li class="fcard" data-focus="q4_high_end_aum">
+    <div class="fhead">
+      <span class="fname">中高端客户 AUM 提升</span>
+      <span class="ftag hot">本季主攻</span>
+      <span class="ftag">S 级</span>
+    </div>
+    <p class="fmeta">2026-10-01 ~ 2026-12-31 · 关联领域 财富管理与AUM / 客户经营与客群增长<br>本季度主攻：把中高端与私行客户的资产做上去，含存款搬家承接、理财/基金/保险配置</p>
+    <p class="fstat">
+      <span>实质命中 <b>0</b> 条</span>
+      <span class="zero">精准 0</span>
+      <span class="zero">必读 0</span>
+      <span class="zero">商机 0</span>
+      <span class="zero">风险 0</span>
+      <span class="zero">相关 0 条</span>
+    </p>
+    <details class="fdef"><summary>当时的判定词表（13 个）</summary>
+      <div class="kw"><span class="core">AUM</span><span class="core">财富客户</span><span class="core">中高端</span><span>资产配置</span><span>户均</span><span>客户迁徙</span><span>保险配置</span><span>基金保有</span><span>存款搬家</span><span>代销</span><span>养老金融</span><span>私行</span><span>资产提升</span><span class="ex">金价</span><span class="ex">黄金价格</span><span class="ex">财富世界500强</span><span class="ex">富豪榜</span><span class="ex">上市公司理财</span></div>
+      <p class="dl">来源：季度经营重点</p>
+    </details>
+  </li><li class="fcard" data-focus="q4_inclusive_sme">
+    <div class="fhead">
+      <span class="fname">普惠小微扩面增量</span>
+      <span class="ftag hot">本季主攻</span>
+      <span class="ftag">S 级</span>
+    </div>
+    <p class="fmeta">2026-10-01 ~ 2026-12-31 · 关联领域 零售信贷与住房金融 / 客户经营与客群增长<br>本季度主攻：普惠小微的客户覆盖与增量空间，含大行下沉下的份额争夺</p>
+    <p class="fstat">
+      <span>实质命中 <b>0</b> 条</span>
+      <span class="zero">精准 0</span>
+      <span class="zero">必读 0</span>
+      <span class="zero">商机 0</span>
+      <span class="zero">风险 0</span>
+      <span class="zero">相关 0 条</span>
+    </p>
+    <details class="fdef"><summary>当时的判定词表（12 个）</summary>
+      <div class="kw"><span class="core">普惠</span><span class="core">小微</span><span>经营贷</span><span>首贷</span><span>续贷</span><span>大行下沉</span><span>融资成本</span><span>民营</span><span>信用贷</span><span>个体工商户</span><span>涉农</span><span>普惠金融</span><span class="ex">对公普惠系统采购</span></div>
+      <p class="dl">来源：季度经营重点</p>
+    </details>
+  </li><li class="fcard" data-focus="q4_housing_finance">
+    <div class="fhead">
+      <span class="fname">住房金融结构优化</span>
+      <span class="ftag hot">本季主攻</span>
+      <span class="ftag">A 级</span>
+    </div>
+    <p class="fmeta">2026-10-01 ~ 2026-12-31 · 关联领域 零售信贷与住房金融<br>按揭与公积金贷款的投放节奏、定价与提前还款</p>
+    <p class="fstat">
+      <span>实质命中 <b>0</b> 条</span>
+      <span class="zero">精准 0</span>
+      <span class="zero">必读 0</span>
+      <span class="zero">商机 0</span>
+      <span class="zero">风险 0</span>
+      <span class="zero">相关 1 条</span>
+    </p>
+    <details class="fdef"><summary>当时的判定词表（14 个）</summary>
+      <div class="kw"><span class="core">房贷</span><span class="core">公积金</span><span class="core">楼市</span><span class="core">按揭</span><span>住房贷款</span><span>二手房</span><span>网签</span><span>成交</span><span>购房</span><span>首付</span><span>房价</span><span>地产投资</span><span>提前还款</span><span>贷款利率</span><span class="ex">房企暴雷</span><span class="ex">开发商债务违约</span><span class="ex">房企美元债</span></div>
+      <p class="dl">来源：季度经营重点</p>
+    </details>
+  </li><li class="fcard" data-focus="q4_consumer_protection">
+    <div class="fhead">
+      <span class="fname">消保与投诉治理</span>
+      <span class="ftag hot">本季主攻</span>
+      <span class="ftag">A 级</span>
+    </div>
+    <p class="fmeta">2026-10-01 ~ 2026-12-31 · 关联领域 风险管理与消费者保护<br>销售适当性、收费合规、个人信息与投诉高发环节（风险侧，独立于经营加权）</p>
+    <p class="fstat">
+      <span>实质命中 <b>0</b> 条</span>
+      <span class="zero">精准 0</span>
+      <span class="zero">必读 0</span>
+      <span class="zero">商机 0</span>
+      <span class="zero">风险 0</span>
+      <span class="zero">相关 0 条</span>
+    </p>
+    <details class="fdef"><summary>当时的判定词表（14 个）</summary>
+      <div class="kw"><span class="core">适当性</span><span class="core">被罚</span><span class="core">罚单</span><span class="core">消费者权益</span><span>投诉</span><span>处罚</span><span>双罚</span><span>禁业</span><span>违规</span><span>误导</span><span>个人信息</span><span>虚假宣传</span><span>收费</span><span>金融教育</span></div>
+      <p class="dl">来源：季度经营重点</p>
+    </details>
+  </li></ul>
+
+  <h2>实质命中的情报</h2>
+  <div class="empty">
+    <b>还没有实质命中记录</b>
+    本期重点功能已上线，命中台账从首期运行起逐日累积。<br>
+    年度重点本身就不会天天有信号 —— 出现第一条 M2/M3 命中的那天，这里才会有内容。
+  </div>
+
+  <footer>
+    数据来源：每期日报的经营重点命中台账（当前配置版本 f-21bd17f2）· 时间线按北京时区期次日归档。<br>
+    生成于 2026-11-29
+  </footer>
+</div>
+<script>
+(function () {
+  var body = document.body;
+  var today = body.getAttribute("data-today") || "";
+  var state = { days: 30, focus: "", sort: "recent" };
+
+  function utc(s) { var p = String(s || "").split("-"); return Date.UTC(+p[0], (+p[1] || 1) - 1, +p[2] || 1); }
+  function diffDays(a, b) { if (!a || !b) return 1e9; return Math.round((utc(a) - utc(b)) / 86400000); }
+
+  // 入口参数：focus.html?f=<id>（首页重点模块点进来直接定位）
+  try {
+    var q = new URLSearchParams(location.search);
+    var f = q.get("f");
+    if (f) state.focus = f;
+    var w = q.get("days");
+    if (w !== null && w !== "") state.days = Number(w) || 0;
+  } catch (e) {}
+
+  function apply() {
+    // 焦点筛选 + 时间窗 → 行显隐；组头无可见行则整组隐藏
+    var rows = document.querySelectorAll(".fh");
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var okFocus = !state.focus || (r.getAttribute("data-focus") || "").split(" ").indexOf(state.focus) >= 0;
+      var okDays = state.days === 0 || diffDays(today, r.getAttribute("data-date")) < state.days;
+      r.classList.toggle("hidden", !(okFocus && okDays));
+    }
+    var groups = document.querySelectorAll(".fday");
+    for (var g = 0; g < groups.length; g++) {
+      var vis = groups[g].querySelectorAll(".fh:not(.hidden)").length;
+      groups[g].classList.toggle("hidden", vis === 0);
+      var n = groups[g].querySelector(".fday-h .n");
+      if (n) n.textContent = vis + " 条实质命中";
+    }
+    // 一条可见行都没有 → 显示「所选时间窗内没有实质命中」（仅当全量有数据时存在该块）
+    var anyVisible = document.querySelectorAll(".fh:not(.hidden)").length > 0;
+    var nowin = document.getElementById("f-nowin");
+    if (nowin) nowin.classList.toggle("hidden", anyVisible);
+
+    // 重点卡：不匹配的隐去（只留一个重点时，上面统计仍按时间窗）
+    var cards = document.querySelectorAll(".fcard");
+    for (var c = 0; c < cards.length; c++) {
+      var cf = cards[c].getAttribute("data-focus");
+      cards[c].classList.toggle("hidden", !!state.focus && cf !== state.focus);
+    }
+    // 排序：只在组内重排（跨天仍按日期降序，日期本身就是最强的阅读秩序）
+    if (state.sort === "importance") {
+      var lists = document.querySelectorAll(".fday .flist");
+      for (var l = 0; l < lists.length; l++) {
+        var items = [].slice.call(lists[l].children);
+        items.sort(function (a, b) {
+          var ra = +a.getAttribute("data-rank"), rb = +b.getAttribute("data-rank");
+          if (ra !== rb) return rb - ra;
+          return (+b.getAttribute("data-bonus")) - (+a.getAttribute("data-bonus"));
+        });
+        for (var k = 0; k < items.length; k++) lists[l].appendChild(items[k]);
+      }
+    } else {
+      var lists2 = document.querySelectorAll(".fday .flist");
+      for (var m = 0; m < lists2.length; m++) {
+        var its = [].slice.call(lists2[m].children);
+        its.sort(function (a, b) {
+          return (+b.getAttribute("data-bonus")) - (+a.getAttribute("data-bonus"));
+        });
+        for (var k2 = 0; k2 < its.length; k2++) lists2[m].appendChild(its[k2]);
+      }
+    }
+    // 按钮态
+    var btns = document.querySelectorAll("[data-filter-days],[data-filter-focus],[data-sort]");
+    for (var b = 0; b < btns.length; b++) {
+      var el = btns[b];
+      var pressed =
+        el.hasAttribute("data-filter-days") ? Number(el.getAttribute("data-filter-days")) === state.days :
+        el.hasAttribute("data-filter-focus") ? (el.getAttribute("data-filter-focus") || "") === state.focus :
+        el.getAttribute("data-sort") === state.sort;
+      el.setAttribute("aria-pressed", pressed ? "true" : "false");
+    }
+    // 同步地址栏（可分享「某个重点 + 某时间窗」的视图）
+    try {
+      var p = new URLSearchParams();
+      if (state.focus) p.set("f", state.focus);
+      if (state.days !== 30) p.set("days", String(state.days));
+      var qs = p.toString();
+      history.replaceState(null, "", qs ? "?" + qs : location.pathname);
+    } catch (e) {}
+  }
+
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    while (t && t !== document && !t.hasAttribute) t = t.parentNode;
+    if (!t || !t.hasAttribute) return;
+    if (t.hasAttribute("data-filter-days")) state.days = Number(t.getAttribute("data-filter-days")) || 0;
+    else if (t.hasAttribute("data-filter-focus")) state.focus = t.getAttribute("data-filter-focus") || "";
+    else if (t.hasAttribute("data-sort")) state.sort = t.getAttribute("data-sort") || "recent";
+    else return;
+    apply();
+  });
+
+  apply();
+})();
+</script>
+</body>
+</html>
