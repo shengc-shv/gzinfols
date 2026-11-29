@@ -1,0 +1,659 @@
+{
+  "date": "2026-11-30",
+  "updatedAt": "2026-11-29T23:15:02.782Z",
+  "executive": {
+    "hero_line": "今天主要看三个方面：存款计息规则调整，涉及全部储蓄客群；融资保证金降至八成，两融杠杆空间打开；贵金属剧烈震荡，金银回撤幅度分化。",
+    "spoken_hero": "今天主要看三个方面：存款计息规则有调整，牵动全部储蓄客户；融资保证金比例降到八成，两融客户杠杆空间打开；贵金属剧烈震荡，白银回撤幅度接近黄金两倍。",
+    "must_read": [
+      {
+        "title": "互换便利实际投放已超三分之一",
+        "why": "第三批31家机构、操作金额1000亿元，机构资金面工具使用提速，同业与托管联动空间打开。",
+        "url": "https://www.cnfin.com/yw-lb/detail/20261129/4501830_1.html"
+      },
+      {
+        "title": "央行就个人存款发布重要内容",
+        "why": "存款计息与服务规则口径生变，直接牵动广州分行全部储蓄型客户的留存与产品衔接安排。",
+        "url": "https://m.21jingji.com/article/20261129/herald/403c5b2bf434d8b7e9bb41396e6b48c4.html"
+      },
+      {
+        "title": "国常会稳市部署获券商首席解读",
+        "why": "资本市场战略定位被抬升，权益类产品的客户沟通窗口与情绪修复节奏出现变化。",
+        "url": "https://finance.eastmoney.com/a/202611293942422993.html"
+      }
+    ],
+    "spoken_must_read": "互换便利实际投放已超三分之一。第三批31家机构、操作金额1000亿元，机构资金面工具使用提速，同业与托管联动空间打开。其次，央行就个人存款发布重要内容。存款计息与服务规则口径生变，直接牵动广州分行全部储蓄型客户的留存与产品衔接安排。此外，国常会稳市部署获券商首席解读。资本市场战略定位被抬升，权益类产品的客户沟通窗口与情绪修复节奏出现变化。",
+    "insights": [
+      {
+        "topic": "存款客户计息规则衔接空档",
+        "impact": "个人存款计息与服务规则口径调整，储蓄型客户在转存与产品衔接时点上的收益预期出现落差。",
+        "tag": [
+          "财富"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "央行重要发布！事关个人存款→",
+            "url": "https://m.21jingji.com/article/20261129/herald/403c5b2bf434d8b7e9bb41396e6b48c4.html"
+          }
+        ]
+      },
+      {
+        "topic": "贵金属持仓客户浮亏面扩大",
+        "impact": "金银剧烈震荡后反弹但分歧加大，持仓客户的浮亏与回本预期分化，理财经理面对的解释口径与回访名单明显变长。",
+        "tag": [
+          "财富"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "银价回撤近七成，幅度近黄金两倍，为何超跌？",
+            "url": "https://finance.sina.com.cn/roll/2026-11-29/doc-inkamesa4035830.shtml"
+          },
+          {
+            "title": "金银反弹！贵金属市场剧烈震荡，机构最新研判来了",
+            "url": "https://finance.sina.com.cn/stock/zqgd/2026-11-29/doc-inkakuah8629357.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "权益观望客户货架匹配诉求上升",
+        "impact": "稳市合力增强带动情绪修复，此前持币观望的客户开始重新比较权益与固收产品的性价比，货架匹配诉求集中出现。",
+        "tag": [
+          "财富"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "多路资金加速入场，“真金白银”稳市合力增强",
+            "url": "https://www.cnfin.com/yw-lb/detail/20261129/4501835_1.html"
+          },
+          {
+            "title": "国常会重磅信号稳市！10位券商首席最新解读",
+            "url": "https://finance.eastmoney.com/a/202611293942422993.html"
+          }
+        ]
+      },
+      {
+        "topic": "航运产业链结算需求增厚",
+        "impact": "航运龙头42年持续加码广州，本地航运物流产业链的上下游小微主体结算频次与跨境收支规模同步抬升。",
+        "tag": [
+          "信贷",
+          "客群"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "马士基集团42年持续落子广州 开放的广州值得长期托付",
+            "url": "https://news.dayoo.com/guangzhou/202611/29/139995_55028599.htm"
+          }
+        ]
+      },
+      {
+        "topic": "日元敞口客户结售汇需求集中",
+        "impact": "日本央行加息预期升温，日元汇率波动加大，有日元资产与跨境收支的客户换汇时点判断难度上升。",
+        "tag": [
+          "私行"
+        ],
+        "segments": [
+          "中高端客群(过亿资产)"
+        ],
+        "group": "高端客户",
+        "sources": [
+          {
+            "title": "日本央行或12月加息，明年利率可能升至2.25%",
+            "url": "https://www.investing.com/news/economy-news/boj-likely-to-raise-rates-in-december-may-reach-225-next-year-maeda-says-5054733"
+          }
+        ]
+      }
+    ],
+    "spoken_insights": "第一，零售AUM方面，存款客户计息规则衔接空档、贵金属持仓客户浮亏面扩大、权益观望客户货架匹配诉求上升，个人存款计息与服务规则口径调整。第二，普惠小微方面，航运产业链结算需求增厚，航运龙头42年持续加码广州。第三，高端客户方面，日元敞口客户结售汇需求集中，日本央行加息预期升温。",
+    "risk": {
+      "topic": "代理理赔陷阱引发销售适当性风险",
+      "evidence": "监管点名医院揽客式“代理理赔”五类陷阱，涉及保险代销与理赔协办环节的客户告知与适当性管理。",
+      "impact": "财富条线的保险代销话术与理赔协办流程面临投诉与处罚双重压力，私行客户的保单服务体验受牵连，风控需同步核查告知留痕。",
+      "source": "T1",
+      "sources": [
+        {
+          "title": "监管提醒：当心这5种“代理理赔”陷阱",
+          "url": "https://m.21jingji.com/article/20261129/herald/4f9056352b5ed1ffb38f68114f17e385.html"
+        }
+      ]
+    },
+    "spoken_risk": "今天有 1 个需要警惕：代理理赔陷阱引发销售适当性风险，财富条线的保险代销话术与理赔协办流程面临投诉与处罚双重压力，私行客户的保单服务体验受牵连，风控需同步核查告知留痕。",
+    "guangdong_ipo": {
+      "push_line": ""
+    }
+  },
+  "stock_recap": {
+    "us": {
+      "overview": "纳指涨2.31%、道指涨1.18%，芯片出口首超油气叠加AI需求提振科技股。",
+      "sectors": [
+        "半导体出口2026年首次超越油气，AI需求驱动，芯片板块获资金关注。",
+        "英伟达董事会遭调查、董事成股东诉讼被告，个股治理风险受关注。",
+        "日本央行或12月加息、明年利率或达2.25%，利率预期扰动市场。",
+        "比特币徘徊近5.9万美元，投资者亏损加剧，底部争论升温。"
+      ],
+      "spoken": "美股三大指数集体收涨，道指涨1.18%，纳指涨2.31%，标普500涨1.60%。半导体出口首次超越油气，AI需求带动芯片板块走强。英伟达董事会遭调查引发治理担忧，日本央行12月加息预期升温。",
+      "meta": {
+        "source": "CNBC Investing",
+        "quoteSource": "新浪行情",
+        "date": "2026-11-30"
+      },
+      "indices": [
+        {
+          "name": "道琼斯",
+          "value": "50774.94",
+          "changePct": "+1.18%"
+        },
+        {
+          "name": "纳斯达克",
+          "value": "24129.50",
+          "changePct": "+2.31%"
+        },
+        {
+          "name": "标普500",
+          "value": "7297.49",
+          "changePct": "+1.60%"
+        }
+      ]
+    },
+    "aShare": {
+      "overview": "国常会稳市信号叠加近4000亿增量资金入场，沪指涨3.73%、创业板指涨11.61%。",
+      "sectors": [
+        "AI硬科技股全线拉升，黄仁勋消息催化，创业板指大涨11.61%领跑。",
+        "国常会明确稳市、资本市场战略定位提升，券商板块政策底预期升温。",
+        "重要调整明起实施，近4000亿增量资金即将进场，资金面预期改善。",
+        "十大券商策略称去杠杆接近尾声、中期底部确立，看好跨年行情。"
+      ],
+      "spoken": "A股今日大幅走强，上证指数涨3.73%，深证成指涨7.24%，创业板指涨11.61%。国常会释放稳市信号，资本市场战略定位提升，近4000亿增量资金明起进场。板块上AI硬科技股全线拉升，券商板块受政策底预期带动走强。",
+      "meta": {
+        "source": "东方财富",
+        "quoteSource": "新浪行情",
+        "date": "2026-11-30"
+      },
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": "3606.49",
+          "changePct": "+3.73%"
+        },
+        {
+          "name": "深证成指",
+          "value": "10814.02",
+          "changePct": "+7.24%"
+        },
+        {
+          "name": "创业板指",
+          "value": "2443.96",
+          "changePct": "+11.61%"
+        }
+      ]
+    },
+    "hk": {
+      "overview": "恒生指数涨2.11%，恒生科技指数大涨6.45%。",
+      "sectors": [
+        "科网股普涨",
+        "芯片股持续走强",
+        "智谱、MINIMAX均涨超17%"
+      ],
+      "meta": {
+        "source": "新浪财经·港股",
+        "quoteSource": "新浪行情",
+        "date": "2026-11-27"
+      },
+      "sourceReport": {
+        "title": "港股收评：恒指涨2.11% 恒生科技指数大涨6.45% 科网股普涨 芯片股持续走强 智谱、MINIMAX均涨超17%",
+        "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-11-27/doc-inkaefwe7906295.shtml"
+      },
+      "indices": [
+        {
+          "name": "恒生指数",
+          "value": "22688.68",
+          "changePct": "+2.08%"
+        },
+        {
+          "name": "恒生科技",
+          "value": "3641.04",
+          "changePct": "+6.54%"
+        }
+      ]
+    },
+    "quoteChannel": "新浪行情",
+    "quoteDate": "2026-11-27",
+    "marketStatus": {
+      "reportDate": "2026-11-30",
+      "markets": {
+        "aShare": {
+          "fresh": false,
+          "dataDate": "2026-11-27",
+          "reason": "数据为 11月27日（距今 3 天）"
+        },
+        "hk": {
+          "fresh": false,
+          "dataDate": "2026-11-27",
+          "reason": "数据为 11月27日（距今 3 天）"
+        },
+        "us": {
+          "fresh": false,
+          "dataDate": "2026-11-27",
+          "reason": "数据为 11月27日（距今 3 天）"
+        }
+      },
+      "allStale": true,
+      "note": "三地股市均无隔夜行情（休市或数据未更新），以下为最近一次收盘数据",
+      "spokenNote": "三地股市今日均无隔夜行情"
+    }
+  },
+  "stock_news": [
+    {
+      "url": "https://finance.eastmoney.com/a/202611293942422993.html",
+      "title_cn": "国常会重磅信号稳市！10位券商首席最新解读：资本市场战略定位提升A股“政策底”已现",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "国常会释放稳市信号，10位券商首席解读认为资本市场战略定位提升，A股「政策底」已现。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "A股",
+        "券商"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202611293942422655.html",
+      "title_cn": "A股忽悠式增持再现！证监局出手要求完成增持",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "A股再现「忽悠式增持」，证监局出手要求相关方完成增持承诺。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "监管",
+        "A股",
+        "增持"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202611293942467393.html",
+      "title_cn": "AI硬科技股全线拉升！黄仁勋传出大消息！",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "AI硬科技股全线拉升，市场传出英伟达CEO黄仁勋相关消息。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "半导体",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202611293942464517.html",
+      "title_cn": "周末要闻汇总：国常会新部署释放明确稳市信号资本市场战略定位提升",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "周末要闻汇总显示，国常会作出新部署释放明确稳市信号，资本市场战略定位提升。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202611293942426082.html",
+      "title_cn": "A股利好来了：重要调整明起实施近4000亿增量资金即将进场",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "A股一项重要调整将于次日实施，报道称近4000亿元增量资金即将进场。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "资金面",
+        "A股",
+        "政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202611293942501211.html",
+      "title_cn": "11月29日晚间沪深上市公司重大事项公告最新快递",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "汇总11月29日晚间沪深上市公司披露的重大事项公告。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "公告",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202611293942464483.html",
+      "title_cn": "权威解读：国常会明确稳市“子弹不限量”中国资产再迎价值重估",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "权威解读称国常会明确稳市「子弹不限量」，中国资产再迎价值重估讨论。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "A股",
+        "中国资产"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202611293942428740.html",
+      "title_cn": "增量资金来了！A股重要调整明起实施",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "A股一项重要调整将于次日实施，报道称将带来增量资金。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "资金面",
+        "A股",
+        "政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202611293942425748.html",
+      "title_cn": "六轮融资！这家氮化镓公司开启IPO之路！",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "一家完成六轮融资的氮化镓公司开启IPO之路。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "IPO",
+        "半导体",
+        "氮化镓"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202611293942492457.html",
+      "title_cn": "韩国金融业拟启动10.76万亿韩元股市稳定基金",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "韩国金融业拟启动规模10.76万亿韩元的股市稳定基金。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "韩国",
+        "政策",
+        "稳市基金"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202611293942536882.html",
+      "title_cn": "十大券商策略：去杠杆接近尾声！中期底部确立迎接跨年行情",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "十大券商策略观点认为去杠杆接近尾声、中期底部确立，迎接跨年行情。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "券商",
+        "A股",
+        "策略"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202611303942551566.html",
+      "title_cn": "经济日报社副社长王松苗：以高质量资本市场助力金融强国建设",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "11/30",
+      "summary": "经济日报社副社长王松苗表示，以高质量资本市场助力金融强国建设。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "资本市场"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/11/26/semiconductor-chips-are-the-new-oil-heres-why.html",
+      "title_cn": "Semiconductor chips are the new oil. Here's why",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "11/26",
+      "summary": "CNBC文章称半导体芯片正成为「新石油」，并分析其原因。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "半导体",
+        "美股"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/11/25/nvidias-billion-dollar-board-bet-whos-protected-as-lawsuits-mount.html",
+      "title_cn": "Nvidia's billion-dollar board bet: Who's protected as lawsuits mount?",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "11/27",
+      "summary": "报道关注英伟达数十亿美元的董事会相关押注，以及在诉讼增多背景下谁受到保护。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "英伟达",
+        "半导体",
+        "美股"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/hrt-financial-sells-1862-in-wheeler-real-estate-stock-93CH-5054741",
+      "title_cn": "HRT Financial sells $1,862 in Wheeler Real Estate stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "HRT Financial卖出价值1,862美元的Wheeler Real Estate股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "地产",
+        "交易披露"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/iran-used-starlink-in-attacks-on-us-forces-washington-post-reports-5054432",
+      "title_cn": "SpaceX says Washington Post reporting Iran used Starlink to attack US forces is ’patently false’",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "SpaceX称《华盛顿邮报》关于伊朗使用Starlink攻击美军的报道「完全虚假」。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "SpaceX",
+        "Starlink",
+        "美股"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/economy-news/boj-likely-to-raise-rates-in-december-may-reach-225-next-year-maeda-says-5054733",
+      "title_cn": "BOJ likely to raise rates in December, may reach 2.25% next year, Maeda says",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "Maeda表示日本央行可能在12月加息，明年利率或达2.25%。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "日本央行",
+        "加息",
+        "宏观"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/altria-group-director-kathryn-b-mcquade-buys-101430-in-stock-93CH-5054731",
+      "title_cn": "Altria Group director Kathryn B. McQuade buys $101,430 in stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "Altria Group董事Kathryn B. McQuade买入价值101,430美元的公司股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "交易披露"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/rgc-resources-director-buys-7898-in-common-stock-93CH-5054721",
+      "title_cn": "RGC Resources director buys $7,898 in common stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "RGC Resources一名董事买入价值7,898美元的公司普通股。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "交易披露"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/rgc-resources-director-acquires-27914-in-common-stock-93CH-5054720",
+      "title_cn": "RGC Resources director acquires $27,914 in common stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "RGC Resources一名董事购入价值27,914美元的公司普通股。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "交易披露"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/russia-stocks-lower-at-close-of-trade-moex-russia-index-unchanged-5054715",
+      "title_cn": "Russia stocks lower at close of trade; MOEX Russia Index unchanged",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "俄罗斯股市收盘走低，MOEX俄罗斯指数基本持平。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "俄罗斯股市",
+        "MOEX"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/cryptocurrency-news/bitcoin-price-hovers-near-59k-as-investor-losses-fuel-bottom-debate-5054491",
+      "title_cn": "Bitcoin price hovers near $59k as investor losses fuel bottom debate",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "比特币价格徘徊在约5.9万美元附近，投资者亏损引发是否见底的讨论。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "比特币",
+        "加密货币"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/which-strategies-performed-best-and-worst-in-q3-2026-5054618",
+      "title_cn": "Which strategies performed best and worst in Q3 2026?",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "回顾2026年第三季度表现最佳与最差的投资策略。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "策略",
+        "美股",
+        "季度回顾"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/united-states-lime--minerals-director-sells-22m-in-stock-93CH-5054707",
+      "title_cn": "United States Lime & Minerals director sells $2.2M in stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "11/29",
+      "summary": "United States Lime & Minerals一名董事卖出价值220万美元的公司股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "交易披露"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    }
+  ]
+}
