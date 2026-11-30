@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "fetchedAt": "2026-11-30T07:07:41+08:00",
+  "fetchedAt": "2026-12-01T07:04:48+08:00",
   "generator": "local-ipo-sync",
   "windowDays": 7,
   "sourceCounts": {
@@ -8,6 +8,17 @@
     "gd-csrc-tutoring": 3
   },
   "items": [
+    {
+      "title": "深圳市金岷江智能装备股份有限公司 (辅导备案) [深圳证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/1/PREIPO_F0101_V01_20261201_37606_Q/EA895D1894AF4F8596DC50AF40E20788/关于深圳市金岷江智能装备股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 国信证券股份有限公司 | 备案时间: 2026-11-30 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-01",
+      "publishedAt": "2026-12-01",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-tutoring"
+    },
     {
       "title": "深圳市深视智能科技股份有限公司 (辅导验收) [深圳证监局]",
       "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/11/28/PREIPO_F0101_V01_20261128_37600_Q/7D57207DDEED4AB58A00C5CDEAB5B132/关于深圳市深视智能科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
@@ -51,17 +62,6 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-reviewing"
-    },
-    {
-      "title": "中星微技术股份有限公司 (辅导验收) [广东证监局]",
-      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/11/24/PREIPO_F0101_V01_20261124_37591_Q/79B2DE3956D94970BACB4CF941DBA196/关于中星微技术股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 中国银河证券股份有限公司 | 备案时间: 2025-08-08 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-11-24",
-      "publishedAt": "2026-11-24",
-      "source": "证监会辅导企业(csrcfd)",
-      "sourceId": "gd-csrc-tutoring",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-coach-done"
     }
   ]
 }
