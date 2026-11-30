@@ -124,33 +124,37 @@ export function renderStockRecap(report: DailyReport): string {
 export function renderStockCompact(report: DailyReport): string {
   const recap = report.stock_recap;
   if (!recap) return "";
-  const items = [
-    { label: "A股", cls: "a", card: recap.aShare },
-    { label: "港股", cls: "hk", card: recap.hk },
-    { label: "美股", cls: "us", card: recap.us },
-  ].filter(({ card }) => card.overview || card.spoken || card.sectors.length || card.indices?.length);
-  if (!items.length) return "";
+  const defs = [
+    { key: "aShare" as const, label: "A股", cls: "a", card: recap.aShare },
+    { key: "hk" as const, label: "港股", cls: "hk", card: recap.hk },
+    { key: "us" as const, label: "美股", cls: "us", card: recap.us },
+  ];
+  const hasData = (card: (typeof defs)[number]["card"]) =>
+    Boolean(card.overview || card.spoken || card.sectors.length || card.indices?.length);
+  // 兼容旧报告（无 marketStatus.markets 字段）：一律按「有行情」展示，行为与折叠前一致。
+  // fresh 口径与语音稿、旧版口播共用同一字段，避免「页面折叠但口播照念」。
+  const freshOf = (key: (typeof defs)[number]["key"]) =>
+    !recap.marketStatus?.markets ? true : !!recap.marketStatus.markets[key]?.fresh;
 
-  const cards = items
-    .map(({ label, cls, card }) => {
-      const quoteSrc = card.meta?.quoteSource ?? card.meta?.crossCheck ?? "";
-      const meta = [
-        card.meta?.source ? `渠道：${escapeHtml(card.meta.source)}` : "",
-        card.meta?.date ? `日期：${escapeHtml(card.meta.date)}` : "",
-        quoteSrc ? `行情：${escapeHtml(quoteSrc)}` : "",
-      ]
-        .filter(Boolean)
-        .join(" · ");
-      const sectors = card.sectors.length
-        ? `<div class="dv-stock-sectors"><span class="dv-stock-sec-label">主线板块</span><ul>${card.sectors
-            .slice(0, 2)
-            .map((s) => `<li>${escapeHtml(s)}</li>`)
-            .join("")}</ul></div>`
-        : "";
-      const sourceReport = card.sourceReport
-        ? `<a class="dv-stock-report" href="${escapeHtml(card.sourceReport.url)}" target="_blank" rel="noopener noreferrer">原报告：${escapeHtml(card.sourceReport.title)}</a>`
-        : "";
-      return `<article class="dv-stock-card dv-stock-card--${cls}">
+  const cardOf = ({ label, cls, card }: (typeof defs)[number]) => {
+    const quoteSrc = card.meta?.quoteSource ?? card.meta?.crossCheck ?? "";
+    const meta = [
+      card.meta?.source ? `渠道：${escapeHtml(card.meta.source)}` : "",
+      card.meta?.date ? `日期：${escapeHtml(card.meta.date)}` : "",
+      quoteSrc ? `行情：${escapeHtml(quoteSrc)}` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const sectors = card.sectors.length
+      ? `<div class="dv-stock-sectors"><span class="dv-stock-sec-label">主线板块</span><ul>${card.sectors
+          .slice(0, 2)
+          .map((s) => `<li>${escapeHtml(s)}</li>`)
+          .join("")}</ul></div>`
+      : "";
+    const sourceReport = card.sourceReport
+      ? `<a class="dv-stock-report" href="${escapeHtml(card.sourceReport.url)}" target="_blank" rel="noopener noreferrer">原报告：${escapeHtml(card.sourceReport.title)}</a>`
+      : "";
+    return `<article class="dv-stock-card dv-stock-card--${cls}">
   <header class="dv-stock-head"><h3>${label}</h3><span>${escapeHtml(card.meta?.date ?? "")}</span></header>
   ${renderStockIndexBlock(card, recap.quoteChannel, recap.quoteDate)}
   ${card.overview ? `<p class="dv-stock-line">${escapeHtml(card.overview)}</p>` : ""}
@@ -158,13 +162,26 @@ export function renderStockCompact(report: DailyReport): string {
   ${sourceReport}
   ${meta ? `<p class="dv-stock-meta">${meta}</p>` : ""}
 </article>`;
-    })
+  };
+
+  // 当天开市且有数据 → 正常卡；未开市 → 保留卡位但折叠，展开后即当前 recap 里的
+  // 最近一次开市数据（卡头日期即数据日，读者可自行核对是哪一天）。
+  const openCards = defs.filter((d) => freshOf(d.key) && hasData(d.card)).map(cardOf).join("");
+  const closedCards = defs
+    .filter((d) => !freshOf(d.key))
+    .map(
+      (d) => `<details class="dv-stock-fold dv-stock-fold--${d.cls}">
+  <summary>${d.label}今日未开市 · 点击查看上一开市日行情</summary>
+  ${hasData(d.card) ? cardOf(d) : '<p class="dv-stock-empty">上一开市日暂无行情数据</p>'}
+</details>`,
+    )
     .join("");
+  if (!openCards && !closedCards) return "";
 
   const note = recap.marketStatus?.note
     ? `<p class="dv-stock-note">⚠️ ${escapeHtml(recap.marketStatus.note)}</p>`
     : "";
-  return `<div class="dv-stock-grid">${note}${cards}</div>`;
+  return `<div class="dv-stock-grid">${note}${openCards}${closedCards}</div>`;
 }
 
 /**

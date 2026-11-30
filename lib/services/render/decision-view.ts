@@ -19,6 +19,7 @@
  */
 import type { DailyReport, ReportInsight, ReportItem, RiskItem } from "../../contracts/report";
 import type { DeltaMark, ReportFocusHit } from "../../contracts/report";
+import type { AudioMeta } from "../voice";
 import { escapeHtml } from "./cards";
 import { renderStockCompact } from "./stock-block";
 import { stripHeroPrefix } from "../../utils/hero-text";
@@ -414,7 +415,12 @@ function backToTop(): string {
  * 渲染决策视角 DOM。返回整段（含根节点），由 full.ts 插入 `<main>` 顶层。
  * `nowHm` 为调用方注入的北京时间 HH:mm（缺省不显示，禁止隐式时钟）。
  */
-export function renderDecisionView(report: DailyReport, date: string, nowHm: string): string {
+export function renderDecisionView(
+  report: DailyReport,
+  date: string,
+  nowHm: string,
+  audio?: AudioMeta,
+): string {
   // ---- 数据准备：全部来自既有字段 ----
   // `sec` 随条目一起带上：领域兜底（当前仅 IPO → 客户经营）需要知道条目属哪个板块。
   const SECTION_KEYS = ["gz_local", "biz_insight", "policy_market", "tech", "ipo"] as const;
@@ -816,6 +822,13 @@ export function renderDecisionView(report: DailyReport, date: string, nowHm: str
     </nav>
   </header>
 
+  ${audio ? `<section class="dv-audio" aria-label="新版语音播报">
+    <div class="dv-player">
+      <div class="dv-player-title"><span class="ic">🎧</span> 今日重点经营情报语音版 <span class="player-dur">${escapeHtml(audio.duration)}</span></div>
+      <audio controls preload="none" src="${escapeHtml(audio.src)}" id="decision-audio-player"></audio>
+    </div>
+  </section>` : ""}
+
   ${coreSection}
   ${keySection}
   ${attnTopSection}
@@ -873,6 +886,15 @@ export const DECISION_VIEW_CSS = `
     font-size:0.72rem; text-decoration:none; color:var(--fg-soft); background:var(--card);
     border:1px solid var(--rule); border-radius:999px; white-space:nowrap; }
   .dv-quicknav a:active { background:var(--card-alt); }
+  /* 新版独立语音（2026-11-30）：刻意用 .dv-player 而非 .player-card ——
+     旧版 generateCompactPlayerScript 用 querySelector('.player-card') 选第一个节点，
+     共用类名会让滚动脚本错绑到新版播放器，破坏旧版行为。 */
+  .dv-audio { margin:0 0 0.8rem; }
+  .dv-player { padding:0.7rem 0.85rem; border:1px solid var(--rule);
+    border-radius:var(--r-md); background:var(--bg-elevated); }
+  .dv-player-title { font-size:0.9rem; font-weight:600; color:var(--fg); }
+  .dv-player-title .ic { margin-right:0.2rem; }
+  .dv-player audio { width:100%; margin-top:0.55rem; }
   .dv-back { display:inline-block; margin:0.85rem 0 0; font-size:0.78rem; color:var(--link); text-decoration:none; }
   .dv-back:active { text-decoration:underline; }
   .dv-float-top { position:fixed; right:1rem; bottom:1rem; z-index:50;
@@ -1132,6 +1154,17 @@ export const DECISION_VIEW_CSS = `
   .dv-stock-report { display:inline-block; margin-top:0.4rem; font-size:0.78rem; color:var(--link); }
   .dv-stock-meta { margin:0.35rem 0 0; font-size:0.68rem; color:var(--muted); }
   .dv-stock-note { margin:0 0 0.2rem; font-size:0.78rem; color:#c8842a; }
+  /* 未开市市场：保留卡位但折叠，展开即最近一次开市数据（原生 details，零 JS） */
+  .dv-stock-fold { border:1px dashed var(--rule); border-radius:var(--r-md);
+    padding:0.45rem 0.75rem; background:var(--bg-elevated); }
+  .dv-stock-fold summary { display:flex; align-items:center; min-height:32px; cursor:pointer;
+    font-size:0.82rem; color:var(--fg-soft); list-style:none; }
+  .dv-stock-fold summary::-webkit-details-marker { display:none; }
+  .dv-stock-fold summary::before { content:'＋'; margin-right:0.4rem; color:var(--link); }
+  .dv-stock-fold[open] summary::before { content:'－'; }
+  .dv-stock-fold[open] summary { margin-bottom:0.35rem; color:var(--link); }
+  .dv-stock-fold .dv-stock-card { border:0; border-left:3px solid var(--rule); padding:0 0 0 0.6rem; }
+  .dv-stock-empty { margin:0; font-size:0.78rem; color:var(--muted); }
   @media (max-width:640px) {
     body.view-decision .view-switch-hint { display:none; }
     .dv-masthead { padding:0.55rem 0.72rem; margin-bottom:0.55rem; }

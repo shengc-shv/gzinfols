@@ -1,0 +1,141 @@
+/**
+ * 新版「重点经营情报」语音稿守护：
+ *  - 只读 brief/priorities，不读旧版 hero_line / spoken_*；
+ *  - 不念页面导航语；
+ *  - 股市全 stale 整段消失，风险缺失不播；
+ *  - 同一报告两次生成完全一致。
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { assembleDecisionBriefingScript } from "../lib/services/voice/decision-briefing";
+import type { DailyReport, StockRecap } from "../lib/contracts/report";
+
+const staleStock: StockRecap = {
+  aShare: { overview: "上次收盘数据。", sectors: ["旧板块"] },
+  hk: { overview: "上次收盘数据。", sectors: ["旧板块"] },
+  us: { overview: "上次收盘数据。", sectors: ["旧板块"] },
+  marketStatus: {
+    reportDate: "2026-11-30",
+    allStale: true,
+    markets: {
+      aShare: { fresh: false, dataDate: "2026-11-27" },
+      hk: { fresh: false, dataDate: "2026-11-27" },
+      us: { fresh: false, dataDate: "2026-11-27" },
+    },
+  },
+};
+
+function report(): DailyReport {
+  return {
+    date: "2026-11-30",
+    hero_line: "旧版定调不能进入新版稿。",
+    must_read: [],
+    brief: {
+      core_judgment:
+        "今日主判断在风险侧：监管点名代理理赔陷阱，保险代销告知与适当性留痕成为财富条线当期最紧的合规变量。",
+      priorities: [
+        {
+          title: "央行就个人存款发布重要内容",
+          short: "个人存款计息与服务规则口径调整",
+          what: "央行就个人存款发布重要内容，个人存款计息与服务规则口径发生调整。",
+          impact: "落到财富管理与AUM：储蓄型客户转存收益预期出现落差，沟通压力集中在零售一线。",
+          watch: "后续计息口径落地的执行时点，以及转存与产品衔接的集中到期节奏。",
+        },
+        {
+          title: "国常会稳市部署获券商首席解读",
+          short: "国常会稳市部署抬升资本市场定位",
+          what: "国常会稳市部署获券商首席解读，资本市场战略定位被抬升。",
+          impact: "落到客户经营与客群增长：持币观望客户重新比较权益与固收性价比。",
+          watch: "后续客户比较结果与货架匹配诉求的集中方向。",
+        },
+        {
+          title: "互换便利实际投放已超三分之一",
+          short: "第三批互换便利31家机构投放1000亿元",
+          what: "第三批互换便利31家机构参与、操作金额1000亿元，实际投放已超三分之一。",
+          impact: "落到同业与托管联动：机构资金面工具使用提速，联动空间打开。",
+          watch: "后续批次参与范围与投放进度。",
+        },
+      ],
+    },
+    insights: [
+      {
+        topic: "存款客户计息规则衔接空档",
+        tags: [],
+        impact: "储蓄型客户转存收益预期出现落差。",
+        sources: [],
+      },
+      {
+        topic: "贵金属持仓客户浮亏面扩大",
+        tags: [],
+        impact: "持仓客户的浮亏与回本预期分化，回访名单变长。",
+        sources: [],
+      },
+    ],
+    risk: {
+      topic: "代理理赔陷阱引发销售适当性风险",
+      evidence: "监管点名医院揽客式代理理赔五类陷阱。",
+      impact: "财富条线保险代销话术与理赔协办流程面临投诉与处罚双重压力。",
+      source: "T1",
+    },
+    stock_recap: staleStock,
+    sections: { gz_local: [], biz_insight: [], policy_market: [], tech: [], ipo: [] },
+  };
+}
+
+test("新版语音稿：来自 brief/priorities，不念导航语，不选旧版定调", () => {
+  const out = assembleDecisionBriefingScript(report());
+  assert.ok(out);
+  const s = out.script;
+  assert.ok(s.startsWith("早上好，这是11月30日的重点经营情报。"));
+  assert.ok(s.includes("今天的主线在风险侧"));
+  assert.ok(s.includes("个人存款计息与服务规则口径调整"));
+  assert.ok(s.includes("储蓄型客户转存收益预期出现落差"));
+  assert.ok(s.includes("风险方面，代理理赔陷阱引发销售适当性风险"));
+  assert.ok(s.includes("贵金属持仓客户浮亏面扩大"));
+  for (const bad of [
+    "旧版定调不能进入新版稿",
+    "先看30秒总览",
+    "接下来用3分钟",
+    "再看深度信息",
+    "按页面顺序",
+    "今天有 1 个需要警惕",
+  ]) {
+    assert.ok(!s.includes(bad), `不得出现：${bad}`);
+  }
+});
+
+test("股市三地全 stale 整段不播；有 fresh 市场才播", () => {
+  const stale = assembleDecisionBriefingScript(report());
+  assert.ok(stale);
+  assert.ok(!stale.script.includes("股市方面"));
+  assert.ok(!stale.script.includes("上次收盘数据"));
+
+  const r = report();
+  r.stock_recap = {
+    ...staleStock,
+    marketStatus: {
+      ...staleStock.marketStatus!,
+      allStale: false,
+      markets: { ...staleStock.marketStatus!.markets, aShare: { fresh: true, dataDate: "2026-11-28" } },
+    },
+  };
+  const fresh = assembleDecisionBriefingScript(r);
+  assert.ok(fresh);
+  assert.match(fresh.script, /股市方面，A股上次收盘数据。/);
+});
+
+test("风险缺失不播；无 brief 时用 hero_line 兜底；同输入同输出", () => {
+  const r = report();
+  r.risk = undefined;
+  assert.ok(!assembleDecisionBriefingScript(r)!.script.includes("风险方面"));
+
+  const noBrief = report();
+  noBrief.brief = undefined;
+  const out = assembleDecisionBriefingScript(noBrief);
+  assert.ok(out);
+  assert.ok(out.script.includes("旧版定调不能进入新版稿"), "无 brief 才允许回退 hero_line");
+
+  const a = assembleDecisionBriefingScript(report());
+  const b = assembleDecisionBriefingScript(report());
+  assert.deepEqual(a, b, "确定性改写必须可复现");
+});

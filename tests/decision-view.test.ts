@@ -688,6 +688,46 @@ test("㉔ 第三层股市紧凑纵向：无横向长卡，三市场卡片纵向�
   assert.ok(stock.includes("上证指数") && stock.includes("恒生指数") && stock.includes("纳斯达克"), "三地核心指数齐全");
 });
 
+test("㉔-b 第三层股市开市折叠：只展开当日开市市场，未开市保留卡位可展开看上一开市日", () => {
+  const recap: StockRecap = {
+    ...STOCK,
+    marketStatus: {
+      reportDate: TODAY,
+      allStale: false,
+      note: "美股为 11/27 收盘，非隔夜行情。",
+      markets: {
+        aShare: { fresh: true, dataDate: TODAY },
+        hk: { fresh: true, dataDate: TODAY },
+        us: { fresh: false, dataDate: "2026-11-27", reason: "非隔夜行情" },
+      },
+    },
+  };
+  const d = decisionPart(renderHtml(report({ stock_recap: recap })));
+  const stock = d.slice(d.indexOf('id="dv-stock"'), d.indexOf('id="dv-opportunity"'));
+  assert.equal((stock.match(/class="dv-stock-fold/g) ?? []).length, 1, "只折叠未开市的美股");
+  assert.ok(stock.includes("美股今日未开市 · 点击查看上一开市日行情"), "折叠提示文案");
+  assert.ok(!stock.includes("A股今日未开市") && !stock.includes("港股今日未开市"), "开市市场正常展开");
+  assert.ok(stock.includes("纳斯达克"), "折叠内保留上一开市日行情，点击可展开查看");
+
+  // 三地全 stale：三个卡位都折叠，整块仍展示（不静默消失）。
+  const allStale: StockRecap = {
+    ...recap,
+    marketStatus: {
+      ...(recap.marketStatus as NonNullable<StockRecap["marketStatus"]>),
+      allStale: true,
+      markets: {
+        aShare: { fresh: false, dataDate: "2026-11-27" },
+        hk: { fresh: false, dataDate: "2026-11-27" },
+        us: { fresh: false, dataDate: "2026-11-27" },
+      },
+    },
+  };
+  const d2 = decisionPart(renderHtml(report({ stock_recap: allStale })));
+  const stock2 = d2.slice(d2.indexOf('id="dv-stock"'), d2.indexOf('id="dv-opportunity"'));
+  assert.equal((stock2.match(/今日未开市 · 点击查看上一开市日行情/g) ?? []).length, 3, "三地未开市 → 三个折叠卡位");
+  assert.ok(stock2.includes("dv-stock-grid"), "整块股市模块仍在，不静默消失");
+});
+
 test("㉗ LLM brief 回填：核心判断 + 三件变化 + 经营重点三段式", () => {
   const bodies = [
     item("房贷利率下调", { url: "https://e.com/1", summary: "首套房贷利率下调。" }),
@@ -743,13 +783,30 @@ test("㉘ brief 选 3 条时不补回未选必读；音频仍只在旧版", () =
   const pri = d.slice(d.indexOf('id="dv-priorities"'), d.indexOf('id="dv-opportunity"'));
   assert.equal((pri.match(/class="dv-priority"/g) ?? []).length, 3, "LLM 只选 3 条，不用未选必读补到 5");
 
+  // 新版独立音频（仅腾讯）与旧版音频彻底隔离：不同文件名、不同 id、不同 class。
   const html = renderHtml(report(), {
     audio: { src: "audio/briefing.mp3", duration: "约 3 分钟" },
+    decisionAudio: {
+      src: "audio/decision-briefing.mp3",
+      duration: "约 2 分钟",
+      backend: "tencent",
+    },
   });
   const decision = decisionPart(html);
   const classic = html.slice(html.indexOf('id="view-classic"'));
-  assert.ok(!decision.includes('id="audio-player"'), "新版不接音频");
-  assert.ok(classic.includes('id="audio-player"'), "音频仍保留在旧版");
+  assert.ok(decision.includes('id="decision-audio-player"'), "新版独立播放器在新版视角");
+  assert.ok(decision.includes("audio/decision-briefing.mp3"), "新版用独立音频文件");
+  assert.ok(decision.includes("今日重点经营情报语音版"), "播放器文案对齐新版产品名");
+  assert.ok(!decision.includes('id="audio-player"'), "旧版播放器 id 不串进新版");
+  assert.ok(!decision.includes('class="player-card"'), "新版不复用 .player-card（旧版滚动脚本会误绑）");
+  assert.ok(classic.includes('id="audio-player"') && classic.includes("audio/briefing.mp3"), "旧版音频零改动");
+  assert.ok(!classic.includes('id="decision-audio-player"'), "新版音频不串进旧版");
+
+  // 腾讯失败 → decisionAudio 缺失 → 新版整块播放器不出现（不阻断发布）。
+  const noDecisionAudio = decisionPart(
+    renderHtml(report(), { audio: { src: "audio/briefing.mp3", duration: "约 3 分钟" } }),
+  );
+  assert.ok(!noDecisionAudio.includes("decision-audio-player"), "腾讯失败时新版不出播放器");
 });
 
 test("㉕ 商机无 sources 时按标题找回当日条目：卡片外链 + 进入六大领域清单", () => {

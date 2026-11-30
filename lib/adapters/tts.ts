@@ -1070,15 +1070,20 @@ export function writeMp3Both(src: string, date: string, baseDir: string = proces
  * （缺省链 `tencent,piper`）+ 依赖就绪性判定不变。
  * 失败语义不变：全链失败则抛错，由调用方 catch 降级为「页面无播放器」（不阻断发布）。
  */
-export async function synthesizeAudio(date: string, script: string): Promise<TtsResult> {
+export async function synthesizeAudio(
+  date: string,
+  script: string,
+  opts?: { backendChain?: string; fileBase?: string },
+): Promise<TtsResult> {
   if (!script || script.trim().length < 20) {
     throw new Error(`口播稿过短（${script?.length ?? 0} 字），中止 TTS`);
   }
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "tts-"));
-  const out = path.join(workDir, `briefing-${date}.mp3`);
+  const out = path.join(workDir, `${opts?.fileBase ?? `briefing-${date}`}.mp3`);
   try {
     const durationSec = Math.max(1, Math.round(script.length / 5.2)); // 与 CHARS_PER_SEC 对齐（腾讯 Speed 实测 ~5.3 字/秒）
-    const chain = resolveBackendChain();
+    // 显式链优先：新版独立语音传 `tencent`，即只用腾讯、无百炼/Piper 兜底。
+    const chain = resolveBackendChain(opts?.backendChain);
     const attempted: TtsBackendName[] = [];
 
     for (const name of chain) {
@@ -1133,8 +1138,12 @@ export async function synthesizeAudio(date: string, script: string): Promise<Tts
  * 失败语义：抛错由管线 catch 降级为「页面无播放器」，不阻断发布。
  */
 export class TtsAdapter implements TtsPort {
-  async synthesize(script: string, date: string): Promise<TtsResult & { bytes: number }> {
-    const r = await synthesizeAudio(date, script);
+  async synthesize(
+    script: string,
+    date: string,
+    opts?: { backendChain?: string; fileBase?: string },
+  ): Promise<TtsResult & { bytes: number }> {
+    const r = await synthesizeAudio(date, script, opts);
     // mp3Path 此时已是**归档持久路径**（临时目录在 synthesizeAudio 返回前清理），可安全 stat。
     // 仍留兜底：bytes 只用于日志，任何 stat 异常都不该连带丢掉「音频元数据」
     // —— 2026-09-15 线上事故即因 stat 临时路径抛 ENOENT，被管线 catch 后整页无播放器。

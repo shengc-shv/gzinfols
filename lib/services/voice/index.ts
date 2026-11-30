@@ -557,3 +557,6 @@ export async function assembleBriefingScript(
     ...(ipoPushLine ? { ipoPushLine } : {}),
   };
 }
+
+// 新版「重点经营情报」语音稿：独立确定性改写链路，不复用旧版 exec.spoken_*。
+export { assembleDecisionBriefingScript, type DecisionAudioBuild } from "./decision-briefing";

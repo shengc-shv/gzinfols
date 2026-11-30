@@ -31,7 +31,7 @@ export { setReportLocale, REPORT_LOCALE } from "./locale";
  */
 export function renderHtml(
   report: DailyReport,
-  opts: RenderInjection & { audio?: AudioMeta } = {},
+  opts: RenderInjection & { audio?: AudioMeta; decisionAudio?: AudioMeta } = {},
 ): string {
   // A2（2026-09-16）：渲染前**统一**补齐条目 ID（幂等、不 mutate 入参）。
   // 放在这里而不是各个入口脚本，是为了让所有渲染路径（管线 / scripts/render.ts /

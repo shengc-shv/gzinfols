@@ -90,9 +90,14 @@ export type TtsBackendName = "tencent" | "cosyvoice" | "piper";
  * 后端选择由 `TTS_BACKEND`（逗号分隔候选链）决定，见 `adapters/tts.ts#resolveBackendChain`。
  */
 export interface TtsPort {
+  /**
+   * @param opts.backendChain 显式后端链（如 `tencent`），不写则沿用旧版默认链。
+   * @param opts.fileBase 独立音频文件名（不含 .mp3），不写则沿用 `briefing-<date>`。
+   */
   synthesize(
     script: string,
     date: string,
+    opts?: { backendChain?: string; fileBase?: string },
   ): Promise<{ backend: TtsBackendName; bytes: number; durationSec: number }>;
 }
 

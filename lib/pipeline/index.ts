@@ -27,7 +27,11 @@ import { productCoverageOf, productCoverageSummary } from "../services/assemble/
 import { mergeRollingAndSaveHistory } from "./history-step";
 import { buildSideOutputs } from "./side-outputs/side-outputs";
 import { renderHtml, renderMarkdown } from "../services/render";
-import { assembleBriefingScript, type AudioMeta } from "../services/voice";
+import {
+  assembleBriefingScript,
+  assembleDecisionBriefingScript,
+  type AudioMeta,
+} from "../services/voice";
 import { publishReport } from "../services/publish";
 import { companyNameOf } from "../services/classify/gd-ipo-spoken";
 import { loadHistoryStore, loadExecStore, loadEventMemory, saveEventMemory, writeIpoPushLineStore } from "../adapters/persistence";
@@ -40,8 +44,10 @@ export interface RunOutput {
   html: string;
   markdown: string;
   speech: string;
-  /** 音频元数据（TTS 成功时才有；渲染播放器用） */
+  /** 旧版音频元数据（TTS 成功时才有；旧版播放器用） */
   audio?: AudioMeta;
+  /** 新版「重点经营情报」独立音频（仅腾讯、单独文件名；失败则无播放器） */
+  decisionAudio?: AudioMeta;
   paths: { reportPath: string; htmlPath: string; mdPath: string };
 }
 
@@ -340,10 +346,52 @@ export async function runPipeline(
     ctx.log.info("voice", `🔗 广东IPO 推送行已与口播同源（精简 ${ipoPushLine.length} 字）`);
   }
 
+  // —— C8.5 新版「重点经营情报」独立语音（2026-11-30 sc）——
+  // 🔴 与旧版彻底分开：稿子只读新版 brief/priorities（确定性改写、零新增 LLM），
+  //    音频只走腾讯（backendChain="tencent"，不声明百炼/开源兜底），腾讯失败 → 本期不出播放器、
+  //    不阻断发布；文件名独立 decision-briefing-<date>.mp3，旧版 briefing-<date>.mp3 原样保留。
+  //    读 annotated（含 brief / promotedRisk）而非 capped，保证「听到的」与页面三段式同源。
+  const decisionBriefing = assembleDecisionBriefingScript(annotated);
+  let decisionAudio: AudioMeta | undefined;
+  if (decisionBriefing) {
+    await deps.fs.writeText(
+      `daily_reports/${ctx.date}/decision_audio_script.txt`,
+      decisionBriefing.script,
+    );
+    if (deps.tts) {
+      try {
+        const r = await deps.tts.synthesize(decisionBriefing.script, ctx.date, {
+          backendChain: "tencent",
+          fileBase: `decision-briefing-${ctx.date}`,
+        });
+        decisionAudio = {
+          src: `audio/decision-briefing-${ctx.date}.mp3`,
+          duration: formatDurationLabel(r.durationSec),
+          backend: r.backend,
+        };
+        ctx.log.info(
+          "voice",
+          `新版播报 TTS 完成（${r.backend}）：${r.bytes} bytes / 稿 ${decisionBriefing.script.length} 字`,
+        );
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        ctx.log.warn("voice", `新版播报腾讯合成失败，本期不出播放器（不阻断发布）：${msg}`);
+      }
+    } else {
+      ctx.log.info(
+        "voice",
+        `新版播报稿已拼装（${decisionBriefing.script.length} 字）；未启用 TTS（AUDIO_ENABLED !== "true"）`,
+      );
+    }
+  } else {
+    ctx.log.info("voice", "新版播报：无可用 brief 内容，本期不生成语音");
+  }
+
   // 渲染注入（P0-4）：分享基址 / Web 模式取自 ctx.config，渲染时刻取 ctx.startTime
   // （服务层不读 env、不读隐式时钟）。
   const html = renderHtml(annotated, {
     audio,
+    decisionAudio,
     baseUrl: ctx.config.reportBaseUrl,
     webMode: ctx.config.webMode,
     now: ctx.startTime,
@@ -364,7 +412,7 @@ export async function runPipeline(
 
   ctx.log.info(
     "pipeline",
-    `完成：原始 ${ingest.articles.length} / 归一化 ${articles.length}（丢 ${dropped}）/ 漏斗 ${selected.articles.length} / 历史库 ${Object.keys(histStep.history).length} → 发布 ${paths.htmlPath}${audio ? " + audio" : ""}`,
+    `完成：原始 ${ingest.articles.length} / 归一化 ${articles.length}（丢 ${dropped}）/ 漏斗 ${selected.articles.length} / 历史库 ${Object.keys(histStep.history).length} → 发布 ${paths.htmlPath}${audio ? " + audio" : ""}${decisionAudio ? " + decision audio" : ""}`,
   );
   const llmNow = llmCallStats();
   const llmCalls = llmNow.calls - llmBase.calls;
@@ -373,7 +421,7 @@ export async function runPipeline(
     "pipeline",
     `观测汇总：LLM 调用 ${llmCalls} 次（失败 ${llmFailures}）`,
   );
-  return { report: annotated, html, markdown, speech, audio, paths };
+  return { report: annotated, html, markdown, speech, audio, decisionAudio, paths };
 }
 
 /**
