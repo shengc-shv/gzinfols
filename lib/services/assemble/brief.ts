@@ -184,7 +184,7 @@ export function isCriticalRisk(risk: DailyReport["risk"]): boolean {
   return !risk.delta || risk.delta.state !== "followup";
 }
 
-function flatTitle(s: string): string {
+export function flatTitle(s: string): string {
   return (s ?? "").toLowerCase().replace(/[\s，。！？、；：“”‘’（）()《》\-—·]/g, "");
 }
 

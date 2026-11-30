@@ -414,6 +414,18 @@ export interface DailyReport {
    */
   promotedRisk?: ReportBriefPriority;
   /**
+   * 核心判断关联风险（2026-11-30）：核心判断若以某条风险为主线，
+   * 由组装层确定性判定后落此字段，渲染层在第一层风险摘要条只读渲染。
+   * 与 promotedRisk 的区别：后者是「LLM 没选中也要置顶」的极高风险硬兜底，
+   * 本字段是「核心判断已点名该风险」的证据链，不升级风险等级、不改变排序。
+   */
+  coreRiskLink?: {
+    /** 命中依据（实义 bigram），便于追溯，不靠前端临时比标题 */
+    anchors: string[];
+    /** 该风险是否已进入经营重点；有值则摘要条只给引用，不重复事实 */
+    priorityIndex?: number;
+  };
+  /**
    * 产品条线覆盖（C4，2026-09-17）：按揭 / 信用卡 / 代发 三条线的命中情况。
    * 由 `assemble/product-coverage.ts` 纯函数统计（零 LLM）；`count = 0` 即「本期无」，
    * 页面显式标注而不是留白 —— 让读者知道是「真没有」而非「系统漏了」。

@@ -24,6 +24,7 @@ import { escapeHtml } from "./cards";
 import { renderStockCompact } from "./stock-block";
 import { stripHeroPrefix } from "../../utils/hero-text";
 import { BUSINESS_DOMAINS, DOMAIN_IDS, classifyBusinessDomainWithFallback } from "../vocab/business-domains";
+import { linkCoreRisk } from "../assemble/core-risk";
 import { IPO_DISPLAY_STAGE_LABEL } from "../classify/gd-ipo";
 import { gdIpoDisplayStageOf, ipoCompanyShortOf, isRoutineIpoItem, topGdIpo, companyNameOf } from "../classify/gd-ipo-spoken";
 import { IPO_LIST_WINDOW_DAYS } from "../../ipo-config";
@@ -554,6 +555,37 @@ export function renderDecisionView(
       (m.id !== "dv-domains" || hasDomains),
   );
 
+  // 核心判断 × 风险联动：核心判断以某条风险为主线时，紧邻其下给事实摘要 + 等级 + 来源 + 查看入口。
+  // 证据来自组装层的 coreRiskLink（确定性判定），渲染层只读不判。
+  // 已进经营重点 → 只给引用，不重复讲一遍事实；纯续报不因此升级为极高风险。
+  // 渲染层幂等兜底：管线已写则用之；历史报告 / 测试直渲染则现场判定。
+  // 判定是纯函数（零 LLM、不改报告），所以两处调用结果必然一致，不会口径漂移。
+  const riskLink = report.coreRiskLink ?? linkCoreRisk(report);
+  const linkedRisk = riskLink ? report.risk : undefined;
+  const riskSummary = linkedRisk && riskLink
+    ? (() => {
+        const src = (linkedRisk.sources ?? [])[0] ?? (linkedRisk.url ? { url: linkedRisk.url, title: linkedRisk.topic } : undefined);
+        const grade = evidenceGrade(linkedRisk.source);
+        const ref = riskLink.priorityIndex;
+        const body = ref
+          ? `<p class="dv-core-risk-fact">已纳入今日经营重点 #${ref}，完整事实与研判见该卡。</p>`
+          : `<p class="dv-core-risk-fact">${escapeHtml(firstSentence(linkedRisk.evidence || linkedRisk.topic, 72))}</p>`;
+        const jump = ref
+          ? `<a href="#dv-priority-${ref}">查看经营重点 #${ref} ↑</a>`
+          : `<a href="#dv-risk">查看完整风险 ↓</a>`;
+        const source = src
+          ? `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(riskSourceLabel(src, linkedRisk.topic))}</a>`
+          : `<span class="dv-core-risk-nosrc">来源未标注</span>`;
+        return `<aside class="dv-core-risk" id="dv-core-risk" aria-label="核心判断关联的风险事实">
+  <div class="dv-core-risk-head"><span class="dv-core-risk-label">关联风险事实</span>${
+    grade ? `<span class="dv-chip dv-chip-evidence">${grade}</span>` : ""
+  }${deltaText(linkedRisk.delta) ? `<span class="dv-chip dv-chip-delta">${escapeHtml(deltaText(linkedRisk.delta))}</span>` : ""}</div>
+  ${body}
+  <div class="dv-core-risk-foot">${jump} · 来源：${source}</div>
+</aside>`;
+      })()
+    : "";
+
   const coreSection = `<section class="dv-core" id="dv-core">
   <p class="dv-core-eyebrow">核心判断</p>
   <p class="dv-core-text">${escapeHtml(core)}</p>
@@ -562,6 +594,7 @@ export function renderDecisionView(
       ? ` · 来源 ${coreSources.map(([url, label]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`).join(" / ")}`
       : ""
   }</p>
+  ${riskSummary}
 </section>`;
 
   const keySection = keyChanges.length
@@ -1096,6 +1129,15 @@ export const DECISION_VIEW_CSS = `
   .dv-core-text { margin:0; font-size:1.02rem; line-height:1.8; font-weight:500; color:var(--fg); }
   .dv-core-meta { margin:0.55rem 0 0; font-size:0.72rem; color:var(--muted); line-height:1.6; }
   .dv-core-meta a { color:var(--link); }
+  /* 核心判断关联风险：紧邻结论的事实摘要条，不升级风险等级、不抢第二层位置 */
+  .dv-core-risk { margin:0.6rem -0.25rem 0; padding:0.55rem 0.7rem; border:1px solid var(--rule);
+    border-left:3px solid var(--danger,#b42318); border-radius:var(--r-sm); background:var(--card-alt); }
+  .dv-core-risk-head { display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap; }
+  .dv-core-risk-label { font-size:0.72rem; font-weight:600; color:var(--fg); }
+  .dv-core-risk-fact { margin:0.3rem 0 0; font-size:0.82rem; line-height:1.6; color:var(--fg-soft); }
+  .dv-core-risk-foot { margin:0.35rem 0 0; font-size:0.72rem; color:var(--muted); }
+  .dv-core-risk-foot a { color:var(--link); text-decoration:none; margin-right:0.2rem; }
+  .dv-core-risk-nosrc { color:var(--muted); }
   .dv-changes { list-style:none; margin:0; padding:0; display:grid; gap:0.55rem; }
   .dv-change { display:block; padding:0.7rem 0.8rem; border:1px solid var(--rule); border-radius:var(--r-md);
     background:var(--card); color:inherit; text-decoration:none; }

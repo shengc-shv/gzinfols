@@ -18,6 +18,7 @@ import { applyDisplayCaps } from "../services/assemble/display-cap";
 import { annotateDeltas } from "../services/assemble/delta";
 import { buildAttention } from "../services/assemble/attention";
 import { buildBrief, promoteCriticalRisk } from "../services/assemble/brief";
+import { linkCoreRisk } from "../services/assemble/core-risk";
 import { annotateMaturity } from "../services/assemble/maturity";
 import { annotateItemMetadata } from "../services/assemble/item-metadata";
 import { annotateFocus, collectSemanticCandidates } from "../services/assemble/focus-metadata";
@@ -272,6 +273,19 @@ export async function runPipeline(
   annotated = promoteCriticalRisk(annotated);
   if (annotated.promotedRisk && !beforeRiskPromotion) {
     ctx.log.warn("brief", `重大风险硬兜底：${annotated.promotedRisk.title} 已强制置顶第二层`);
+  }
+
+  // —— ⑦.15 核心判断 × 风险联动（2026-11-30 最小补丁）——
+  // 核心判断以某条风险为主线时，确定性判定关联并落 coreRiskLink，
+  // 供渲染层在第一层输出「风险事实摘要 + 等级 + 来源 + 查看入口」。
+  // 只读不改：不升风险等级、不触发置顶、不影响排序；证据不足则不落字段。
+  annotated = { ...annotated, coreRiskLink: linkCoreRisk(annotated) };
+  if (annotated.coreRiskLink) {
+    ctx.log.info(
+      "brief",
+      `核心判断关联风险：命中 ${annotated.coreRiskLink.anchors.join("/") || "完整标题"}` +
+        `${annotated.coreRiskLink.priorityIndex ? `（已进经营重点 #${annotated.coreRiskLink.priorityIndex}，摘要条只给引用）` : ""}`,
+    );
   }
 
   // —— C8 语音：口播稿拼装（gzinfo 链路：执行摘要 store.json 为主输入，无 exec 则跳过）——
