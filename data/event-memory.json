@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-01",
   "events": {
     "信贷|利率|客群": {
       "id": "信贷|利率|客群",
@@ -9637,36 +9637,6 @@
       ],
       "peakScore": 66
     },
-    "ev-o4ye53": {
-      "id": "ev-o4ye53",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "market",
-      "firstBroadcastAt": "2026-10-16",
-      "lastBroadcastAt": "2026-10-16",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-16",
-          "section": "insights",
-          "title": "香港银行业收入预增",
-          "text": "香港银行业收入预增 跨境财富与南向资金活跃度或回升，湾区客户联动的业务机会增加。",
-          "facts": [],
-          "broadcastAt": "2026-10-16T06:29:17+08:00",
-          "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-10-15/doc-inivhyaq1364308.shtml",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "香港银行业收入预增 香港银行业收入预增 跨境财富与南向资金活跃度或回升，湾区客户联动的业务机会增加。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
     "ev-q3vfhp": {
       "id": "ev-q3vfhp",
       "topicTags": [],
@@ -16801,8 +16771,143 @@
     }
   },
   "today": {
-    "date": "2026-11-30",
-    "entries": []
+    "date": "2026-12-01",
+    "entries": [
+      {
+        "date": "2026-12-01",
+        "section": "must_read",
+        "title": "同业活期降至1.25%",
+        "text": "同业活期降至1.25% 同业活期利率下行带动货基类收益续创新低，活期资金的比价优势收窄，存款与低波产品的相对吸引力在重排。",
+        "facts": [
+          "#1.25%"
+        ],
+        "broadcastAt": "2026-12-01T07:12:50+08:00",
+        "url": "https://finance.sina.com.cn/roll/2026-11-30/doc-inkappxc3243969.shtml",
+        "score": 74,
+        "novelty": 0.772,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-01",
+        "section": "must_read",
+        "title": "国常会285字谈A股",
+        "text": "国常会285字谈A股 国务院层面专门就资本市场表态，稳预期信号明确，权益类客户情绪与基金代销环境同步变化。",
+        "facts": [
+          "@国务院"
+        ],
+        "broadcastAt": "2026-12-01T07:12:50+08:00",
+        "url": "https://finance.eastmoney.com/a/202612013943399421.html",
+        "score": 61,
+        "novelty": 0.328125,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-01",
+        "section": "must_read",
+        "title": "国企利润增1.3%营收降3.2%",
+        "text": "国企利润增1.3%营收降3.2% 1-10月国企营收同比下降而利润微增，本地国企集团客群的结算与融资需求呈现分化。",
+        "facts": [
+          "#1.3%",
+          "#3.2%",
+          "#10月"
+        ],
+        "broadcastAt": "2026-12-01T07:12:50+08:00",
+        "url": "https://www.cnfin.com/yw-lb/detail/20261130/4502263_1.html",
+        "score": 32,
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-01",
+        "section": "must_read",
+        "title": "现金管理理财设季度发行上限",
+        "text": "现金管理理财设季度发行上限 超6万亿现金管理类产品供给节奏受季度数量上限约束，活期与短钱客户的货架选择变窄。",
+        "facts": [
+          "#6万亿"
+        ],
+        "broadcastAt": "2026-12-01T07:12:50+08:00",
+        "url": "https://finance.sina.com.cn/stock/zqgd/2026-11-30/doc-inkapira3477848.shtml",
+        "score": 69,
+        "novelty": 0.5516666666666666,
+        "angle": "受影响人群"
+      },
+      {
+        "date": "2026-12-01",
+        "section": "insights",
+        "title": "现金管理理财供给收紧",
+        "text": "现金管理理财供给收紧 超6万亿现金管理类产品季度发行受限，客户短钱与活期资金的承接品种变少，到期资金的再配置诉求向存款和低波产品集中。",
+        "facts": [
+          "#6万亿"
+        ],
+        "broadcastAt": "2026-12-01T07:12:50+08:00",
+        "url": "https://finance.sina.com.cn/stock/zqgd/2026-11-30/doc-inkapira3477848.shtml",
+        "novelty": 0.22909090909090907,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-01",
+        "section": "insights",
+        "title": "理财提前终止同比增八成",
+        "text": "理财提前终止同比增八成 低利率下产品管理逻辑生变，客户持仓产品被动终止的情形增多，资金到账时点与再配置衔接成为投诉高发环节。",
+        "facts": [],
+        "broadcastAt": "2026-12-01T07:12:50+08:00",
+        "url": "https://finance.sina.com.cn/roll/2026-11-30/doc-inkappxf0038640.shtml",
+        "novelty": 0.2545454545454545,
+        "angle": "客户行动"
+      },
+      {
+        "date": "2026-12-01",
+        "section": "insights",
+        "title": "存单门槛下调客群扩容",
+        "text": "存单门槛下调客群扩容 大额存单起点降至10万，原本被20万门槛挡在外面的客户进入存单客群，10万至20万档的资金归属发生变化。",
+        "facts": [
+          "!下调"
+        ],
+        "broadcastAt": "2026-12-01T07:12:50+08:00",
+        "url": "https://finance.cctv.com/2026/11/30/ARTIT4Z11caEc9kzSIoNyk9T261130.shtml",
+        "novelty": 0.6857142857142857,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-01",
+        "section": "insights",
+        "title": "理财回撤客户情绪波动",
+        "text": "理财回撤客户情绪波动 理财产品出现大面积回撤，中低风险偏好客群的持有体验转差，客户对净值波动的容忍度下降。",
+        "facts": [],
+        "broadcastAt": "2026-12-01T07:12:50+08:00",
+        "url": "https://finance.sina.com.cn/jjxw/2026-11-30/doc-inkanstp3367504.shtml",
+        "novelty": 0.3340909090909091,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-01",
+        "section": "insights",
+        "title": "广州首单养老信托落地",
+        "text": "广州首单养老信托落地 同业在穗抢先落地新政后首单养老信托，本地养老财富场景的竞争前移，高净值客户的传承与养老安排有了新载体。",
+        "facts": [
+          "!落地",
+          "!首单",
+          "@广州"
+        ],
+        "broadcastAt": "2026-12-01T07:12:50+08:00",
+        "url": "https://www.cnr.cn/gd/guangdongyaowen/20261130/t20261130_527887193.shtml",
+        "novelty": 0.6928571428571428,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-01",
+        "section": "insights",
+        "title": "制造业景气仍在荣枯线下",
+        "text": "制造业景气仍在荣枯线下 11月制造业PMI为49.4%，小微与制造类客群的订单和现金流分化加大，经营贷客群的还款能力差异在拉开。",
+        "facts": [
+          "#11月",
+          "#49.4%"
+        ],
+        "broadcastAt": "2026-12-01T07:12:50+08:00",
+        "url": "https://finance.cctv.com/2026/11/30/ARTIntmDKau5HShzhQeM8Kuj261130.shtml",
+        "novelty": 1
+      }
+    ],
+    "runId": "46534448841"
   },
   "deliveries": [
     {
@@ -17337,9 +17442,6 @@
     }
   ],
   "ipoVoicing": {
-    "袁记云饺下周启动香港IPO预路演，拟募资约4亿港元，最早11月27日招股": [
-      "2026-11-22"
-    ],
     "中星微技术": [
       "2026-11-25"
     ],
@@ -17357,6 +17459,12 @@
     ],
     "飞扬骏研北交所上市辅导验收": [
       "2026-11-29"
+    ],
+    "深圳市金岷江智能装备股份有限公司": [
+      "2026-12-01"
+    ],
+    "袁记云饺下周启动香港IPO预路演，拟募资约4亿港元，最早11月27日招股": [
+      "2026-11-22"
     ],
     "金力传动": [
       "2026-11-21"
