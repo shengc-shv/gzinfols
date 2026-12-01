@@ -1,0 +1,873 @@
+{
+  "date": "2026-12-02",
+  "updatedAt": "2026-12-01T23:33:52.105Z",
+  "executive": {
+    "hero_line": "今天主要看三个方面：存贷款利率27年首修，定价规则要变；同业活期再降15基点，近二十万亿资金搬家；广深楼市缩量稳价，核心区走出独立行情。",
+    "spoken_hero": "今天主要看三个方面：存贷款利率规则二十七年首次大修，定价和合同条款都要动；同业活期再降十五个基点，近二十万亿资金在搬家；广深楼市缩量稳价，核心区走出独立行情。",
+    "must_read": [
+      {
+        "title": "同业活期降至1.25%，19.5万亿搬家",
+        "why": "近二十万亿同业资金再配置，大行先承压，负债结构与流动性指标将沿同业链条向零售代销端传导。",
+        "url": "https://www.guancha.cn/GuanJinRong/2026_12_01_910628.shtml"
+      },
+      {
+        "title": "极端情景资本充足率降至9.79%",
+        "why": "压力测试结果揭示资本约束边界，资本占用较高的零售资产业务在投放节奏上面临更严的自我约束。",
+        "url": "https://www.guancha.cn/GuanJinRong/2026_12_01_910607.shtml"
+      },
+      {
+        "title": "存贷款利率规则27年首修",
+        "why": "定价与合同条款规则面临系统性调整，存量产品与系统改造需求将同步显现，影响全行负债成本与零售定价体系。",
+        "url": "https://www.guancha.cn/GuanJinRong/2026_12_01_910527.shtml"
+      }
+    ],
+    "spoken_must_read": "同业活期降至1.25%，19.5万亿搬家。近二十万亿同业资金再配置，大行先承压，负债结构与流动性指标将沿同业链条向零售代销端传导。其次，极端情景资本充足率降至9.79%。压力测试结果揭示资本约束边界，资本占用较高的零售资产业务在投放节奏上面临更严的自我约束。此外，存贷款利率规则27年首修。定价与合同条款规则面临系统性调整，存量产品与系统改造需求将同步显现，影响全行负债成本与零售定价体系。",
+    "insights": [
+      {
+        "topic": "消费主引擎政策加码",
+        "impact": "促消费举措将带动消费贷与信用卡的场景获客，分期类资产的投放结构与商户合作面随之调整。",
+        "tag": [
+          "信贷",
+          "客群"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "本地消费场景",
+        "sources": [
+          {
+            "title": "当前中国经济问答②丨如何更好激活消费主引擎？",
+            "url": "https://www.cnfin.com/yw-lb/detail/20261202/4503097_1.html"
+          }
+        ]
+      },
+      {
+        "topic": "金价深度回调咨询升温",
+        "impact": "持有贵金属与关注避险资产的客户咨询量上升，波动风险与适当性沟通成为高净值客户服务中的高频议题。",
+        "tag": [
+          "财富",
+          "私行"
+        ],
+        "segments": [
+          "中高端客群(过亿资产)"
+        ],
+        "group": "高端客户",
+        "sources": [
+          {
+            "title": "金价深度回调背后：“算力美元”虹吸资金，黄金长期配置价值未改",
+            "url": "https://finance.sina.com.cn/roll/2026-12-01/doc-inkaqrkr2918589.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "AI数据中心放贷标准收紧",
+        "impact": "本地算力与数据中心类授信客户的行业风险画像需要更新，集中度排查成为对公与零售交叉客户的关注点。",
+        "tag": [
+          "信贷",
+          "监管"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "法兴银行拟收紧AI数据中心行业放贷标准",
+            "url": "https://m.21jingji.com/article/20261201/herald/63bbfefe85000b71481051324a2e96a7.html"
+          }
+        ]
+      },
+      {
+        "topic": "横琴入境医疗康养融合",
+        "impact": "跨境康养与医疗旅游客群在横琴聚集，高净值客户的跨境服务与支付结算需求出现新的落地场景。",
+        "tag": [
+          "私行",
+          "客群"
+        ],
+        "segments": [
+          "中高端客群(过亿资产)"
+        ],
+        "group": "高端客户",
+        "sources": [
+          {
+            "title": "入境医疗与康养旅游融合发展学术论坛在横琴举办",
+            "url": "https://www.cnfin.com/cy-lb/detail/20261201/4502919_1.html"
+          }
+        ]
+      },
+      {
+        "topic": "助贷平台转向求生存",
+        "impact": "联合贷合作机构的资质与资产质量出现分化，消费贷条线的合作名单与底层资产质量面临重新评估。",
+        "tag": [
+          "信贷",
+          "监管"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "助贷平台三季报：先活下来，再谈增长",
+            "url": "https://m.21jingji.com/article/20261201/herald/a6c6c61c24ff8d7d01f79e24b40b723e.html"
+          }
+        ]
+      }
+    ],
+    "spoken_insights": "第一，本地消费场景方面，消费主引擎政策加码，促消费举措将带动消费贷与信用卡的场景获客。第二，高端客户方面，金价深度回调咨询升温、横琴入境医疗康养融合，持有贵金属与关注避险资产的客户咨询量上升。第三，普惠小微方面，AI数据中心放贷标准收紧、助贷平台转向求生存，本地算力与数据中心类授信客户的行业风险画像需要更新。",
+    "risk": {
+      "topic": "ST瑞茂信披违法被立案",
+      "evidence": "ST瑞茂因涉嫌信息披露违法违规被证监会立案调查。",
+      "impact": "上市公司信披风险暴露，公司条线需关注相关授信与代发客户资质；财富条线涉及该标的的客户持仓与适当性沟通压力上升；风控需排查同类民企客户。",
+      "source": "T1",
+      "sources": [
+        {
+          "title": "ST瑞茂涉嫌信披违法被证监会立案",
+          "url": "https://www.guancha.cn/GuanJinRong/2026_12_01_910591.shtml"
+        }
+      ]
+    },
+    "spoken_risk": "今天有 1 个需要警惕：ST瑞茂信披违法被立案，上市公司信披风险暴露，公司条线需关注相关授信与代发客户资质；财富条线涉及该标的的客户持仓与适当性沟通压力上升；风控需排查同类民企客户。",
+    "guangdong_ipo": {
+      "spoken": "深圳企业金岷江智能装备进入IPO辅导备案，辅导机构为国信证券，备案时间十一月三十日，注册地深圳，属智能装备制造业，拟登陆境内交易所，目前处于辅导备案阶段。",
+      "push_line": "金岷江智能装备辅导备案"
+    }
+  },
+  "stock_recap": {
+    "us": {
+      "overview": "纳指涨1.31%领涨，美联储降息预期升温提振科技股。",
+      "sectors": [
+        "纳斯达克涨1.31%、标普涨0.81%，科技股领涨大盘。",
+        "巴菲特去世，享年96岁，伯克希尔哈撒韦确认消息。",
+        "Marvell上调全年营收指引，但因Lumentum交易担忧股价走低。",
+        "SpaceX与CoreWeave转向结构化融资，AI融资渠道扩至芯片抵押贷款。",
+        "Okta三季度营收超预期、RPO破50亿美元，但指引令市场失望。"
+      ],
+      "spoken": "美股三大指数集体收涨，道指涨0.22%，纳指涨1.31%，标普涨0.81%，科技股领涨。消息面上，巴菲特去世，享年96岁，伯克希尔确认。个股方面，Marvell上调全年营收指引但股价走低，Okta营收超预期、指引失望。AI融资转向结构化交易，SpaceX与CoreWeave受关注。",
+      "meta": {
+        "source": "CNBC Investing",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-02"
+      },
+      "indices": [
+        {
+          "name": "道琼斯",
+          "value": "50935.33",
+          "changePct": "+0.22%"
+        },
+        {
+          "name": "纳斯达克",
+          "value": "24800.05",
+          "changePct": "+1.31%"
+        },
+        {
+          "name": "标普500",
+          "value": "7404.20",
+          "changePct": "+0.81%"
+        }
+      ]
+    },
+    "aShare": {
+      "overview": "三大指数缩量收跌，创业板指跌2.88%，美联储降息预期升温。",
+      "sectors": [
+        "稀土永磁概念逆市掀涨停潮，资金集中涌入小金属方向。",
+        "万科A直线涨停带动地产股集体异动，上海住房品质方案提振。",
+        "英伟达链大涨，算力巨头GTC大会前连发15条公告催化。",
+        "铜跨洋套利交易升温，美国铜运往中国，相关有色标的受关注。"
+      ],
+      "spoken": "A股三大指数缩量收跌，上证跌0.58%，深成指跌1.37%，创业板指跌2.88%。盘面分化明显，稀土永磁概念逆市掀涨停潮，万科A直线涨停带动地产股集体异动，上海住房品质方案形成催化。英伟达链受GTC大会前连发公告提振大涨，算力方向活跃。",
+      "meta": {
+        "source": "东方财富",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-02"
+      },
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": "3653.22",
+          "changePct": "-0.58%"
+        },
+        {
+          "name": "深证成指",
+          "value": "11001.46",
+          "changePct": "-1.37%"
+        },
+        {
+          "name": "创业板指",
+          "value": "2469.09",
+          "changePct": "-2.88%"
+        }
+      ]
+    },
+    "hk": {
+      "overview": "恒生指数收报22800.89点（-0.44%）；恒生科技收报3587.07点（-2.31%）。",
+      "sectors": [
+        "科网股普跌",
+        "稀土概念午后拉升"
+      ],
+      "meta": {
+        "source": "新浪财经·港股",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-02"
+      },
+      "sourceReport": {
+        "title": "港股收评：恒指跌0.44% 科指跌2.31% 科网股普跌 稀土概念午后拉升",
+        "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-01/doc-inkarnqa7403490.shtml"
+      },
+      "indices": [
+        {
+          "name": "恒生指数",
+          "value": "22800.89",
+          "changePct": "-0.44%"
+        },
+        {
+          "name": "恒生科技",
+          "value": "3587.07",
+          "changePct": "-2.31%"
+        }
+      ]
+    },
+    "quoteChannel": "新浪行情",
+    "quoteDate": "2026-12-01",
+    "marketStatus": {
+      "reportDate": "2026-12-02",
+      "markets": {
+        "aShare": {
+          "fresh": true,
+          "dataDate": "2026-12-01"
+        },
+        "hk": {
+          "fresh": true,
+          "dataDate": "2026-12-01"
+        },
+        "us": {
+          "fresh": true,
+          "dataDate": "2026-12-01"
+        }
+      },
+      "allStale": false,
+      "note": "",
+      "spokenNote": "A股为 12月1日 周二 收盘；港股为 12月1日 周二 收盘；美股为 12月1日 周二 收盘"
+    }
+  },
+  "stock_news": [
+    {
+      "url": "https://finance.eastmoney.com/a/202612013943994093.html",
+      "title_cn": "A股三大指数缩量收跌稀土永磁概念股逆市掀涨停潮",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "A股三大指数缩量收跌，稀土永磁概念股逆市走强，多只个股涨停。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "稀土永磁",
+        "大盘"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612013943935857.html",
+      "title_cn": "万科A直线涨停！地产股集体异动发生了什么？",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "万科A直线涨停，带动地产股集体异动。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "地产",
+        "万科"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612013943852143.html",
+      "title_cn": "美联储重大宣布！华尔街迎来重磅“利好”！",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "美联储宣布重大消息，被市场解读为华尔街利好。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "美联储",
+        "美股",
+        "宏观政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612013944231432.html",
+      "title_cn": "12月1日晚间沪深上市公司重大事项公告最新快递",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "沪深两市12月1日晚间发布多家上市公司重大事项公告汇总。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "公司公告"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612013944312110.html",
+      "title_cn": "英伟达链欢腾大涨！算力巨头GTC大会前连发15条公告",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "英伟达产业链个股大涨，算力巨头在GTC大会前连发15条公告。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "算力",
+        "英伟达",
+        "半导体"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612013944153878.html",
+      "title_cn": "消息称特朗普正认真考虑让美国政府入股英伟达",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "有消息称特朗普正认真考虑让美国政府入股英伟达。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "英伟达",
+        "政策",
+        "半导体"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612013944017932.html",
+      "title_cn": "油价突然拉升！美伊局势传来大消息！",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "受美伊局势消息影响，油价突然拉升。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "能源",
+        "原油",
+        "地缘政治"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612013943979079.html",
+      "title_cn": "传黄仁勋考虑撤换董事知情人士：目前不打算大规模调整",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "传黄仁勋考虑撤换董事，知情人士称目前不打算大规模调整。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "英伟达",
+        "公司治理"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612013943997610.html",
+      "title_cn": "上海印发《关于进一步提升本市住房品质的实施方案》",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "上海印发《关于进一步提升本市住房品质的实施方案》。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "地产",
+        "政策",
+        "上海"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612013944002236.html",
+      "title_cn": "全球当下最火的跨洋生意：把美国的铜运中国！",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "报道称当前跨洋铜贸易活跃，美国铜被运往中国。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "大宗商品",
+        "铜",
+        "贸易"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612023944657349.html",
+      "title_cn": "皮海洲：“小作文”危害大，查处需要注意三方面问题",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/02",
+      "summary": "评论人士皮海洲指出“小作文”危害大，查处需注意三方面问题。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "监管",
+        "市场评论"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612023944651739.html",
+      "title_cn": "21社论丨让长钱不仅“拿得住”，还“值得拿”",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/02",
+      "summary": "21世纪经济报道社论讨论长期资金入市，提出让长钱“拿得住”且“值得拿”。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "长期资金",
+        "政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-01/doc-inkarnqa7403490.shtml",
+      "title_cn": "港股收评：恒指跌0.44% 科指跌2.31% 科网股普跌 稀土概念午后拉升",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "港股收评：恒指跌0.44%，科指跌2.31%，科网股普跌，稀土概念午后拉升。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "恒指",
+        "科技股",
+        "稀土"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-02/doc-inkasuir2651866.shtml",
+      "title_cn": "恒指牛熊街货比(48:52)︱12月2日",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/02",
+      "summary": "12月2日恒指牛熊街货比为48:52。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "恒指",
+        "衍生品"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/relnews/cn/2026-12-01/doc-inkapyny9909095.shtml",
+      "title_cn": "海外资金持续进场 港股蓄力修复行情",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "报道称海外资金持续进场，港股蓄力修复行情。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "资金流向"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/2026-12-01/doc-inkaqvsp2984412.shtml",
+      "title_cn": "盘中一度涨超64%！康方生物狂飙，依沃西全球III期再胜K药“点燃”港股创新药",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "康方生物盘中一度涨超64%，其依沃西全球III期再胜K药，带动港股创新药板块。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "医药",
+        "创新药",
+        "康方生物"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-01/doc-inkaqmaq3174992.shtml",
+      "title_cn": "11月份217家港股公司参与回购",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "11月份共有217家港股公司参与回购。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "回购"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkyx/2026-12-01/doc-inkarhhi2992647.shtml",
+      "title_cn": "摩通降网易港股目标价10.7%至250港元 料新游带动明年游戏收入升7%",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "摩根大通将网易港股目标价下调10.7%至250港元，预计新游带动明年游戏收入升7%。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "网易",
+        "游戏",
+        "券商评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/roll/2026-12-01/doc-inkaqvsk7560363.shtml",
+      "title_cn": "投资必看！港股通风险揭示书3大更新",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "港股通风险揭示书有3项更新，供投资者关注。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "港股通",
+        "监管"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/2026-12-01/doc-inkapynx3124050.shtml",
+      "title_cn": "年内港股IPO募资总额已突破4000亿港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "年内港股IPO募资总额已突破4000亿港元。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO",
+        "融资"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkstocknews/2026-12-01/doc-inkaqrkr2925519.shtml",
+      "title_cn": "华尔街知名投资人巴里加仓港股",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "华尔街知名投资人巴里加仓港股。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "资金流向",
+        "机构投资者"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-01/doc-inkarnqa7446086.shtml",
+      "title_cn": "富瑞：内地电讯商维持高股息回报 列中国通信服务(00552)为行业首选",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "富瑞称内地电讯商维持高股息回报，将中国通信服务(00552)列为行业首选。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "电信",
+        "券商评级",
+        "股息"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-01/doc-inkarnqa2980391.shtml",
+      "title_cn": "大摩：维持小鹏集团-W(09868)“增持”评级 目标价70港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "摩根士丹利维持小鹏集团-W(09868)“增持”评级，目标价70港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "小鹏",
+        "汽车",
+        "券商评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-01/doc-inkarnqh9717368.shtml",
+      "title_cn": "大摩：维持康方生物(09926)“增持”评级 目标价212港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "摩根士丹利维持康方生物(09926)“增持”评级，目标价212港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "康方生物",
+        "医药",
+        "券商评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/01/warren-buffett-dies-at-age-96.html",
+      "title_cn": "Warren Buffett, the billionaire sage of investing, dies at age 96",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "伯克希尔·哈撒韦确认投资家沃伦·巴菲特去世，享年96岁。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "巴菲特",
+        "伯克希尔"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/01/spacex-coreweave-ai-financing.html",
+      "title_cn": "SpaceX, CoreWeave tap structured deals as AI financing shifts beyond bonds",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "SpaceX与CoreWeave采用结构化交易，AI融资方式从债券向其他结构延伸。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "AI",
+        "融资",
+        "科技"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/01/gen-z-sports-betting-investing.html",
+      "title_cn": "Gen Z is more likely to bet on sports than invest, poll finds",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "一项民调显示Z世代比投资更倾向于押注体育。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "消费",
+        "调查"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/01/comeback-quandary-why-this-market-bounce-may-have-trouble-keeping-momentum.html",
+      "title_cn": "Comeback quandary: Why this market bounce may have trouble keeping momentum",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "报道分析本轮市场反弹可能难以维持动能。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "市场"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/11/30/costco-has-returned-more-than-700percent-in-the-past-10-years-mike-khouw-is-buying-it.html",
+      "title_cn": "Mike Khouw: Costco has returned more than 700% in the past 10 years. I’m buying it into next week’s earnings",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "11/30",
+      "summary": "交易员Mike Khouw称Costco过去10年回报超700%，并表示将在下周财报前买入。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "Costco",
+        "财报"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/marvell-forecasts-quarterly-revenue-largely-above-estimates-5059756",
+      "title_cn": "Marvell lifts full-year revenue outlook, shares slip on Lumentum deal worries",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "Marvell上调全年营收展望，但因Lumentum交易担忧股价走低。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "半导体",
+        "财报",
+        "Marvell"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/transcripts/motorola-solutions-at-ubs-tech-conference-growth-beyond-lmr-93CH-5059998",
+      "title_cn": "Motorola Solutions at UBS tech conference: growth beyond LMR",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "摩托罗拉系统在UBS科技会议上介绍LMR之外的业务增长。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "科技",
+        "摩托罗拉"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/australias-coronado-denies-report-of-glencore-funding-talks-says-liquidity-stable-5059997",
+      "title_cn": "Australia’s Coronado denies report of Glencore funding talks; says liquidity stable",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "澳大利亚Coronado否认有关嘉能可融资谈判的报道，称流动性稳定。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "能源",
+        "公司回应"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/berkshire-hathaway-says-warren-buffett-has-passed-away-5059969",
+      "title_cn": "Berkshire Hathaway says Warren Buffett has passed away at 96",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "伯克希尔·哈撒韦宣布沃伦·巴菲特去世，享年96岁。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "巴菲特",
+        "伯克希尔"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/company-news/okta-q3-fy27-slides-revenue-beats-rpo-tops-5b-guidance-disappoints-93CH-5059996",
+      "title_cn": "Okta Q3 FY27 slides: revenue beats, RPO tops $5B, guidance disappoints",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "Okta第三财季营收超预期、RPO超50亿美元，但业绩指引令人失望。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "财报",
+        "软件",
+        "Okta"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/transcripts/cadence-design-systems-at-ubs-tech-conference-ai-tools-lift-growth-93CH-5059995",
+      "title_cn": "Cadence Design Systems at UBS tech conference: ai tools lift growth",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "Cadence Design Systems在UBS科技会议上表示AI工具推动增长。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "AI",
+        "半导体",
+        "Cadence"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/transcripts/amylyx-at-9th-annual-evercore-isi-healthconx-conference-avexitide-gains-93CH-5059994",
+      "title_cn": "Amylyx at 9th Annual Evercore ISI HealthCONx Conference: avexitide gains",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "Amylyx在Evercore ISI健康会议上介绍avexitide的进展。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "医药",
+        "Amylyx"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    }
+  ]
+}
