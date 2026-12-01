@@ -347,14 +347,14 @@ test("页面渲染：hero_line 带历史前缀 → 只输出一个「今日定�
   assert.ok(!html.includes('class="hero-line">今日定调：今日'), "不得出现双标签");
 });
 
-test("企微推送：同样剥前缀，只留【今日定调】标签", () => {
+test("企微推送：同样剥前缀，只留【今日核心】标签（2026-12-01 五段口径）", () => {
   const md = buildWecomMarkdown(
     "今日分行焦点：河南省首笔取水权质押贷款落地信阳",
     "9月27日 周日",
     "https://example.com",
   );
   assert.ok(
-    md.includes("河南省首笔取水权质押贷款落地信阳") && md.includes("今日定调"),
+    md.includes("河南省首笔取水权质押贷款落地信阳") && md.includes("今日核心"),
     "markdown 版：正文在、标签在",
   );
   assert.ok(!md.includes("今日分行焦点"), "markdown 版不得出现补位前缀");

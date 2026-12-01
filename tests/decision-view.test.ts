@@ -515,7 +515,7 @@ test("⑲ IPO 线索：判不出领域时兜底进客户经营，商机洞察内
 
   // ② 商机洞察内嵌「广东IPO 线索」：只列里程碑，例行报送排除（三处外发同源口径）。
   const opp = d.slice(d.indexOf('id="dv-opportunity"'), d.indexOf('id="dv-risk"'));
-  assert.ok(opp.includes("广东IPO 线索 1 条"), "只数里程碑，季度例行报送不计入");
+  assert.ok(opp.includes("广东IPO 线索") && opp.includes("近 7 天共 1 条"), "只数里程碑，季度例行报送不计入");
   assert.ok(opp.includes("深鹏科技"), "列出企业简称");
   assert.ok(!opp.includes("盛凌电子"), "季度例行报送不入线索行");
   assert.ok(opp.includes("仅里程碑"), "明确口径，避免被当成新增备案");
@@ -891,4 +891,63 @@ test("㉟ 只有 token 或只有 repo → 不上报（两个都非空才启用�
   const onlyRepo = renderHtml(report(), { viewUsage: { token: "", repo: "o/r" } });
   assert.ok(!onlyToken.includes("api.github.com/repos"), "缺 repo 不注入 API");
   assert.ok(!onlyRepo.includes("api.github.com/repos"), "缺 token 不注入 API");
+});
+
+// —— 2026-12-01 sc：商机内 IPO 分层（近 2 天提示 + 近 7 天留档）——
+test("㊱ IPO 分层：今天/昨天进提示区高亮，更早的折叠留档可查", () => {
+  const fresh = item("深鹏科技：IPO问询中（拟北交所）", { url: "https://e.com/ipo-fresh", tags: ["粤"] });
+  const fresh2 = item("深达威：IPO问询中（拟北交所）", { url: "https://e.com/ipo-fresh2", tags: ["粤"] });
+  const old = item("飞扬骏研：辅导验收 [深圳证监局]", { url: "https://e.com/ipo-old", tags: ["粤"] });
+  // 报告日 12-01：近 2 天 = 12/01 + 11/30；11/28 属往期留档
+  fresh.date = "12/01";
+  fresh2.date = "11/30";
+  old.date = "11/28";
+  const d = decisionPart(renderHtml(report({
+    date: "2026-12-01",
+    sections: { gz_local: [], biz_insight: [], policy_market: [], tech: [], ipo: [fresh, fresh2, old] },
+  })));
+  const opp = d.slice(d.indexOf('id="dv-opportunity"'), d.indexOf('id="dv-risk"'));
+  assert.match(opp, /近 2 天 2 条提示 · 近 7 天共 3 条/, "标题标清两层口径");
+  assert.equal((opp.match(/今日提示/g) ?? []).length, 2, "今+昨两条高亮提示");
+  assert.ok(opp.includes("dv-ipo-archive"), "往期折叠留档存在");
+  assert.ok(opp.includes("往期留档 1 条"), "更早的一条可展开查询");
+  const freshSeg = opp.slice(opp.indexOf('is-fresh"'), opp.indexOf('dv-ipo-archive'));
+  assert.ok(freshSeg.includes("深鹏科技") && freshSeg.includes("深达威"), "两条近期都在提示区");
+  assert.ok(!freshSeg.includes("飞扬骏研"), "往期不混进提示区");
+});
+
+test("㊲ IPO 分层：全部在 2 天内 → 不渲染空的折叠区", () => {
+  const recent = item("深鹏科技：IPO问询中（拟北交所）", { url: "https://e.com/ipo-r", tags: ["粤"] });
+  recent.date = "12/01";
+  const d = decisionPart(renderHtml(report({
+    date: "2026-12-01",
+    sections: { gz_local: [], biz_insight: [], policy_market: [], tech: [], ipo: [recent] },
+  })));
+  const opp = d.slice(d.indexOf('id="dv-opportunity"'), d.indexOf('id="dv-risk"'));
+  assert.ok(!opp.includes("dv-ipo-archive"), "没有往期条目时不输出空折叠壳");
+  assert.match(opp, /近 2 天 1 条提示 · 近 7 天共 1 条/);
+});
+
+// —— 2026-12-01 sc：红筹线索沉底模块（老版有、新版此前缺失）——
+test("㊳ 红筹沉底：有台账数据即渲染，与老版同源；无数据不渲染不留死锚", () => {
+  const panel = {
+    entries: [],
+    capturedAt: "2026-12-01T07:07:24+08:00",
+    capturedSource: "snapshot",
+    ledgerCount: 39,
+    ledgerByMarket: { us: 1, hk: 38 },
+  } as unknown as DailyReport["redchipPanel"];
+  const withPanel = decisionPart(renderHtml(report({ redchipPanel: panel })));
+  assert.ok(withPanel.includes('id="dv-redchip"'), "红筹沉底模块存在");
+  assert.ok(withPanel.includes("在册 39 家"), "台账在册数进模块头");
+  assert.ok(withPanel.includes("机器判定非结论"), "保留判定口径提示");
+  assert.ok(withPanel.includes("红筹商机台账"), "复用老版台账入口文案");
+  // 同页不能有两个 id=redchip-title（新版用 bare 模式，标题由 dv-mod-head 提供）
+  assert.equal((renderHtml(report({ redchipPanel: panel })).match(/id="redchip-title"/g) ?? []).length, 1,
+    "全页只有老版那一处 redchip-title");
+
+  const without = decisionPart(renderHtml(report()));
+  assert.ok(!without.includes('id="dv-redchip"'), "无数据不渲染空模块");
+  const nav = (without.match(/<nav class="dv-quicknav"[\s\S]*?<\/nav>/) ?? [""])[0];
+  assert.ok(!nav.includes("dv-redchip"), "无数据时导航不留死锚");
 });

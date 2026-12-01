@@ -18,7 +18,12 @@
  *     REPORT_BASE_URL        可选 报告根 URL，默认 https://shengc-shv.github.io/gzinfols
  *     REPORT_TZ              可选 报告时区，默认 Asia/Shanghai
  *
- * 数据源：history/<date>/store.json → executive.hero_line（+ guangdong_ipo.push_line 一行）
+ * 数据源（2026-12-01 sc 五段口径）：
+ *   history/<date>/store.json       → executive.hero_line（核心缺省时的回退）/ risk / guangdong_ipo.push_line
+ *   history/<date>/<date>.json      → brief.core_judgment（今日核心，优先）/ redchipPanel（红筹简讯）
+ *   推送五段：今日核心 → 股市讯息 → 风险简讯 → 广东IPO 简讯 → 红筹简讯 → 链接。
+ *   各段缺失自动收缩：风险/红筹为空整段不出现，核心缺失回退定调。
+ *   ⚠️ 企业微信 text 上限 2048 字节：当前五段实测约 800 字节，余量充足（别再加长段）。
  *
  * ⚠️ guangdong_ipo.push_line 于 2026-11-10 起由组合根在口播拼装后写回：与口播同一批企业，
  *    但已压成「简称+阶段标签」的精简行（不带「今天的」/工商全称）。老 store 无该字段时
@@ -34,6 +39,7 @@ import {
   buildWecomText,
   marketLinesOf,
   pushWecomWebhook,
+  redchipBriefOf,
   riskBriefOf,
 } from "../lib/adapters/notify/wecom";
 import { REPORT_TZ } from "../lib/utils/time";
@@ -56,11 +62,13 @@ function log(msg: string) {
  */
 function loadStoreDigest(storePath: string): {
   heroLine: string;
+  coreLine: string;
   ipoLine: string;
   riskTopic: string;
   stockRecap: unknown;
+  redchipLine: string;
 } {
-  const empty = { heroLine: "", ipoLine: "", riskTopic: "", stockRecap: null };
+  const empty = { heroLine: "", coreLine: "", ipoLine: "", riskTopic: "", stockRecap: null, redchipLine: "" };
   if (!fs.existsSync(storePath)) {
     log(`未找到 ${storePath}，使用默认数据`);
     return empty;
@@ -76,13 +84,44 @@ function loadStoreDigest(storePath: string): {
     };
     return {
       heroLine: store.executive?.hero_line ?? "",
+      // 今日核心（2026-12-01）：取自报告 JSON 的 brief（见 mergeReportDigest），store 侧无值。
+      coreLine: "",
       // push_line 存在即优先（含空串 = 口播没念 IPO → 整行消失）；老 store 才回退 LLM 稿
       ipoLine: store.executive?.guangdong_ipo?.push_line ?? store.executive?.guangdong_ipo?.spoken ?? "",
       riskTopic: riskBriefOf(store.executive?.risk),
       stockRecap: store.stock_recap ?? null,
+      redchipLine: "",
     };
   } catch (e) {
     log(`store.json 解析失败，使用默认数据: ${e instanceof Error ? e.message : String(e)}`);
+    return empty;
+  }
+}
+
+/**
+ * 补新版字段（2026-12-01 五段口径）：`history/<date>/<date>.json` 的
+ * - `brief.core_judgment` → 今日核心（优先于 store 的 hero_line）
+ * - `brief.priorities`    → 经营重点（本期推送暂不展开，留作后续）
+ * - `redchipPanel`        → 红筹简讯
+ * 文件缺失/解析失败一律静默降级（推送不能因新字段挂掉）。
+ */
+function loadReportDigest(reportPath: string): { coreLine: string; redchipLine: string } {
+  const empty = { coreLine: "", redchipLine: "" };
+  if (!fs.existsSync(reportPath)) {
+    log(`未找到 ${reportPath}（新版字段降级：核心回退定调、红筹段不出）`);
+    return empty;
+  }
+  try {
+    const r = JSON.parse(fs.readFileSync(reportPath, "utf8")) as {
+      brief?: { core_judgment?: string };
+      redchipPanel?: Parameters<typeof redchipBriefOf>[0];
+    };
+    return {
+      coreLine: (r.brief?.core_judgment ?? "").trim(),
+      redchipLine: redchipBriefOf(r.redchipPanel),
+    };
+  } catch (e) {
+    log(`报告 JSON 解析失败，新版字段降级: ${e instanceof Error ? e.message : String(e)}`);
     return empty;
   }
 }
@@ -91,15 +130,22 @@ async function pushWecomViaWebhook(cfg: {
   webhookUrl: string;
   heroLine: string;
   ipoLine?: string;
+  coreLine?: string;
   riskTopic?: string;
   stockRecap?: unknown;
+  redchipLine?: string;
   dateStr: string;
   reportUrl: string;
 }): Promise<boolean> {
   // 默认 text：markdown 在个人微信显示「暂不支持此消息类型，请在企业微信中查看」，
   // text 才能在个人微信直接阅读。想要企业微信内的富文本排版时设 WECOM_WEBHOOK_MSGTYPE=markdown。
   const msgtype = (process.env.WECOM_WEBHOOK_MSGTYPE || "text").toLowerCase() === "markdown" ? "markdown" : "text";
-  const extra = { riskTopic: cfg.riskTopic, stockRecap: cfg.stockRecap };
+  const extra = {
+    coreLine: cfg.coreLine,
+    riskTopic: cfg.riskTopic,
+    stockRecap: cfg.stockRecap,
+    redchipLine: cfg.redchipLine,
+  };
   const content =
     msgtype === "markdown"
       ? buildWecomMarkdown(cfg.heroLine, cfg.dateStr, cfg.reportUrl, cfg.ipoLine, extra)
@@ -128,12 +174,18 @@ async function main(): Promise<void> {
     day: "2-digit",
   }).format(new Date());
 
-  const { heroLine, ipoLine, riskTopic, stockRecap } = loadStoreDigest(
-    path.join("history", dateStr, "store.json"),
+  const storeDigest = loadStoreDigest(path.join("history", dateStr, "store.json"));
+  const { heroLine, ipoLine, riskTopic, stockRecap } = storeDigest;
+  // 新版五段口径（2026-12-01）：核心判断与红筹简讯来自报告 JSON，缺失则各自降级
+  const { coreLine, redchipLine } = loadReportDigest(
+    path.join("history", dateStr, `${dateStr}.json`),
   );
-  if (heroLine) {
-    log(`读取定调: ${heroLine.slice(0, 40)}${heroLine.length > 40 ? "…" : ""}`);
+  if (coreLine) {
+    log(`读取今日核心: ${coreLine.slice(0, 40)}${coreLine.length > 40 ? "…" : ""}`);
+  } else if (heroLine) {
+    log(`今日核心缺失 → 回退定调: ${heroLine.slice(0, 40)}${heroLine.length > 40 ? "…" : ""}`);
   }
+  log(redchipLine ? `读取红筹简讯: ${redchipLine}` : "红筹简讯为空 → 不出该段（可选）");
   if (ipoLine) {
     log(`读取广东IPO: ${ipoLine.slice(0, 40)}${ipoLine.length > 40 ? "…" : ""}`);
   }
@@ -157,9 +209,11 @@ async function main(): Promise<void> {
   const okWecomWebhook = await pushWecomViaWebhook({
     webhookUrl,
     heroLine,
+    coreLine,
     ipoLine,
     riskTopic,
     stockRecap,
+    redchipLine,
     dateStr,
     reportUrl,
   });

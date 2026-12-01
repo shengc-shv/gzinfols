@@ -27,7 +27,9 @@ import { BUSINESS_DOMAINS, DOMAIN_IDS, classifyBusinessDomainWithFallback } from
 import { linkCoreRisk } from "../assemble/core-risk";
 import { IPO_DISPLAY_STAGE_LABEL } from "../classify/gd-ipo";
 import { gdIpoDisplayStageOf, ipoCompanyShortOf, isRoutineIpoItem, topGdIpo, companyNameOf } from "../classify/gd-ipo-spoken";
-import { IPO_LIST_WINDOW_DAYS } from "../../ipo-config";
+import { IPO_LIST_WINDOW_DAYS, IPO_VOICE_WINDOW_DAYS } from "../../ipo-config";
+import { recentMmddSet } from "../../utils/time";
+import { renderRedchipPanel } from "./redchip-panel";
 
 /**
  * 今日必读的**渲染上限**（2026-11-28）。
@@ -52,6 +54,7 @@ export const DV_MODULE_NAV: ReadonlyArray<{ id: string; label: string }> = [
   { id: "dv-stock", label: "股市行情" },
   { id: "dv-focus", label: "年度重点" },
   { id: "dv-domains", label: "经营领域" },
+  { id: "dv-redchip", label: "红筹线索" },
   { id: "dv-legacy", label: "深度阅读" },
 ];
 
@@ -548,6 +551,8 @@ export function renderDecisionView(
   const stockHtml = renderStockCompact(report);
   const hasStock = Boolean(stockHtml);
   const hasDomains = allItems.some((it) => it.primary_domain && DOMAIN_IDS.includes(it.primary_domain));
+  // 红筹沉底内容（bare 模式，标题交给 dv-mod-head）。先算一次：导航过滤与模块渲染共用同源判断。
+  const redchipBody = renderRedchipPanel(report.redchipPanel, { bare: true });
   const navItems = DV_MODULE_NAV.filter(
     (m) =>
       (m.id !== "dv-key" || keyChanges.length > 0) &&
@@ -555,7 +560,9 @@ export function renderDecisionView(
       (m.id !== "dv-stock" || hasStock) &&
       (m.id !== "dv-focus" || focusRows.length > 0) &&
       (m.id !== "dv-attention" || attnRows.length > 0) &&
-      (m.id !== "dv-domains" || hasDomains),
+      (m.id !== "dv-domains" || hasDomains) &&
+      // 红筹沉底：无数据不渲染模块，导航也不能留死锚
+      (m.id !== "dv-redchip" || Boolean(redchipBody)),
   );
 
   // 核心判断 × 风险联动：核心判断以某条风险为主线时，紧邻其下给事实摘要 + 等级 + 来源 + 查看入口。
@@ -718,20 +725,33 @@ export function renderDecisionView(
     uniqueCompany: false,
   });
   const ipoLeadItems = ipoPool.filter((it) => !isRoutineIpoItem(it));
-  const ipoLeads = ipoLeadItems.slice(0, 6);
-  const ipoLeadsBlock = ipoLeads.length
+  // 2026-12-01 sc 口径：商机内 IPO 分两层——
+  //  ① 近 2 天（今天+昨天，**不加 1**，与口播窗同口径）→ 高亮提示，一眼看到；
+  //  ② 近 7 天其余 → 折叠留档，可展开查询（用户要「留档供查询」，不是丢弃）。
+  // ⛔ 不用 report 之外的时钟：窗口基准取报告日 report.date（北京时间键）。
+  const freshDays = recentMmddSet(IPO_VOICE_WINDOW_DAYS, report.date);
+  const ipoFresh = ipoLeadItems.filter((it) => freshDays.has(it.date ?? ""));
+  const ipoArchive = ipoLeadItems.filter((it) => !freshDays.has(it.date ?? ""));
+  const ipoLeadHtml = (it: (typeof ipoLeadItems)[number], fresh: boolean) => {
+    const name = escapeHtml(companyNameOf(it.title_cn || "") || ipoCompanyShortOf(it));
+    const stage = IPO_DISPLAY_STAGE_LABEL[gdIpoDisplayStageOf(it)] || "";
+    const label = it.url ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${name}</a>` : name;
+    // 角标沿用新版 dv-chip 体系（与「领域/等级/续报」chip 同款视觉），不另造红底标签
+    const badge = fresh
+      ? '<span class="dv-chip dv-chip-domain">今日提示</span>'
+      : it.date
+        ? `<span class="dv-chip dv-chip-date">${escapeHtml(it.date)}</span>`
+        : "";
+    return `<li class="dv-ipo-lead${fresh ? " is-fresh" : ""}">${badge}${label}${stage ? `<span class="dv-ipo-lead-stage">${escapeHtml(stage)}</span>` : ""}</li>`;
+  };
+  const ipoLeadsBlock = ipoLeadItems.length
     ? `<div class="dv-ipo-leads">
-    <p class="dv-ipo-leads-head">🏦 广东IPO 线索 ${ipoLeadItems.length} 条<span class="dv-ipo-leads-sub">仅里程碑 · 季度例行报送单列</span></p>
-    <ul class="dv-ipo-leads-list">${ipoLeads
-      .map((it) => {
-        // 与旧版卡片同一企业名口径（全称优先，简称仅兜底）
-        const name = escapeHtml(companyNameOf(it.title_cn || "") || ipoCompanyShortOf(it));
-        const stage = IPO_DISPLAY_STAGE_LABEL[gdIpoDisplayStageOf(it)] || "";
-        const label = it.url ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${name}</a>` : name;
-        return `<li class="dv-ipo-lead">${label}${stage ? `<span class="dv-ipo-lead-stage">${escapeHtml(stage)}</span>` : ""}</li>`;
-      })
-      .join("")}</ul>
-    ${ipoLeadItems.length > ipoLeads.length ? `<p class="dv-ipo-leads-more">另有 ${ipoLeadItems.length - ipoLeads.length} 家，见原版资讯视角「广东IPO」</p>` : ""}
+    <p class="dv-ipo-leads-head">🏦 广东IPO 线索<span class="dv-ipo-leads-sub">仅里程碑 · 近 2 天 ${ipoFresh.length} 条提示 · 近 ${IPO_LIST_WINDOW_DAYS} 天共 ${ipoLeadItems.length} 条</span></p>
+    ${ipoFresh.length ? `<ul class="dv-ipo-leads-list is-fresh">${ipoFresh.map((it) => ipoLeadHtml(it, true)).join("")}</ul>` : ""}
+    ${ipoArchive.length
+      ? `<details class="dv-ipo-archive"><summary>往期留档 ${ipoArchive.length} 条（近 ${IPO_LIST_WINDOW_DAYS} 天，点击展开）</summary>
+          <ul class="dv-ipo-leads-list">${ipoArchive.map((it) => ipoLeadHtml(it, false)).join("")}</ul></details>`
+      : ""}
   </div>`
     : "";
 
@@ -834,6 +854,17 @@ export function renderDecisionView(
     { href: "../search.html", label: "资讯搜索", desc: "按标题与主题检索" },
     { href: "../archive.html", label: "历史归档", desc: "按日期查阅" },
   ];
+  // ---- ⑦.5 红筹线索沉底（2026-12-01 sc：老版有这个板块，新版此前只剩一个链接入口）----
+  // 复用 redchip-panel 的内容渲染（bare 模式，标题交给新版 dv-mod-head），
+  // 避免两版同页重复 id="redchip-title"；数据源 report.redchipPanel 与老版完全同源。
+  const redchipSection = redchipBody
+    ? `<section class="dv-mod" id="dv-redchip">
+  <div class="dv-mod-head"><h2>🚩 红筹线索</h2><span class="dv-mod-sub">境外注册 ∧ 广东运营实体 · 机器判定非结论${report.redchipPanel?.ledgerCount ? ` · 在册 ${report.redchipPanel.ledgerCount} 家` : ""}</span></div>
+  <div class="dv-redchip-body">${redchipBody}</div>
+  ${backToTop()}
+</section>`
+    : "";
+
   const legacySection = `<section class="dv-mod" id="dv-legacy">
   <div class="dv-mod-head"><h2>专业内容与深度阅读</h2><span class="dv-mod-sub">独立页面与完整视图 · 点击进入对应板块</span></div>
   <div class="dv-deep-entry">
@@ -874,6 +905,7 @@ export function renderDecisionView(
   ${stockSection}
   ${focusSection}
   ${domainsSection}
+  ${redchipSection}
   ${legacySection}
 
   <button type="button" class="dv-float-top" id="dv-float-top" aria-label="返回顶部导航" title="返回顶部导航">↑<span>顶部</span></button>
@@ -1146,10 +1178,28 @@ export const DECISION_VIEW_CSS = `
     align-items:baseline; gap:0.4rem; }
   .dv-ipo-leads-sub { font-size:0.7rem; font-weight:400; color:var(--muted); }
   .dv-ipo-leads-list { margin:0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:0.3rem 0.9rem; }
-  .dv-ipo-lead { font-size:0.82rem; }
+  .dv-ipo-lead { font-size:0.82rem; display:flex; align-items:center; gap:0.3rem; }
   .dv-ipo-lead a { color:inherit; text-decoration:none; border-bottom:1px solid var(--rule); }
-  .dv-ipo-lead-stage { margin-left:0.35rem; font-size:0.68rem; color:var(--muted);
+  .dv-ipo-lead-stage { font-size:0.68rem; color:var(--muted);
     border:1px solid var(--rule); border-radius:999px; padding:0 0.35rem; white-space:nowrap; }
+  /* 2026-12-01 分层：近 2 天 chip 高亮，近 7 天其余折叠留档。
+     折叠交互与 .dv-stock-fold 同款（＋/－、虚线框、link 色），只是类名隔离不串股市模块。 */
+  .dv-ipo-leads-list.is-fresh .dv-ipo-lead.is-fresh { font-weight:700; color:var(--fg); }
+  .dv-ipo-archive { margin:0.45rem 0 0; border:1px dashed var(--rule); border-radius:var(--r-md);
+    padding:0.35rem 0.7rem; background:var(--bg-elevated); }
+  .dv-ipo-archive summary { display:flex; align-items:center; min-height:28px; cursor:pointer;
+    font-size:0.78rem; color:var(--fg-soft); list-style:none; }
+  .dv-ipo-archive summary::-webkit-details-marker { display:none; }
+  .dv-ipo-archive summary::before { content:'＋'; margin-right:0.4rem; color:var(--link); }
+  .dv-ipo-archive[open] summary::before { content:'－'; }
+  .dv-ipo-archive[open] summary { margin-bottom:0.35rem; color:var(--link); }
+  .dv-ipo-archive .dv-ipo-lead { color:var(--muted); }
+  /* 2026-12-01 红筹沉底：复用 redchip-panel 的 bare 内容（列表/台账/来源行），
+     外层由 dv-mod 提供标题与间距 —— 这里只补内容区的边界与首行贴合。 */
+  .dv-redchip-body { padding:0.7rem 0.8rem; border:1px solid color-mix(in srgb, var(--c-redchip) 26%, var(--rule));
+    border-left:3px solid var(--c-redchip); border-radius:var(--r-md);
+    background:color-mix(in srgb, var(--c-redchip) 4%, var(--card)); }
+  .dv-redchip-body .redchip-note { margin-top:0.55rem; }
   .dv-ipo-leads-more { margin:0.45rem 0 0; font-size:0.7rem; color:var(--muted); }
   .dv-mod-link { color:var(--accent-brand); text-decoration:none; border-bottom:1px dashed currentColor; }
   .dv-mod-link:active { opacity:.7; }

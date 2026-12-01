@@ -42,6 +42,44 @@ function ipoLineOf(ipoLine?: string): string {
   return `🏦 广东IPO｜${t.length > 80 ? `${t.slice(0, 80)}…` : t}`;
 }
 
+/**
+ * 红筹简讯行（2026-12-01 sc 五段口径新增）。
+ *
+ * 与页面/口播**同源**（`report.redchipPanel`），只做体裁压缩：
+ *   - 有近期动向 → 「近 7 日动向 N 家」+ 最多 2 个名字（口径与卡片一致，简称优先）
+ *   - 无动向但有在册 → 「近 7 日无新动向 · 在册 M 家」（⛔ 不能让读者误读成「没有红筹」）
+ *   - 另有广东相关申请（非红筹）→ 追加一句，明确「非红筹」
+ * 三者皆空 → 整行不出现。
+ */
+export function redchipBriefOf(
+  panel?: {
+    entries?: Array<{ nameCn?: string; nameEn?: string; label?: string }>;
+    ledgerCount?: number;
+    gdAdjacent?: unknown[];
+  } | null,
+): string {
+  if (!panel) return "";
+  const entries = Array.isArray(panel.entries) ? panel.entries : [];
+  const ledger = panel.ledgerCount ?? 0;
+  const adj = Array.isArray(panel.gdAdjacent) ? panel.gdAdjacent.length : 0;
+  if (!entries.length && !ledger && !adj) return "";
+
+  const parts: string[] = [];
+  if (entries.length) {
+    const names = entries
+      .slice(0, 2)
+      .map((e) => (e.nameCn || e.nameEn || "").replace(/\s+/g, " ").trim())
+      .filter(Boolean)
+      .map((n) => (n.length > 14 ? `${n.slice(0, 14)}…` : n));
+    parts.push(`近 7 日动向 ${entries.length} 家${names.length ? `（${names.join("、")}${entries.length > names.length ? "等" : ""}）` : ""}`);
+  } else {
+    parts.push("近 7 日无新动向");
+  }
+  if (ledger) parts.push(`在册 ${ledger} 家`);
+  if (adj) parts.push(`另有 ${adj} 家广东相关申请（非红筹）`);
+  return `🚩 红筹简讯｜${parts.join(" · ")}`;
+}
+
 /** 风险一句话上限（2026-10-20 sc：要「谁 + 什么事情 + 影响什么」，30 字装不下）。 */
 export const RISK_BRIEF_MAX = 90;
 
@@ -208,10 +246,17 @@ export function marketLinesOf(stockRecap?: unknown, style: WecomStyle = "text"):
 
 /** 推送里可选的补充信息（都没有时整行/整块不出现）。 */
 export interface WecomExtra {
+  /**
+   * 今日核心（2026-12-01 sc 五段口径）：优先 `report.brief.core_judgment`，
+   * 缺省回退 `executive.hero_line`。与页面「核心判断」同源，比旧定调更实质。
+   */
+  coreLine?: string;
   /** 风险一句话（由 `riskBriefOf` 从 `executive.risk` 提炼：谁 + 什么事 + 影响什么）。 */
   riskTopic?: string;
   /** 股市复盘（`store.stock_recap`），每市场一行。 */
   stockRecap?: unknown;
+  /** 红筹简讯（`redchipBriefOf(report.redchipPanel)`），空则不出现。 */
+  redchipLine?: string;
 }
 
 /**
@@ -226,23 +271,24 @@ export function buildWecomMarkdown(
   extra?: WecomExtra,
 ): string {
   const weekday = WEEKDAY_CN[new Date(`${dateStr}T12:00:00+08:00`).getDay()] ?? "";
-  const title = "# 📢 今日分行简报已生成";
+  const title = "# 📢 今日重点经营情报";
   const dateLine = `📅 ${dateStr}（${weekday}）`;
-  const hero = heroLine
-    ? `> **【今日定调】** ${stripHeroPrefix(heroLine)}`
-    : "> ⚠️ 今日暂无定调，点击查看完整简报";
-  const ipo = ipoLineOf(ipoLine);
+  // 五段口径（2026-12-01 sc）：今日核心 → 股市 → 风险 → 广东IPO → 红筹
+  const core = coreLineOf(heroLine, extra?.coreLine);
   const markets = marketLinesOf(extra?.stockRecap, "markdown"); // 三角不着色、数字着色（<font color>）
   const risk = riskLineOf(extra?.riskTopic);
-  const link = `[点击查看完整简报 →](${url})`;
+  const ipo = ipoLineOf(ipoLine);
+  const redchip = extra?.redchipLine ?? "";
+  const link = `[点击查看完整经营情报 →](${url})`;
   return [
     title,
     dateLine,
     "",
-    hero,
+    core,
     ...(markets.length > 0 ? ["", ...markets] : []),
     ...(risk ? ["", risk] : []),
     ...(ipo ? ["", ipo] : []),
+    ...(redchip ? ["", redchip] : []),
     "",
     link,
   ].join("\n");
@@ -268,24 +314,39 @@ export function buildWecomText(
   extra?: WecomExtra,
 ): string {
   const weekday = WEEKDAY_CN[new Date(`${dateStr}T12:00:00+08:00`).getDay()] ?? "";
-  const title = "📢 今日分行简报已生成";
+  const title = "📢 今日重点经营情报";
   const dateLine = `📅 ${dateStr}（${weekday}）`;
-  const hero = heroLine ? `【今日定调】${stripHeroPrefix(heroLine)}` : "【今日定调】今日暂无定调，请点击下方链接查看完整简报";
-  const ipo = ipoLineOf(ipoLine);
+  // 五段口径（2026-12-01 sc）：今日核心 → 股市 → 风险 → 广东IPO → 红筹
+  const core = coreLineOf(heroLine, extra?.coreLine);
   const markets = marketLinesOf(extra?.stockRecap);
   const risk = riskLineOf(extra?.riskTopic);
+  const ipo = ipoLineOf(ipoLine);
+  const redchip = extra?.redchipLine ?? "";
   return [
     title,
     dateLine,
     "",
-    hero,
+    core,
     ...(markets.length > 0 ? ["", ...markets] : []),
     ...(risk ? ["", risk] : []),
     ...(ipo ? ["", ipo] : []),
+    ...(redchip ? ["", redchip] : []),
     "",
-    "👉 点击查看完整简报：",
+    "👉 点击查看完整经营情报：",
     url,
   ].join("\n");
+}
+
+/**
+ * 今日核心行：优先新版 `brief.core_judgment`（实质判断），缺省回退旧 `hero_line`（维度提纲）。
+ * 两者都没有时才提示，避免空段。
+ */
+function coreLineOf(heroLine: string, coreLine?: string): string {
+  const core = (coreLine || "").replace(/\s+/g, " ").trim();
+  if (core) return `【今日核心】${core}`;
+  const hero = (heroLine || "").replace(/\s+/g, " ").trim();
+  if (hero) return `【今日核心】${stripHeroPrefix(hero)}`;
+  return "【今日核心】今日暂无核心判断，请点击下方链接查看完整简报";
 }
 
 /**

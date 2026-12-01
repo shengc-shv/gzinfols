@@ -9,6 +9,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  redchipBriefOf,
   buildWecomMarkdown,
   buildWecomText,
   marketLinesOf,
@@ -55,25 +56,36 @@ test("pushWecomWebhook: text 默认（个人微信可读）+ 失败收集，@all
   assert.match(r2.failed[0].reason, /errcode=93000/);
 });
 
-test("文案组装：markdown / text 都含定调、广东IPO 行与链接，且不含 markdown 语法污染 text", () => {
+test("文案组装：markdown / text 都含今日核心、广东IPO 行与链接，且不含 markdown 语法污染 text", () => {
   const md = buildWecomMarkdown("定调A", "2026-09-01", "https://x/2026-09-01/2026-09-01.html", "海柔创新递表");
-  assert.ok(md.includes("📢 今日分行简报已生成"));
-  assert.ok(md.includes("> **【今日定调】** 定调A"));
+  assert.ok(md.includes("📢 今日重点经营情报"));
+  assert.ok(md.includes("【今日核心】定调A"));
   assert.ok(md.includes("🏦 广东IPO｜海柔创新递表"));
-  assert.ok(md.includes("[点击查看完整简报 →](https://x/2026-09-01/2026-09-01.html)"));
+  assert.ok(md.includes("[点击查看完整经营情报 →](https://x/2026-09-01/2026-09-01.html)"));
 
   const txt = buildWecomText("定调A", "2026-09-01", "https://x/2026-09-01/2026-09-01.html", "海柔创新递表");
-  assert.ok(txt.includes("【今日定调】定调A"));
+  assert.ok(txt.includes("【今日核心】定调A"));
   assert.ok(txt.includes("https://x/2026-09-01/2026-09-01.html"));
   // text 版不得含 markdown 标记（微信端会原样显示成噪音）
   assert.ok(!txt.includes("**") && !txt.includes("[") && !txt.includes("# "));
 
-  // 无定调兜底
-  assert.ok(buildWecomText("", "2026-09-01", "https://x").includes("今日暂无定调"));
-  assert.ok(buildWecomMarkdown("", "2026-09-01", "https://x").includes("今日暂无定调"));
+  // 核心与定调都缺 → 兜底提示
+  assert.ok(buildWecomText("", "2026-09-01", "https://x").includes("今日暂无核心判断"));
+  assert.ok(buildWecomMarkdown("", "2026-09-01", "https://x").includes("今日暂无核心判断"));
   // 超长 IPO 行截断 80 字
   const longIpo = buildWecomText("A", "2026-09-01", "https://x", "广".repeat(100));
   assert.ok(longIpo.includes("…"));
+});
+
+test("今日核心优先取 brief.core_judgment，缺省回退 hero_line（2026-12-01 sc）", () => {
+  const withCore = buildWecomText("旧定调A", "2026-12-01", "https://x", undefined, {
+    coreLine: "今日核心判断一句。",
+  });
+  assert.ok(withCore.includes("【今日核心】今日核心判断一句。"), "有 core 用 core");
+  assert.ok(!withCore.includes("旧定调A"), "core 存在时不带旧定调");
+
+  const fallback = buildWecomText("旧定调A", "2026-12-01", "https://x");
+  assert.ok(fallback.includes("【今日核心】旧定调A"), "无 core 回退 hero_line");
 });
 
 // ---------------------------------------------------------------------------
@@ -177,20 +189,26 @@ test("股市行：无 indices 退到 overview（50 字截断）；完全没有�
   assert.deepEqual(marketLinesOf(undefined), []);
 });
 
-test("组装顺序：定调 → 股市 → 风险 → 广东IPO → 链接；各类缺省时自动收缩", () => {
+test("组装顺序：今日核心 → 股市 → 风险 → 广东IPO → 红筹 → 链接；缺省时自动收缩", () => {
   const full = buildWecomText("定调A", "2026-10-07", "https://x", "广东IPO一行", {
     riskTopic: "某风险主题",
     stockRecap: { aShare: { indices: [{ name: "上证指数", changePct: "+0.31%" }] } },
+    redchipLine: "🚩 红筹简讯｜近 7 日无新动向 · 在册 39 家",
   });
-  const iHero = full.indexOf("【今日定调】");
+  const iHero = full.indexOf("【今日核心】");
   const iMarket = full.indexOf("📈 A股");
   const iRisk = full.indexOf("🚨 风险提示");
   const iIpo = full.indexOf("🏦 广东IPO");
-  const iLink = full.indexOf("👉 点击查看完整简报");
+  const iRedchip = full.indexOf("🚩 红筹简讯");
+  const iLink = full.indexOf("👉 点击查看完整经营情报");
   assert.ok(
-    iHero < iMarket && iMarket < iRisk && iRisk < iIpo && iIpo < iLink,
-    `顺序应为 定调 → 股市 → 风险 → IPO → 链接：\n${full}`,
+    iHero < iMarket && iMarket < iRisk && iRisk < iIpo && iIpo < iRedchip && iRedchip < iLink,
+    `顺序应为 核心 → 股市 → 风险 → IPO → 红筹 → 链接：\n${full}`,
   );
+
+  // 无红筹 → 整行不出现（不输出空壳）
+  const noRedchip = buildWecomText("定调A", "2026-12-01", "https://x");
+  assert.ok(!noRedchip.includes("红筹简讯"), "红筹为空 → 不出该段");
 
   // markdown 版同样含股市/风险行（涨跌在 markdown 里带颜色标记）
   const md = buildWecomMarkdown("定调A", "2026-10-07", "https://x", undefined, {
@@ -244,4 +262,33 @@ test("未开市 / 暂无数据 / 退 overview 的行不带任何颜色标记", (
   assert.ok(md.includes("📈 美股｜三大指数集体收涨。"));
   assert.ok(!md.includes("未开市（最近 9月30日 收盘）<font"), "未开市行不着色");
   assert.ok(!/\|\|.*<font/.test(md));
+});
+
+// ---------------------------------------------------------------------------
+// 2026-12-01 sc 五段口径：红筹简讯（与页面/口播同源 redchipPanel）
+// ---------------------------------------------------------------------------
+
+test("红筹简讯三态：有动向列名字 / 无动向说清在册 / 全空整段消失", () => {
+  // ① 有近期动向：最多列 2 个名字，多则「等」
+  const active = redchipBriefOf({
+    entries: [{ nameCn: "某科技股份" }, { nameCn: "另一家" }, { nameCn: "第三家" }],
+    ledgerCount: 39,
+  });
+  assert.ok(active.includes("近 7 日动向 3 家"));
+  assert.ok(active.includes("某科技股份、另一家等"), "最多 2 个名字 + 等");
+
+  // ② 无动向但在册：必须说清「无新动向」而非消失（否则被误读成没有红筹）
+  const quiet = redchipBriefOf({ entries: [], ledgerCount: 39, gdAdjacent: [{}] });
+  assert.ok(quiet.includes("近 7 日无新动向"));
+  assert.ok(quiet.includes("在册 39 家"));
+  assert.ok(quiet.includes("另有 1 家广东相关申请（非红筹）"), "口径明确：非红筹");
+
+  // ③ 三者皆空 → 空串（不输出空壳）
+  assert.equal(redchipBriefOf({ entries: [], ledgerCount: 0, gdAdjacent: [] }), "");
+  assert.equal(redchipBriefOf(null), "");
+  assert.equal(redchipBriefOf(undefined), "");
+
+  // ④ 长企业名截断，不撑爆单行
+  const longName = redchipBriefOf({ entries: [{ nameCn: "很".repeat(30) }], ledgerCount: 1 });
+  assert.ok(longName.includes("…"));
 });

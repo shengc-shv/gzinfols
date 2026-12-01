@@ -144,26 +144,35 @@ const NOTE = `「线索」为机器判定（离岸注册 ∧ 广东运营实体�
  *   （不能整块消失，否则读者会把「近期无新动向」误读成「没有红筹商机」）
  * - 三者皆空 → 空串（不渲染空区块，与「空板块自动隐藏」口径一致）
  */
-export function renderRedchipPanel(panel: RedchipPanel | undefined): string {
+export function renderRedchipPanel(
+  panel: RedchipPanel | undefined,
+  /**
+   * `bare: true` → 只输出内容（列表/台账/来源/新鲜度/广东相关），不带 section 与 h2。
+   * 2026-12-01 新版经营情报的沉底模块用：外层由 `dv-mod` + `dv-mod-head` 提供标题与间距，
+   * 避免两版同页重复 `id="redchip-title"`，也让视觉沿用新版模块头。
+   */
+  opts?: { bare?: boolean },
+): string {
   if (!panel) return "";
   if (panel.entries.length === 0 && !panel.ledgerCount && !panel.gdAdjacent?.length) return "";
-  if (panel.entries.length === 0) {
-    return `<section class="redchip-panel redchip-panel--quiet" aria-labelledby="redchip-title">
-    <h2 class="redchip-title" id="redchip-title">🚩 红筹线索</h2>
+  const note = panel.entries.length
+    ? `<p class="redchip-note">${NOTE}点击可查看穿透分析报告（会前版本）。</p>`
+    : `<p class="redchip-note">${NOTE}</p>`;
+  const body = `${panel.entries.length ? `<ul class="redchip-list">${panel.entries.map(itemHtml).join("")}</ul>` : ""}
     ${ledgerHtml(panel)}
     ${provenanceHtml(panel)}
     ${freshnessHtml(panel)}
     ${gdAdjacentHtml(panel)}
-    <p class="redchip-note">${NOTE}</p>
+    ${note}`;
+  if (opts?.bare === true) return body;
+  if (panel.entries.length === 0) {
+    return `<section class="redchip-panel redchip-panel--quiet" aria-labelledby="redchip-title">
+    <h2 class="redchip-title" id="redchip-title">🚩 红筹线索</h2>
+    ${body}
   </section>`;
   }
   return `<section class="redchip-panel" aria-labelledby="redchip-title">
     <h2 class="redchip-title" id="redchip-title">🚩 红筹线索<span class="redchip-count">${panel.entries.length}</span></h2>
-    <ul class="redchip-list">${panel.entries.map(itemHtml).join("")}</ul>
-    ${ledgerHtml(panel)}
-    ${provenanceHtml(panel)}
-    ${freshnessHtml(panel)}
-    ${gdAdjacentHtml(panel)}
-    <p class="redchip-note">${NOTE}点击可查看穿透分析报告（会前版本）。</p>
+    ${body}
   </section>`;
 }
