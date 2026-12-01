@@ -1,0 +1,81 @@
+name: view-usage
+
+# 视角使用统计聚合（2026-12-01）：读前端埋点写入的 [view-usage] issue →
+# 按天聚合 → 生成 usage.html → 推回 gh-pages 根（**只加这一个文件，不整树替换**）。
+#
+# 触发：手动 dispatch + 每小时整点后 30 分（UTC，即北京时间每小时 :30）。
+#   2026-12-01 sc 追问「workflow 采集会不会延迟很久」→ 采集本身是前端实时写 issue，
+#   workflow 只做聚合展示；把聚合频率从每天一次提到每小时，最长延迟压到 1 小时。
+#   没有新数据时 git diff --quiet 跳过提交，不会刷 commit。
+#   ⚠️ 本 workflow 不烧 LLM、不重渲染日报、不碰 main，只是追加一个静态统计页。
+#   sc 授权口径：自动埋点上报 + 聚合到仓库统计页（不发群，不打扰）。
+#
+# Token 分工（关键）：
+#   - 前端埋点 PAT（30 天轮换）：只写 issues，暴露在页面里，不进本 workflow；
+#   - 本 workflow 用 Actions 自带 GITHUB_TOKEN：只读 issues + 写 gh-pages 内容。
+#   - repo 名放 repo variable VIEW_USAGE_REPO（owner/repo），不硬编码。
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 * * * *"   # 每小时第 30 分（UTC）；北京时间同样是每小时 :30
+
+permissions:
+  contents: write   # push gh-pages
+  issues: read      # 读埋点 issue
+
+concurrency:
+  group: view-usage
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          fetch-depth: 1
+      - name: Checkout main to temp for deps
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: .src
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: .src/package-lock.json
+      - run: npm ci
+        working-directory: .src
+      - name: Aggregate view usage → usage.html
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VIEW_USAGE_REPO: ${{ vars.VIEW_USAGE_REPO }}
+        run: |
+          cd .src
+          npx tsx scripts/view-usage-report.ts --out=../usage.html
+      - name: Commit usage.html only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -- usage.html
+          if git diff --cached --quiet; then
+            echo "usage.html 无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "chore: 更新视角使用统计（自动埋点聚合）"
+          # 并发免疫：先 fetch + rebase 再推；失败重试 3 次
+          pushed=0
+          for i in 1 2 3; do
+            git fetch origin gh-pages --depth=200 || true
+            git rebase origin/gh-pages || git rebase --abort || true
+            if git push origin HEAD:gh-pages; then pushed=1; break; fi
+            echo "::warning::usage.html push 第 $i 次失败，3s 后重试"
+            sleep 3
+          done
+          if [ "$pushed" != "1" ]; then
+            echo "::error::usage.html push 连续 3 次失败"
+            exit 1
+          fi

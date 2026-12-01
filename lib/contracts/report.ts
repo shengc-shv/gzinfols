@@ -109,6 +109,12 @@ export interface ReportInsight {
   tags: string[];
   impact: string;
   /**
+   * 事实由头（2026-12-01 sc）：一句话交代「发生了什么」，让商机有来龙去脉。
+   * 20-30 字、客观陈述源条目事实，不给建议、不复述影响（那是 impact 的活）。
+   * 与 topic/impact 同源同次 LLM 产出；缺省时卡片与口播都不显示（历史报告兼容，不需回填）。
+   */
+  basis?: string;
+  /**
    * @deprecated 2026-10-01 sc 口径：**全篇不输出操作建议/行动指引** ——
    * 商机只客观呈现「事实 + 影响」。本字段已停止生成、卡片与口播均不再渲染，
    * 仅保留以兼容历史 `history/<date>/` 数据（旧数据仍有值，渲染层已忽略）。
@@ -579,4 +585,6 @@ export interface RenderInjection {
   hideResearchPanel?: boolean;
   /** 渲染时刻（页面「数据截至 HH:mm」）。缺省 = 不显示时刻，禁止服务层回落到 `new Date()`。 */
   now?: Date;
+  /** 视角埋点上报配置（token/repo 同时非空才注入；缺省只记本机不联网）。 */
+  viewUsage?: { token: string; repo: string };
 }

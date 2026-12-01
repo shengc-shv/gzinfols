@@ -109,7 +109,8 @@ test("② 八模块结构：页头状态 + 定调 + 必读 + 商机 + 风险 + �
   }));
   const d = decisionPart(html);
   const ids = [...d.matchAll(/class="dv-mod[^"]*" id="(dv-[a-z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ["dv-key", "dv-attention", "dv-priorities", "dv-stock", "dv-opportunity", "dv-risk", "dv-domains", "dv-legacy"]);
+  // 2026-12-01 sc：商机/风险前移到股市之前 —— 先看「该盯什么」，再看「市场怎么走」
+  assert.deepEqual(ids, ["dv-key", "dv-attention", "dv-priorities", "dv-opportunity", "dv-risk", "dv-stock", "dv-domains", "dv-legacy"]);
   assert.ok(d.includes('id="dv-core"'), "核心判断不是 dv-mod，单独常驻");
   assert.ok(d.includes("生成日") && d.includes("资讯") && d.includes("重点 3"), "页头数据状态齐全且紧凑");
   for (const title of ["核心判断", "三件重点变化", "管理层关注", "今日经营重点", "股市行情", "商机洞察", "风险预警", "六大经营领域", "专业内容与深度阅读"]) {
@@ -532,7 +533,7 @@ test("⑳ 今日经营重点 3—5 条：有几条展示几条，首屏三件变
     }));
   const counts = (n: number): { priorities: number; changes: number } => {
     const d = decisionPart(renderHtml(report({ must_read: mk(n) })));
-    const seg = d.slice(d.indexOf('id="dv-priorities"'), d.indexOf('id="dv-stock"'));
+    const seg = d.slice(d.indexOf('id="dv-priorities"'), d.indexOf('id="dv-opportunity"'));
     const key = d.slice(d.indexOf('id="dv-key"'), d.indexOf('id="dv-attention"'));
     return {
       priorities: (seg.match(/class="dv-priority"/g) ?? []).length,
@@ -556,7 +557,8 @@ test("㉑ 手机横滑卡片：外框与内容都固定，标题3行/正文4行�
   assert.match(html, /\.dv-scroller\s*>\s*\.dv-card\s*\{[^}]*overflow:hidden/, "卡片内外都不滚动");
   assert.doesNotMatch(html, /isDirectionalLockEnabled/, "无内层滚动 → 不再需要方向锁脚本");
   assert.match(html, /\.dv-card-title[^}]*-webkit-line-clamp:3/, "标题限 3 行");
-  assert.match(html, /\.dv-fact, \.dv-infer, \.dv-why[^}]*-webkit-line-clamp:4/, "正文限 4 行");
+  // 2026-12-01：商机加了 .dv-basis（事实由头），同样限 4 行
+  assert.match(html, /\.dv-fact, (?:\.dv-basis, )?\.dv-infer, \.dv-why[^}]*-webkit-line-clamp:4/, "正文限 4 行");
   assert.match(html, /\.dv-scroller > \.dv-card > \* \{ flex:0 0 auto; position:relative; z-index:1; \}/, "子块不得 shrink，否则标题会被压扁重叠");
   assert.match(html, /\.dv-scroller > \.dv-card > \.dv-card-hit \{ position:absolute; top:0; right:0; bottom:0; left:0;/, "整卡原生链接热区存在且不依赖 inset");
   assert.match(html, /#dv-mustread \.dv-card \.dv-chips \{ flex-wrap:nowrap; overflow:hidden; \}/, "必读标签压单行");
@@ -681,7 +683,7 @@ test("㉛ 重大风险硬兜底：置顶第二层 + 红色警示徽标 + 风险�
 
 test("㉔ 第三层股市紧凑纵向：无横向长卡，三市场卡片纵向排布", () => {
   const d = decisionPart(renderHtml(report({ stock_recap: STOCK })));
-  const stock = d.slice(d.indexOf('id="dv-stock"'), d.indexOf('id="dv-opportunity"'));
+  const stock = d.slice(d.indexOf('id="dv-stock"'), d.indexOf('id="dv-domains"'));
   assert.ok(stock.includes("dv-stock-grid"), "股市用纵向网格");
   assert.equal((stock.match(/class="dv-stock-card/g) ?? []).length, 3, "A股/港股/美股三张卡");
   assert.ok(!stock.includes("stock-scroller"), "不得复用旧版横向长卡");
@@ -703,7 +705,7 @@ test("㉔-b 第三层股市开市折叠：只展开当日开市市场，未开�
     },
   };
   const d = decisionPart(renderHtml(report({ stock_recap: recap })));
-  const stock = d.slice(d.indexOf('id="dv-stock"'), d.indexOf('id="dv-opportunity"'));
+  const stock = d.slice(d.indexOf('id="dv-stock"'), d.indexOf('id="dv-domains"'));
   assert.equal((stock.match(/class="dv-stock-fold/g) ?? []).length, 1, "只折叠未开市的美股");
   assert.ok(stock.includes("美股今日未开市 · 点击查看上一开市日行情"), "折叠提示文案");
   assert.ok(!stock.includes("A股今日未开市") && !stock.includes("港股今日未开市"), "开市市场正常展开");
@@ -723,7 +725,7 @@ test("㉔-b 第三层股市开市折叠：只展开当日开市市场，未开�
     },
   };
   const d2 = decisionPart(renderHtml(report({ stock_recap: allStale })));
-  const stock2 = d2.slice(d2.indexOf('id="dv-stock"'), d2.indexOf('id="dv-opportunity"'));
+  const stock2 = d2.slice(d2.indexOf('id="dv-stock"'), d2.indexOf('id="dv-domains"'));
   assert.equal((stock2.match(/今日未开市 · 点击查看上一开市日行情/g) ?? []).length, 3, "三地未开市 → 三个折叠卡位");
   assert.ok(stock2.includes("dv-stock-grid"), "整块股市模块仍在，不静默消失");
 });
@@ -838,4 +840,55 @@ test("㉖ IPO 线索与旧版同源：走 topGdIpo（广东 + 7 天窗口），�
   const opp = d.slice(d.indexOf('id="dv-opportunity"'), d.indexOf('id="dv-risk"'));
   assert.ok(opp.includes("深鹏科技"), "广东 IPO 线索保留");
   assert.ok(!opp.includes("浙江某科技"), "非广东条目不得进入新旧任一版的 IPO 集合");
+});
+
+// —— 2026-12-01 sc：商机事实由头（basis）——
+test("㉜ 商机卡的「线索」由头：有 basis 才显示，缺省保持旧卡面", () => {
+  const withBasis = decisionPart(renderHtml(report({
+    insights: [{
+      topic: "理财提前终止增多", tags: [], impact: "客户资金到账时点需要衔接。",
+      basis: "多家银行公告提前终止产品数量同比上升。",
+      sources: [{ title: "源", url: "https://e.com/a" }],
+    }],
+  })));
+  const opp = withBasis.slice(withBasis.indexOf('id="dv-opportunity"'), withBasis.indexOf('id="dv-risk"'));
+  assert.match(opp, /<b>线索<\/b> 多家银行公告提前终止产品数量同比上升。/, "由头出现在影响之前");
+  assert.ok(opp.indexOf("dv-basis") < opp.indexOf("dv-infer"), "线索排在经营影响前面");
+
+  const without = decisionPart(renderHtml(report({
+    insights: [{ topic: "理财提前终止增多", tags: [], impact: "客户资金到账时点需要衔接。" }],
+  })));
+  assert.ok(!without.includes("dv-basis"), "旧报告无 basis 时不渲染空壳");
+});
+
+// —— 2026-12-01 sc：视角埋点（本机 + 可选上报）——
+test("㉝ 默认无 token：只记本机、零外部请求；日期取报告日不兜底系统时钟", () => {
+  const html = renderHtml(report());
+  assert.ok(html.includes('id="view-usage-toggle"') && html.includes('id="view-usage-panel"'), "统计入口与面板存在");
+  assert.ok(html.includes("gz_view_usage_v1"), "埋点键存在");
+  assert.ok(html.includes("meta[report-date]"), "日期取生产报告日（meta），不兜底系统时钟");
+  assert.ok(!html.includes("new Date().toISOString().slice(0,10)"), "不得用系统时钟取日历日");
+  assert.ok(!html.includes("api.github.com/repos"), "无 token 时绝不触碰 GitHub API");
+  assert.ok(html.includes("复制统计串"), "可一键复制上报串");
+  // hidden 不能被本类 CSS 的 display 覆盖
+  assert.ok(!/\.view-usage-panel\s*\{[^}]*display\s*:/.test(html), "面板 display 不得覆盖 hidden 属性");
+});
+
+test("㉞ 注入 token/repo：写 GitHub Issue + 板块 IntersectionObserver + 离页冲刷", () => {
+  const html = renderHtml(report(), {
+    viewUsage: { token: "ghp_TEST_ONLY", repo: "owner/repo" },
+  });
+  assert.ok(html.includes("api.github.com/repos/owner/repo/issues"), "上报到指定仓库 issues");
+  assert.ok(html.includes("ghp_TEST_ONLY"), "token 注入页面（前端可见是既定权衡）");
+  assert.ok(html.includes("IntersectionObserver"), "板块浏览用可见性检测，不靠点击");
+  assert.ok(html.includes("[view-usage]"), "issue 标题前缀，供 CI 定时聚合筛选");
+  assert.ok(html.includes("visibilitychange") && html.includes("pagehide"), "离页冲刷队列");
+  assert.ok(html.includes('keepalive:true'), "fetch keepalive 保证离页送达");
+});
+
+test("㉟ 只有 token 或只有 repo → 不上报（两个都非空才启用）", () => {
+  const onlyToken = renderHtml(report(), { viewUsage: { token: "t", repo: "" } });
+  const onlyRepo = renderHtml(report(), { viewUsage: { token: "", repo: "o/r" } });
+  assert.ok(!onlyToken.includes("api.github.com/repos"), "缺 repo 不注入 API");
+  assert.ok(!onlyRepo.includes("api.github.com/repos"), "缺 token 不注入 API");
 });

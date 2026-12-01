@@ -45,9 +45,11 @@ export const DV_MODULE_NAV: ReadonlyArray<{ id: string; label: string }> = [
   { id: "dv-key", label: "重点变化" },
   { id: "dv-attention", label: "管理关注" },
   { id: "dv-priorities", label: "经营重点" },
-  { id: "dv-stock", label: "股市行情" },
+  // 2026-12-01 sc：商机与风险要先于股市 —— 行长要先知道「该盯什么」，
+  // 再看「市场怎么走」；顺序同时驱动口播（decision-briefing 同口径）。
   { id: "dv-opportunity", label: "商机洞察" },
   { id: "dv-risk", label: "风险预警" },
+  { id: "dv-stock", label: "股市行情" },
   { id: "dv-focus", label: "年度重点" },
   { id: "dv-domains", label: "经营领域" },
   { id: "dv-legacy", label: "深度阅读" },
@@ -362,6 +364,7 @@ function opportunityCard(it: ReportInsight, bodyMap: Map<string, ReportItem>, pr
   <h3 class="dv-card-title">${escapeHtml(it.topic)}${marks ? `<span class="dv-srcs">${marks}</span>` : ""}</h3>
   ${hitBody?.focus_hits?.length ? `<div class="dv-ftags">${focusTags(hitBody.focus_hits)}</div>` : ""}
   ${stage ? `<div class="dv-chips"><span class="dv-chip">${stage}</span>${deltaText(it.delta) ? `<span class="dv-chip dv-chip-delta">${escapeHtml(deltaText(it.delta))}</span>` : ""}</div>` : ""}
+  ${it.basis ? `<p class="dv-basis"><b>线索</b> ${escapeHtml(it.basis)}</p>` : ""}
   ${it.impact ? `<p class="dv-infer"><b>经营影响</b> ${escapeHtml(it.impact)}</p>` : ""}
   ${segs ? `<div class="dv-tags"><span class="dv-tag-label">关联客群</span>${segs}</div>` : ""}
   ${priorityRef ? priorityRefLine(priorityRef) : ""}
@@ -866,9 +869,9 @@ export function renderDecisionView(
   ${keySection}
   ${attnTopSection}
   ${prioritySection}
-  ${stockSection}
   ${opportunity}
   ${risk}
+  ${stockSection}
   ${focusSection}
   ${domainsSection}
   ${legacySection}
@@ -883,7 +886,15 @@ export function renderViewSwitch(): string {
   <span class="view-switch-label">视角</span>
   <button type="button" class="view-switch-btn active" data-view="classic" aria-pressed="true">原版资讯</button>
   <button type="button" class="view-switch-btn" data-view="decision" aria-pressed="false">经营情报（新）</button>
+  <button type="button" class="view-switch-stat" id="view-usage-toggle" aria-expanded="false" title="本机视角使用统计">📊</button>
   <span class="view-switch-hint" id="view-switch-hint">当前：原版资讯视角（可手动切到新版经营情报，偏好本机保存）</span>
+  <!-- 2026-12-01 轻量埋点：只写本机 localStorage，无外部请求；展开后一键复制上报串 -->
+  <div class="view-usage-panel" id="view-usage-panel" hidden>
+    <span class="view-usage-title">本机视角使用（近 7 天）</span>
+    <pre class="view-usage-data" id="view-usage-data">读取中…</pre>
+    <button type="button" class="view-usage-copy" id="view-usage-copy">复制统计串</button>
+    <span class="view-usage-note">不联网 · 只存本机 · 复制后发群里即可汇总</span>
+  </div>
 </div>`;
 }
 
@@ -898,6 +909,18 @@ export const DECISION_VIEW_CSS = `
     color:var(--fg); cursor:pointer; min-height:34px; }
   .view-switch-btn.active { background:var(--accent); color:var(--accent-fg); border-color:var(--accent); }
   .view-switch-hint { font-size:0.72rem; color:var(--muted); }
+  /* 2026-12-01 轻量埋点入口：极小图标按钮，不抢视角切换的视觉 */
+  .view-switch-stat { margin-left:auto; font:inherit; font-size:0.85rem; line-height:2;
+    padding:0 0.5rem; min-height:34px; border:1px solid var(--rule); border-radius:999px;
+    background:var(--bg); color:var(--muted); cursor:pointer; }
+  .view-usage-panel { flex-basis:100%; margin-top:0.4rem; padding:0.55rem 0.65rem;
+    border:1px dashed var(--rule); border-radius:var(--r-md); background:var(--bg-elevated); }
+  .view-usage-title { font-size:0.76rem; font-weight:600; color:var(--fg); }
+  .view-usage-data { margin:0.35rem 0; font-size:0.7rem; line-height:1.55; color:var(--fg-soft);
+    white-space:pre-wrap; word-break:break-all; }
+  .view-usage-copy { font:inherit; font-size:0.72rem; padding:0.1rem 0.6rem; min-height:28px;
+    border:1px solid var(--rule); border-radius:999px; background:var(--card); color:var(--fg); cursor:pointer; }
+  .view-usage-note { margin-left:0.4rem; font-size:0.68rem; color:var(--muted); }
   body.view-classic #view-decision { display:none; }
   body.view-decision #view-classic { display:none; }
   .dv-root { display:block; }
@@ -922,11 +945,16 @@ export const DECISION_VIEW_CSS = `
   /* 新版独立语音（2026-11-30）：刻意用 .dv-player 而非 .player-card ——
      旧版 generateCompactPlayerScript 用 querySelector('.player-card') 选第一个节点，
      共用类名会让滚动脚本错绑到新版播放器，破坏旧版行为。 */
+  /* 2026-12-01 sc：语音是新版主入口，必须从信息流里跳出来 ——
+     左边框品牌红 + 标题红色加粗 + 淡红底；只动 .dv-* 新类名，不串旧版播放器。 */
   .dv-audio { margin:0 0 0.8rem; }
-  .dv-player { padding:0.7rem 0.85rem; border:1px solid var(--rule);
-    border-radius:var(--r-md); background:var(--bg-elevated); }
-  .dv-player-title { font-size:0.9rem; font-weight:600; color:var(--fg); }
+  .dv-player { padding:0.7rem 0.85rem; border:1px solid color-mix(in srgb, var(--accent-brand) 35%, var(--rule));
+    border-left:4px solid var(--accent-brand);
+    border-radius:var(--r-md);
+    background:linear-gradient(to right, color-mix(in srgb, var(--accent-brand) 7%, var(--bg-elevated)), var(--bg-elevated) 60%); }
+  .dv-player-title { font-size:1rem; font-weight:700; color:var(--accent-brand); }
   .dv-player-title .ic { margin-right:0.2rem; }
+  .dv-player-title .player-dur { color:var(--fg-soft); font-weight:500; }
   .dv-player audio { width:100%; margin-top:0.55rem; }
   .dv-back { display:inline-block; margin:0.85rem 0 0; font-size:0.78rem; color:var(--link); text-decoration:none; }
   .dv-back:active { text-decoration:underline; }
@@ -982,6 +1010,7 @@ export const DECISION_VIEW_CSS = `
   .dv-scroller > .dv-card.is-expanded { height:auto !important; overflow:visible; padding-bottom:2.1rem; }
   .dv-scroller > .dv-card.is-expanded .dv-card-title,
   .dv-scroller > .dv-card.is-expanded .dv-fact,
+  .dv-scroller > .dv-card.is-expanded .dv-basis,
   .dv-scroller > .dv-card.is-expanded .dv-infer,
   .dv-scroller > .dv-card.is-expanded .dv-why {
     display:block !important; overflow:visible !important; -webkit-line-clamp:unset !important; }
@@ -1027,10 +1056,14 @@ export const DECISION_VIEW_CSS = `
   .dv-chip-domain { background:var(--card-alt); color:var(--accent-brand); }
   .dv-chip-delta { outline:1px solid var(--rank-mid-fg); }
   .dv-chip-risk { background:var(--rank-high-bg); color:var(--rank-high-fg); }
-  .dv-fact, .dv-infer, .dv-why { margin:0.35rem 0; font-size:0.86rem; line-height:1.62;
+  .dv-fact, .dv-basis, .dv-infer, .dv-why { margin:0.35rem 0; font-size:0.86rem; line-height:1.62;
     display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
-  .dv-fact b, .dv-infer b, .dv-why b { font-weight:600; color:var(--fg); }
+  .dv-fact b, .dv-basis b, .dv-infer b, .dv-why b { font-weight:600; color:var(--fg); }
   .dv-infer { color:var(--fg-soft); }
+  /* 2026-12-01 商机事实由头：比影响浅一号、前面带竖线，视觉上是「因为→所以」的上半句 */
+  .dv-basis { font-size:0.82rem; color:var(--muted); padding-left:0.5rem;
+    border-left:2px solid color-mix(in srgb, var(--accent-brand) 45%, var(--rule)); }
+  .dv-basis b { color:var(--accent-brand); }
   .dv-tags { display:flex; flex-wrap:wrap; gap:0.3rem; margin:0.5rem 0 0; }
   .dv-tag { font-size:0.71rem; padding:0.08rem 0.4rem; border:1px solid var(--rule);
     border-radius:6px; color:var(--muted); }
@@ -1236,17 +1269,105 @@ export const DECISION_VIEW_CSS = `
   }
 `;
 
-/** 视角切换 + 快捷跳转平滑滚动 + 返回顶部 + 横滑边缘态 + 领域标签切换（均纯前端，不改数据）。 */
-export function generateDecisionViewScript(): string {
+/**
+ * 视角切换 + 快捷跳转平滑滚动 + 返回顶部 + 横滑边缘态 + 领域标签切换（均纯前端，不改数据）。
+ *
+ * 2026-12-01 视角埋点：token/repo 同时非空才启用上报（写 GitHub Issue，CI 定时聚合）；
+ * 缺省只记本机 localStorage、零外部请求。token 由组合根从 env 读入并注入 —— 前端可见是
+ * 既定权衡（sc 已确认）：只给单仓 Issues:write 的细粒度 PAT，30 天轮换，改 secret 重跑即可。
+ */
+export function generateDecisionViewScript(usage?: { token: string; repo: string }): string {
+  // 无 token/repo 时**整段上报代码不注入**（不是「注入但运行时跳过」）——
+  // 产物里搜不到 API URL / token / Observer，审计与测试都能一眼确认零外部请求。
+  // repo/token 先净化再插值：避免模板字符串里嵌套复杂表达式（易被转义规则咬）
+  const safeRepo = (usage?.repo ?? "").replace(/[^a-zA-Z0-9._/-]/g, "");
+  const safeToken = (usage?.token ?? "").replace(/[^a-zA-Z0-9_-]/g, "");
+  const usageBlock = usage?.token && usage?.repo ? `
+    var U_SID='u'+Math.random().toString(36).slice(2,9);
+    var U_PENDING=[];var U_TIMER=null;
+    function queueEvent(ev){
+      if(!DAY)return;
+      U_PENDING.push(ev);
+      if(U_TIMER)clearTimeout(U_TIMER);
+      U_TIMER=setTimeout(flushUsage,8000);
+    }
+    function flushUsage(){
+      if(!U_PENDING.length||!DAY)return;
+      var evs=U_PENDING.slice();U_PENDING=[];
+      if(U_TIMER){clearTimeout(U_TIMER);U_TIMER=null;}
+      var payload={date:DAY,sid:U_SID,events:evs};
+      try{
+        fetch('https://api.github.com/repos/${safeRepo}/issues',{
+          method:'POST',keepalive:true,
+          headers:{'Authorization':'Bearer ${safeToken}',
+            'Accept':'application/vnd.github+json','Content-Type':'application/json',
+            'X-GitHub-Api-Version':'2022-11-28'},
+          body:JSON.stringify({title:'[view-usage] '+DAY+' '+U_SID,body:JSON.stringify(payload)})
+        })['catch'](function(){});
+      }catch(e){}
+    }
+    // 板块浏览：每个 dv-mod 首次进入视口记一条（看 ≠ 点，浏览才是真指标）
+    try{
+      if(window.IntersectionObserver){
+        var io=new IntersectionObserver(function(entries){
+          entries.forEach(function(en){
+            if(!en.isIntersecting)return;
+            var mod=en.target;
+            queueEvent({t:'section',s:mod.id||'',v:body.classList.contains('view-decision')?'decision':'classic'});
+            io.unobserve(mod);
+          });
+        },{threshold:0.15});
+        document.querySelectorAll('.dv-mod[id], .dv-core[id]').forEach(function(m){io.observe(m);});
+      }
+    }catch(e){}
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushUsage();});
+    window.addEventListener('pagehide',flushUsage);
+  ` : `
+    function queueEvent(ev){}   // 无 token：埋点只记本机，零外部请求
+    function flushUsage(){}
+  `;
   return `
 (function(){
   // 20:52 口径：旧版默认、新版手动切换；偏好键再升版，清除旧 decision 偏好。
   var KEY='gz_view_v3';
+  var USE_KEY='gz_view_usage_v1';
+  // 2026-12-01 轻量埋点：零中间件、只写本机 localStorage。
+  // 日期取页面 meta[report-date]（生产日，北京时间），⛔ 不用 new Date() 兜底（R1/R6）。
+  var meta=document.querySelector('meta[report-date]');
+  var DAY=meta?meta.getAttribute('content'):'';
+  function readUsage(){
+    try{var j=JSON.parse(localStorage.getItem(USE_KEY)||'{}');return (j&&typeof j==='object'&&!Array.isArray(j))?j:{};}catch(e){return {};}
+  }
+  function writeUsage(u){
+    try{localStorage.setItem(USE_KEY,JSON.stringify(u));}catch(e){}
+  }
+  // 上报块（有 token 才含 API/Observer/离页冲刷；无 token 是空函数，零外部请求）
+  ${usageBlock}
+  function noteView(view,kind){
+    if(!DAY)return;
+    var u=readUsage();
+    var d=u[DAY]||{first:'',classic:0,decision:0};
+    if(kind==='first') d.first=view;
+    d[view]=(d[view]||0)+1;
+    u[DAY]=d;
+    // 只留近 7 个日期键（按字符串字典序，YYYY-MM-DD 可排序）
+    var keys=Object.keys(u).sort();
+    while(keys.length>7){delete u[keys.shift()];}
+    writeUsage(u);
+    queueEvent({t:'view',v:view,k:kind});
+  }
+  function usageText(){
+    var u=readUsage();
+    var keys=Object.keys(u).sort().slice(-7);
+    if(!keys.length)return '（暂无本机记录）';
+    return keys.map(function(k){var d=u[k];return k+' 首屏:'+(d.first||'-')+' 新:'+(d.decision||0)+' 旧:'+(d.classic||0);}).join('\\n');
+  }
   var body=document.body;
   var btns=document.querySelectorAll('.view-switch-btn');
   var hint=document.getElementById('view-switch-hint');
-  function apply(view){
+  function apply(view,kind){
     var v=(view==='classic')?'classic':'decision';
+    noteView(v,kind==='switch'?'switch':'first');
     body.classList.toggle('view-classic',v==='classic');
     body.classList.toggle('view-decision',v==='decision');
     btns.forEach(function(b){
@@ -1262,12 +1383,36 @@ export function generateDecisionViewScript(): string {
   // sc 2026-11-28 19:25：新版移动端体验不可用 → 默认回旧版，决策视角保留可切换。
   var saved='classic';
   try{saved=localStorage.getItem(KEY)||'classic';}catch(e){}
-  apply(saved);
+  apply(saved,'first');
   var sw=document.getElementById('view-switch');
   if(sw) sw.addEventListener('click',function(e){
     var b=e.target&&e.target.closest?e.target.closest('.view-switch-btn'):null;
     if(!b)return;
-    apply(b.getAttribute('data-view'));
+    var next=b.getAttribute('data-view');
+    if(next===(body.classList.contains('view-decision')?'decision':'classic'))return; // 点当前项不算切换
+    apply(next,'switch');
+  });
+
+  // —— 统计面板：展开显示本机近 7 天；复制按钮导出可发群里的统计串 ——
+  var statBtn=document.getElementById('view-usage-toggle');
+  var statPanel=document.getElementById('view-usage-panel');
+  var statData=document.getElementById('view-usage-data');
+  var copyBtn=document.getElementById('view-usage-copy');
+  function refreshStats(){if(statData)statData.textContent=usageText();}
+  if(statBtn&&statPanel) statBtn.addEventListener('click',function(){
+    var open=statPanel.hidden;
+    statPanel.hidden=!open;
+    statBtn.setAttribute('aria-expanded',open?'true':'false');
+    if(open)refreshStats();
+  });
+  if(copyBtn) copyBtn.addEventListener('click',function(){
+    var text=usageText();
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text);}
+      else{var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}
+      copyBtn.textContent='已复制 ✓';
+      setTimeout(function(){copyBtn.textContent='复制统计串';},1600);
+    }catch(e){copyBtn.textContent='复制失败，请长按选择';}
   });
 
   var top=document.getElementById('dv-top');

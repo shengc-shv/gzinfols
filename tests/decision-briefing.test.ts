@@ -139,3 +139,45 @@ test("风险缺失不播；无 brief 时用 hero_line 兜底；同输入同输�
   const b = assembleDecisionBriefingScript(report());
   assert.deepEqual(a, b, "确定性改写必须可复现");
 });
+
+// —— 2026-12-01 sc：页面把商机/风险前移到股市之前，口播必须同序 ——
+test("口播顺序对齐页面：商机 → 风险 → 股市（页面同序，不把股市提前）", () => {
+  const fresh: StockRecap = {
+    ...staleStock,
+    marketStatus: {
+      reportDate: "2026-11-30",
+      allStale: false,
+      markets: {
+        aShare: { fresh: true, dataDate: "2026-11-30" },
+        hk: { fresh: true, dataDate: "2026-11-30" },
+        us: { fresh: true, dataDate: "2026-11-30" },
+      },
+    },
+    aShare: { overview: "沪指放量上行。", sectors: [] },
+  };
+  const s = assembleDecisionBriefingScript({ ...report(), stock_recap: fresh })!.script;
+  const iOpp = s.indexOf("商机线索方面");
+  const iRisk = s.indexOf("风险方面");
+  const iStock = s.indexOf("股市方面");
+  assert.ok(iOpp > 0 && iRisk > iOpp && iStock > iRisk, `顺序错误：商机${iOpp} / 风险${iRisk} / 股市${iStock}`);
+});
+
+// —— 2026-12-01 sc：商机口播补事实由头 ——
+test("商机口播含事实由头：先讲发生了什么，再讲影响；无 basis 退回旧口径", () => {
+  const withBasis: DailyReport = {
+    ...report(),
+    risk: undefined,
+    stock_recap: staleStock,
+    insights: [
+      { topic: "理财提前终止增多", tags: [], basis: "多家银行公告提前终止产品数量同比上升。", impact: "客户资金到账时点需要衔接。" },
+    ],
+  };
+  const s = assembleDecisionBriefingScript(withBasis)!.script;
+  assert.match(s, /理财提前终止增多。多家银行公告提前终止产品数量同比上升/);
+  const iBasis = s.indexOf("多家银行公告");
+  const iImpact = s.indexOf("客户资金到账时点");
+  assert.ok(iBasis > 0 && iImpact > iBasis, "由头在影响之前");
+
+  const old = assembleDecisionBriefingScript({ ...withBasis, insights: [{ topic: "理财提前终止增多", tags: [], impact: "客户资金到账时点需要衔接。" }] })!.script;
+  assert.ok(!old.includes("多家银行公告"), "旧报告无 basis 时不造数");
+});

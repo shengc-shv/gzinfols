@@ -495,6 +495,8 @@ export async function buildExecutiveSummary(
           topic: it.topic,
           tags: it.tag ?? [],
           impact: it.impact,
+          // 事实由头（2026-12-01）：AI 主路径透传，与 SKIP_AI 复用 store 口径一致
+          ...(typeof it.basis === "string" && it.basis.trim() ? { basis: it.basis.trim().slice(0, 60) } : {}),
           ...(it.action ? { action: it.action } : {}),
           ...(it.segments && it.segments.length ? { segments: it.segments } : {}),
           ...(it.sources && it.sources.length ? { sources: it.sources } : {}),

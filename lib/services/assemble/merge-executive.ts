@@ -23,6 +23,7 @@ export function mergeStoredExecutive(
     insights: Array<{
       topic: string;
       impact: string;
+      basis?: string;
       action?: string;
       tag?: string[];
       segments?: string[];
@@ -88,6 +89,8 @@ export function mergeStoredExecutive(
       topic: it.topic,
       tags: Array.isArray(it.tag) ? it.tag.slice(0, 6) : [],
       impact: it.impact || "",
+      // 事实由头（2026-12-01）：只透传字符串，缺省/超长不进卡（防 prompt 之外的脏数据）
+      ...(typeof it.basis === "string" && it.basis.trim() ? { basis: it.basis.trim().slice(0, 60) } : {}),
       ...(it.action ? { action: it.action } : {}),
       ...(Array.isArray(it.segments) && it.segments.length ? { segments: it.segments } : {}),
       ...(sources.length > 0 ? { sources } : {}),

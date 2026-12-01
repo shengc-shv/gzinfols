@@ -147,7 +147,43 @@ export function assembleDecisionBriefingScript(report: DailyReport): DecisionAud
   }
   if (priorityTexts.length) partMap.priorities = priorityTexts.join("");
 
-  // —— 第三层：股市只播 fresh 市场；三地全 stale 则整段消失 ——
+  // —— 商机线索：只取未进入经营重点的新事件，最多 3 条 ——
+  // 2026-12-01 sc：页面把商机/风险移到股市之前，口播必须同序（「顺序对齐」铁律）。
+  const seen = priorities.map((p) => ({ title: p.title, urls: p.url ? [p.url] : [] }));
+  const insightLines: string[] = [];
+  for (const it of report.insights ?? []) {
+    if (insightLines.length >= 3) break;
+    const urls = (it.sources ?? []).map((s) => s?.url ?? "").filter(Boolean);
+    if (seen.some((s) => sameEvent(it.topic, urls, s.title, s.urls))) continue;
+    const topic = clip(it.topic, 26);
+    // 2026-12-01 sc：商机加事实由头 —— 先说「发生了什么」再说影响，
+    // 让听的人有来龙去脉；basis 缺省时退回旧口径（历史报告兼容）。
+    const basis = clip(it.basis ?? "", 40);
+    const impact = clip(clean(it.impact ?? ""), 70);
+    if (!topic) continue;
+    seen.push({ title: it.topic, urls });
+    insightLines.push(`${topic}${basis ? `。${basis}` : ""}${impact ? `，${impact}` : ""}`);
+  }
+  if (insightLines.length) {
+    parts.push(`商机线索方面，${insightLines.join("；")}。`);
+    partMap.insights = insightLines.join("；");
+  }
+
+  // —— 风险：同源但只讲事实 + 影响，不念「今天有1个需要警惕」模板句 ——
+  const risk = report.risk;
+  if (risk?.topic) {
+    const riskUrls = [risk.url ?? "", ...(risk.sources ?? []).map((s) => s?.url ?? "")].filter(Boolean);
+    const duplicated = seen.some((s) => sameEvent(risk.topic, riskUrls, s.title, s.urls));
+    if (!duplicated) {
+      const evidence = clip(risk.evidence ?? "", 58);
+      const impact = clip(risk.impact ?? "", 58);
+      parts.push(`风险方面，${clip(risk.topic, 36)}${evidence ? `。${evidence}` : ""}${impact ? `，${impact}` : ""}。`);
+      partMap.risk = risk.topic;
+    }
+  }
+
+  // —— 股市：排在商机/风险之后（2026-12-01 页面同序）；只播 fresh 市场，
+  //    三地全 stale 则整段消失 ——
   const recap = report.stock_recap;
   const ms = recap?.marketStatus;
   const marketDefs: Array<{ key: "aShare" | "hk" | "us"; label: string }> = [
@@ -168,37 +204,6 @@ export function assembleDecisionBriefingScript(report: DailyReport): DecisionAud
     if (lines.length) {
       parts.push(`股市方面，${lines.join("；")}。`);
       partMap.stock_recap = lines.join("；");
-    }
-  }
-
-  // —— 商机线索：只取未进入经营重点的新事件，最多 3 条 ——
-  const seen = priorities.map((p) => ({ title: p.title, urls: p.url ? [p.url] : [] }));
-  const insightLines: string[] = [];
-  for (const it of report.insights ?? []) {
-    if (insightLines.length >= 3) break;
-    const urls = (it.sources ?? []).map((s) => s?.url ?? "").filter(Boolean);
-    if (seen.some((s) => sameEvent(it.topic, urls, s.title, s.urls))) continue;
-    const topic = clip(it.topic, 26);
-    const impact = clip(clean(it.impact ?? ""), 70);
-    if (!topic) continue;
-    seen.push({ title: it.topic, urls });
-    insightLines.push(`${topic}${impact ? `，${impact}` : ""}`);
-  }
-  if (insightLines.length) {
-    parts.push(`商机线索方面，${insightLines.join("；")}。`);
-    partMap.insights = insightLines.join("；");
-  }
-
-  // —— 风险：同源但只讲事实 + 影响，不念「今天有1个需要警惕」模板句 ——
-  const risk = report.risk;
-  if (risk?.topic) {
-    const riskUrls = [risk.url ?? "", ...(risk.sources ?? []).map((s) => s?.url ?? "")].filter(Boolean);
-    const duplicated = seen.some((s) => sameEvent(risk.topic, riskUrls, s.title, s.urls));
-    if (!duplicated) {
-      const evidence = clip(risk.evidence ?? "", 58);
-      const impact = clip(risk.impact ?? "", 58);
-      parts.push(`风险方面，${clip(risk.topic, 36)}${evidence ? `。${evidence}` : ""}${impact ? `，${impact}` : ""}。`);
-      partMap.risk = risk.topic;
     }
   }
 

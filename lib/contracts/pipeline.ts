@@ -191,6 +191,12 @@ export interface PipelineConfig {
   reportBaseUrl: string;
   /** Web 模式（WEB_MODE=true → 渲染「归档」链接）。 */
   webMode: boolean;
+  /**
+   * 视角埋点上报配置（2026-12-01）：前端写 GitHub Issue 用。
+   * 只从组合根 env 读（`VIEW_USAGE_TOKEN` / `VIEW_USAGE_REPO`），服务层零 env；
+   * 两者同时非空才注入页面，否则埋点降级为「只记本机、不联网」。
+   */
+  viewUsage: { token: string; repo: string };
 }
 
 /** 管道运行上下文（跨阶段共享的只读环境）。 */

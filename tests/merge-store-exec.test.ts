@@ -158,3 +158,19 @@ test("insights 的 sources 从 store 原样透传（生成时已回链，不臆�
   );
   assert.equal(explicit.insights[0].sources?.[0].url, "https://manual/1");
 });
+
+// —— 2026-12-01 sc：商机事实由头在 SKIP_AI/REGEN_EXEC=0 复用 store 路径也透传 ——
+test("store 复用的 insights.basis 原样进 report（空/非字符串不进）", () => {
+  const base = { date: "2026-12-01", must_read: [], sections: { gz_local: [], biz_insight: [], policy_market: [], tech: [], ipo: [] } } as any;
+  const out = mergeStoredExecutive(base, {
+    must_read: [],
+    insights: [
+      { topic: "有由头", impact: "影响", basis: "多家银行公告提前终止产品数量同比上升。" },
+      { topic: "空由头", impact: "影响", basis: "   " },
+      { topic: "非字符串", impact: "影响", basis: 42 as any },
+    ],
+  });
+  assert.equal(out.insights[0].basis, "多家银行公告提前终止产品数量同比上升。");
+  assert.equal(out.insights[1].basis, undefined, "空白 basis 不进卡");
+  assert.equal(out.insights[2].basis, undefined, "非字符串 basis 不进卡");
+});
