@@ -1525,6 +1525,18 @@
     color:var(--fg); cursor:pointer; min-height:34px; }
   .view-switch-btn.active { background:var(--accent); color:var(--accent-fg); border-color:var(--accent); }
   .view-switch-hint { font-size:0.72rem; color:var(--muted); }
+  
+  .view-switch-stat { margin-left:auto; font:inherit; font-size:0.85rem; line-height:2;
+    padding:0 0.5rem; min-height:34px; border:1px solid var(--rule); border-radius:999px;
+    background:var(--bg); color:var(--muted); cursor:pointer; }
+  .view-usage-panel { flex-basis:100%; margin-top:0.4rem; padding:0.55rem 0.65rem;
+    border:1px dashed var(--rule); border-radius:var(--r-md); background:var(--bg-elevated); }
+  .view-usage-title { font-size:0.76rem; font-weight:600; color:var(--fg); }
+  .view-usage-data { margin:0.35rem 0; font-size:0.7rem; line-height:1.55; color:var(--fg-soft);
+    white-space:pre-wrap; word-break:break-all; }
+  .view-usage-copy { font:inherit; font-size:0.72rem; padding:0.1rem 0.6rem; min-height:28px;
+    border:1px solid var(--rule); border-radius:999px; background:var(--card); color:var(--fg); cursor:pointer; }
+  .view-usage-note { margin-left:0.4rem; font-size:0.68rem; color:var(--muted); }
   body.view-classic #view-decision { display:none; }
   body.view-decision #view-classic { display:none; }
   .dv-root { display:block; }
@@ -1547,11 +1559,15 @@
     border:1px solid var(--rule); border-radius:999px; white-space:nowrap; }
   .dv-quicknav a:active { background:var(--card-alt); }
   
+  
   .dv-audio { margin:0 0 0.8rem; }
-  .dv-player { padding:0.7rem 0.85rem; border:1px solid var(--rule);
-    border-radius:var(--r-md); background:var(--bg-elevated); }
-  .dv-player-title { font-size:0.9rem; font-weight:600; color:var(--fg); }
+  .dv-player { padding:0.7rem 0.85rem; border:1px solid color-mix(in srgb, var(--accent-brand) 35%, var(--rule));
+    border-left:4px solid var(--accent-brand);
+    border-radius:var(--r-md);
+    background:linear-gradient(to right, color-mix(in srgb, var(--accent-brand) 7%, var(--bg-elevated)), var(--bg-elevated) 60%); }
+  .dv-player-title { font-size:1rem; font-weight:700; color:var(--accent-brand); }
   .dv-player-title .ic { margin-right:0.2rem; }
+  .dv-player-title .player-dur { color:var(--fg-soft); font-weight:500; }
   .dv-player audio { width:100%; margin-top:0.55rem; }
   .dv-back { display:inline-block; margin:0.85rem 0 0; font-size:0.78rem; color:var(--link); text-decoration:none; }
   .dv-back:active { text-decoration:underline; }
@@ -1603,6 +1619,7 @@
   .dv-scroller > .dv-card.is-expanded { height:auto !important; overflow:visible; padding-bottom:2.1rem; }
   .dv-scroller > .dv-card.is-expanded .dv-card-title,
   .dv-scroller > .dv-card.is-expanded .dv-fact,
+  .dv-scroller > .dv-card.is-expanded .dv-basis,
   .dv-scroller > .dv-card.is-expanded .dv-infer,
   .dv-scroller > .dv-card.is-expanded .dv-why {
     display:block !important; overflow:visible !important; -webkit-line-clamp:unset !important; }
@@ -1648,10 +1665,14 @@
   .dv-chip-domain { background:var(--card-alt); color:var(--accent-brand); }
   .dv-chip-delta { outline:1px solid var(--rank-mid-fg); }
   .dv-chip-risk { background:var(--rank-high-bg); color:var(--rank-high-fg); }
-  .dv-fact, .dv-infer, .dv-why { margin:0.35rem 0; font-size:0.86rem; line-height:1.62;
+  .dv-fact, .dv-basis, .dv-infer, .dv-why { margin:0.35rem 0; font-size:0.86rem; line-height:1.62;
     display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
-  .dv-fact b, .dv-infer b, .dv-why b { font-weight:600; color:var(--fg); }
+  .dv-fact b, .dv-basis b, .dv-infer b, .dv-why b { font-weight:600; color:var(--fg); }
   .dv-infer { color:var(--fg-soft); }
+  
+  .dv-basis { font-size:0.82rem; color:var(--muted); padding-left:0.5rem;
+    border-left:2px solid color-mix(in srgb, var(--accent-brand) 45%, var(--rule)); }
+  .dv-basis b { color:var(--accent-brand); }
   .dv-tags { display:flex; flex-wrap:wrap; gap:0.3rem; margin:0.5rem 0 0; }
   .dv-tag { font-size:0.71rem; padding:0.08rem 0.4rem; border:1px solid var(--rule);
     border-radius:6px; color:var(--muted); }
@@ -1733,10 +1754,26 @@
     align-items:baseline; gap:0.4rem; }
   .dv-ipo-leads-sub { font-size:0.7rem; font-weight:400; color:var(--muted); }
   .dv-ipo-leads-list { margin:0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:0.3rem 0.9rem; }
-  .dv-ipo-lead { font-size:0.82rem; }
+  .dv-ipo-lead { font-size:0.82rem; display:flex; align-items:center; gap:0.3rem; }
   .dv-ipo-lead a { color:inherit; text-decoration:none; border-bottom:1px solid var(--rule); }
-  .dv-ipo-lead-stage { margin-left:0.35rem; font-size:0.68rem; color:var(--muted);
+  .dv-ipo-lead-stage { font-size:0.68rem; color:var(--muted);
     border:1px solid var(--rule); border-radius:999px; padding:0 0.35rem; white-space:nowrap; }
+  
+  .dv-ipo-leads-list.is-fresh .dv-ipo-lead.is-fresh { font-weight:700; color:var(--fg); }
+  .dv-ipo-archive { margin:0.45rem 0 0; border:1px dashed var(--rule); border-radius:var(--r-md);
+    padding:0.35rem 0.7rem; background:var(--bg-elevated); }
+  .dv-ipo-archive summary { display:flex; align-items:center; min-height:28px; cursor:pointer;
+    font-size:0.78rem; color:var(--fg-soft); list-style:none; }
+  .dv-ipo-archive summary::-webkit-details-marker { display:none; }
+  .dv-ipo-archive summary::before { content:'＋'; margin-right:0.4rem; color:var(--link); }
+  .dv-ipo-archive[open] summary::before { content:'－'; }
+  .dv-ipo-archive[open] summary { margin-bottom:0.35rem; color:var(--link); }
+  .dv-ipo-archive .dv-ipo-lead { color:var(--muted); }
+  
+  .dv-redchip-body { padding:0.7rem 0.8rem; border:1px solid color-mix(in srgb, var(--c-redchip) 26%, var(--rule));
+    border-left:3px solid var(--c-redchip); border-radius:var(--r-md);
+    background:color-mix(in srgb, var(--c-redchip) 4%, var(--card)); }
+  .dv-redchip-body .redchip-note { margin-top:0.55rem; }
   .dv-ipo-leads-more { margin:0.45rem 0 0; font-size:0.7rem; color:var(--muted); }
   .dv-mod-link { color:var(--accent-brand); text-decoration:none; border-bottom:1px dashed currentColor; }
   .dv-mod-link:active { opacity:.7; }
@@ -1903,17 +1940,25 @@
   <span class="view-switch-label">视角</span>
   <button type="button" class="view-switch-btn active" data-view="classic" aria-pressed="true">原版资讯</button>
   <button type="button" class="view-switch-btn" data-view="decision" aria-pressed="false">经营情报（新）</button>
+  <button type="button" class="view-switch-stat" id="view-usage-toggle" aria-expanded="false" title="本机视角使用统计">📊</button>
   <span class="view-switch-hint" id="view-switch-hint">当前：原版资讯视角（可手动切到新版经营情报，偏好本机保存）</span>
+  <!-- 2026-12-01 轻量埋点：只写本机 localStorage，无外部请求；展开后一键复制上报串 -->
+  <div class="view-usage-panel" id="view-usage-panel" hidden>
+    <span class="view-usage-title">本机视角使用（近 7 天）</span>
+    <pre class="view-usage-data" id="view-usage-data">读取中…</pre>
+    <button type="button" class="view-usage-copy" id="view-usage-copy">复制统计串</button>
+    <span class="view-usage-note">不联网 · 只存本机 · 复制后发群里即可汇总</span>
+  </div>
 </div>
   <section class="dv-root" id="view-decision" aria-label="零售经营决策情报">
   <header class="dv-masthead">
     <div class="dv-eyebrow">零售经营决策情报 · 30 秒总览 + 3 分钟重点</div>
     <h1>重点经营情报</h1>
-    <p class="dv-date-line">生成日 2026-12-01 · 更新 07:12 · 资讯 27 · 商机 6 · 风险 0 · 重点 4</p>
+    <p class="dv-date-line">生成日 2026-12-01 · 更新 07:10 · 资讯 27 · 商机 6 · 风险 0 · 重点 4</p>
     <details class="dv-disclaimer"><summary>AI 研判说明</summary><p>事实来自公开资讯；「核心判断 / 经营影响 / 关注点」为 AI 基于公开信息的分析。管理关注为审慎建议，非已作决定，不构成经营决策或投资建议。</p></details>
     <nav class="dv-quicknav" id="dv-top" aria-label="模块快捷跳转">
       <span class="dv-quicknav-label">快捷跳转</span>
-      <a href="#dv-core">核心判断</a><a href="#dv-key">重点变化</a><a href="#dv-priorities">经营重点</a><a href="#dv-stock">股市行情</a><a href="#dv-opportunity">商机洞察</a><a href="#dv-risk">风险预警</a><a href="#dv-domains">经营领域</a><a href="#dv-legacy">深度阅读</a>
+      <a href="#dv-core">核心判断</a><a href="#dv-key">重点变化</a><a href="#dv-priorities">经营重点</a><a href="#dv-opportunity">商机洞察</a><a href="#dv-risk">风险预警</a><a href="#dv-stock">股市行情</a><a href="#dv-domains">经营领域</a><a href="#dv-redchip">红筹线索</a><a href="#dv-legacy">深度阅读</a>
     </nav>
   </header>
 
@@ -1927,7 +1972,7 @@
   <section class="dv-core" id="dv-core">
   <p class="dv-core-eyebrow">核心判断</p>
   <p class="dv-core-text">现金管理类理财季度发行设上限，叠加同业活期利率降至1.25%，短钱与活期客户的货架选择同步收窄，存款与低波产品的承接角色上升，零售负债与财富产品结构面临再平衡。</p>
-  <p class="dv-core-meta">更新 07:12 · 关联事件 4 条 · 来源 <a href="https://finance.sina.com.cn/roll/2026-11-30/doc-inkappxc3243969.shtml" target="_blank" rel="noopener noreferrer">新浪财经·理财保险</a> / <a href="https://finance.eastmoney.com/a/202612013943399421.html" target="_blank" rel="noopener noreferrer">东方财富·A股股市新闻</a> / <a href="https://www.cnfin.com/yw-lb/detail/20261130/4502263_1.html" target="_blank" rel="noopener noreferrer">cnfin.com</a></p>
+  <p class="dv-core-meta">更新 07:10 · 关联事件 4 条 · 来源 <a href="https://finance.sina.com.cn/roll/2026-11-30/doc-inkappxc3243969.shtml" target="_blank" rel="noopener noreferrer">新浪财经·理财保险</a> / <a href="https://finance.eastmoney.com/a/202612013943399421.html" target="_blank" rel="noopener noreferrer">东方财富·A股股市新闻</a> / <a href="https://www.cnfin.com/yw-lb/detail/20261130/4502263_1.html" target="_blank" rel="noopener noreferrer">cnfin.com</a></p>
   
 </section>
   <section class="dv-mod" id="dv-key">
@@ -2002,6 +2047,49 @@
   </article></div>
   <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
 </section>
+  <section class="dv-mod" id="dv-opportunity">
+  <div class="dv-mod-head"><h2>商机洞察</h2><span class="dv-mod-sub">公开变化中的业务线索 · 非已确认客户需求</span></div>
+  <div class="dv-scroller has-ref"><article class="dv-card dv-opp" data-href="https://finance.sina.com.cn/stock/zqgd/2026-11-30/doc-inkapira3477848.shtml"><a class="dv-card-hit" href="https://finance.sina.com.cn/stock/zqgd/2026-11-30/doc-inkapira3477848.shtml" target="_blank" rel="noopener noreferrer" aria-label="打开原文"></a>
+  <h3 class="dv-card-title">现金管理理财供给收紧<span class="dv-srcs"><a class="dv-mark" href="https://finance.sina.com.cn/stock/zqgd/2026-11-30/doc-inkapira3477848.shtml" target="_blank" rel="noopener noreferrer" title="超6万亿现金管理类理财产品迎新规 监管设定每季度发行数量上限">①</a></span></h3>
+  
+  <div class="dv-chips"><span class="dv-chip">线索阶段</span><span class="dv-chip dv-chip-delta">进展</span></div>
+  
+  <p class="dv-infer"><b>经营影响</b> 超6万亿现金管理类产品季度发行受限，客户短钱与活期资金的承接品种变少，到期资金的再配置诉求向存款和低波产品集中。</p>
+  <div class="dv-tags"><span class="dv-tag-label">关联客群</span><span class="dv-tag">零售AUM</span></div>
+  <div class="dv-priority-ref"><a href="#dv-priority-1">已纳入今日经营重点 #1，点击查看 ↑</a></div>
+  <button class="dv-expand" type="button" aria-expanded="false" hidden>展开</button>
+</article><article class="dv-card dv-opp" data-href="https://finance.sina.com.cn/roll/2026-11-30/doc-inkappxf0038640.shtml"><a class="dv-card-hit" href="https://finance.sina.com.cn/roll/2026-11-30/doc-inkappxf0038640.shtml" target="_blank" rel="noopener noreferrer" aria-label="打开原文"></a>
+  <h3 class="dv-card-title">理财提前终止同比增八成<span class="dv-srcs"><a class="dv-mark" href="https://finance.sina.com.cn/roll/2026-11-30/doc-inkappxf0038640.shtml" target="_blank" rel="noopener noreferrer" title="理财产品提前终止公告同比增八成 低利率下管理逻辑生变">①</a></span></h3>
+  
+  <div class="dv-chips"><span class="dv-chip">线索阶段</span><span class="dv-chip dv-chip-delta">续报 · 第6期</span></div>
+  
+  <p class="dv-infer"><b>经营影响</b> 低利率下产品管理逻辑生变，客户持仓产品被动终止的情形增多，资金到账时点与再配置衔接成为投诉高发环节。</p>
+  <div class="dv-tags"><span class="dv-tag-label">关联客群</span><span class="dv-tag">零售AUM</span></div>
+  
+  <button class="dv-expand" type="button" aria-expanded="false" hidden>展开</button>
+</article><article class="dv-card dv-opp" data-href="https://finance.cctv.com/2026/11/30/ARTIT4Z11caEc9kzSIoNyk9T261130.shtml"><a class="dv-card-hit" href="https://finance.cctv.com/2026/11/30/ARTIT4Z11caEc9kzSIoNyk9T261130.shtml" target="_blank" rel="noopener noreferrer" aria-label="打开原文"></a>
+  <h3 class="dv-card-title">存单门槛下调客群扩容<span class="dv-srcs"><a class="dv-mark" href="https://finance.cctv.com/2026/11/30/ARTIT4Z11caEc9kzSIoNyk9T261130.shtml" target="_blank" rel="noopener noreferrer" title="大额存单个人认购起点金额调降 影响几何？">①</a></span></h3>
+  
+  <div class="dv-chips"><span class="dv-chip">线索阶段</span><span class="dv-chip dv-chip-delta">进展</span></div>
+  
+  <p class="dv-infer"><b>经营影响</b> 大额存单起点降至10万，原本被20万门槛挡在外面的客户进入存单客群，10万至20万档的资金归属发生变化。</p>
+  <div class="dv-tags"><span class="dv-tag-label">关联客群</span><span class="dv-tag">零售AUM</span></div>
+  
+  <button class="dv-expand" type="button" aria-expanded="false" hidden>展开</button>
+</article></div><p class="dv-swipe-hint">左右滑动查看 3 条</p>
+  <div class="dv-ipo-leads">
+    <p class="dv-ipo-leads-head">🏦 广东IPO 线索<span class="dv-ipo-leads-sub">仅里程碑 · 近 2 天 1 条提示 · 近 7 天共 5 条</span></p>
+    <ul class="dv-ipo-leads-list is-fresh"><li class="dv-ipo-lead is-fresh"><span class="dv-chip dv-chip-domain">今日提示</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/1/PREIPO_F0101_V01_20261201_37606_Q/EA895D1894AF4F8596DC50AF40E20788/关于深圳市金岷江智能装备股份有限公司首次公开发行股票并上市辅导备案报告.pdf" target="_blank" rel="noopener noreferrer">深圳市金岷江智能装备股份有限公司</a><span class="dv-ipo-lead-stage">辅导备案</span></li></ul>
+    <details class="dv-ipo-archive"><summary>往期留档 4 条（近 7 天，点击展开）</summary>
+          <ul class="dv-ipo-leads-list"><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">11/28</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/11/28/PREIPO_F0101_V01_20261128_37600_Q/7D57207DDEED4AB58A00C5CDEAB5B132/关于深圳市深视智能科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf" target="_blank" rel="noopener noreferrer">深圳市深视智能科技股份有限公司</a><span class="dv-ipo-lead-stage">辅导完成</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">11/28</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/11/28/PREIPO_F0101_V01_20261128_37603_Q/B4DACD00DF094BFB90CB602C11E690EB/关于深圳飞扬骏研新材料股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导工作完成报告.pdf" target="_blank" rel="noopener noreferrer">深圳飞扬骏研新材料股份有限公司</a><span class="dv-ipo-lead-stage">辅导完成</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">11/26</span><a href="https://www.bse.cn/audit/project_news_select.html#874659@P02" target="_blank" rel="noopener noreferrer">深鹏科技</a><span class="dv-ipo-lead-stage">在审</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">11/25</span><a href="https://www.bse.cn/audit/project_news_select.html#874729@P02" target="_blank" rel="noopener noreferrer">深达威</a><span class="dv-ipo-lead-stage">在审</span></li></ul></details>
+  </div>
+  <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
+</section>
+  <section class="dv-mod" id="dv-risk">
+  <div class="dv-mod-head"><h2>风险预警</h2><span class="dv-mod-sub">重大风险独立展示 · 等级依来源客观标注</span></div>
+  <p class="dv-empty">今日暂无重大风险预警。</p>
+  <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
+</section>
   <section class="dv-mod" id="dv-stock">
   <div class="dv-mod-head"><h2>股市行情</h2><span class="dv-mod-sub">A股 / 港股 / 美股 · 三地核心指数与主线板块</span></div>
   <div class="dv-stock-grid"><article class="dv-stock-card dv-stock-card--a">
@@ -2028,45 +2116,6 @@
 </article></div>
   <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
 </section>
-  <section class="dv-mod" id="dv-opportunity">
-  <div class="dv-mod-head"><h2>商机洞察</h2><span class="dv-mod-sub">公开变化中的业务线索 · 非已确认客户需求</span></div>
-  <div class="dv-scroller has-ref"><article class="dv-card dv-opp" data-href="https://finance.sina.com.cn/stock/zqgd/2026-11-30/doc-inkapira3477848.shtml"><a class="dv-card-hit" href="https://finance.sina.com.cn/stock/zqgd/2026-11-30/doc-inkapira3477848.shtml" target="_blank" rel="noopener noreferrer" aria-label="打开原文"></a>
-  <h3 class="dv-card-title">现金管理理财供给收紧<span class="dv-srcs"><a class="dv-mark" href="https://finance.sina.com.cn/stock/zqgd/2026-11-30/doc-inkapira3477848.shtml" target="_blank" rel="noopener noreferrer" title="超6万亿现金管理类理财产品迎新规 监管设定每季度发行数量上限">①</a></span></h3>
-  
-  <div class="dv-chips"><span class="dv-chip">线索阶段</span><span class="dv-chip dv-chip-delta">进展</span></div>
-  <p class="dv-infer"><b>经营影响</b> 超6万亿现金管理类产品季度发行受限，客户短钱与活期资金的承接品种变少，到期资金的再配置诉求向存款和低波产品集中。</p>
-  <div class="dv-tags"><span class="dv-tag-label">关联客群</span><span class="dv-tag">零售AUM</span></div>
-  <div class="dv-priority-ref"><a href="#dv-priority-1">已纳入今日经营重点 #1，点击查看 ↑</a></div>
-  <button class="dv-expand" type="button" aria-expanded="false" hidden>展开</button>
-</article><article class="dv-card dv-opp" data-href="https://finance.sina.com.cn/roll/2026-11-30/doc-inkappxf0038640.shtml"><a class="dv-card-hit" href="https://finance.sina.com.cn/roll/2026-11-30/doc-inkappxf0038640.shtml" target="_blank" rel="noopener noreferrer" aria-label="打开原文"></a>
-  <h3 class="dv-card-title">理财提前终止同比增八成<span class="dv-srcs"><a class="dv-mark" href="https://finance.sina.com.cn/roll/2026-11-30/doc-inkappxf0038640.shtml" target="_blank" rel="noopener noreferrer" title="理财产品提前终止公告同比增八成 低利率下管理逻辑生变">①</a></span></h3>
-  
-  <div class="dv-chips"><span class="dv-chip">线索阶段</span><span class="dv-chip dv-chip-delta">续报 · 第6期</span></div>
-  <p class="dv-infer"><b>经营影响</b> 低利率下产品管理逻辑生变，客户持仓产品被动终止的情形增多，资金到账时点与再配置衔接成为投诉高发环节。</p>
-  <div class="dv-tags"><span class="dv-tag-label">关联客群</span><span class="dv-tag">零售AUM</span></div>
-  
-  <button class="dv-expand" type="button" aria-expanded="false" hidden>展开</button>
-</article><article class="dv-card dv-opp" data-href="https://finance.cctv.com/2026/11/30/ARTIT4Z11caEc9kzSIoNyk9T261130.shtml"><a class="dv-card-hit" href="https://finance.cctv.com/2026/11/30/ARTIT4Z11caEc9kzSIoNyk9T261130.shtml" target="_blank" rel="noopener noreferrer" aria-label="打开原文"></a>
-  <h3 class="dv-card-title">存单门槛下调客群扩容<span class="dv-srcs"><a class="dv-mark" href="https://finance.cctv.com/2026/11/30/ARTIT4Z11caEc9kzSIoNyk9T261130.shtml" target="_blank" rel="noopener noreferrer" title="大额存单个人认购起点金额调降 影响几何？">①</a></span></h3>
-  
-  <div class="dv-chips"><span class="dv-chip">线索阶段</span><span class="dv-chip dv-chip-delta">进展</span></div>
-  <p class="dv-infer"><b>经营影响</b> 大额存单起点降至10万，原本被20万门槛挡在外面的客户进入存单客群，10万至20万档的资金归属发生变化。</p>
-  <div class="dv-tags"><span class="dv-tag-label">关联客群</span><span class="dv-tag">零售AUM</span></div>
-  
-  <button class="dv-expand" type="button" aria-expanded="false" hidden>展开</button>
-</article></div><p class="dv-swipe-hint">左右滑动查看 3 条</p>
-  <div class="dv-ipo-leads">
-    <p class="dv-ipo-leads-head">🏦 广东IPO 线索 5 条<span class="dv-ipo-leads-sub">仅里程碑 · 季度例行报送单列</span></p>
-    <ul class="dv-ipo-leads-list"><li class="dv-ipo-lead"><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/1/PREIPO_F0101_V01_20261201_37606_Q/EA895D1894AF4F8596DC50AF40E20788/关于深圳市金岷江智能装备股份有限公司首次公开发行股票并上市辅导备案报告.pdf" target="_blank" rel="noopener noreferrer">深圳市金岷江智能装备股份有限公司</a><span class="dv-ipo-lead-stage">辅导备案</span></li><li class="dv-ipo-lead"><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/11/28/PREIPO_F0101_V01_20261128_37600_Q/7D57207DDEED4AB58A00C5CDEAB5B132/关于深圳市深视智能科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf" target="_blank" rel="noopener noreferrer">深圳市深视智能科技股份有限公司</a><span class="dv-ipo-lead-stage">辅导完成</span></li><li class="dv-ipo-lead"><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/11/28/PREIPO_F0101_V01_20261128_37603_Q/B4DACD00DF094BFB90CB602C11E690EB/关于深圳飞扬骏研新材料股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导工作完成报告.pdf" target="_blank" rel="noopener noreferrer">深圳飞扬骏研新材料股份有限公司</a><span class="dv-ipo-lead-stage">辅导完成</span></li><li class="dv-ipo-lead"><a href="https://www.bse.cn/audit/project_news_select.html#874659@P02" target="_blank" rel="noopener noreferrer">深鹏科技</a><span class="dv-ipo-lead-stage">在审</span></li><li class="dv-ipo-lead"><a href="https://www.bse.cn/audit/project_news_select.html#874729@P02" target="_blank" rel="noopener noreferrer">深达威</a><span class="dv-ipo-lead-stage">在审</span></li></ul>
-    
-  </div>
-  <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
-</section>
-  <section class="dv-mod" id="dv-risk">
-  <div class="dv-mod-head"><h2>风险预警</h2><span class="dv-mod-sub">重大风险独立展示 · 等级依来源客观标注</span></div>
-  <p class="dv-empty">今日暂无重大风险预警。</p>
-  <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
-</section>
   
   <section class="dv-mod" id="dv-domains">
   <div class="dv-mod-head"><h2>六大经营领域</h2><span class="dv-mod-sub">按领域浏览 · 只列当日有内容的领域 · <a class="dv-mod-link" href="./domains.html">看跨期领域专题 →</a></span></div>
@@ -2084,6 +2133,20 @@
       <div class="dv-domain-panel-head">风险管理与消费者保护 · 当日 1 条 · 含重点 1</div>
       <ul class="dv-domain-list"><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.cnfin.com/yw-lb/detail/20261130/4502347_1.html" target="_blank" rel="noopener noreferrer">李强签署国务院令 公布《跨境赌博防治条例》</a><span class="dv-domain-meta">新华财经 · 11/30</span></li></ul>
     </div>
+  <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
+</section>
+  <section class="dv-mod" id="dv-redchip">
+  <div class="dv-mod-head"><h2>🚩 红筹线索</h2><span class="dv-mod-sub">境外注册 ∧ 广东运营实体 · 机器判定非结论 · 在册 39 家</span></div>
+  <div class="dv-redchip-body">
+    <p class="redchip-ledger"><a href="./redchip/index.html">📋 红筹商机台账（在册 39 家）→</a><span class="redchip-ledger-hint">台账为全量在册线索，面板只列近期动向</span></p>
+    <p class="redchip-provenance">近 7 日动向 0 家 · 数据截至 2026-12-01 07:07 · 来源：港股 38 家 / 美股 1 家</p>
+    
+    <details class="redchip-adjacent">
+      <summary>另有 1 家近 7 日新增的<b>广东相关申请</b>（境内/香港注册，非红筹）</summary>
+      <ul class="redchip-adj-list"><li><span class="redchip-adj-name">Alkaidsemi (Shanghai) Technologies Corporation</span> <span class="redchip-adj-facts">递表 2026-11-27 · 注册地 中国(境内) · 广东实体语境命中 5</span> <a class="ipo-src" href="https://www1.hkexnews.hk/app/sehk/2026/108381/documents/sehk26033103112.pdf" target="_blank" rel="noopener">PDF</a></li></ul>
+      <p class="redchip-adj-note">判定口径为「境外注册 ∧ 广东运营实体语境命中」，故境内/香港注册的广东企业不计入红筹 —— 此处仅作呈现，不参与卡片与口播。</p>
+    </details>
+    <p class="redchip-note">「线索」为机器判定（离岸注册 ∧ 广东运营实体语境命中），<strong>非结论</strong>；在册数为<strong>累计</strong>口径（非近期新增）。</p></div>
   <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
 </section>
   <section class="dv-mod" id="dv-legacy">
@@ -2122,7 +2185,7 @@
     <div class="eyebrow">广州地区 · 零售业务每日资信（个人整理，非本行立场）</div>
     <h1>12月1日 星期二</h1>
     <p class="hero-line">今日定调：今天主要看四个方面：存款信贷规则调整，存单门槛降至十万；现金管理理财新规，六万亿供给收紧；资本市场稳预期，两融保证金今起降至八成；广州养老信托与民生清单，本地客群场景在变。<span class="delta-badge delta-followup" title="此前已播报 17 次，本期继续跟进（未发现实质新进展）">续报·第18期</span></p>
-    <p class="meta-line">数据截至 07:12 · 去重后资讯 22 条 · 商机 6 条 · <a class="archive" href="./archive.html">← 历史归档</a> · <a class="archive" href="./search.html">检索</a></p>
+    <p class="meta-line">数据截至 07:10 · 去重后资讯 22 条 · 商机 6 条 · <a class="archive" href="./archive.html">← 历史归档</a> · <a class="archive" href="./search.html">检索</a></p>
     <nav class="module-links" aria-label="模块入口"><a class="module-link" href="./topics.html">
       <span class="module-link-icon" aria-hidden="true">🧭</span>
       <span class="module-link-body">
@@ -2602,6 +2665,7 @@
 
   <section class="redchip-panel redchip-panel--quiet" aria-labelledby="redchip-title">
     <h2 class="redchip-title" id="redchip-title">🚩 红筹线索</h2>
+    
     <p class="redchip-ledger"><a href="./redchip/index.html">📋 红筹商机台账（在册 39 家）→</a><span class="redchip-ledger-hint">台账为全量在册线索，面板只列近期动向</span></p>
     <p class="redchip-provenance">近 7 日动向 0 家 · 数据截至 2026-12-01 07:07 · 来源：港股 38 家 / 美股 1 家</p>
     
@@ -3139,11 +3203,47 @@
 (function(){
   // 20:52 口径：旧版默认、新版手动切换；偏好键再升版，清除旧 decision 偏好。
   var KEY='gz_view_v3';
+  var USE_KEY='gz_view_usage_v1';
+  // 2026-12-01 轻量埋点：零中间件、只写本机 localStorage。
+  // 日期取页面 meta[report-date]（生产日，北京时间），⛔ 不用 new Date() 兜底（R1/R6）。
+  var meta=document.querySelector('meta[report-date]');
+  var DAY=meta?meta.getAttribute('content'):'';
+  function readUsage(){
+    try{var j=JSON.parse(localStorage.getItem(USE_KEY)||'{}');return (j&&typeof j==='object'&&!Array.isArray(j))?j:{};}catch(e){return {};}
+  }
+  function writeUsage(u){
+    try{localStorage.setItem(USE_KEY,JSON.stringify(u));}catch(e){}
+  }
+  // 上报块（有 token 才含 API/Observer/离页冲刷；无 token 是空函数，零外部请求）
+  
+    function queueEvent(ev){}   // 无 token：埋点只记本机，零外部请求
+    function flushUsage(){}
+  
+  function noteView(view,kind){
+    if(!DAY)return;
+    var u=readUsage();
+    var d=u[DAY]||{first:'',classic:0,decision:0};
+    if(kind==='first') d.first=view;
+    d[view]=(d[view]||0)+1;
+    u[DAY]=d;
+    // 只留近 7 个日期键（按字符串字典序，YYYY-MM-DD 可排序）
+    var keys=Object.keys(u).sort();
+    while(keys.length>7){delete u[keys.shift()];}
+    writeUsage(u);
+    queueEvent({t:'view',v:view,k:kind});
+  }
+  function usageText(){
+    var u=readUsage();
+    var keys=Object.keys(u).sort().slice(-7);
+    if(!keys.length)return '（暂无本机记录）';
+    return keys.map(function(k){var d=u[k];return k+' 首屏:'+(d.first||'-')+' 新:'+(d.decision||0)+' 旧:'+(d.classic||0);}).join('\n');
+  }
   var body=document.body;
   var btns=document.querySelectorAll('.view-switch-btn');
   var hint=document.getElementById('view-switch-hint');
-  function apply(view){
+  function apply(view,kind){
     var v=(view==='classic')?'classic':'decision';
+    noteView(v,kind==='switch'?'switch':'first');
     body.classList.toggle('view-classic',v==='classic');
     body.classList.toggle('view-decision',v==='decision');
     btns.forEach(function(b){
@@ -3159,12 +3259,36 @@
   // sc 2026-11-28 19:25：新版移动端体验不可用 → 默认回旧版，决策视角保留可切换。
   var saved='classic';
   try{saved=localStorage.getItem(KEY)||'classic';}catch(e){}
-  apply(saved);
+  apply(saved,'first');
   var sw=document.getElementById('view-switch');
   if(sw) sw.addEventListener('click',function(e){
     var b=e.target&&e.target.closest?e.target.closest('.view-switch-btn'):null;
     if(!b)return;
-    apply(b.getAttribute('data-view'));
+    var next=b.getAttribute('data-view');
+    if(next===(body.classList.contains('view-decision')?'decision':'classic'))return; // 点当前项不算切换
+    apply(next,'switch');
+  });
+
+  // —— 统计面板：展开显示本机近 7 天；复制按钮导出可发群里的统计串 ——
+  var statBtn=document.getElementById('view-usage-toggle');
+  var statPanel=document.getElementById('view-usage-panel');
+  var statData=document.getElementById('view-usage-data');
+  var copyBtn=document.getElementById('view-usage-copy');
+  function refreshStats(){if(statData)statData.textContent=usageText();}
+  if(statBtn&&statPanel) statBtn.addEventListener('click',function(){
+    var open=statPanel.hidden;
+    statPanel.hidden=!open;
+    statBtn.setAttribute('aria-expanded',open?'true':'false');
+    if(open)refreshStats();
+  });
+  if(copyBtn) copyBtn.addEventListener('click',function(){
+    var text=usageText();
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text);}
+      else{var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}
+      copyBtn.textContent='已复制 ✓';
+      setTimeout(function(){copyBtn.textContent='复制统计串';},1600);
+    }catch(e){copyBtn.textContent='复制失败，请长按选择';}
   });
 
   var top=document.getElementById('dv-top');
