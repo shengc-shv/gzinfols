@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02",
+  "updatedAt": "2026-12-03",
   "events": {
     "信贷|利率|客群": {
       "id": "信贷|利率|客群",
@@ -9875,101 +9875,6 @@
       ],
       "peakScore": 78
     },
-    "ev-k1zxbo": {
-      "id": "ev-k1zxbo",
-      "topicTags": [
-        "科技金融"
-      ],
-      "anchors": [],
-      "kind": "policy",
-      "firstBroadcastAt": "2026-10-18",
-      "lastBroadcastAt": "2026-10-18",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-18",
-          "section": "must_read",
-          "title": "国常会深化拓展人工智能+",
-          "text": "国常会深化拓展人工智能+ 科技金融政策导向明确，AI相关企业的结算与融资需求成为对公零售联动的观察点。",
-          "facts": [],
-          "broadcastAt": "2026-10-18T07:27:34+08:00",
-          "url": "https://finance.eastmoney.com/a/202610173899018611.html",
-          "score": 21,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "国常会深化拓展人工智能+ 国常会深化拓展人工智能+ 科技金融政策导向明确，AI相关企业的结算与融资需求成为对公零售联动的观察点。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 21
-    },
-    "ev-rwnhv5": {
-      "id": "ev-rwnhv5",
-      "topicTags": [
-        "消费信贷"
-      ],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-10-18",
-      "lastBroadcastAt": "2026-10-18",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-18",
-          "section": "insights",
-          "title": "广交会智造出海融资需求",
-          "text": "广交会智造出海融资需求 无人经济新品与智造设备出口带动收付汇与设备融资需求，外贸型小微企业的结算场景与融资时点更集中。",
-          "facts": [],
-          "broadcastAt": "2026-10-18T07:27:34+08:00",
-          "url": "https://www.cnr.cn/gd/xgyxgd/20261017/t20261017_527845085.shtml",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "广交会智造出海融资需求 广交会智造出海融资需求 无人经济新品与智造设备出口带动收付汇与设备融资需求，外贸型小微企业的结算场景与融资时点更集中。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
-    "ev-n0a0ij": {
-      "id": "ev-n0a0ij",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-10-18",
-      "lastBroadcastAt": "2026-10-18",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-18",
-          "section": "insights",
-          "title": "境外采购商回流广交会",
-          "text": "境外采购商回流广交会 境外客商集中到会，外卡收单、结售汇与跨境消费场景的交易量上升，涉外服务触点密度提高。",
-          "facts": [],
-          "broadcastAt": "2026-10-18T07:27:34+08:00",
-          "url": "https://www.stcn.com/article/detail/4223795.html",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "境外采购商回流广交会 境外采购商回流广交会 境外客商集中到会，外卡收单、结售汇与跨境消费场景的交易量上升，涉外服务触点密度提高。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
     "ev-gu18sc": {
       "id": "ev-gu18sc",
       "topicTags": [],
@@ -17099,8 +17004,113 @@
     }
   },
   "today": {
-    "date": "2026-12-02",
-    "entries": []
+    "date": "2026-12-03",
+    "entries": [
+      {
+        "date": "2026-12-03",
+        "section": "must_read",
+        "title": "央行11月国债买卖净投放1500亿",
+        "text": "央行11月国债买卖净投放1500亿 流动性维持呵护，债券类理财净值波动环境相对可控，是客户沟通与产品排期的市场背景。",
+        "facts": [
+          "#11月",
+          "@央行"
+        ],
+        "broadcastAt": "2026-12-03T07:06:51+08:00",
+        "url": "https://finance.sina.com.cn/jryx/bank/2026-12-02/doc-inkatvvc2585457.shtml",
+        "score": 34,
+        "novelty": 0.6537735849056603,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-03",
+        "section": "must_read",
+        "title": "大额存单门槛减半至10万",
+        "text": "大额存单门槛减半至10万 个人起购门槛降至十万元，十到二十万区间客群被纳入，低风险储蓄的承接工具与货架结构随之变化。",
+        "facts": [],
+        "broadcastAt": "2026-12-03T07:06:51+08:00",
+        "url": "https://www.guancha.cn/GuanJinRong/2026_12_02_910748.shtml",
+        "score": 61,
+        "novelty": 0.30882352941176466,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-03",
+        "section": "must_read",
+        "title": "股票ETF两月吸金近7900亿",
+        "text": "股票ETF两月吸金近7900亿 权益类配置需求回暖，指数化产品咨询升温，零售客户资产配置结构正在从存款向权益端迁移。",
+        "facts": [],
+        "broadcastAt": "2026-12-03T07:06:51+08:00",
+        "url": "https://www.stcn.com/article/detail/4363983.html",
+        "score": 61,
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-03",
+        "section": "insights",
+        "title": "存单高息标签褪色",
+        "text": "存单高息标签褪色 靠存单锁定高收益的卖点弱化，客户对期限组合与综合服务的敏感度上升，单一产品留客难度加大。",
+        "facts": [],
+        "broadcastAt": "2026-12-03T07:06:51+08:00",
+        "url": "https://m.21jingji.com/article/20261202/herald/4a0f78477c83d8f1b031cb4ea9513972.html",
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-03",
+        "section": "insights",
+        "title": "低风险理财出现回撤",
+        "text": "低风险理财出现回撤 低风险标签客群的赎回与投诉压力上升，净值解释口径与替代配置的沟通需求集中释放。",
+        "facts": [],
+        "broadcastAt": "2026-12-03T07:06:51+08:00",
+        "url": "https://finance.sina.com.cn/money/lcxqs/2026-12-02/doc-inkatrpf2620535.shtml",
+        "novelty": 0.3255813953488372,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-03",
+        "section": "insights",
+        "title": "贝莱德推混合型ETF",
+        "text": "贝莱德推混合型ETF 私募市场准入被拓宽，高净值客户对另类与半流动性产品的配置思路受海外形态影响，产品比较维度增加。",
+        "facts": [],
+        "broadcastAt": "2026-12-03T07:06:51+08:00",
+        "url": "https://www.cnbc.com/2026/12/02/blackrock-exchange-traded-interval-fund.html",
+        "novelty": 0.31634615384615383,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-03",
+        "section": "insights",
+        "title": "大额存单门槛降至十万",
+        "text": "大额存单门槛降至十万 十到二十万区间客户被纳入低风险储蓄承接范围，该客群在存单与稳健理财之间的比价行为会更频繁。",
+        "facts": [],
+        "broadcastAt": "2026-12-03T07:06:51+08:00",
+        "url": "https://www.guancha.cn/GuanJinRong/2026_12_02_910748.shtml",
+        "novelty": 0.175,
+        "angle": "受影响人群"
+      },
+      {
+        "date": "2026-12-03",
+        "section": "insights",
+        "title": "深圳硬科技企业辅导验收",
+        "text": "深圳硬科技企业辅导验收 拟上市企业股东与高管群体的股权激励、减持与财富管理需求前置，是高端客群的增量来源。",
+        "facts": [],
+        "broadcastAt": "2026-12-03T07:06:51+08:00",
+        "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/2/PREIPO_F0101_V01_20261202_37610_Q/0502F9E620F046A7BCE6119F1C340621/关于镭神技术（深圳）股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
+        "novelty": 0.3276595744680851,
+        "angle": "数据验证"
+      },
+      {
+        "date": "2026-12-03",
+        "section": "insights",
+        "title": "村镇银行改革收官",
+        "text": "村镇银行改革收官 同业县域网点与客群格局生变，涉农与小微客户的服务渠道出现空档，客群承接窗口打开。",
+        "facts": [],
+        "broadcastAt": "2026-12-03T07:06:51+08:00",
+        "url": "https://finance.sina.com.cn/jinrong/yh/2026-12-02/doc-inkatvvi0931023.shtml",
+        "novelty": 0.31744186046511624,
+        "angle": "同业动作"
+      }
+    ],
+    "runId": "46991433941"
   },
   "deliveries": [
     {
@@ -17649,9 +17659,6 @@
     }
   ],
   "ipoVoicing": {
-    "中星微技术": [
-      "2026-11-25"
-    ],
     "深鹏科技": [
       "2026-11-27"
     ],
@@ -17670,6 +17677,18 @@
     "深圳市金岷江智能装备股份有限公司": [
       "2026-12-01",
       "2026-12-02"
+    ],
+    "深圳市玩视科技股份有限公司北交所上市辅导验收": [
+      "2026-12-03"
+    ],
+    "深圳微步信息股份有限公司IPO辅导验收": [
+      "2026-12-03"
+    ],
+    "镭神技术股份有限公司IPO辅导验收": [
+      "2026-12-03"
+    ],
+    "中星微技术": [
+      "2026-11-25"
     ],
     "袁记云饺下周启动香港IPO预路演，拟募资约4亿港元，最早11月27日招股": [
       "2026-11-22"
