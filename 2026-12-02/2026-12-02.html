@@ -1525,18 +1525,6 @@
     color:var(--fg); cursor:pointer; min-height:34px; }
   .view-switch-btn.active { background:var(--accent); color:var(--accent-fg); border-color:var(--accent); }
   .view-switch-hint { font-size:0.72rem; color:var(--muted); }
-  
-  .view-switch-stat { margin-left:auto; font:inherit; font-size:0.85rem; line-height:2;
-    padding:0 0.5rem; min-height:34px; border:1px solid var(--rule); border-radius:999px;
-    background:var(--bg); color:var(--muted); cursor:pointer; }
-  .view-usage-panel { flex-basis:100%; margin-top:0.4rem; padding:0.55rem 0.65rem;
-    border:1px dashed var(--rule); border-radius:var(--r-md); background:var(--bg-elevated); }
-  .view-usage-title { font-size:0.76rem; font-weight:600; color:var(--fg); }
-  .view-usage-data { margin:0.35rem 0; font-size:0.7rem; line-height:1.55; color:var(--fg-soft);
-    white-space:pre-wrap; word-break:break-all; }
-  .view-usage-copy { font:inherit; font-size:0.72rem; padding:0.1rem 0.6rem; min-height:28px;
-    border:1px solid var(--rule); border-radius:999px; background:var(--card); color:var(--fg); cursor:pointer; }
-  .view-usage-note { margin-left:0.4rem; font-size:0.68rem; color:var(--muted); }
   body.view-classic #view-decision { display:none; }
   body.view-decision #view-classic { display:none; }
   .dv-root { display:block; }
@@ -1940,21 +1928,13 @@
   <span class="view-switch-label">视角</span>
   <button type="button" class="view-switch-btn active" data-view="classic" aria-pressed="true">原版资讯</button>
   <button type="button" class="view-switch-btn" data-view="decision" aria-pressed="false">经营情报（新）</button>
-  <button type="button" class="view-switch-stat" id="view-usage-toggle" aria-expanded="false" title="本机视角使用统计">📊</button>
   <span class="view-switch-hint" id="view-switch-hint">当前：原版资讯视角（可手动切到新版经营情报，偏好本机保存）</span>
-  <!-- 2026-12-01 轻量埋点：只写本机 localStorage，无外部请求；展开后一键复制上报串 -->
-  <div class="view-usage-panel" id="view-usage-panel" hidden>
-    <span class="view-usage-title">本机视角使用（近 7 天）</span>
-    <pre class="view-usage-data" id="view-usage-data">读取中…</pre>
-    <button type="button" class="view-usage-copy" id="view-usage-copy">复制统计串</button>
-    <span class="view-usage-note">不联网 · 只存本机 · 复制后发群里即可汇总</span>
-  </div>
 </div>
   <section class="dv-root" id="view-decision" aria-label="零售经营决策情报">
   <header class="dv-masthead">
     <div class="dv-eyebrow">零售经营决策情报 · 30 秒总览 + 3 分钟重点</div>
     <h1>重点经营情报</h1>
-    <p class="dv-date-line">生成日 2026-12-02 · 更新 07:30 · 资讯 25 · 商机 5 · 风险 1 · 重点 4</p>
+    <p class="dv-date-line">生成日 2026-12-02 · 更新 07:26 · 资讯 25 · 商机 5 · 风险 1 · 重点 4</p>
     <details class="dv-disclaimer"><summary>AI 研判说明</summary><p>事实来自公开资讯；「核心判断 / 经营影响 / 关注点」为 AI 基于公开信息的分析。管理关注为审慎建议，非已作决定，不构成经营决策或投资建议。</p></details>
     <nav class="dv-quicknav" id="dv-top" aria-label="模块快捷跳转">
       <span class="dv-quicknav-label">快捷跳转</span>
@@ -1972,7 +1952,7 @@
   <section class="dv-core" id="dv-core">
   <p class="dv-core-eyebrow">核心判断</p>
   <p class="dv-core-text">今天主要看三个方面：存贷款利率27年首修，定价规则要变；同业活期再降15基点，近二十万亿资金搬家；广深楼市缩量稳价，核心区走出独立行情。</p>
-  <p class="dv-core-meta">更新 07:30 · 关联事件 3 条 · 来源 <a href="https://www.guancha.cn/GuanJinRong/2026_12_01_910628.shtml" target="_blank" rel="noopener noreferrer">观察者网·金融</a> / <a href="https://www.guancha.cn/GuanJinRong/2026_12_01_910607.shtml" target="_blank" rel="noopener noreferrer">观察者网·金融</a> / <a href="https://www.guancha.cn/GuanJinRong/2026_12_01_910527.shtml" target="_blank" rel="noopener noreferrer">guancha.cn</a></p>
+  <p class="dv-core-meta">更新 07:26 · 关联事件 3 条 · 来源 <a href="https://www.guancha.cn/GuanJinRong/2026_12_01_910628.shtml" target="_blank" rel="noopener noreferrer">观察者网·金融</a> / <a href="https://www.guancha.cn/GuanJinRong/2026_12_01_910607.shtml" target="_blank" rel="noopener noreferrer">观察者网·金融</a> / <a href="https://www.guancha.cn/GuanJinRong/2026_12_01_910527.shtml" target="_blank" rel="noopener noreferrer">guancha.cn</a></p>
   
 </section>
   <section class="dv-mod" id="dv-key">
@@ -2204,7 +2184,7 @@
     <div class="eyebrow">广州地区 · 零售业务每日资信（个人整理，非本行立场）</div>
     <h1>12月2日 星期三</h1>
     <p class="hero-line">今日定调：今天主要看三个方面：存贷款利率27年首修，定价规则要变；同业活期再降15基点，近二十万亿资金搬家；广深楼市缩量稳价，核心区走出独立行情。<span class="delta-badge delta-new" title="本期首次出现（此前 30 天记忆库中没有同类事件）">新增</span></p>
-    <p class="meta-line">数据截至 07:30 · 去重后资讯 21 条 · 商机 5 条 · <a class="archive" href="../archive.html">← 历史归档</a></p>
+    <p class="meta-line">数据截至 07:26 · 去重后资讯 21 条 · 商机 5 条 · <a class="archive" href="../archive.html">← 历史归档</a></p>
     <nav class="module-links" aria-label="模块入口"><a class="module-link" href="../topics.html">
       <span class="module-link-icon" aria-hidden="true">🧭</span>
       <span class="module-link-body">
@@ -3205,84 +3185,11 @@
 (function(){
   // 20:52 口径：旧版默认、新版手动切换；偏好键再升版，清除旧 decision 偏好。
   var KEY='gz_view_v3';
-  var USE_KEY='gz_view_usage_v1';
-  // 2026-12-01 轻量埋点：零中间件、只写本机 localStorage。
-  // 日期取页面 meta[report-date]（生产日，北京时间），⛔ 不用 new Date() 兜底（R1/R6）。
-  var meta=document.querySelector('meta[report-date]');
-  var DAY=meta?meta.getAttribute('content'):'';
-  function readUsage(){
-    try{var j=JSON.parse(localStorage.getItem(USE_KEY)||'{}');return (j&&typeof j==='object'&&!Array.isArray(j))?j:{};}catch(e){return {};}
-  }
-  function writeUsage(u){
-    try{localStorage.setItem(USE_KEY,JSON.stringify(u));}catch(e){}
-  }
-  // 上报块（有 token 才含 API/Observer/离页冲刷；无 token 是空函数，零外部请求）
-  
-    var U_SID='u'+Math.random().toString(36).slice(2,9);
-    var U_PENDING=[];var U_TIMER=null;
-    function queueEvent(ev){
-      if(!DAY)return;
-      U_PENDING.push(ev);
-      if(U_TIMER)clearTimeout(U_TIMER);
-      U_TIMER=setTimeout(flushUsage,8000);
-    }
-    function flushUsage(){
-      if(!U_PENDING.length||!DAY)return;
-      var evs=U_PENDING.slice();U_PENDING=[];
-      if(U_TIMER){clearTimeout(U_TIMER);U_TIMER=null;}
-      var payload={date:DAY,sid:U_SID,events:evs};
-      try{
-        fetch('https://api.github.com/repos/shengc-shv/gzinfols/issues',{
-          method:'POST',keepalive:true,
-          headers:{'Authorization':'Bearer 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',
-            'Accept':'application/vnd.github+json','Content-Type':'application/json',
-            'X-GitHub-Api-Version':'2022-11-28'},
-          body:JSON.stringify({title:'[view-usage] '+DAY+' '+U_SID,body:JSON.stringify(payload)})
-        })['catch'](function(){});
-      }catch(e){}
-    }
-    // 板块浏览：每个 dv-mod 首次进入视口记一条（看 ≠ 点，浏览才是真指标）
-    try{
-      if(window.IntersectionObserver){
-        var io=new IntersectionObserver(function(entries){
-          entries.forEach(function(en){
-            if(!en.isIntersecting)return;
-            var mod=en.target;
-            queueEvent({t:'section',s:mod.id||'',v:body.classList.contains('view-decision')?'decision':'classic'});
-            io.unobserve(mod);
-          });
-        },{threshold:0.15});
-        document.querySelectorAll('.dv-mod[id], .dv-core[id]').forEach(function(m){io.observe(m);});
-      }
-    }catch(e){}
-    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushUsage();});
-    window.addEventListener('pagehide',flushUsage);
-  
-  function noteView(view,kind){
-    if(!DAY)return;
-    var u=readUsage();
-    var d=u[DAY]||{first:'',classic:0,decision:0};
-    if(kind==='first') d.first=view;
-    d[view]=(d[view]||0)+1;
-    u[DAY]=d;
-    // 只留近 7 个日期键（按字符串字典序，YYYY-MM-DD 可排序）
-    var keys=Object.keys(u).sort();
-    while(keys.length>7){delete u[keys.shift()];}
-    writeUsage(u);
-    queueEvent({t:'view',v:view,k:kind});
-  }
-  function usageText(){
-    var u=readUsage();
-    var keys=Object.keys(u).sort().slice(-7);
-    if(!keys.length)return '（暂无本机记录）';
-    return keys.map(function(k){var d=u[k];return k+' 首屏:'+(d.first||'-')+' 新:'+(d.decision||0)+' 旧:'+(d.classic||0);}).join('\n');
-  }
   var body=document.body;
   var btns=document.querySelectorAll('.view-switch-btn');
   var hint=document.getElementById('view-switch-hint');
-  function apply(view,kind){
+  function apply(view){
     var v=(view==='classic')?'classic':'decision';
-    noteView(v,kind==='switch'?'switch':'first');
     body.classList.toggle('view-classic',v==='classic');
     body.classList.toggle('view-decision',v==='decision');
     btns.forEach(function(b){
@@ -3298,36 +3205,12 @@
   // sc 2026-11-28 19:25：新版移动端体验不可用 → 默认回旧版，决策视角保留可切换。
   var saved='classic';
   try{saved=localStorage.getItem(KEY)||'classic';}catch(e){}
-  apply(saved,'first');
+  apply(saved);
   var sw=document.getElementById('view-switch');
   if(sw) sw.addEventListener('click',function(e){
     var b=e.target&&e.target.closest?e.target.closest('.view-switch-btn'):null;
     if(!b)return;
-    var next=b.getAttribute('data-view');
-    if(next===(body.classList.contains('view-decision')?'decision':'classic'))return; // 点当前项不算切换
-    apply(next,'switch');
-  });
-
-  // —— 统计面板：展开显示本机近 7 天；复制按钮导出可发群里的统计串 ——
-  var statBtn=document.getElementById('view-usage-toggle');
-  var statPanel=document.getElementById('view-usage-panel');
-  var statData=document.getElementById('view-usage-data');
-  var copyBtn=document.getElementById('view-usage-copy');
-  function refreshStats(){if(statData)statData.textContent=usageText();}
-  if(statBtn&&statPanel) statBtn.addEventListener('click',function(){
-    var open=statPanel.hidden;
-    statPanel.hidden=!open;
-    statBtn.setAttribute('aria-expanded',open?'true':'false');
-    if(open)refreshStats();
-  });
-  if(copyBtn) copyBtn.addEventListener('click',function(){
-    var text=usageText();
-    try{
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text);}
-      else{var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}
-      copyBtn.textContent='已复制 ✓';
-      setTimeout(function(){copyBtn.textContent='复制统计串';},1600);
-    }catch(e){copyBtn.textContent='复制失败，请长按选择';}
+    apply(b.getAttribute('data-view'));
   });
 
   var top=document.getElementById('dv-top');
