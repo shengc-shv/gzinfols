@@ -16,6 +16,8 @@ import { formatCnDateShort } from "../market/market-status";
 
 const CHARS_PER_SEC = 5.2;
 const ORDINALS = ["第一件", "第二件", "第三件", "第四件", "第五件"];
+/** 并列项枚举（商机多条用「一是…二是…」，与「第一件」的序号体系区分开）。 */
+const CN_ORDINALS = ["一", "二", "三", "四", "五"];
 
 export interface DecisionAudioBuild {
   script: string;
@@ -106,26 +108,37 @@ export function assembleDecisionBriefingScript(report: DailyReport): DecisionAud
   parts.push(`早上好，这是${date}的重点经营情报。`);
 
   // —— 核心判断：直接来自 brief；「今日主判断在」改成口播更自然的「今天的主线在」——
-  const core = clean(brief?.core_judgment ?? report.hero_line ?? "").replace(/^今日主判断在/, "今天的主线在");
+  // ⚠️ 用 `||` 而非 `??`：core_judgment 可能是**空串**（AI 没产出），
+  //    `??` 只在 null/undefined 时回退，空串会让整段核心判断静默消失
+  //    （2026-12-02 实听：稿子第一句直接是「管理层关注」，听众缺了主线）。
+  const coreFromBrief = clean(brief?.core_judgment || "");
+  const core = (coreFromBrief || clean(report.hero_line || "")).replace(/^今日主判断在/, "今天的主线在");
   if (core) {
     const spokenCore = clip(core, 96) + "。";
     parts.push(spokenCore);
     partMap.core_judgment = spokenCore;
   }
 
-  // —— 三件重点变化：短标题串讲，是内容提要，不是「30秒导航语」——
-  const focus = priorities.slice(0, 3).map((p) => clip(p.short || p.title, 34));
-  if (focus.length) {
-    parts.push(`今天最值得关注的是${focus.join("、")}。`);
-    partMap.key_changes = focus.join("、");
-  }
-
-  // —— 管理层关注：有则直接讲主题与意义 ——
+  // —— 管理层关注：紧跟核心判断（2026-12-02 sc：**必须**在「三件重点变化」之前）——
+  // 🔴 反面教材（12-02 实听）：先播「今天最值得关注的是 A、B、C」，紧接着插「管理层关注…」，
+  //    然后才「第一件、第二件、第三件」重新数一遍 —— 序号被板块切断，听众完全对不上。
+  //    现在把「三件变化」压成**紧邻经营重点的引导语**（不提前念短标题），序号体系唯一。
   const att = (report.attention ?? [])[0];
   if (att?.topic) {
     const sig = clip(att.significance ?? "", 72);
     parts.push(`管理层关注方面，${clip(att.topic, 40)}${sig ? `。${sig}` : ""}。`);
     partMap.management_attention = att.topic;
+  }
+
+  // —— 三件重点变化 = 经营重点的第一层：只作引导语，短标题在下面逐条展开时念 ——
+  // ⛔ 不再单独串一遍 short 列表：同一批内容念两遍是 12-02「听起来乱」的首要原因。
+  const focus = priorities.slice(0, 3).map((p) => clip(p.short || p.title, 34));
+  if (focus.length) {
+    // 核心判断回退到 hero_line 时，那句本身就是「今天主要看三个方面」的提纲，
+    // 再说「下面说今天三件重点变化」会撞车 → 换成「具体来看」承接。
+    const lead = coreFromBrief ? `下面说今天${focus.length === 3 ? "三件" : `${focus.length} 件`}重点变化。` : "具体来看。";
+    parts.push(lead);
+    partMap.key_changes = focus.join("、");
   }
 
   // —— 经营重点：三段式压缩成「标题 + 影响 + 后续看」；不逐字念卡片 ——
@@ -165,7 +178,12 @@ export function assembleDecisionBriefingScript(report: DailyReport): DecisionAud
     insightLines.push(`${topic}${basis ? `。${basis}` : ""}${impact ? `，${impact}` : ""}`);
   }
   if (insightLines.length) {
-    parts.push(`商机线索方面，${insightLines.join("；")}。`);
+    // 2026-12-02 sc：多条商机用「一是/二是」分条念 —— 上一版三条挤在一句里（180+ 字），
+    // 听众听不出有几条、也分不清边界。
+    const enumerated = insightLines
+      .map((line, i) => `${CN_ORDINALS[i] ?? `其${i + 1}`}是${line}`)
+      .join("；");
+    parts.push(`商机线索方面，${enumerated}。`);
     partMap.insights = insightLines.join("；");
   }
 

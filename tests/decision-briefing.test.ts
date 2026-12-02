@@ -181,3 +181,36 @@ test("商机口播含事实由头：先讲发生了什么，再讲影响；无 b
   const old = assembleDecisionBriefingScript({ ...withBasis, insights: [{ topic: "理财提前终止增多", tags: [], impact: "客户资金到账时点需要衔接。" }] })!.script;
   assert.ok(!old.includes("多家银行公告"), "旧报告无 basis 时不造数");
 });
+
+// —— 2026-12-02 sc：口播稿「大板块对不上」修复 ——
+test("板块衔接：序号体系唯一，管理关注与短标题都不打断「第一件」序列", () => {
+  const r = report();
+  r.attention = [
+    { topic: "负债成本传导", significance: "同业资金再配置与定价规则修订叠加形成压力。" } as never,
+  ];
+  const s = assembleDecisionBriefingScript(r)!.script;
+
+  // ① 短标题不得提前串一遍（旧稿「今天最值得关注的是 A、B、C」+「第一件 A」= 念两遍）
+  assert.ok(!s.includes("今天最值得关注的是"), "不得提前串短标题列表");
+  // ② 序号引导与「第一件」紧邻：中间不得插管理关注等其他板块
+  const iLead = Math.max(s.indexOf("下面说今天"), s.indexOf("具体来看"));
+  const iP1 = s.indexOf("第一件");
+  const iAtt = s.indexOf("管理层关注方面");
+  assert.ok(iLead > 0 && iP1 > iLead, "引导语必须在第一件之前");
+  assert.ok(iAtt < iLead || iAtt < 0, "管理关注必须在序号序列之前，不能插在引导与第一件之间");
+  // ③ 商机多条用「一是/二是」分条，不挤成一句
+  if (s.includes("商机线索方面")) {
+    const seg = s.slice(s.indexOf("商机线索方面"), s.indexOf("商机线索方面") + 400);
+    assert.ok(seg.includes("一是"), "商机需分条（一是/二是）");
+  }
+});
+
+test("核心判断为空串时回退 hero_line，不得整段静默消失", () => {
+  const r = report();
+  r.brief = { core_judgment: "", priorities: r.brief?.priorities ?? [] };
+  r.hero_line = "今天主要看三个方面：甲；乙；丙。";
+  const s = assembleDecisionBriefingScript(r)!.script;
+  // 第二句就应是核心/定调，不能直接跳到管理关注或第一件
+  const lines = s.split("\n");
+  assert.ok(lines[1].includes("今天主要看三个方面"), `第二句应为核心判断，实际：${lines[1]}`);
+});
