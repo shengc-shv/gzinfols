@@ -43,40 +43,67 @@ function ipoLineOf(ipoLine?: string): string {
 }
 
 /**
- * 红筹简讯行（2026-12-01 sc 五段口径新增）。
+ * 红筹简讯行（2026-12-01 sc 五段口径新增；2026-12-02 收紧为「只发真更新」）。
  *
- * 与页面/口播**同源**（`report.redchipPanel`），只做体裁压缩：
- *   - 有近期动向 → 「近 7 日动向 N 家」+ 最多 2 个名字（口径与卡片一致，简称优先）
- *   - 无动向但有在册 → 「近 7 日无新动向 · 在册 M 家」（⛔ 不能让读者误读成「没有红筹」）
- *   - 另有广东相关申请（非红筹）→ 追加一句，明确「非红筹」
- * 三者皆空 → 整行不出现。
+ * 🔴 口径红线（sc 2026-12-02）：**没有更新信息的都不用通知出来**。
+ *    页面台账入口「无动向也显示在册 M 家」是**留档查询**逻辑，⛔ 不得搬到推送——
+ *    12-02 实况：entries=0 / 快照还是昨天的，却推了「无新动向 · 在册 39 家」，
+ *    拿存量冒充今日增量。
+ *
+ * 判定「有更新」= 以下任一（全部按北京时间当天）：
+ *   1. entries 中有 `isNew=true` 或 `changedAt` 是当天；
+ *   2. gdAdjacent 中有 `submitDate` 是当天递表；
+ *   3. 快照 `capturedAt` 是当天的（证明今天真跑过抓取）。
+ * ⛔ `ledgerCount`（在册）与 `lastChangedAt`（历史变更）**永不**触发推送。
+ * 其余情况返回空串 → 整段消失。
  */
 export function redchipBriefOf(
   panel?: {
-    entries?: Array<{ nameCn?: string; nameEn?: string; label?: string }>;
-    ledgerCount?: number;
-    gdAdjacent?: unknown[];
+    entries?: Array<{
+      nameCn?: string;
+      nameEn?: string;
+      label?: string;
+      isNew?: boolean;
+      changedAt?: string;
+    }>;
+    gdAdjacent?: Array<{ nameCn?: string; nameEn?: string; submitDate?: string }>;
+    capturedAt?: string;
+    today?: string;
   } | null,
 ): string {
   if (!panel) return "";
+  // today 由调用方注入（报告日，北京时间）；缺省不猜系统日期（R1/R6），
+  // 退化用 capturedAt 的日期作为锚 —— 这样「快照是昨天的」天然判为无更新。
+  const day = panel.today?.slice(0, 10) || (panel.capturedAt ? panel.capturedAt.slice(0, 10) : "");
+  if (!day) return "";
   const entries = Array.isArray(panel.entries) ? panel.entries : [];
-  const ledger = panel.ledgerCount ?? 0;
-  const adj = Array.isArray(panel.gdAdjacent) ? panel.gdAdjacent.length : 0;
-  if (!entries.length && !ledger && !adj) return "";
+  const adj = Array.isArray(panel.gdAdjacent) ? panel.gdAdjacent : [];
+
+  const freshEntries = entries.filter(
+    (e) => e.isNew === true || (e.changedAt ? e.changedAt.slice(0, 10) === day : false),
+  );
+  const freshAdj = adj.filter((a) => a.submitDate?.slice(0, 10) === day);
+  const freshSnapshot = panel.capturedAt ? panel.capturedAt.slice(0, 10) === day : false;
+  if (!freshEntries.length && !freshAdj.length && !freshSnapshot) return "";
 
   const parts: string[] = [];
-  if (entries.length) {
-    const names = entries
+  if (freshEntries.length) {
+    const names = freshEntries
       .slice(0, 2)
       .map((e) => (e.nameCn || e.nameEn || "").replace(/\s+/g, " ").trim())
       .filter(Boolean)
       .map((n) => (n.length > 14 ? `${n.slice(0, 14)}…` : n));
-    parts.push(`近 7 日动向 ${entries.length} 家${names.length ? `（${names.join("、")}${entries.length > names.length ? "等" : ""}）` : ""}`);
-  } else {
-    parts.push("近 7 日无新动向");
+    parts.push(`今日动向 ${freshEntries.length} 家${names.length ? `（${names.join("、")}${freshEntries.length > names.length ? "等" : ""}）` : ""}`);
   }
-  if (ledger) parts.push(`在册 ${ledger} 家`);
-  if (adj) parts.push(`另有 ${adj} 家广东相关申请（非红筹）`);
+  if (freshAdj.length) {
+    const names = freshAdj
+      .slice(0, 2)
+      .map((a) => (a.nameCn || a.nameEn || "").replace(/\s+/g, " ").trim())
+      .filter(Boolean);
+    parts.push(`今日新增广东相关申请 ${freshAdj.length} 家（非红筹）${names.length ? `：${names.join("、")}` : ""}`);
+  }
+  // 快照是当天但无实质动向 → 如实说明今日核查无新增（不是拿存量充增量）
+  if (!parts.length && freshSnapshot) parts.push("今日核查红筹线索无新增");
   return `🚩 红筹简讯｜${parts.join(" · ")}`;
 }
 

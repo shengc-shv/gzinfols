@@ -268,27 +268,51 @@ test("未开市 / 暂无数据 / 退 overview 的行不带任何颜色标记", (
 // 2026-12-01 sc 五段口径：红筹简讯（与页面/口播同源 redchipPanel）
 // ---------------------------------------------------------------------------
 
-test("红筹简讯三态：有动向列名字 / 无动向说清在册 / 全空整段消失", () => {
-  // ① 有近期动向：最多列 2 个名字，多则「等」
+test("红筹简讯只发真更新：存量台账/陈旧快照一律不出（2026-12-02 sc）", () => {
+  const T = "2026-12-02";
+  // ① 今日真有新动向（isNew 或 changedAt=当天）→ 出，最多列 2 个名字 + 等
   const active = redchipBriefOf({
-    entries: [{ nameCn: "某科技股份" }, { nameCn: "另一家" }, { nameCn: "第三家" }],
-    ledgerCount: 39,
+    today: T, capturedAt: `${T}T07:00:00+08:00`,
+    entries: [
+      { nameCn: "某科技股份", isNew: true },
+      { nameCn: "另一家", changedAt: `${T}T06:00:00+08:00` },
+      { nameCn: "第三家", isNew: true },
+    ],
   });
-  assert.ok(active.includes("近 7 日动向 3 家"));
+  assert.ok(active.includes("今日动向 3 家"));
   assert.ok(active.includes("某科技股份、另一家等"), "最多 2 个名字 + 等");
+  assert.ok(!active.includes("在册"), "台账口径永不进推送");
 
-  // ② 无动向但在册：必须说清「无新动向」而非消失（否则被误读成没有红筹）
-  const quiet = redchipBriefOf({ entries: [], ledgerCount: 39, gdAdjacent: [{}] });
-  assert.ok(quiet.includes("近 7 日无新动向"));
-  assert.ok(quiet.includes("在册 39 家"));
-  assert.ok(quiet.includes("另有 1 家广东相关申请（非红筹）"), "口径明确：非红筹");
+  // ② 12-02 真实事故：entries=0 / 快照昨天的 / 在册 39 / 广东相关是旧的 → 整段消失
+  const stale = redchipBriefOf({
+    today: T, capturedAt: "2026-12-01T07:07:24+08:00",
+    entries: [], lastChangedAt: "2026-11-28T07:09:15+08:00", ledgerCount: 39,
+    gdAdjacent: [{ nameCn: "旧递表", submitDate: "2026-11-27" }],
+  } as never);
+  assert.equal(stale, "", "存量冒充今日增量 → 整段消失");
 
-  // ③ 三者皆空 → 空串（不输出空壳）
-  assert.equal(redchipBriefOf({ entries: [], ledgerCount: 0, gdAdjacent: [] }), "");
+  // ③ 当天递表的广东相关申请（非红筹）→ 出，明确「非红筹」
+  const gd = redchipBriefOf({
+    today: T, capturedAt: `${T}T07:00:00+08:00`,
+    gdAdjacent: [{ nameCn: "新递表", submitDate: T }],
+  });
+  assert.ok(gd.includes("今日新增广东相关申请 1 家（非红筹）"));
+  assert.ok(gd.includes("新递表"));
+
+  // ④ 当天跑了快照但确实无新增 → 如实说「今日核查无新增」，不搬台账
+  const checked = redchipBriefOf({ today: T, capturedAt: `${T}T07:00:00+08:00`, entries: [] });
+  assert.ok(checked.includes("今日核查红筹线索无新增"));
+  assert.ok(!checked.includes("在册 39 家"));
+
+  // ⑤ 全空 / 无锚点 → 空串
+  assert.equal(redchipBriefOf({ entries: [], gdAdjacent: [] }), "");
   assert.equal(redchipBriefOf(null), "");
   assert.equal(redchipBriefOf(undefined), "");
 
-  // ④ 长企业名截断，不撑爆单行
-  const longName = redchipBriefOf({ entries: [{ nameCn: "很".repeat(30) }], ledgerCount: 1 });
+  // ⑥ 长企业名截断
+  const longName = redchipBriefOf({
+    today: T, capturedAt: `${T}T07:00:00+08:00`,
+    entries: [{ nameCn: "很".repeat(30), isNew: true }],
+  });
   assert.ok(longName.includes("…"));
 });

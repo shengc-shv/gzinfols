@@ -105,7 +105,7 @@ function loadStoreDigest(storePath: string): {
  * - `redchipPanel`        → 红筹简讯
  * 文件缺失/解析失败一律静默降级（推送不能因新字段挂掉）。
  */
-function loadReportDigest(reportPath: string): { coreLine: string; redchipLine: string } {
+function loadReportDigest(reportPath: string, dateStr: string): { coreLine: string; redchipLine: string } {
   const empty = { coreLine: "", redchipLine: "" };
   if (!fs.existsSync(reportPath)) {
     log(`未找到 ${reportPath}（新版字段降级：核心回退定调、红筹段不出）`);
@@ -118,7 +118,8 @@ function loadReportDigest(reportPath: string): { coreLine: string; redchipLine: 
     };
     return {
       coreLine: (r.brief?.core_judgment ?? "").trim(),
-      redchipLine: redchipBriefOf(r.redchipPanel),
+      // 报告日从 store 顶层取（北京时间），⛔ 不用系统时钟 —— 快照/变更的「今天」判定要可复现
+      redchipLine: redchipBriefOf({ ...(r.redchipPanel ?? {}), today: dateStr }),
     };
   } catch (e) {
     log(`报告 JSON 解析失败，新版字段降级: ${e instanceof Error ? e.message : String(e)}`);
@@ -179,6 +180,7 @@ async function main(): Promise<void> {
   // 新版五段口径（2026-12-01）：核心判断与红筹简讯来自报告 JSON，缺失则各自降级
   const { coreLine, redchipLine } = loadReportDigest(
     path.join("history", dateStr, `${dateStr}.json`),
+    dateStr,
   );
   if (coreLine) {
     log(`读取今日核心: ${coreLine.slice(0, 40)}${coreLine.length > 40 ? "…" : ""}`);
