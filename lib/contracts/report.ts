@@ -585,6 +585,4 @@ export interface RenderInjection {
   hideResearchPanel?: boolean;
   /** 渲染时刻（页面「数据截至 HH:mm」）。缺省 = 不显示时刻，禁止服务层回落到 `new Date()`。 */
   now?: Date;
-  /** 视角埋点上报配置（token/repo 同时非空才注入；缺省只记本机不联网）。 */
-  viewUsage?: { token: string; repo: string };
 }

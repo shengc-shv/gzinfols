@@ -861,38 +861,6 @@ test("㉜ 商机卡的「线索」由头：有 basis 才显示，缺省保持旧
   assert.ok(!without.includes("dv-basis"), "旧报告无 basis 时不渲染空壳");
 });
 
-// —— 2026-12-01 sc：视角埋点（本机 + 可选上报）——
-test("㉝ 默认无 token：只记本机、零外部请求；日期取报告日不兜底系统时钟", () => {
-  const html = renderHtml(report());
-  assert.ok(html.includes('id="view-usage-toggle"') && html.includes('id="view-usage-panel"'), "统计入口与面板存在");
-  assert.ok(html.includes("gz_view_usage_v1"), "埋点键存在");
-  assert.ok(html.includes("meta[report-date]"), "日期取生产报告日（meta），不兜底系统时钟");
-  assert.ok(!html.includes("new Date().toISOString().slice(0,10)"), "不得用系统时钟取日历日");
-  assert.ok(!html.includes("api.github.com/repos"), "无 token 时绝不触碰 GitHub API");
-  assert.ok(html.includes("复制统计串"), "可一键复制上报串");
-  // hidden 不能被本类 CSS 的 display 覆盖
-  assert.ok(!/\.view-usage-panel\s*\{[^}]*display\s*:/.test(html), "面板 display 不得覆盖 hidden 属性");
-});
-
-test("㉞ 注入 token/repo：写 GitHub Issue + 板块 IntersectionObserver + 离页冲刷", () => {
-  const html = renderHtml(report(), {
-    viewUsage: { token: "ghp_TEST_ONLY", repo: "owner/repo" },
-  });
-  assert.ok(html.includes("api.github.com/repos/owner/repo/issues"), "上报到指定仓库 issues");
-  assert.ok(html.includes("ghp_TEST_ONLY"), "token 注入页面（前端可见是既定权衡）");
-  assert.ok(html.includes("IntersectionObserver"), "板块浏览用可见性检测，不靠点击");
-  assert.ok(html.includes("[view-usage]"), "issue 标题前缀，供 CI 定时聚合筛选");
-  assert.ok(html.includes("visibilitychange") && html.includes("pagehide"), "离页冲刷队列");
-  assert.ok(html.includes('keepalive:true'), "fetch keepalive 保证离页送达");
-});
-
-test("㉟ 只有 token 或只有 repo → 不上报（两个都非空才启用）", () => {
-  const onlyToken = renderHtml(report(), { viewUsage: { token: "t", repo: "" } });
-  const onlyRepo = renderHtml(report(), { viewUsage: { token: "", repo: "o/r" } });
-  assert.ok(!onlyToken.includes("api.github.com/repos"), "缺 repo 不注入 API");
-  assert.ok(!onlyRepo.includes("api.github.com/repos"), "缺 token 不注入 API");
-});
-
 // —— 2026-12-01 sc：商机内 IPO 分层（近 2 天提示 + 近 7 天留档）——
 test("㊱ IPO 分层：今天/昨天进提示区高亮，更早的折叠留档可查", () => {
   const fresh = item("深鹏科技：IPO问询中（拟北交所）", { url: "https://e.com/ipo-fresh", tags: ["粤"] });

@@ -778,7 +778,7 @@ ${stripCssComments(MOBILE_OPT_CSS)}
 ${generatePageActionsScript()}
 </script>
 <script>
-${generateDecisionViewScript(opts.viewUsage)}
+${generateDecisionViewScript()}
 </script>
 ${opts.audio?.segments && opts.audio.segments.length ? `<script>
 ${generateAudioHighlightScript()}

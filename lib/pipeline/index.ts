@@ -408,7 +408,6 @@ export async function runPipeline(
     decisionAudio,
     baseUrl: ctx.config.reportBaseUrl,
     webMode: ctx.config.webMode,
-    viewUsage: ctx.config.viewUsage,
     now: ctx.startTime,
   });
   const markdown = renderMarkdown(annotated);

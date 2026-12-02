@@ -74,10 +74,6 @@ function defaultConfig(): PipelineConfig {
     // reportBaseUrl 缺省为空串（渲染层据此**不输出** og:image，而不是回落他仓地址）。
     reportBaseUrl: process.env.REPORT_BASE_URL?.trim() || "",
     webMode: process.env.WEB_MODE === "true",
-    viewUsage: {
-      token: process.env.VIEW_USAGE_TOKEN?.trim() || "",
-      repo: process.env.VIEW_USAGE_REPO?.trim() || "",
-    },
   };
 }
 
@@ -93,10 +89,6 @@ export function renderInjectionFromEnv(now: Date = new Date()): RenderInjection 
     webMode: process.env.WEB_MODE === "true",
     // 高客前瞻参考区：默认显示；RESEARCH_PANEL=off 一键首页屏蔽（数据仍照常入库，只控渲染）
     hideResearchPanel: process.env.RESEARCH_PANEL === "off",
-    viewUsage: {
-      token: process.env.VIEW_USAGE_TOKEN?.trim() || "",
-      repo: process.env.VIEW_USAGE_REPO?.trim() || "",
-    },
     now,
   };
 }

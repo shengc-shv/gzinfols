@@ -311,11 +311,9 @@ jobs:
           TTS_VOICE_TYPE: ${{ vars.TTS_VOICE_TYPE }}
           TTS_SPEED: ${{ vars.TTS_SPEED }}
           TTS_PRONOUNCE: ${{ vars.TTS_PRONOUNCE }}
-          # —— 视角埋点（2026-12-01）——
-          # 细粒度 PAT（单仓 issues:write，30 天轮换）只在渲染时注入页面，供前端写
-          # [view-usage] issue；两者同时非空才注入上报代码，缺任一 → 页面零外部请求。
-          VIEW_USAGE_TOKEN: ${{ secrets.VIEW_USAGE_TOKEN }}
-          VIEW_USAGE_REPO: ${{ vars.VIEW_USAGE_REPO }}
+          # 🔴 2026-12-02 视角埋点已整体移除：前端 PAT 被 GitHub 泄露扫描吊销。
+          # ⛔ 不再向渲染注入任何凭证（VIEW_USAGE_TOKEN / VIEW_USAGE_REPO 已废弃，
+          #    仓库 secret/variable 请自行删除）。需要统计时只做服务端接收端。
 
       # ---------- 历史库裁剪（近 N 天保留 + 累积备份，2026-09-11 B5 补齐）----------
       # daily 会重写 data/article-history.json（含当日 + 被灌入的旧缓存）。先裁到最近 N 天
