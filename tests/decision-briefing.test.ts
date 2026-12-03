@@ -214,3 +214,35 @@ test("核心判断为空串时回退 hero_line，不得整段静默消失", () =
   const lines = s.split("\n");
   assert.ok(lines[1].includes("今天主要看三个方面"), `第二句应为核心判断，实际：${lines[1]}`);
 });
+
+// —— 2026-12-03 sc：30 秒核心 + 商机 5 条 ——
+test("30秒核心：core_takeaway 接在核心判断后，缺省自动降级，hero 无句号也能正确拼接", () => {
+  const r = report();
+  r.brief = {
+    core_judgment: "",
+    core_takeaway: "三件事同指资金端，财富条线要接住迁移。",
+    priorities: r.brief?.priorities ?? [],
+  };
+  r.hero_line = "今天主要看三个方面：甲；乙；丙"; // ⛔ 故意无句号
+  const s = assembleDecisionBriefingScript(r)!.script;
+  const line = s.split("\n")[1];
+  assert.ok(line.includes("丙。三件事同指资金端"), `核心与 takeaway 之间必须有句号：${line}`);
+
+  // takeaway 缺省 → 不输出任何空提示，回到纯核心判断
+  delete (r.brief as { core_takeaway?: string }).core_takeaway;
+  const noTake = assembleDecisionBriefingScript(r)!.script.split("\n")[1];
+  assert.ok(!noTake.includes("undefined") && !noTake.includes("资金端"), "takeaway 缺省时不得出现空壳");
+});
+
+test("商机从 3 条放宽到 5 条（sc 2026-12-03）", () => {
+  const r = report();
+  r.insights = Array.from({ length: 6 }, (_, i) => ({
+    topic: `独立商机${i + 1}`,
+    impact: `影响${i + 1}`,
+    sources: [],
+  })) as never;
+  const s = assembleDecisionBriefingScript(r)!.script;
+  const seg = s.slice(s.indexOf("商机线索方面"), s.indexOf("风险方面") > 0 ? s.indexOf("风险方面") : s.indexOf("股市方面"));
+  assert.ok(seg.includes("五"), "应播到第 5 条");
+  assert.ok(!seg.includes("独立商机6"), "第 6 条不播（上限 5）");
+});

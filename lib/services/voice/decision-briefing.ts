@@ -114,7 +114,11 @@ export function assembleDecisionBriefingScript(report: DailyReport): DecisionAud
   const coreFromBrief = clean(brief?.core_judgment || "");
   const core = (coreFromBrief || clean(report.hero_line || "")).replace(/^今日主判断在/, "今天的主线在");
   if (core) {
-    const spokenCore = clip(core, 96) + "。";
+    // 30 秒核心（2026-12-03）：核心判断 + 业务落点判断（takeaway 由 WorkBuddy 逐日写，管线只读）
+    const takeaway = clean(brief?.core_takeaway || "");
+    // hero_line 兜底时常常没有句尾标点 → 先补句号再接 takeaway，避免粘成一句
+    const coreClause = clip(core, 96).replace(/[。！？；;]+$/, "") + "。";
+    const spokenCore = takeaway ? `${coreClause}${clip(takeaway, 50)}。` : coreClause;
     parts.push(spokenCore);
     partMap.core_judgment = spokenCore;
   }
@@ -165,7 +169,8 @@ export function assembleDecisionBriefingScript(report: DailyReport): DecisionAud
   const seen = priorities.map((p) => ({ title: p.title, urls: p.url ? [p.url] : [] }));
   const insightLines: string[] = [];
   for (const it of report.insights ?? []) {
-    if (insightLines.length >= 3) break;
+    // 2026-12-03 sc：3 → 5 条（旧版按客群全念 5~6 条，新版截断到 3 被指「商机变少」）
+    if (insightLines.length >= 5) break;
     const urls = (it.sources ?? []).map((s) => s?.url ?? "").filter(Boolean);
     if (seen.some((s) => sameEvent(it.topic, urls, s.title, s.urls))) continue;
     const topic = clip(it.topic, 26);

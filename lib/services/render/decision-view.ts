@@ -596,9 +596,12 @@ export function renderDecisionView(
       })()
     : "";
 
+  // 业务落点判断（WorkBuddy 逐日撰写、管线只读；缺失则不输出该行）
+  const takeaway = report.brief?.core_takeaway?.trim() ?? "";
   const coreSection = `<section class="dv-core" id="dv-core">
   <p class="dv-core-eyebrow">核心判断</p>
   <p class="dv-core-text">${escapeHtml(core)}</p>
+  ${takeaway ? `<p class="dv-core-takeaway">${escapeHtml(takeaway.length > 50 ? `${takeaway.slice(0, 49)}…` : takeaway)}</p>` : ""}
   <p class="dv-core-meta">${nowHm ? `更新 ${escapeHtml(nowHm)}` : `生成日 ${escapeHtml(date)}`} · 关联事件 ${report.must_read?.length ?? 0} 条${
     coreSources.length
       ? ` · 来源 ${coreSources.map(([url, label]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`).join(" / ")}`
@@ -916,9 +919,9 @@ export function renderDecisionView(
 export function renderViewSwitch(): string {
   return `<div class="view-switch" id="view-switch" role="group" aria-label="版本视角切换">
   <span class="view-switch-label">视角</span>
-  <button type="button" class="view-switch-btn active" data-view="classic" aria-pressed="true">原版资讯</button>
-  <button type="button" class="view-switch-btn" data-view="decision" aria-pressed="false">经营情报（新）</button>
-  <span class="view-switch-hint" id="view-switch-hint">当前：原版资讯视角（可手动切到新版经营情报，偏好本机保存）</span>
+  <button type="button" class="view-switch-btn" data-view="classic" aria-pressed="false">原版资讯</button>
+  <button type="button" class="view-switch-btn active" data-view="decision" aria-pressed="true">经营情报（新）</button>
+  <span class="view-switch-hint" id="view-switch-hint">当前：新版经营情报视角（可切回原版资讯，偏好本机保存）</span>
 </div>`;
 }
 
@@ -1190,6 +1193,10 @@ export const DECISION_VIEW_CSS = `
     background:linear-gradient(180deg, var(--bg-elevated), var(--card)); }
   .dv-core-eyebrow { margin:0 0 0.35rem; font-size:0.72rem; letter-spacing:0.06em; color:var(--accent-brand); }
   .dv-core-text { margin:0; font-size:1.02rem; line-height:1.8; font-weight:500; color:var(--fg); }
+  /* 业务落点判断（2026-12-03）：与核心判断视觉分层，用左边框 + 强调色标出「这是归纳不是事实」 */
+  .dv-core-takeaway { margin:0.7rem 0 0; padding:0.45rem 0.7rem; border-left:3px solid var(--accent-brand);
+    border-radius:0 var(--r-sm) var(--r-sm) 0; background:color-mix(in srgb, var(--accent-brand) 5%, var(--card));
+    font-size:0.9rem; line-height:1.7; font-weight:600; color:var(--fg); }
   .dv-core-meta { margin:0.55rem 0 0; font-size:0.72rem; color:var(--muted); line-height:1.6; }
   .dv-core-meta a { color:var(--link); }
   /* 核心判断关联风险：紧邻结论的事实摘要条，不升级风险等级、不抢第二层位置 */
@@ -1310,7 +1317,7 @@ export function generateDecisionViewScript(): string {
   return `
 (function(){
   // 20:52 口径：旧版默认、新版手动切换；偏好键再升版，清除旧 decision 偏好。
-  var KEY='gz_view_v3';
+  var KEY='gz_view_v4';
   var body=document.body;
   var btns=document.querySelectorAll('.view-switch-btn');
   var hint=document.getElementById('view-switch-hint');
@@ -1328,9 +1335,10 @@ export function generateDecisionViewScript(): string {
       : '当前：新版经营情报视角（可切回原版资讯，偏好本机保存）';
     try{localStorage.setItem(KEY,v);}catch(e){}
   }
-  // sc 2026-11-28 19:25：新版移动端体验不可用 → 默认回旧版，决策视角保留可切换。
-  var saved='classic';
-  try{saved=localStorage.getItem(KEY)||'classic';}catch(e){}
+  // 2026-12-03 sc：新版体验已稳定 → 默认切到经营情报（旧版仍可手动切换）。
+  // 偏好键升版（v3→v4）以清除老读者的 classic 记忆，确保新口径真正触达。
+  var saved='decision';
+  try{saved=localStorage.getItem(KEY)||'decision';}catch(e){}
   apply(saved);
   var sw=document.getElementById('view-switch');
   if(sw) sw.addEventListener('click',function(e){

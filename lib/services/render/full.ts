@@ -415,7 +415,7 @@ ${stripCssComments(DECISION_VIEW_CSS)}
 ${stripCssComments(MOBILE_OPT_CSS)}
   </style>
 </head>
-<body class="view-classic">
+<body class="view-decision">
 <main>
   <!-- 版本视角切换（sc 2026-11-28 方案 A）：默认原版资讯视角（19:25 因新版移动端体验不可用切回），
        决策情报视角保留，可一键切换。

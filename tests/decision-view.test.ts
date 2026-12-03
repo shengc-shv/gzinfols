@@ -82,12 +82,12 @@ function decisionPart(html: string): string {
   return html.slice(i, j);
 }
 
-test("① 两视角共存：默认旧版资讯视角、切换开关、决策视角 DOM 全部保留", () => {
+test("① 两视角共存：默认新版经营情报视角、切换开关、旧版 DOM 全部保留", () => {
   const html = renderHtml(report());
-  assert.ok(html.includes('<body class="view-classic">'), "默认进入旧版资讯视角（19:25 回退）");
+  assert.ok(html.includes('<body class="view-decision">'), "默认进入新版经营情报视角（2026-12-03 替换）");
   assert.ok(html.includes('id="view-decision"') && html.includes('id="view-classic"'), "两视角容器都在");
   assert.ok(html.includes('id="view-switch"') && html.includes('data-view="classic"'), "切换开关存在");
-  assert.match(html, /class="view-switch-btn active" data-view="classic"/, "默认选中旧版资讯");
+  assert.match(html, /class="view-switch-btn active" data-view="decision"/, "默认选中新版经营情报");
   assert.ok(html.includes('gz_view'), "偏好写入 localStorage");
   assert.ok(html.includes('class="masthead"') && html.includes('id="p-gz"'), "旧视角报头与板块保留");
   assert.ok(!html.includes("分管行长") && !html.includes("广州分行"), "全页脱敏：无身份与具体行名");

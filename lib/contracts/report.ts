@@ -270,6 +270,15 @@ export interface ReportBriefPriority {
 export interface ReportBrief {
   /** 核心判断（建议 50~80 字；无重大变化时写固定降级句） */
   core_judgment: string;
+  /**
+   * 业务落点判断（≤50 字；2026-12-03 sc 批准突破零 LLM 后新增）。
+   *
+   * 由 WorkBuddy 出刊后逐日撰写并写入报告 JSON，**管线只读取、不生成**（零 LLM 调用）。
+   * 规则：只归纳当天 priorities 里真实存在的关联；无共性就分簇列述，
+   * ⛔ 不得编造统一主线、不得得出与单条证据相反的结论。
+   * 缺失时口播/页面自动降级为现状（不报错、不空段）。
+   */
+  core_takeaway?: string;
   /** 按真实重要度排序，3~5 条 */
   priorities: ReportBriefPriority[];
 }
