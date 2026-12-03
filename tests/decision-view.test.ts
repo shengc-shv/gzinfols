@@ -919,3 +919,17 @@ test("㊳ 红筹沉底：有台账数据即渲染，与老版同源；无数据�
   const nav = (without.match(/<nav class="dv-quicknav"[\s\S]*?<\/nav>/) ?? [""])[0];
   assert.ok(!nav.includes("dv-redchip"), "无数据时导航不留死锚");
 });
+
+test("页面商机洞察上限 5 条，与口播对齐（sc 2026-12-03）", () => {
+  const ins = Array.from({ length: 6 }, (_, i) => ({
+    topic: `页面商机${i + 1}`,
+    impact: `影响说明${i + 1}，足够长以通过渲染过滤。`,
+    sources: [],
+  }));
+  const html = renderHtml(report({ insights: ins as never }));
+  const i = html.indexOf('id="dv-opportunity"');
+  const j = html.indexOf('id="dv-risk"', i);
+  const seg = html.slice(i, j < 0 ? i + 8000 : j);
+  assert.ok(seg.includes("页面商机5"), "第 5 条应显示");
+  assert.ok(!seg.includes("页面商机6"), "第 6 条不显示（上限 5）");
+});
