@@ -25,6 +25,7 @@ import { renderStockCompact } from "./stock-block";
 import { stripHeroPrefix } from "../../utils/hero-text";
 import { BUSINESS_DOMAINS, DOMAIN_IDS, classifyBusinessDomainWithFallback } from "../vocab/business-domains";
 import { linkCoreRisk } from "../assemble/core-risk";
+import { selectOpportunities } from "../assemble/opportunity-selection";
 import { IPO_DISPLAY_STAGE_LABEL } from "../classify/gd-ipo";
 import { gdIpoDisplayStageOf, ipoCompanyShortOf, isRoutineIpoItem, topGdIpo, companyNameOf } from "../classify/gd-ipo-spoken";
 import { IPO_LIST_WINDOW_DAYS, IPO_VOICE_WINDOW_DAYS } from "../../ipo-config";
@@ -503,12 +504,16 @@ export function renderDecisionView(
     for (const s of ins.sources ?? []) if (s?.url && !insightMap.has(s.url)) insightMap.set(s.url, ins);
   }
 
-  // 商机洞察：条数由数据侧定稿，渲染层只做上限保护。
-  // ⚠️ 2026-12-03 sc：页面上限 3 → 5，与口播对齐（此前数据侧产 5~6 条、口播已放 5，
-  //    唯独页面仍砍到 3 → 听众与读者看到的商机条数不一致）。
-  //    历史遗留：11-28 注释曾写「原为 slice(0,3) 已修」，但代码始终是 3 —— 注释与代码矛盾，
-  //    本次一并纠正。宁缺毋滥，不补足。
-  const opps = resolvedInsights.slice(0, 5);
+  // 商机洞察：🔴 与口播共用单一真源（2026-12-03 sc 原则「口播主体必须与页面一致」）。
+  // ⛔ 不再自行 slice —— 此前页面不去重、口播去重，导致口播播了页面看不到的条目。
+  // resolveSources 回填入参让选择器用与页面相同的来源补全口径。
+  const opps = selectOpportunities(report, {
+    limit: 5,
+    resolveSources: (ins) => resolveInsightSources(ins),
+  }).map((ins) => ({
+    ...ins,
+    // 保留页面已算好的回填来源（选择器返回的 ins.sources 已是回填结果）
+  }));
   // 本期经营重点（二期）：只列**年度三大重点**，且只列当日有实质命中（M2/M3）的。
   // 无实质命中就整块不输出 —— 经营重点不是每天都有事发生，空行/占位只会稀释注意力
   // （与「今日定调为空则整行消失」同一口径）。季度/临时专项仍参与排序加权，但不在此展示。

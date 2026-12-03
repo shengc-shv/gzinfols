@@ -246,3 +246,28 @@ test("商机从 3 条放宽到 5 条（sc 2026-12-03）", () => {
   assert.ok(seg.includes("五"), "应播到第 5 条");
   assert.ok(!seg.includes("独立商机6"), "第 6 条不播（上限 5）");
 });
+
+test("口播与页面商机同源：selectOpportunities 是唯一真源（sc 12-03 原则）", async () => {
+  const { selectOpportunities } = await import("../lib/services/assemble/opportunity-selection");
+  const r = report();
+  // 构造：1 条与 priority 同事件（应被剔除）+ 6 条独立（取前 5）
+  const first = r.brief?.priorities?.[0];
+  r.insights = [
+    { topic: first?.title ?? "重复重点", impact: "重复", sources: first?.url ? [{ title: "x", url: first.url }] : [] },
+    ...Array.from({ length: 6 }, (_, i) => ({
+      topic: `独立商机${i + 1}`,
+      impact: `影响${i + 1}`,
+      sources: [],
+    })),
+  ] as never;
+  const picked = selectOpportunities(r).map((x) => x.topic);
+  assert.equal(picked.length, 5, "上限 5");
+  assert.ok(!picked[0].includes("重复重点"), "与经营重点同事件者被剔除");
+  assert.deepEqual(picked, ["独立商机1", "独立商机2", "独立商机3", "独立商机4", "独立商机5"]);
+
+  // 口播用的正是这批
+  const s = assembleDecisionBriefingScript(r)!.script;
+  const seg = s.slice(s.indexOf("商机线索方面"));
+  for (const t of picked) assert.ok(seg.includes(t), `口播应播 ${t}`);
+  assert.ok(!seg.includes("独立商机6"), "第 6 条不播");
+});
