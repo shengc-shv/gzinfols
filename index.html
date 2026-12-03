@@ -1772,6 +1772,10 @@
     background:linear-gradient(180deg, var(--bg-elevated), var(--card)); }
   .dv-core-eyebrow { margin:0 0 0.35rem; font-size:0.72rem; letter-spacing:0.06em; color:var(--accent-brand); }
   .dv-core-text { margin:0; font-size:1.02rem; line-height:1.8; font-weight:500; color:var(--fg); }
+  
+  .dv-core-takeaway { margin:0.7rem 0 0; padding:0.45rem 0.7rem; border-left:3px solid var(--accent-brand);
+    border-radius:0 var(--r-sm) var(--r-sm) 0; background:color-mix(in srgb, var(--accent-brand) 5%, var(--card));
+    font-size:0.9rem; line-height:1.7; font-weight:600; color:var(--fg); }
   .dv-core-meta { margin:0.55rem 0 0; font-size:0.72rem; color:var(--muted); line-height:1.6; }
   .dv-core-meta a { color:var(--link); }
   
@@ -1919,22 +1923,22 @@
   }
   </style>
 </head>
-<body class="view-classic">
+<body class="view-decision">
 <main>
   <!-- 版本视角切换（sc 2026-11-28 方案 A）：默认原版资讯视角（19:25 因新版移动端体验不可用切回），
        决策情报视角保留，可一键切换。
        两视角共用同一 report JSON；切换只改 body class + localStorage，不触碰任何数据。 -->
   <div class="view-switch" id="view-switch" role="group" aria-label="版本视角切换">
   <span class="view-switch-label">视角</span>
-  <button type="button" class="view-switch-btn active" data-view="classic" aria-pressed="true">原版资讯</button>
-  <button type="button" class="view-switch-btn" data-view="decision" aria-pressed="false">经营情报（新）</button>
-  <span class="view-switch-hint" id="view-switch-hint">当前：原版资讯视角（可手动切到新版经营情报，偏好本机保存）</span>
+  <button type="button" class="view-switch-btn" data-view="classic" aria-pressed="false">原版资讯</button>
+  <button type="button" class="view-switch-btn active" data-view="decision" aria-pressed="true">经营情报（新）</button>
+  <span class="view-switch-hint" id="view-switch-hint">当前：新版经营情报视角（可切回原版资讯，偏好本机保存）</span>
 </div>
   <section class="dv-root" id="view-decision" aria-label="零售经营决策情报">
   <header class="dv-masthead">
     <div class="dv-eyebrow">零售经营决策情报 · 30 秒总览 + 3 分钟重点</div>
     <h1>重点经营情报</h1>
-    <p class="dv-date-line">生成日 2026-12-03 · 更新 07:06 · 资讯 27 · 商机 6 · 风险 0 · 重点 3</p>
+    <p class="dv-date-line">生成日 2026-12-03 · 更新 07:10 · 资讯 27 · 商机 6 · 风险 0 · 重点 3</p>
     <details class="dv-disclaimer"><summary>AI 研判说明</summary><p>事实来自公开资讯；「核心判断 / 经营影响 / 关注点」为 AI 基于公开信息的分析。管理关注为审慎建议，非已作决定，不构成经营决策或投资建议。</p></details>
     <nav class="dv-quicknav" id="dv-top" aria-label="模块快捷跳转">
       <span class="dv-quicknav-label">快捷跳转</span>
@@ -1952,7 +1956,8 @@
   <section class="dv-core" id="dv-core">
   <p class="dv-core-eyebrow">核心判断</p>
   <p class="dv-core-text">今天主要看三个方面：楼市量价分化，广深缩量稳价、广州二手网签回升；存款货架重排，大额存单门槛减半至十万；理财净值承压，R1、R2也现回撤。</p>
-  <p class="dv-core-meta">更新 07:06 · 关联事件 3 条 · 来源 <a href="https://finance.sina.com.cn/jryx/bank/2026-12-02/doc-inkatvvc2585457.shtml" target="_blank" rel="noopener noreferrer">新浪财经·银行频道</a> / <a href="https://www.guancha.cn/GuanJinRong/2026_12_02_910748.shtml" target="_blank" rel="noopener noreferrer">观察者网·金融</a> / <a href="https://www.stcn.com/article/detail/4363983.html" target="_blank" rel="noopener noreferrer">证券时报</a></p>
+  <p class="dv-core-takeaway">存单降门槛、ETF吸金、国债净投放三件事同指资金端：短钱在找新去处，财富条线要接住存款向权益的迁移。</p>
+  <p class="dv-core-meta">更新 07:10 · 关联事件 3 条 · 来源 <a href="https://finance.sina.com.cn/jryx/bank/2026-12-02/doc-inkatvvc2585457.shtml" target="_blank" rel="noopener noreferrer">新浪财经·银行频道</a> / <a href="https://www.guancha.cn/GuanJinRong/2026_12_02_910748.shtml" target="_blank" rel="noopener noreferrer">观察者网·金融</a> / <a href="https://www.stcn.com/article/detail/4363983.html" target="_blank" rel="noopener noreferrer">证券时报</a></p>
   
 </section>
   <section class="dv-mod" id="dv-key">
@@ -2155,7 +2160,7 @@
     <div class="eyebrow">广州地区 · 零售业务每日资信（个人整理，非本行立场）</div>
     <h1>12月3日 星期四</h1>
     <p class="hero-line">今日定调：今天主要看三个方面：楼市量价分化，广深缩量稳价、广州二手网签回升；存款货架重排，大额存单门槛减半至十万；理财净值承压，R1、R2也现回撤。<span class="delta-badge delta-followup" title="此前已播报 8 次，本期继续跟进（未发现实质新进展）">续报·第9期</span></p>
-    <p class="meta-line">数据截至 07:06 · 去重后资讯 21 条 · 商机 6 条 · <a class="archive" href="./archive.html">← 历史归档</a> · <a class="archive" href="./search.html">检索</a></p>
+    <p class="meta-line">数据截至 07:10 · 去重后资讯 21 条 · 商机 6 条 · <a class="archive" href="./archive.html">← 历史归档</a> · <a class="archive" href="./search.html">检索</a></p>
     <nav class="module-links" aria-label="模块入口"><a class="module-link" href="./topics.html">
       <span class="module-link-icon" aria-hidden="true">🧭</span>
       <span class="module-link-body">
@@ -3189,7 +3194,7 @@
 
 (function(){
   // 20:52 口径：旧版默认、新版手动切换；偏好键再升版，清除旧 decision 偏好。
-  var KEY='gz_view_v3';
+  var KEY='gz_view_v4';
   var body=document.body;
   var btns=document.querySelectorAll('.view-switch-btn');
   var hint=document.getElementById('view-switch-hint');
@@ -3207,9 +3212,10 @@
       : '当前：新版经营情报视角（可切回原版资讯，偏好本机保存）';
     try{localStorage.setItem(KEY,v);}catch(e){}
   }
-  // sc 2026-11-28 19:25：新版移动端体验不可用 → 默认回旧版，决策视角保留可切换。
-  var saved='classic';
-  try{saved=localStorage.getItem(KEY)||'classic';}catch(e){}
+  // 2026-12-03 sc：新版体验已稳定 → 默认切到经营情报（旧版仍可手动切换）。
+  // 偏好键升版（v3→v4）以清除老读者的 classic 记忆，确保新口径真正触达。
+  var saved='decision';
+  try{saved=localStorage.getItem(KEY)||'decision';}catch(e){}
   apply(saved);
   var sw=document.getElementById('view-switch');
   if(sw) sw.addEventListener('click',function(e){
