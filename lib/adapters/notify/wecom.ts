@@ -52,9 +52,10 @@ function ipoLineOf(ipoLine?: string): string {
  *
  * 判定「有更新」= 以下任一（全部按北京时间当天）：
  *   1. entries 中有 `isNew=true` 或 `changedAt` 是当天；
- *   2. gdAdjacent 中有 `submitDate` 是当天递表；
- *   3. 快照 `capturedAt` 是当天的（证明今天真跑过抓取）。
- * ⛔ `ledgerCount`（在册）与 `lastChangedAt`（历史变更）**永不**触发推送。
+ *   2. gdAdjacent 中有 `submitDate` 是当天递表。
+ * ⛔ `ledgerCount`（在册）、`lastChangedAt`（历史变更）、`capturedAt`（当天跑过抓取）
+ *   都**不**触发推送，也**不**输出「今日无新增」这类空提示——
+ *   sc 2026-12-03：没信息就整段拿掉，不用告诉用户今天没有。
  * 其余情况返回空串 → 整段消失。
  */
 export function redchipBriefOf(
@@ -83,8 +84,7 @@ export function redchipBriefOf(
     (e) => e.isNew === true || (e.changedAt ? e.changedAt.slice(0, 10) === day : false),
   );
   const freshAdj = adj.filter((a) => a.submitDate?.slice(0, 10) === day);
-  const freshSnapshot = panel.capturedAt ? panel.capturedAt.slice(0, 10) === day : false;
-  if (!freshEntries.length && !freshAdj.length && !freshSnapshot) return "";
+  if (!freshEntries.length && !freshAdj.length) return "";
 
   const parts: string[] = [];
   if (freshEntries.length) {
@@ -102,8 +102,6 @@ export function redchipBriefOf(
       .filter(Boolean);
     parts.push(`今日新增广东相关申请 ${freshAdj.length} 家（非红筹）${names.length ? `：${names.join("、")}` : ""}`);
   }
-  // 快照是当天但无实质动向 → 如实说明今日核查无新增（不是拿存量充增量）
-  if (!parts.length && freshSnapshot) parts.push("今日核查红筹线索无新增");
   return `🚩 红筹简讯｜${parts.join(" · ")}`;
 }
 

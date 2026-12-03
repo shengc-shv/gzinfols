@@ -299,10 +299,9 @@ test("红筹简讯只发真更新：存量台账/陈旧快照一律不出（2026
   assert.ok(gd.includes("今日新增广东相关申请 1 家（非红筹）"));
   assert.ok(gd.includes("新递表"));
 
-  // ④ 当天跑了快照但确实无新增 → 如实说「今日核查无新增」，不搬台账
-  const checked = redchipBriefOf({ today: T, capturedAt: `${T}T07:00:00+08:00`, entries: [] });
-  assert.ok(checked.includes("今日核查红筹线索无新增"));
-  assert.ok(!checked.includes("在册 39 家"));
+  // ④ 当天跑了快照但确实无新增 → 整段消失，⛔ 不出「今日核查无新增」空提示
+  const checked = redchipBriefOf({ today: T, capturedAt: `${T}T07:00:00+08:00`, entries: [], ledgerCount: 39 } as never);
+  assert.equal(checked, "", "无信息就整段拿掉，不用告诉用户今天没有");
 
   // ⑤ 全空 / 无锚点 → 空串
   assert.equal(redchipBriefOf({ entries: [], gdAdjacent: [] }), "");

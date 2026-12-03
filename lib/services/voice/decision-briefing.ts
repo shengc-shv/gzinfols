@@ -13,6 +13,7 @@
  */
 import type { DailyReport, ReportBriefPriority } from "../../contracts/report";
 import { formatCnDateShort } from "../market/market-status";
+import { selectOpportunities } from "../assemble/opportunity-selection";
 
 const CHARS_PER_SEC = 5.2;
 const ORDINALS = ["第一件", "第二件", "第三件", "第四件", "第五件"];
@@ -114,7 +115,11 @@ export function assembleDecisionBriefingScript(report: DailyReport): DecisionAud
   const coreFromBrief = clean(brief?.core_judgment || "");
   const core = (coreFromBrief || clean(report.hero_line || "")).replace(/^今日主判断在/, "今天的主线在");
   if (core) {
-    const spokenCore = clip(core, 96) + "。";
+    // 30 秒核心（2026-12-03）：核心判断 + 业务落点判断（takeaway 由 WorkBuddy 逐日写，管线只读）
+    const takeaway = clean(brief?.core_takeaway || "");
+    // hero_line 兜底时常常没有句尾标点 → 先补句号再接 takeaway，避免粘成一句
+    const coreClause = clip(core, 96).replace(/[。！？；;]+$/, "") + "。";
+    const spokenCore = takeaway ? `${coreClause}${clip(takeaway, 50)}。` : coreClause;
     parts.push(spokenCore);
     partMap.core_judgment = spokenCore;
   }
@@ -160,21 +165,18 @@ export function assembleDecisionBriefingScript(report: DailyReport): DecisionAud
   }
   if (priorityTexts.length) partMap.priorities = priorityTexts.join("");
 
-  // —— 商机线索：只取未进入经营重点的新事件，最多 3 条 ——
+  // —— 商机线索：只取未进入经营重点的新事件，最多 5 条 ——
+  // 🔴 2026-12-03 sc 原则：口播主体必须与页面一致 —— 用共享选择器（单一真源），
+  //    ⛔ 不再在此处自建筛选/去重（此前与页面各自实现，导致播了页面看不到的条目）。
   // 2026-12-01 sc：页面把商机/风险移到股市之前，口播必须同序（「顺序对齐」铁律）。
-  const seen = priorities.map((p) => ({ title: p.title, urls: p.url ? [p.url] : [] }));
   const insightLines: string[] = [];
-  for (const it of report.insights ?? []) {
-    if (insightLines.length >= 3) break;
-    const urls = (it.sources ?? []).map((s) => s?.url ?? "").filter(Boolean);
-    if (seen.some((s) => sameEvent(it.topic, urls, s.title, s.urls))) continue;
+  for (const it of selectOpportunities(report)) {
     const topic = clip(it.topic, 26);
     // 2026-12-01 sc：商机加事实由头 —— 先说「发生了什么」再说影响，
     // 让听的人有来龙去脉；basis 缺省时退回旧口径（历史报告兼容）。
     const basis = clip(it.basis ?? "", 40);
     const impact = clip(clean(it.impact ?? ""), 70);
     if (!topic) continue;
-    seen.push({ title: it.topic, urls });
     insightLines.push(`${topic}${basis ? `。${basis}` : ""}${impact ? `，${impact}` : ""}`);
   }
   if (insightLines.length) {
@@ -188,10 +190,18 @@ export function assembleDecisionBriefingScript(report: DailyReport): DecisionAud
   }
 
   // —— 风险：同源但只讲事实 + 影响，不念「今天有1个需要警惕」模板句 ——
+  // 去重基准 = priorities + 已选商机（原 seen 由商机循环维护，现改用共享选择结果重建）
+  const riskSeen = [
+    ...priorities.map((p) => ({ title: p.title, urls: p.url ? [p.url] : [] })),
+    ...selectOpportunities(report).map((it) => ({
+      title: it.topic,
+      urls: (it.sources ?? []).map((s) => s?.url ?? "").filter(Boolean),
+    })),
+  ];
   const risk = report.risk;
   if (risk?.topic) {
     const riskUrls = [risk.url ?? "", ...(risk.sources ?? []).map((s) => s?.url ?? "")].filter(Boolean);
-    const duplicated = seen.some((s) => sameEvent(risk.topic, riskUrls, s.title, s.urls));
+    const duplicated = riskSeen.some((s) => sameEvent(risk.topic, riskUrls, s.title, s.urls));
     if (!duplicated) {
       const evidence = clip(risk.evidence ?? "", 58);
       const impact = clip(risk.impact ?? "", 58);

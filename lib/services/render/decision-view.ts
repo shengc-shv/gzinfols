@@ -25,6 +25,7 @@ import { renderStockCompact } from "./stock-block";
 import { stripHeroPrefix } from "../../utils/hero-text";
 import { BUSINESS_DOMAINS, DOMAIN_IDS, classifyBusinessDomainWithFallback } from "../vocab/business-domains";
 import { linkCoreRisk } from "../assemble/core-risk";
+import { selectOpportunities } from "../assemble/opportunity-selection";
 import { IPO_DISPLAY_STAGE_LABEL } from "../classify/gd-ipo";
 import { gdIpoDisplayStageOf, ipoCompanyShortOf, isRoutineIpoItem, topGdIpo, companyNameOf } from "../classify/gd-ipo-spoken";
 import { IPO_LIST_WINDOW_DAYS, IPO_VOICE_WINDOW_DAYS } from "../../ipo-config";
@@ -503,11 +504,16 @@ export function renderDecisionView(
     for (const s of ins.sources ?? []) if (s?.url && !insightMap.has(s.url)) insightMap.set(s.url, ins);
   }
 
-  // 今日必读：条数由**数据侧定稿**（exec 池顺序判重后 3~5 条：工作日目标 5、周末版 4，
-  // 候补用尽按实际剩余 —— 宁缺毋滥，绝不补足），渲染层只做上限保护，不再二次截断。
-  // ⚠️ 2026-11-28 修：原为 `slice(0, 3)`，而数据侧近 8 期实际产 4~5 条 → 每期被机械砍掉
-  // 1~2 条（实测 11-24~11-27 各 5 条、11-21~11-23 与 11-28 各 4 条，全部只显示 3 条）。
-  const opps = resolvedInsights.slice(0, 3);
+  // 商机洞察：🔴 与口播共用单一真源（2026-12-03 sc 原则「口播主体必须与页面一致」）。
+  // ⛔ 不再自行 slice —— 此前页面不去重、口播去重，导致口播播了页面看不到的条目。
+  // resolveSources 回填入参让选择器用与页面相同的来源补全口径。
+  const opps = selectOpportunities(report, {
+    limit: 5,
+    resolveSources: (ins) => resolveInsightSources(ins),
+  }).map((ins) => ({
+    ...ins,
+    // 保留页面已算好的回填来源（选择器返回的 ins.sources 已是回填结果）
+  }));
   // 本期经营重点（二期）：只列**年度三大重点**，且只列当日有实质命中（M2/M3）的。
   // 无实质命中就整块不输出 —— 经营重点不是每天都有事发生，空行/占位只会稀释注意力
   // （与「今日定调为空则整行消失」同一口径）。季度/临时专项仍参与排序加权，但不在此展示。
@@ -596,9 +602,12 @@ export function renderDecisionView(
       })()
     : "";
 
+  // 业务落点判断（WorkBuddy 逐日撰写、管线只读；缺失则不输出该行）
+  const takeaway = report.brief?.core_takeaway?.trim() ?? "";
   const coreSection = `<section class="dv-core" id="dv-core">
   <p class="dv-core-eyebrow">核心判断</p>
   <p class="dv-core-text">${escapeHtml(core)}</p>
+  ${takeaway ? `<p class="dv-core-takeaway">${escapeHtml(takeaway.length > 50 ? `${takeaway.slice(0, 49)}…` : takeaway)}</p>` : ""}
   <p class="dv-core-meta">${nowHm ? `更新 ${escapeHtml(nowHm)}` : `生成日 ${escapeHtml(date)}`} · 关联事件 ${report.must_read?.length ?? 0} 条${
     coreSources.length
       ? ` · 来源 ${coreSources.map(([url, label]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`).join(" / ")}`
@@ -916,9 +925,9 @@ export function renderDecisionView(
 export function renderViewSwitch(): string {
   return `<div class="view-switch" id="view-switch" role="group" aria-label="版本视角切换">
   <span class="view-switch-label">视角</span>
-  <button type="button" class="view-switch-btn active" data-view="classic" aria-pressed="true">原版资讯</button>
-  <button type="button" class="view-switch-btn" data-view="decision" aria-pressed="false">经营情报（新）</button>
-  <span class="view-switch-hint" id="view-switch-hint">当前：原版资讯视角（可手动切到新版经营情报，偏好本机保存）</span>
+  <button type="button" class="view-switch-btn" data-view="classic" aria-pressed="false">原版资讯</button>
+  <button type="button" class="view-switch-btn active" data-view="decision" aria-pressed="true">经营情报（新）</button>
+  <span class="view-switch-hint" id="view-switch-hint">当前：新版经营情报视角（可切回原版资讯，偏好本机保存）</span>
 </div>`;
 }
 
@@ -1190,6 +1199,10 @@ export const DECISION_VIEW_CSS = `
     background:linear-gradient(180deg, var(--bg-elevated), var(--card)); }
   .dv-core-eyebrow { margin:0 0 0.35rem; font-size:0.72rem; letter-spacing:0.06em; color:var(--accent-brand); }
   .dv-core-text { margin:0; font-size:1.02rem; line-height:1.8; font-weight:500; color:var(--fg); }
+  /* 业务落点判断（2026-12-03）：与核心判断视觉分层，用左边框 + 强调色标出「这是归纳不是事实」 */
+  .dv-core-takeaway { margin:0.7rem 0 0; padding:0.45rem 0.7rem; border-left:3px solid var(--accent-brand);
+    border-radius:0 var(--r-sm) var(--r-sm) 0; background:color-mix(in srgb, var(--accent-brand) 5%, var(--card));
+    font-size:0.9rem; line-height:1.7; font-weight:600; color:var(--fg); }
   .dv-core-meta { margin:0.55rem 0 0; font-size:0.72rem; color:var(--muted); line-height:1.6; }
   .dv-core-meta a { color:var(--link); }
   /* 核心判断关联风险：紧邻结论的事实摘要条，不升级风险等级、不抢第二层位置 */
@@ -1310,7 +1323,7 @@ export function generateDecisionViewScript(): string {
   return `
 (function(){
   // 20:52 口径：旧版默认、新版手动切换；偏好键再升版，清除旧 decision 偏好。
-  var KEY='gz_view_v3';
+  var KEY='gz_view_v4';
   var body=document.body;
   var btns=document.querySelectorAll('.view-switch-btn');
   var hint=document.getElementById('view-switch-hint');
@@ -1328,9 +1341,10 @@ export function generateDecisionViewScript(): string {
       : '当前：新版经营情报视角（可切回原版资讯，偏好本机保存）';
     try{localStorage.setItem(KEY,v);}catch(e){}
   }
-  // sc 2026-11-28 19:25：新版移动端体验不可用 → 默认回旧版，决策视角保留可切换。
-  var saved='classic';
-  try{saved=localStorage.getItem(KEY)||'classic';}catch(e){}
+  // 2026-12-03 sc：新版体验已稳定 → 默认切到经营情报（旧版仍可手动切换）。
+  // 偏好键升版（v3→v4）以清除老读者的 classic 记忆，确保新口径真正触达。
+  var saved='decision';
+  try{saved=localStorage.getItem(KEY)||'decision';}catch(e){}
   apply(saved);
   var sw=document.getElementById('view-switch');
   if(sw) sw.addEventListener('click',function(e){
