@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03",
+  "updatedAt": "2026-12-04",
   "events": {
     "信贷|利率|客群": {
       "id": "信贷|利率|客群",
@@ -9910,232 +9910,6 @@
       ],
       "peakScore": 66
     },
-    "ev-7g1iwt": {
-      "id": "ev-7g1iwt",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "policy",
-      "firstBroadcastAt": "2026-10-19",
-      "lastBroadcastAt": "2026-10-19",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-19",
-          "section": "must_read",
-          "title": "统计失信企业公示最长三年",
-          "text": "统计失信企业公示最长三年 统计严重失信企业信用管理办法新修，失信公示最长三年，企业信用画像与授信准入口径随之变化。",
-          "facts": [],
-          "broadcastAt": "2026-10-19T07:27:34+08:00",
-          "url": "https://www.stcn.com/article/detail/4224322.html",
-          "score": 29,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "统计失信企业公示最长三年 统计失信企业公示最长三年 统计严重失信企业信用管理办法新修，失信公示最长三年，企业信用画像与授信准入口径随之变化。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 29
-    },
-    "ev-p333h4": {
-      "id": "ev-p333h4",
-      "topicTags": [
-        "消费信贷"
-      ],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-10-19",
-      "lastBroadcastAt": "2026-10-19",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-19",
-          "section": "must_read",
-          "title": "食品安全国标累计1775项",
-          "text": "食品安全国标累计1775项 食品安全国家标准累计发布一千七百余项，食品餐饮类商户合规门槛抬升，影响小微商户经营与授信。",
-          "facts": [
-            "!发布"
-          ],
-          "broadcastAt": "2026-10-19T07:27:34+08:00",
-          "url": "https://www.cnfin.com/yw-lb/detail/20261018/4482609_1.html",
-          "score": 29,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "食品安全国标累计1775项 食品安全国标累计1775项 食品安全国家标准累计发布一千七百余项，食品餐饮类商户合规门槛抬升，影响小微商户经营与授信。"
-      ],
-      "broadcastedFacts": [
-        "!发布"
-      ],
-      "peakScore": 29
-    },
-    "ev-ajngjx": {
-      "id": "ev-ajngjx",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-10-19",
-      "lastBroadcastAt": "2026-10-19",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-19",
-          "section": "insights",
-          "title": "多家机构集中上架产品",
-          "text": "多家机构集中上架产品 多家金融机构密集上架产品，财富货架同质化竞争加剧，客户比价周期缩短，费率与起购门槛成为分流关键变量。",
-          "facts": [],
-          "broadcastAt": "2026-10-19T07:27:34+08:00",
-          "url": "https://m.21jingji.com/article/20261018/herald/27a36f5f06fc86ae5e62b76c85fe402d.html",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "多家机构集中上架产品 多家机构集中上架产品 多家金融机构密集上架产品，财富货架同质化竞争加剧，客户比价周期缩短，费率与起购门槛成为分流关键变量。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
-    "ev-mtijb1": {
-      "id": "ev-mtijb1",
-      "topicTags": [
-        "广州本地"
-      ],
-      "anchors": [],
-      "kind": "local",
-      "firstBroadcastAt": "2026-10-19",
-      "lastBroadcastAt": "2026-10-19",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-19",
-          "section": "insights",
-          "title": "广交会机器人订单迸发",
-          "text": "广交会机器人订单迸发 广交会机器人展馆多个赛道订单迸发，广州科创与外贸产业链客户订单与备货资金需求同步上升，结算与融资节奏加快。",
-          "facts": [],
-          "broadcastAt": "2026-10-19T07:27:34+08:00",
-          "url": "https://www.cnfin.com/hg-lb/detail/20261019/4482656_1.html",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "广交会机器人订单迸发 广交会机器人订单迸发 广交会机器人展馆多个赛道订单迸发，广州科创与外贸产业链客户订单与备货资金需求同步上升，结算与融资节奏加快。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
-    "ev-dekc5q": {
-      "id": "ev-dekc5q",
-      "topicTags": [
-        "广州本地"
-      ],
-      "anchors": [],
-      "kind": "local",
-      "firstBroadcastAt": "2026-10-19",
-      "lastBroadcastAt": "2026-10-19",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-19",
-          "section": "insights",
-          "title": "咖啡生豆保税整进零出",
-          "text": "咖啡生豆保税整进零出 广州咖啡生豆保税整进零出落地，企业资金占用成本降两成以上，咖啡贸易与烘焙商户的跨境结算和备货融资需求上升。",
-          "facts": [
-            "!落地"
-          ],
-          "broadcastAt": "2026-10-19T07:27:34+08:00",
-          "url": "https://news.dayoo.com/guangzhou/202610/18/139995_55014102.htm",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "咖啡生豆保税整进零出 咖啡生豆保税整进零出 广州咖啡生豆保税整进零出落地，企业资金占用成本降两成以上，咖啡贸易与烘焙商户的跨境结算和备货融资需求上升。"
-      ],
-      "broadcastedFacts": [
-        "!落地"
-      ],
-      "peakScore": 0
-    },
-    "ev-q8orb7": {
-      "id": "ev-q8orb7",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-10-19",
-      "lastBroadcastAt": "2026-10-19",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-19",
-          "section": "insights",
-          "title": "海丝文旅周商旅福利",
-          "text": "海丝文旅周商旅福利 海丝文旅周在越秀推出多项商旅福利，商圈客流与消费券使用集中，本地文旅商户收单与结算活跃度提升。",
-          "facts": [],
-          "broadcastAt": "2026-10-19T07:27:34+08:00",
-          "url": "https://news.dayoo.com/guangzhou/202610/18/139995_55014257.htm",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "海丝文旅周商旅福利 海丝文旅周商旅福利 海丝文旅周在越秀推出多项商旅福利，商圈客流与消费券使用集中，本地文旅商户收单与结算活跃度提升。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
-    "ev-6vfvd1": {
-      "id": "ev-6vfvd1",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-10-19",
-      "lastBroadcastAt": "2026-10-19",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-19",
-          "section": "insights",
-          "title": "广交会多项指标创历史新高",
-          "text": "广交会多项指标创历史新高 广交会多项指标创历史新高，境外采购商与外贸企业活跃度提升，跨境结算、汇率避险与外币兑换需求集中释放。",
-          "facts": [],
-          "broadcastAt": "2026-10-19T07:27:34+08:00",
-          "url": "https://news.dayoo.com/guangzhou/202610/18/139995_55014118.htm",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "广交会多项指标创历史新高 广交会多项指标创历史新高 广交会多项指标创历史新高，境外采购商与外贸企业活跃度提升，跨境结算、汇率避险与外币兑换需求集中释放。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
     "ev-bfo8dy": {
       "id": "ev-bfo8dy",
       "topicTags": [],
@@ -17116,8 +16890,128 @@
     }
   },
   "today": {
-    "date": "2026-12-03",
-    "entries": []
+    "date": "2026-12-04",
+    "entries": [
+      {
+        "date": "2026-12-04",
+        "section": "must_read",
+        "title": "DR007跌破1.30%，月初资金面超预期宽松",
+        "text": "DR007跌破1.30%，月初资金面超预期宽松 短端利率快速走低，现金管理类与短债产品收益中枢下移，存款与理财定价的比价关系正在重排。",
+        "facts": [
+          "#1.30%"
+        ],
+        "broadcastAt": "2026-12-04T07:22:52+08:00",
+        "url": "https://finance.sina.com.cn/jjxw/2026-12-03/doc-inkavuna6290504.shtml",
+        "score": 42,
+        "novelty": 0.2781972265023112,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-04",
+        "section": "must_read",
+        "title": "银行优先股存量缩水43%",
+        "text": "银行优先股存量缩水43% 类固收供给收缩至不足五千亿，机构配置难度上升，财富货架的稳健替代品种更显稀缺。",
+        "facts": [
+          "#43%"
+        ],
+        "broadcastAt": "2026-12-04T07:22:52+08:00",
+        "url": "https://m.21jingji.com/article/20261203/herald/7e40bebc6b7eb710fd896d7c9ae33975.html",
+        "score": 21,
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-04",
+        "section": "must_read",
+        "title": "楼市贴息被解读为刚需精准托底",
+        "text": "楼市贴息被解读为刚需精准托底 权威解读定调贴息指向刚需群体，按揭客群预期改善，购房咨询与投放节奏出现边际变化。",
+        "facts": [],
+        "broadcastAt": "2026-12-04T07:22:52+08:00",
+        "url": "https://finance.eastmoney.com/a/202612043947000389.html",
+        "score": 74,
+        "novelty": 0.22340425531914893,
+        "angle": "客户行动"
+      },
+      {
+        "date": "2026-12-04",
+        "section": "insights",
+        "title": "稳健理财波动显性化",
+        "text": "稳健理财波动显性化 低风险偏好客户对净值波动的容忍度下降，赎回与转存诉求集中释放，产品结构面临再平衡压力。",
+        "facts": [],
+        "broadcastAt": "2026-12-04T07:22:52+08:00",
+        "url": "https://finance.sina.com.cn/jjxw/2026-12-03/doc-inkauxhr2343281.shtml",
+        "novelty": 0.24574468085106382,
+        "angle": "同业动作"
+      },
+      {
+        "date": "2026-12-04",
+        "section": "insights",
+        "title": "优先股缩水挤压类固收供给",
+        "text": "优先股缩水挤压类固收供给 稳健型配置标的减少，财富客群的类固收替代需求向存款、保险与短债产品迁移。",
+        "facts": [],
+        "broadcastAt": "2026-12-04T07:22:52+08:00",
+        "url": "https://m.21jingji.com/article/20261203/herald/7e40bebc6b7eb710fd896d7c9ae33975.html",
+        "novelty": 0.25833333333333336,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-04",
+        "section": "insights",
+        "title": "消费贷贴息收尾价格战升温",
+        "text": "消费贷贴息收尾价格战升温 价格敏感型消费客群被分流，本地消费贷定价与权益竞争压力集中显现。",
+        "facts": [],
+        "broadcastAt": "2026-12-04T07:22:52+08:00",
+        "url": "https://m.21jingji.com/article/20261203/herald/27b107fe06bc52ca9cb038a589a3589f.html",
+        "novelty": 0.3310810810810811,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-04",
+        "section": "insights",
+        "title": "跨境置业咨询升温",
+        "text": "跨境置业咨询升温 涉港置业与跨境按揭咨询需求增加，跨境财富客群的资产摆布诉求同步上升。",
+        "facts": [],
+        "broadcastAt": "2026-12-04T07:22:52+08:00",
+        "url": "https://www.stcn.com/article/detail/4365416.html",
+        "novelty": 0.31999999999999995,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-04",
+        "section": "insights",
+        "title": "大额存单集中上新",
+        "text": "大额存单集中上新 存款端竞争加剧，到期资金留存与稳存承接压力上升，货架比价敏感度提高。",
+        "facts": [],
+        "broadcastAt": "2026-12-04T07:22:52+08:00",
+        "url": "https://m.21jingji.com/article/20261204/herald/4d85c4c3936d2ffceba0e707977753b4.html",
+        "novelty": 0.34078947368421053,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-04",
+        "section": "insights",
+        "title": "AI企业授信参考维度变化",
+        "text": "AI企业授信参考维度变化 本地AI与算力企业客群的授信评价维度生变，科技型小微的融资可得性出现新通道。",
+        "facts": [],
+        "broadcastAt": "2026-12-04T07:22:52+08:00",
+        "url": "https://www.cnfin.com/hg-lb/detail/20261204/4504343_1.html",
+        "novelty": 0.3337209302325581,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-04",
+        "section": "risk",
+        "title": "城商行43天两收罚单",
+        "text": "城商行43天两收罚单 一家城商行43天内两次收到监管罚单，合规问题在冲刺IPO阶段集中暴露。 监管处罚节奏未松，个贷与财富销售环节的合规瑕疵更易被追责，风控与内审的检查密度上升。",
+        "facts": [
+          "!处罚"
+        ],
+        "broadcastAt": "2026-12-04T07:22:52+08:00",
+        "score": 74,
+        "novelty": 0.2972602739726027,
+        "angle": "市场反应"
+      }
+    ],
+    "runId": "47226668123"
   },
   "deliveries": [
     {
@@ -17700,6 +17594,12 @@
     ],
     "镭神技术股份有限公司IPO辅导验收": [
       "2026-12-03"
+    ],
+    "华普微": [
+      "2026-12-04"
+    ],
+    "时创意": [
+      "2026-12-04"
     ],
     "中星微技术": [
       "2026-11-25"
