@@ -2,9 +2,11 @@
  * 标记当日「人工确认交付」（自 gzinfo scripts/mark-delivered.ts 移植，2026-09-15）。
  *
  * 由 .github/workflows/notify.yml 在**微信/企业微信推送成功**后调用：把
- * {date, pushedAt, runId, reportRunId, reportSha} 追加进 data/event-memory.json 的
- * deliveries（同日重复推送 → 覆盖 pushedAt），**并立即把当日暂存区（today）结算进
- * 长期记忆（events）**。
+ * {date, pushedAt, runId, reportRunId, reportSha} 追加进**独立门禁文件
+ * data/deliveries.json**（2026-12-04 存储拆分；同日重复推送 → 覆盖 pushedAt），
+ * **并立即把当日暂存区（today）结算进长期记忆（events）**。
+ * 内存 API 不变：loadEventMemory 会把独立文件合并进 store.deliveries，
+ * saveEventMemory 写盘时剥离并单独落盘 —— 门禁判定代码零改动。
  *
  * ⚠️ **本文件是「只有发送成功的才算入记忆」这条语义的唯一写入端**：
  *   渲染（daily）只把当日播报写进**暂存区 today**，不碰长期 events；

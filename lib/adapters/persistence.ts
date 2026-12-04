@@ -16,6 +16,7 @@ import path from "node:path";
 import type { HistoryStore } from "../services/memory/history";
 import { reviveEventMemory, prepareEventMemory, MEMORY_RETAIN_DAYS } from "../services/memory/store";
 import { emptyMemory, type EventMemoryStore } from "../services/memory/event-memory";
+import type { DeliveryRecord } from "../services/memory/event-types";
 import { REPORT_TZ } from "../utils/time";
 import type { ExecutiveSummary } from "../services/enrich/executive-summary";
 import type { StockRecap, StockNewsItem } from "../contracts/report";
@@ -132,12 +133,43 @@ function resolveMemoryPath(opts: EventMemoryStoreOpts): string {
 }
 
 /**
+ * 交付门禁独立存储（2026-12-04 sc：只拆存储，门禁语义零改动）。
+ *
+ * 物理上从 `data/event-memory.json` 拆出 `data/deliveries.json`，但**内存中的
+ * EventMemoryStore 契约不变**（仍带 deliveries）—— 消费方（deliverySettlementGate /
+ * exec-guard / beginDay）继续读 `store.deliveries`，无需任何改动。
+ * 只有 adapters 层知道物理存储被拆：
+ *   - loadEventMemory：读独立文件合并进 store.deliveries；
+ *     若独立文件不存在，回落读旧库里的 deliveries（向下兼容未迁移的仓库）。
+ *   - saveEventMemory：写旧库前剥离 deliveries，单独写独立文件。
+ *
+ * 外部校验「今天是否已推送」直接查 `data/deliveries.json` 的 date 字段即可，
+ * 不必再翻 750KB 的 event-memory.json。
+ */
+function resolveDeliveriesPath(opts: EventMemoryStoreOpts): string {
+  return path.resolve(opts.baseDir ?? root(), "data/deliveries.json");
+}
+
+function loadDeliveriesFromDisk(opts: EventMemoryStoreOpts): DeliveryRecord[] | undefined {
+  const raw = readJsonSync(resolveDeliveriesPath(opts));
+  const list = Array.isArray(raw)
+    ? (raw.filter(
+        (d: unknown) => !!d && typeof d === "object" && typeof (d as { date?: unknown }).date === "string",
+      ) as DeliveryRecord[])
+    : undefined;
+  return list && list.length ? list : undefined;
+}
+
+/**
  * 读取记忆库；文件缺失/损坏/版本不符一律返回空库（不打断主流程）。
  * 绝不因读取失败而抛错——记忆层是**增强**，不是主链路。
  */
 export function loadEventMemory(opts: EventMemoryStoreOpts = {}): EventMemoryStore {
   const raw = readJsonSync(resolveMemoryPath(opts));
-  return reviveEventMemory(raw);
+  const store = reviveEventMemory(raw);
+  // 独立门禁文件优先；缺失时沿用旧库内 deliveries（迁移期兼容）
+  const deliveries = loadDeliveriesFromDisk(opts) ?? store.deliveries;
+  return deliveries ? { ...store, deliveries } : store;
 }
 
 /**
@@ -182,7 +214,14 @@ export function saveEventMemory(
       }).format(new Date());
     const unioned = unionIpoVoicingWithDisk(store, memoryPath);
     const cleaned = prepareEventMemory(unioned, today, MEMORY_RETAIN_DAYS);
-    writeJsonSync(memoryPath, cleaned);
+    // 存储拆分：deliveries 单独落到 data/deliveries.json，旧库不再写该字段。
+    // 顺序：先写门禁文件再写记忆库 —— 若中途失败，门禁已记录而 events 未结算，
+    // 下次 beginDay 会按闸门补结算（自愈）；反过来则会重复结算。
+    if (cleaned.deliveries?.length) {
+      writeJsonSync(resolveDeliveriesPath(opts), cleaned.deliveries);
+    }
+    const { deliveries: _splitOut, ...withoutDeliveries } = cleaned;
+    writeJsonSync(memoryPath, withoutDeliveries);
   } catch {
     // 归档失败不打断主流程
   }
