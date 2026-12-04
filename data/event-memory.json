@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04",
+  "updatedAt": "2026-12-05",
   "events": {
     "信贷|利率|客群": {
       "id": "信贷|利率|客群",
@@ -9959,76 +9959,6 @@
       ],
       "peakScore": 73
     },
-    "ev-x9ktnu": {
-      "id": "ev-x9ktnu",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-10-20",
-      "lastBroadcastAt": "2026-10-20",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-20",
-          "section": "must_read",
-          "title": "差异化考核评价体系将研究",
-          "text": "差异化考核评价体系将研究 监管研究完善差异化考核评价体系，考核导向存在调整可能，零售业务的指标设置与资源配置逻辑面临重估。",
-          "facts": [],
-          "broadcastAt": "2026-10-20T07:24:53+08:00",
-          "url": "https://m.21jingji.com/article/20261019/herald/a7c44e2dfc9155844eff9f55cf94ac41.html",
-          "score": 34,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "差异化考核评价体系将研究 差异化考核评价体系将研究 监管研究完善差异化考核评价体系，考核导向存在调整可能，零售业务的指标设置与资源配置逻辑面临重估。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 34
-    },
-    "#27%|#27.1%": {
-      "id": "#27%|#27.1%",
-      "topicTags": [],
-      "anchors": [
-        "#27%",
-        "#27.1%"
-      ],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-10-20",
-      "lastBroadcastAt": "2026-10-20",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-20",
-          "section": "insights",
-          "title": "白云机场入境外国人增27%",
-          "text": "白云机场入境外国人增27% 白云机场口岸入出境外国人同比增长27.1%，境外人员流动回暖，外卡收单与跨境汇款场景的交易频次上升。",
-          "facts": [
-            "#27%",
-            "#27.1%"
-          ],
-          "broadcastAt": "2026-10-20T07:24:53+08:00",
-          "url": "https://news.dayoo.com/guangzhou/202610/19/139995_55014726.htm",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "白云机场入境外国人增27% 白云机场入境外国人增27% 白云机场口岸入出境外国人同比增长27.1%，境外人员流动回暖，外卡收单与跨境汇款场景的交易频次上升。"
-      ],
-      "broadcastedFacts": [
-        "#27%",
-        "#27.1%"
-      ],
-      "peakScore": 0
-    },
     "不良|个贷|金融监管总局": {
       "id": "不良|个贷|金融监管总局",
       "topicTags": [
@@ -16982,13 +16912,108 @@
     }
   },
   "today": {
-    "date": "2026-12-04",
-    "entries": []
+    "date": "2026-12-05",
+    "entries": [
+      {
+        "date": "2026-12-05",
+        "section": "must_read",
+        "title": "央行加量续作8000亿逆回购",
+        "text": "央行加量续作8000亿逆回购 昨天央行加量续作买断式逆回购，30年期国债盘中下探2%，流动性宽松延续，债券与理财配置环境偏暖。",
+        "facts": [
+          "@央行",
+          "#30年",
+          "#2%"
+        ],
+        "broadcastAt": "2026-12-05T07:09:59+08:00",
+        "url": "https://www.guancha.cn/GuanJinRong/2026_12_04_911042.shtml",
+        "score": 56,
+        "novelty": 0.46562499999999996,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-05",
+        "section": "must_read",
+        "title": "政治局会议前瞻：内需科创楼市",
+        "text": "政治局会议前瞻：内需科创楼市 昨天政治局会议前瞻显示积极定调延续，内需、科创、楼市股市为重点，信贷投向与资产布局的参照系更清晰。",
+        "facts": [],
+        "broadcastAt": "2026-12-05T07:09:59+08:00",
+        "url": "https://finance.cctv.com/2026/12/04/ARTIcWGFglMTO5vECCM2zxdE261204.shtml",
+        "score": 66,
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-05",
+        "section": "must_read",
+        "title": "证监会首次系统立规老鼠仓",
+        "text": "证监会首次系统立规老鼠仓 昨天证监会首次系统立规老鼠仓，程序化交易的算法与模型纳入监管，资管合作方合规标尺抬升。",
+        "facts": [
+          "@证监会"
+        ],
+        "broadcastAt": "2026-12-05T07:09:59+08:00",
+        "url": "https://finance.eastmoney.com/a/202612043947797584.html",
+        "score": 34,
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-05",
+        "section": "insights",
+        "title": "存款利率下调叠加存单上新",
+        "text": "存款利率下调叠加存单上新 客户到期资金再配置诉求升温，稳存与理财承接之间的货架摆布面临重新排序，定价与留存同步承压。",
+        "facts": [
+          "!下调"
+        ],
+        "broadcastAt": "2026-12-05T07:09:59+08:00",
+        "url": "https://www.cnfin.com/yw-lb/detail/20261204/4504815_1.html",
+        "novelty": 0.4356132075471698,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-05",
+        "section": "insights",
+        "title": "理财收益平滑手段收窄",
+        "text": "理财收益平滑手段收窄 净值波动将更直接传导到客户端，稳健型客户的收益预期与投诉敏感度同步上升，沟通成本增加。",
+        "facts": [],
+        "broadcastAt": "2026-12-05T07:09:59+08:00",
+        "url": "https://finance.sina.com.cn/roll/2026-12-04/doc-inkayizu5543297.shtml",
+        "novelty": 0.3276595744680851,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-05",
+        "section": "insights",
+        "title": "海外科技股大跌波及QDII",
+        "text": "海外科技股大跌波及QDII 持有QDII与海外科技主题产品的客户净值回撤明显，私行与高端客群的持仓沟通需求集中出现。",
+        "facts": [],
+        "broadcastAt": "2026-12-05T07:09:59+08:00",
+        "url": "https://finance.eastmoney.com/a/202612053948158482.html",
+        "novelty": 0.21875,
+        "angle": "数据验证"
+      },
+      {
+        "date": "2026-12-05",
+        "section": "insights",
+        "title": "理财公司合规治理升级",
+        "text": "理财公司合规治理升级 代销合作方的合规治理标准抬升，产品准入评估与存续期跟踪的口径需要重新对齐。",
+        "facts": [],
+        "broadcastAt": "2026-12-05T07:09:59+08:00",
+        "url": "https://finance.sina.com.cn/jjxw/2026-12-04/doc-inkayctk9575551.shtml",
+        "novelty": 0.3414634146341463,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-05",
+        "section": "insights",
+        "title": "助贷放款量继续下降",
+        "text": "助贷放款量继续下降 消费贷合作渠道的资产供给收缩，合作方准入与资产质量排查压力上升，投放节奏面临重估。",
+        "facts": [],
+        "broadcastAt": "2026-12-05T07:09:59+08:00",
+        "url": "https://finance.sina.com.cn/money/bank/gsdt/2026-12-04/doc-inkaxtct5841414.shtml",
+        "novelty": 1
+      }
+    ],
+    "runId": "47444347789"
   },
   "ipoVoicing": {
-    "深鹏科技": [
-      "2026-11-27"
-    ],
     "深圳市深视智能科技股份有限公司IPO辅导验收": [
       "2026-11-28"
     ],
@@ -17019,6 +17044,18 @@
     ],
     "时创意": [
       "2026-12-04"
+    ],
+    "广东卡夫特新材料科技股份有限公司": [
+      "2026-12-05"
+    ],
+    "深圳市斯比特技术股份有限公司": [
+      "2026-12-05"
+    ],
+    "深圳市艾姆诗电商股份有限公司": [
+      "2026-12-05"
+    ],
+    "深鹏科技": [
+      "2026-11-27"
     ],
     "中星微技术": [
       "2026-11-25"

@@ -1,0 +1,844 @@
+{
+  "date": "2026-12-05",
+  "updatedAt": "2026-12-04T23:11:42.214Z",
+  "executive": {
+    "hero_line": "今天主要看四个方面：流动性宽松延续，30年国债盘中探2%；存款利率再下调，财富货架要重排；广州追加千万汽车补贴，车贷分期有场景；广东IPO辅导备案与注册生效齐发。",
+    "spoken_hero": "今天主要看四个方面：流动性宽松延续，30年国债盘中探到2%；多家银行下调存款利率，财富货架要重排；广州追加一千万汽车补贴，车贷分期有场景；广东IPO辅导备案和注册生效齐发。",
+    "must_read": [
+      {
+        "title": "央行加量续作8000亿逆回购",
+        "why": "昨天央行加量续作买断式逆回购，30年期国债盘中下探2%，流动性宽松延续，债券与理财配置环境偏暖。",
+        "url": "https://www.guancha.cn/GuanJinRong/2026_12_04_911042.shtml"
+      },
+      {
+        "title": "政治局会议前瞻：内需科创楼市",
+        "why": "昨天政治局会议前瞻显示积极定调延续，内需、科创、楼市股市为重点，信贷投向与资产布局的参照系更清晰。",
+        "url": "https://finance.cctv.com/2026/12/04/ARTIcWGFglMTO5vECCM2zxdE261204.shtml"
+      },
+      {
+        "title": "证监会首次系统立规老鼠仓",
+        "why": "昨天证监会首次系统立规老鼠仓，程序化交易的算法与模型纳入监管，资管合作方合规标尺抬升。",
+        "url": "https://finance.eastmoney.com/a/202612043947797584.html"
+      }
+    ],
+    "spoken_must_read": "央行加量续作8000亿逆回购。昨天央行加量续作买断式逆回购，30年期国债盘中下探2%，流动性宽松延续，债券与理财配置环境偏暖。其次，政治局会议前瞻：内需科创楼市。昨天政治局会议前瞻显示积极定调延续，内需、科创、楼市股市为重点，信贷投向与资产布局的参照系更清晰。此外，证监会首次系统立规老鼠仓。昨天证监会首次系统立规老鼠仓，程序化交易的算法与模型纳入监管，资管合作方合规标尺抬升。",
+    "insights": [
+      {
+        "topic": "存款利率下调叠加存单上新",
+        "impact": "客户到期资金再配置诉求升温，稳存与理财承接之间的货架摆布面临重新排序，定价与留存同步承压。",
+        "tag": [
+          "财富",
+          "客群"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "多家银行下调存款利率",
+            "url": "https://www.cnfin.com/yw-lb/detail/20261204/4504815_1.html"
+          },
+          {
+            "title": "多家银行扎堆上新大额存单，三年期产品缘何被摆“C位”",
+            "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-04/doc-inkayctk9597989.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "理财收益平滑手段收窄",
+        "impact": "净值波动将更直接传导到客户端，稳健型客户的收益预期与投诉敏感度同步上升，沟通成本增加。",
+        "tag": [
+          "财富",
+          "监管"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "新规下月施行：借助信托调节理财收益空间收窄",
+            "url": "https://finance.sina.com.cn/roll/2026-12-04/doc-inkayizu5543297.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "海外科技股大跌波及QDII",
+        "impact": "持有QDII与海外科技主题产品的客户净值回撤明显，私行与高端客群的持仓沟通需求集中出现。",
+        "tag": [
+          "财富",
+          "私行"
+        ],
+        "segments": [
+          "中高端客群(过亿资产)"
+        ],
+        "group": "高端客户",
+        "sources": [
+          {
+            "title": "纳指跌超2%，费城半导体指数跌逾6%，英伟达跌近8%",
+            "url": "https://finance.eastmoney.com/a/202612053948158482.html"
+          }
+        ]
+      },
+      {
+        "topic": "理财公司合规治理升级",
+        "impact": "代销合作方的合规治理标准抬升，产品准入评估与存续期跟踪的口径需要重新对齐。",
+        "tag": [
+          "财富",
+          "监管"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "12家理财公司设置首席合规官，部分由总裁兼任",
+            "url": "https://finance.sina.com.cn/jjxw/2026-12-04/doc-inkayctk9575551.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "助贷放款量继续下降",
+        "impact": "消费贷合作渠道的资产供给收缩，合作方准入与资产质量排查压力上升，投放节奏面临重估。",
+        "tag": [
+          "信贷",
+          "监管"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "助贷机构四季度放款量料继续下降 相关人士：“打补丁”政策正在酝酿",
+            "url": "https://finance.sina.com.cn/money/bank/gsdt/2026-12-04/doc-inkaxtct5841414.shtml"
+          }
+        ]
+      }
+    ],
+    "spoken_insights": "第一，零售AUM方面，存款利率下调叠加存单上新、理财收益平滑手段收窄、理财公司合规治理升级，客户到期资金再配置诉求升温。第二，高端客户方面，海外科技股大跌波及QDII，持有QDII与海外科技主题产品的客户净值回撤明显。第三，普惠小微方面，助贷放款量继续下降，消费贷合作渠道的资产供给收缩。",
+    "guangdong_ipo": {
+      "spoken": "广东IPO动态密集：广东卡夫特新材料昨天完成辅导备案，拟登陆A股；深圳斯比特技术、艾姆诗电商、辰卓科技三家同日辅导验收；广东微容科技创业板IPO注册生效，保荐华泰联合。",
+      "push_line": "卡夫特新材料科技辅导备案、斯比特技术辅导完成、艾姆诗电商辅导完成（共5家）"
+    }
+  },
+  "stock_recap": {
+    "us": {
+      "overview": "纳指跌2.37%，科技股集体承压拖累美股三大指数收低。",
+      "sectors": [
+        "网络安全ETF获期权看涨资金逆势涌入，成科技板块少有的亮点",
+        "Icahn Enterprises股价重挫近20%，债权人寻求行动、债券收益率升至困境水平",
+        "CCC级垃圾债收益率突破18%，信用压力升温，BB级相对抗跌",
+        "英伟达黄仁勋国会作证后，市场对其离职猜测再度升温",
+        "SpaceX与CoreWeave转向SPV及芯片抵押贷款，AI融资绕开公司债"
+      ],
+      "spoken": "美股三大指数集体收跌，纳指跌百分之二点三七，科技股承压最重。板块上，网络安全ETF逆势获期权看涨资金追捧；Icahn Enterprises因债权人寻求行动重挫近两成；CCC级垃圾债收益率突破百分之十八，信用压力升温。英伟达黄仁勋国会作证后，市场对其离职猜测再起。",
+      "meta": {
+        "source": "CNBC Investing",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-05"
+      },
+      "indices": [
+        {
+          "name": "道琼斯",
+          "value": "50760.79",
+          "changePct": "-0.77%"
+        },
+        {
+          "name": "纳斯达克",
+          "value": "24186.78",
+          "changePct": "-2.37%"
+        },
+        {
+          "name": "标普500",
+          "value": "7297.07",
+          "changePct": "-1.47%"
+        }
+      ]
+    },
+    "aShare": {
+      "overview": "上证指数收报3618.69点（-1.24%）；深证成指收报10701.06点（-3.03%）；创业板指收报2354.09点（-4.48%）。",
+      "sectors": [
+        "全市场超5000只个股下挫"
+      ],
+      "meta": {
+        "source": "东方财富",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-05"
+      },
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": "3618.69",
+          "changePct": "-1.24%"
+        },
+        {
+          "name": "深证成指",
+          "value": "10701.06",
+          "changePct": "-3.03%"
+        },
+        {
+          "name": "创业板指",
+          "value": "2354.09",
+          "changePct": "-4.48%"
+        }
+      ]
+    },
+    "hk": {
+      "overview": "恒生指数收报22272.52点（-1.17%）；恒生科技收报3469.14点（-1.38%）。",
+      "sectors": [
+        "科网股、PCB概念股普跌",
+        "MINIMAX涨超17%"
+      ],
+      "meta": {
+        "source": "新浪财经·港股",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-04"
+      },
+      "sourceReport": {
+        "title": "港股收评：恒指跌1.17% 科指跌1.38% 科网股、PCB概念股普跌 MINIMAX涨超17%",
+        "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-04/doc-inkaycth9837263.shtml"
+      },
+      "indices": [
+        {
+          "name": "恒生指数",
+          "value": "22272.52",
+          "changePct": "-1.17%"
+        },
+        {
+          "name": "恒生科技",
+          "value": "3469.14",
+          "changePct": "-1.38%"
+        }
+      ]
+    },
+    "quoteChannel": "新浪行情",
+    "quoteDate": "2026-12-04",
+    "marketStatus": {
+      "reportDate": "2026-12-05",
+      "markets": {
+        "aShare": {
+          "fresh": true,
+          "dataDate": "2026-12-04"
+        },
+        "hk": {
+          "fresh": true,
+          "dataDate": "2026-12-04"
+        },
+        "us": {
+          "fresh": true,
+          "dataDate": "2026-12-04"
+        }
+      },
+      "allStale": false,
+      "note": "",
+      "spokenNote": "A股为 12月4日 周五 收盘；港股为 12月4日 周五 收盘；美股为 12月4日 周五 收盘"
+    }
+  },
+  "stock_news": [
+    {
+      "url": "https://finance.eastmoney.com/a/202612043947580670.html",
+      "title_cn": "特朗普态度转变称“有权撤回支持”黄仁勋再次离职概率飙升",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "特朗普态度转变称「有权撤回支持」，报道称黄仁勋再次离职概率上升。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "半导体",
+        "公司治理"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612043947535570.html",
+      "title_cn": "亚太市场突现大调整！宽基ETF再度异动发生了什么？",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "亚太市场出现大幅调整，宽基ETF再度异动。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "ETF",
+        "市场"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612043947625953.html",
+      "title_cn": "A股三大指数收跌成交额超两万亿白酒与银行板块逆市上涨",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "A股三大指数收跌，成交额超两万亿元，白酒与银行板块逆市上涨。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "大盘",
+        "银行",
+        "白酒"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612043947978688.html",
+      "title_cn": "美国11月非农意外减少0.6万人远低于预期交易员削减加息押注",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "美国11月非农就业意外减少0.6万人，远低于预期，交易员削减加息押注。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "宏观",
+        "就业",
+        "美联储"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612043947645950.html",
+      "title_cn": "A股突发跳水原因只有5个字！资金在恐慌什么？",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "A股盘中突发跳水，报道讨论资金恐慌情绪。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "市场"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612043947065316.html",
+      "title_cn": "“工业维生素”紧缺！这种战略小金属价格大涨！",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "被称为「工业维生素」的战略小金属出现紧缺，价格大幅上涨。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "有色金属",
+        "大宗商品"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612043947457260.html",
+      "title_cn": "高温超导领域有新突破！融资客提前盯上这些票(名单)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "高温超导领域出现新突破，融资客提前布局相关个股。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "超导",
+        "科技",
+        "资金"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612043947082639.html",
+      "title_cn": "珠海航展即将启幕！军工板块或迎催化最新高增长潜力股名单出炉",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "珠海航展即将启幕，报道称军工板块或迎催化并列出高增长潜力股名单。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "军工",
+        "航展"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612043947649353.html",
+      "title_cn": "中国提交的决议再获高票通过外交部：构筑“科技铁幕”不得人心",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "中国提交的决议再获高票通过，外交部表示构筑「科技铁幕」不得人心。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "外交",
+        "科技"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612043947623650.html",
+      "title_cn": "尾盘多只宽基ETF再度放量沪深300ETF华泰柏瑞10分钟成交超50亿",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "尾盘多只宽基ETF再度放量，沪深300ETF华泰柏瑞10分钟成交超50亿元。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "ETF",
+        "资金",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612053948171272.html",
+      "title_cn": "涉企乱收费咋治？有“办法”（经济时评）",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/05",
+      "summary": "经济时评关注涉企乱收费治理，提及相关「办法」。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "经济"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612053948163649.html",
+      "title_cn": "第十四届全国政协委员尹艳林：强化逆周期调节，推动经济向优向好发展｜2026华夏机构投资者年会",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/05",
+      "summary": "全国政协委员尹艳林在2026华夏机构投资者年会上表示，应强化逆周期调节，推动经济向优向好发展。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "宏观",
+        "政策",
+        "经济"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-04/doc-inkaycth9837263.shtml",
+      "title_cn": "港股收评：恒指跌1.17% 科指跌1.38% 科网股、PCB概念股普跌 MINIMAX涨超17%",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "港股收评：恒指跌1.17%，科指跌1.38%，科网股与PCB概念股普跌，MINIMAX涨超17%。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "大盘",
+        "科技"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-04/doc-inkawvxx0105720.shtml",
+      "title_cn": "港交所发布交易时段延长讨论文件",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "港交所发布交易时段延长讨论文件。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港交所",
+        "政策",
+        "港股"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-04/doc-inkaxhps9937467.shtml",
+      "title_cn": "港交所将讨论增设早间及晚间交易时段",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "港交所将讨论增设早间及晚间交易时段。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港交所",
+        "政策",
+        "港股"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/2026-12-04/doc-inkaxnvs9729394.shtml",
+      "title_cn": "暗盘涨92%、首日高开90% 微亿智造一手账面赚超千港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "微亿智造暗盘涨92%、首日高开90%，一手账面盈利超千港元。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-04/doc-inkawvxy9916323.shtml",
+      "title_cn": "恒生科技指数成份股扩容下周一生效 向“互联网科技+硬科技”并行格局切换",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "恒生科技指数成份股扩容，下周一生效，向「互联网科技+硬科技」并行格局切换。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "指数",
+        "科技"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-04/doc-inkaxhps9937472.shtml",
+      "title_cn": "“快速除牌”机制显效 年内38家港股公司被强制除牌",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "「快速除牌」机制显效，年内38家港股公司被强制除牌。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "监管",
+        "退市"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-04/doc-inkaxhpp1923691.shtml",
+      "title_cn": "港股11月回购透视：回购公司数量创年内新高 领益智造、瀚天天成年内首度回购",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "港股11月回购公司数量创年内新高，领益智造、瀚天天成年内首度回购。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "回购"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/2026-12-04/doc-inkawvxx0103565.shtml",
+      "title_cn": "港股应该“加时”吗？港交所问投资者",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "港交所就港股是否「加时」征询投资者意见。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港交所",
+        "政策",
+        "港股"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkstocknews/2026-12-04/doc-inkaxhps9977007.shtml",
+      "title_cn": "港股概念追踪 | 避险资金疯狂涌入!黄金再度大涨 金价中长期支撑逻辑未改(附概念股)",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "避险资金涌入推动黄金再度大涨，报道称金价中长期支撑逻辑未改。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "黄金",
+        "避险",
+        "大宗商品"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/roll/2026-12-04/doc-inkaxhpu9770753.shtml",
+      "title_cn": "全球出货第一，存储黑马冲刺港股IPO！晶存科技半年净利暴涨34倍",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "存储企业晶存科技冲刺港股IPO，称全球出货第一，半年净利暴涨34倍。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO",
+        "半导体"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-04/doc-inkaycth9835410.shtml",
+      "title_cn": "花旗：维持ASMPT(00522)“买入”评级 目标价190港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "花旗维持ASMPT「买入」评级，目标价190港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "半导体",
+        "研报"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-04/doc-inkayctk9606314.shtml",
+      "title_cn": "小摩：维持药明生物(02269)“增持”评级 目标价60港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "小摩维持药明生物「增持」评级，目标价60港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "医药",
+        "研报"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/04/as-tech-stocks-tank-options-bulls-find-new-hero-in-overlooked-cyber-etfs.html",
+      "title_cn": "Options bulls flock to overlooked cybersecurity ETFs as tech stocks suffer",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "科技股承压下，期权看涨资金涌入被忽视的网络安全ETF。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "ETF",
+        "网络安全"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/04/carl-icahns-stock-tumbles-on-credit-report.html",
+      "title_cn": "Carl Icahn's stock tumbles nearly 20% on report creditors seeking action",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "Carl Icahn旗下公司股价因债权人寻求行动的报道大跌近20%。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公司"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/04/junk-bond-ccc-yields-bond-funds.html",
+      "title_cn": "Junk bond yields top 18% as CCC stress grows. What it means for fund investors ",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "CCC级压力上升，垃圾债收益率突破18%，报道分析其对基金投资者的影响。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "债券",
+        "信用"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/04/odds-jensen-huang-departs-nvidia-again-rise-after-testimony.html",
+      "title_cn": "Odds that Jensen Huang departs Nvidia again rise after congressional testimony",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "国会作证后，黄仁勋再次离开英伟达的概率上升。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "半导体",
+        "AI"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/03/buffetts-best-advice-for-most-individual-investors.html",
+      "title_cn": "Buffett's best advice for most individual investors",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/03",
+      "summary": "报道介绍巴菲特对多数个人投资者的最佳建议。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "投资"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/01/spacex-coreweave-ai-financing.html",
+      "title_cn": "SpaceX, CoreWeave tap structured deals as AI financing shifts beyond bonds",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "SpaceX、CoreWeave采用结构化交易，AI融资方式从债券向其他形式转变。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "AI",
+        "融资"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/01/gen-z-sports-betting-investing.html",
+      "title_cn": "Gen Z is more likely to bet on sports than invest, poll finds",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/01",
+      "summary": "调查显示Z世代更倾向于体育博彩而非投资。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "调查"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/skyx-platforms-receives-nasdaq-notice-for-minimum-bid-price-noncompliance-93CH-5068278",
+      "title_cn": "SKYX Platforms receives Nasdaq notice for minimum bid price non-compliance",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "SKYX Platforms收到纳斯达克最低买价不合规通知。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "监管",
+        "公司"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/alector-ceo-arnon-rosenthal-sells-121764-in-company-stock-93CH-5068277",
+      "title_cn": "Alector CEO Arnon Rosenthal sells $121,764 in company stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "Alector CEO Arnon Rosenthal出售121,764美元公司股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公司",
+        "减持"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/alector-accounting-chief-sells-18390-in-stock-for-taxes-93CH-5068276",
+      "title_cn": "Alector accounting chief sells $18,390 in stock for taxes",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "Alector会计主管为缴税出售18,390美元股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公司",
+        "减持"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/alector-cfo-neil-berkley-sells-57659-in-common-stock-93CH-5068275",
+      "title_cn": "Alector CFO Neil Berkley sells $57,659 in common stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "Alector CFO Neil Berkley出售57,659美元普通股。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公司",
+        "减持"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/latin-america-caribbean-bloc-says-we-have-the-merit-to-head-un-5068274",
+      "title_cn": "Latin America, Caribbean bloc says ’we have the merit’ to head UN",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/04",
+      "summary": "拉美和加勒比集团表示「有资格」领导联合国。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "国际",
+        "政治"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    }
+  ]
+}
