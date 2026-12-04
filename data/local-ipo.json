@@ -1,13 +1,68 @@
 {
   "version": 1,
-  "fetchedAt": "2026-12-04T07:08:55+08:00",
+  "fetchedAt": "2026-12-05T07:05:36+08:00",
   "generator": "local-ipo-sync",
   "windowDays": 7,
   "sourceCounts": {
-    "gd-csrc-tutoring": 6,
-    "gd-szse-audit": 2
+    "gd-csrc-tutoring": 8,
+    "gd-szse-audit": 3
   },
   "items": [
+    {
+      "title": "广东卡夫特新材料科技股份有限公司 (辅导备案) [广东证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/5/PREIPO_F0101_V01_20261205_37624_Q/0F26528CA9444E66AEE4C5D1F0450688/关于广东卡夫特新材料科技股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 长城证券股份有限公司 | 备案时间: 2026-12-04 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-05",
+      "publishedAt": "2026-12-05",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-tutoring"
+    },
+    {
+      "title": "深圳市斯比特技术股份有限公司 (辅导验收) [深圳证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/5/PREIPO_F0101_V01_20261205_37627_Q/FCB03E4C59884E45B60B3B1C4220F7BF/关于深圳市斯比特技术股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导工作完成报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 中国银河证券股份有限公司 | 备案时间: 2026-03-26 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-05",
+      "publishedAt": "2026-12-05",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-coach-done"
+    },
+    {
+      "title": "深圳市艾姆诗电商股份有限公司 (辅导验收) [深圳证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/5/PREIPO_F0101_V01_20261205_37628_Q/D91840DCC17740C3A1ACC40935994F05/关于深圳市艾姆诗电商股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 平安证券股份有限公司 | 备案时间: 2026-07-31 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-05",
+      "publishedAt": "2026-12-05",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-coach-done"
+    },
+    {
+      "title": "深圳市辰卓科技股份有限公司 (辅导验收) [深圳证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/5/PREIPO_F0101_V01_20261205_37629_Q/C053568CBD1C4EE095B8769600D5E8C4/关于深圳市辰卓科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 中信建投证券股份有限公司 | 备案时间: 2025-12-29 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-05",
+      "publishedAt": "2026-12-05",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-coach-done"
+    },
+    {
+      "title": "微容科技：IPO注册生效（拟创业板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004348",
+      "excerpt": "注册地：广东｜保荐：华泰联合｜受理：2026-04-28｜状态：注册生效｜更新：2026-12-04",
+      "publishedAt": "2026-12-04",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-registered"
+    },
     {
       "title": "华普微：IPO问询中（拟创业板）",
       "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004564",
@@ -73,28 +128,6 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-tutoring"
-    },
-    {
-      "title": "深圳市深视智能科技股份有限公司 (辅导验收) [深圳证监局]",
-      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/11/28/PREIPO_F0101_V01_20261128_37600_Q/7D57207DDEED4AB58A00C5CDEAB5B132/关于深圳市深视智能科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 中国国际金融股份有限公司 | 备案时间: 2026-01-29 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-11-28",
-      "publishedAt": "2026-11-28",
-      "source": "证监会辅导企业(csrcfd)",
-      "sourceId": "gd-csrc-tutoring",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-coach-done"
-    },
-    {
-      "title": "深圳飞扬骏研新材料股份有限公司 (辅导验收) [深圳证监局]",
-      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/11/28/PREIPO_F0101_V01_20261128_37603_Q/B4DACD00DF094BFB90CB602C11E690EB/关于深圳飞扬骏研新材料股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导工作完成报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 开源证券股份有限公司 | 备案时间: 2026-08-11 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-11-28",
-      "publishedAt": "2026-11-28",
-      "source": "证监会辅导企业(csrcfd)",
-      "sourceId": "gd-csrc-tutoring",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-coach-done"
     }
   ]
 }
