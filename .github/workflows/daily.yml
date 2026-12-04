@@ -315,6 +315,21 @@ jobs:
           # ⛔ 不再向渲染注入任何凭证（VIEW_USAGE_TOKEN / VIEW_USAGE_REPO 已废弃，
           #    仓库 secret/variable 请自行删除）。需要统计时只做服务端接收端。
 
+      # ---------- 核心落点判断（2026-12-04 sc 授权突破零 LLM）----------
+      # 30 秒核心 = 核心判断 + 一句业务落点判断（core_takeaway，≤50 字）。
+      # 必须在 daily 之后、归档之前：脚本写回报告 JSON + 重渲染 HTML/MD + 重写口播稿，
+      # 保证「页面 = 口播 = 推送」同源；归档 cp 的是 daily_reports/，自动带上。
+      # ⛔ 不阻断发布：LLM 失败 / dump 后端 / 已有人工版本 → 脚本自动跳过，original 产物保留。
+      - name: 核心落点判断（LLM 生成 core_takeaway + 同步页面/口播）
+        run: npm run takeaway
+        continue-on-error: true
+        env:
+          LLM_BACKEND: ${{ vars.LLM_BACKEND || 'dump' }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          DEEPSEEK_BASE_URL: ${{ vars.DEEPSEEK_BASE_URL }}
+          REPORT_LOCALE: ${{ vars.REPORT_LOCALE || 'zh' }}
+          REPORT_BASE_URL: ${{ vars.REPORT_BASE_URL || 'https://shengc-shv.github.io/gzinfols' }}
+
       # ---------- 历史库裁剪（近 N 天保留 + 累积备份，2026-09-11 B5 补齐）----------
       # daily 会重写 data/article-history.json（含当日 + 被灌入的旧缓存）。先裁到最近 N 天
       # （默认 7），被移除数据累积写入 data/article-history-backup.json（不丢弃）。

@@ -6,6 +6,7 @@
   "description": "某股分行每日资信简报生成器 2.0 —— gzinfo 的独立升级版本（逻辑微服务 + 端口适配器架构）",
   "scripts": {
     "daily": "tsx scripts/daily.ts",
+    "takeaway": "tsx scripts/takeaway.ts",
     "dry-run": "tsx scripts/dry-run.ts",
     "render": "tsx scripts/render.ts",
     "ipo:local": "tsx scripts/ipo-local.ts",
