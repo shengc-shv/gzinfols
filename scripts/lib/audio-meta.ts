@@ -37,13 +37,48 @@ function unescapeHtml(s: string): string {
     .replace(/&amp;/g, "&");
 }
 
+/** 时长文案（与 pipeline 的 formatDurationLabel 同口径）。 */
+function formatDurationLabel(secs: number): string {
+  if (secs < 60) return `约 ${secs} 秒`;
+  return `约 ${Math.floor(secs / 60)} 分 ${secs % 60} 秒`;
+}
+
 /** 稿子时长粗估（与 decision-briefing 的 5.2 字/秒同口径；仅旧产物无法给出精确值时兜底）。 */
 function estimateDuration(script: string | null): string {
   const n = (script ?? "").trim().length;
   if (!n) return "";
-  const secs = Math.max(1, Math.round(n / 5.2));
-  if (secs < 60) return `约 ${secs} 秒`;
-  return `约 ${Math.floor(secs / 60)} 分 ${secs % 60} 秒`;
+  return formatDurationLabel(Math.max(1, Math.round(n / 5.2)));
+}
+
+/**
+ * 旧版音频精确时长：audio_parts.json 的 segments 末段结束时间（TTS 合成时写入）。
+ * 比按字数估算可靠 —— 12-05/06 实测两者差 3~30 秒。
+ */
+async function metaFromParts(
+  fs: FileStore,
+  date: string,
+): Promise<{ duration: string; segments?: AudioMeta["segments"] }> {
+  const j = await fs.readJson<{
+    segments?: Array<{ startSec?: number; durationSec?: number; id?: string; text?: string }>;
+  }>(`daily_reports/${date}/audio_parts.json`);
+  const segs = j?.segments ?? [];
+  const end = segs.reduce((m, s) => Math.max(m, (s.startSec ?? 0) + (s.durationSec ?? 0)), 0);
+  return {
+    duration: end > 0 ? formatDurationLabel(end) : "",
+    segments: segs.length ? (segs as unknown as AudioMeta["segments"]) : undefined,
+  };
+}
+
+/**
+ * 重渲染时刻：从上一版 HTML 的「数据截至 HH:MM」还原。
+ * 不还原的话，重渲染会写成「执行重渲染的时刻」，历史期页面的元信息被改写。
+ * 日期部分不参与展示（渲染层固定 Asia/Shanghai 只取 时:分），用报告日期即可。
+ */
+export function recoverRenderTime(date: string, prevHtml: string | null): Date | undefined {
+  const m = (prevHtml ?? "").match(/数据截至\s*(\d{2}):(\d{2})/);
+  if (!m) return undefined;
+  const d = new Date(`${date}T${m[1]}:${m[2]}:00+08:00`);
+  return Number.isNaN(d.getTime()) ? undefined : d;
 }
 
 /**
@@ -86,12 +121,14 @@ export async function recoverAudioMeta(
         segments = undefined;
       }
     }
+    const parts = await metaFromParts(fs, date);
     out.audio = {
       src: classicSrc,
-      duration: classicTag
-        ? durationBefore(html, html.indexOf(classicTag))
-        : estimateDuration(await fs.readText(`daily_reports/${date}/audio_script.txt`)),
-      segments,
+      duration:
+        (classicTag ? durationBefore(html, html.indexOf(classicTag)) : "") ||
+        parts.duration ||
+        estimateDuration(await fs.readText(`daily_reports/${date}/audio_script.txt`)),
+      segments: segments ?? parts.segments,
     };
   }
   return out;

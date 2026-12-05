@@ -1,0 +1,93 @@
+name: repair-pages
+
+# 已发布页面重渲染修复（2026-12-06 新增）。
+#
+# 用途：源码修好后，修复**已归档/已发布**的旧期页面 —— 不重抓、不调 LLM、不重跑 TTS。
+# 首个案例：scripts/takeaway.ts 旧版重渲染未传 audio/decisionAudio，
+#   2026-12-05 / 12-06 的页面播放器被抹掉（mp3 仍在 gh-pages 上，页面文本完整）。
+#
+# 流程（与 daily 的发布根口径一致，只替换指定期次）：
+#   ① 恢复 gh-pages 整树到 site/（保证其余期次/首页/归档页原样保留）；
+#   ② 从 history/<date> 复制该期产物到 daily_reports/<date>（JSON 含 core_takeaway）；
+#   ③ `TAKEAWAY_FORCE=1 npm run takeaway` —— 不调 LLM，仅重渲染并接回已有音频；
+#   ④ 校验两个播放器都在，否则**中止**（宁可不发，也不覆盖成坏页面）；
+#   ⑤ peaceiris 整树发布回 gh-pages。
+#
+# ⚠️ 整树替换的前提是 site/ 已由 gh-pages 恢复；恢复失败必须中止（同 daily.yml 的护栏）。
+
+on:
+  workflow_dispatch:
+    inputs:
+      dates:
+        description: "待修复日期，逗号分隔（如 2026-12-05,2026-12-06）"
+        required: true
+        default: "2026-12-05,2026-12-06"
+
+permissions:
+  contents: write   # peaceiris 推 gh-pages
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Restore existing site from gh-pages
+        run: |
+          set -euo pipefail
+          mkdir -p site
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch origin gh-pages --depth=1
+            git archive origin/gh-pages | tar -x -C site
+            test -f site/index.html || { echo "::error::gh-pages 恢复后缺 index.html —— 中止，以免清空已发布站点"; exit 1; }
+            echo "已恢复 gh-pages 到 site/"
+          else
+            echo "::error::gh-pages 分支不存在，本工作流只做修复、不做首次发布"; exit 1
+          fi
+
+      - name: Re-render dates (接回音频)
+        env:
+          DATES: ${{ inputs.dates }}
+          REPORT_BASE_URL: ${{ vars.REPORT_BASE_URL || 'https://shengc-shv.github.io/gzinfols' }}
+          WEB_MODE: "true"
+          REPORT_LOCALE: ${{ vars.REPORT_LOCALE || 'zh' }}
+          TAKEAWAY_FORCE: "1"
+          # 不调 LLM：TAKEAWAY_FORCE 走「已有值 → 仅重渲染」分支；dump 只是保险（无 key 也不报错）
+          LLM_BACKEND: dump
+        run: |
+          set -euo pipefail
+          IFS=',' read -ra DS <<< "$DATES"
+          for raw in "${DS[@]}"; do
+            d="$(echo "$raw" | tr -d '[:space:]')"
+            [ -n "$d" ] || continue
+            if [ ! -f "history/$d/$d.json" ]; then
+              echo "::error::history/$d/$d.json 不存在，无法修复"; exit 1
+            fi
+            rm -rf "daily_reports/$d"
+            mkdir -p "daily_reports/$d"
+            cp -r "history/$d/." "daily_reports/$d/"
+            REPORT_DATE="$d" npm run takeaway
+            for f in "daily_reports/$d/$d.html" "site/$d/$d.html"; do
+              grep -q 'id="decision-audio-player"' "$f" || { echo "::error::$f 缺新版播放器，中止"; exit 1; }
+              grep -q 'id="audio-player"' "$f" || { echo "::error::$f 缺旧版播放器，中止"; exit 1; }
+            done
+            echo "✓ $d 已接回音频（新版 + 旧版播放器）"
+          done
+
+      - name: Publish repaired pages to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: gh-pages

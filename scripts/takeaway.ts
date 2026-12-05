@@ -32,7 +32,7 @@ import { detailPagesOf } from "../lib/services/render/detail";
 import { assembleDecisionBriefingScript } from "../lib/services/voice/decision-briefing";
 import { setReportLocale } from "../lib/services/render/locale";
 import { generateCoreTakeaway, needsCoreTakeaway } from "../lib/services/assemble/takeaway";
-import { recoverAudioMeta } from "./lib/audio-meta";
+import { recoverAudioMeta, recoverRenderTime } from "./lib/audio-meta";
 
 async function main() {
   const clock = new SystemClock();
@@ -91,8 +91,11 @@ async function main() {
   //    ⚠️ 必须接回 daily 已产出的音频，否则重渲染后播放器整块消失（2026-12-06 事故）。
   const prevHtml = await fs.readText(`daily_reports/${date}/${date}.html`);
   const restored = await recoverAudioMeta(fs, date, prevHtml);
+  // 同时还原「数据截至」时刻：否则重渲染会写成本次执行的时刻，改写历史期元信息。
+  const now = recoverRenderTime(date, prevHtml);
+  const injection = now ? renderInjectionFromEnv(now) : renderInjectionFromEnv();
   const withIds = assignItemIds(report);
-  const html = renderHtml(withIds, { ...renderInjectionFromEnv(), ...restored });
+  const html = renderHtml(withIds, { ...injection, ...restored });
   const md = renderMarkdown(withIds);
   await fs.writeText(`daily_reports/${date}/${date}.html`, html);
   await fs.writeText(`daily_reports/${date}/${date}.md`, md);

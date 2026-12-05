@@ -10,7 +10,7 @@ import type { DailyReport } from "../lib/contracts/report";
 import { setReportLocale } from "../lib/services/render/locale";
 import { assignItemIds } from "../lib/services/assemble/item-id";
 import { detailPagesOf } from "../lib/services/render/detail";
-import { recoverAudioMeta } from "./lib/audio-meta";
+import { recoverAudioMeta, recoverRenderTime } from "./lib/audio-meta";
 
 async function main() {
   const clock = new SystemClock();
@@ -28,8 +28,11 @@ async function main() {
   // → 一次 `npm run render` 就会让页面播放器整块消失（同日 takeaway 重渲染事故同因）。
   const prevHtml = await fs.readText(`daily_reports/${date}/${date}.html`);
   const restored = await recoverAudioMeta(fs, date, prevHtml);
+  // 同时还原「数据截至」时刻：否则重渲染会写成本次执行的时刻，改写历史期元信息。
+  const now = recoverRenderTime(date, prevHtml);
   // 渲染注入（P0-4）：脚本属允许直读 env 的边界，集中由组合根 helper 解析。
-  const html = renderHtml(withIds, { ...renderInjectionFromEnv(), ...restored });
+  const injection = now ? renderInjectionFromEnv(now) : renderInjectionFromEnv();
+  const html = renderHtml(withIds, { ...injection, ...restored });
   const md = renderMarkdown(withIds);
   await fs.writeText(`daily_reports/${date}/${date}.html`, html);
   await fs.writeText(`daily_reports/${date}/${date}.md`, md);
