@@ -4,9 +4,15 @@
  * 2026-12-04 sc 授权突破零 LLM：daily 是 CI 无人值守跑的，
  * 「等 WorkBuddy 在场手写」的机制每天都不成立 → 改由 CI 内 LLM 生成。
  *
- * 流程：读 daily_reports/<date>/<date>.json → LLM（stage=brief）→ 写回 JSON
- *      → 重渲染 HTML/MD → 重写口播稿（decision_audio_script.txt）。
- * ⚠️ 三处必须一起改：只写 JSON 重渲染 HTML 会让口播稿缺该句（页面/口播不一致）。
+ * 2026-12-06 前移：正常路径已由管线在 **TTS 之前**生成（lib/pipeline/index.ts ⑦.16，
+ * 服务见 lib/services/assemble/takeaway.ts）→ 音频与页面天然同源。
+ * 本脚本降级为**补跑/兜底工具**（历史日期补写、管线 LLM 失败后重试）：
+ *   读 daily_reports/<date>/<date>.json → LLM → 写回 JSON
+ *   → 重渲染 HTML/MD → 重写口播稿（decision_audio_script.txt）。
+ *
+ * ⚠️ 重渲染必须**接回已有音频元数据**：daily 已产出 mp3 时，旧的 renderHtml 未传
+ *    audio/decisionAudio → 播放器整块消失（2026-12-06 线上事故）。
+ *    因此重渲染前从上一版 HTML 恢复 src / 时长 / 段落，且只在 mp3 实际存在时接回。
  *
  * 降级（不阻断发布）：
  *   - dump / replay 后端：跳过（无真实 LLM，避免空串覆盖）；
@@ -25,42 +31,8 @@ import { assignItemIds } from "../lib/services/assemble/item-id";
 import { detailPagesOf } from "../lib/services/render/detail";
 import { assembleDecisionBriefingScript } from "../lib/services/voice/decision-briefing";
 import { setReportLocale } from "../lib/services/render/locale";
-
-const MAX_TAKEAWAY = 50;
-
-/** 归纳纪律（sc 2026-12-03）：只归纳真实关联，无共性分簇列述，⛔ 不编统一主线/不反向。 */
-function buildPrompt(report: DailyReport): string {
-  const pri = (report.brief?.priorities ?? [])
-    .slice(0, 5)
-    .map((p, i) => `${i + 1}. 变化：${p.short}\n   事实：${p.what}\n   经营影响：${p.impact}`)
-    .join("\n");
-  const hero = report.hero_line?.trim() || "（无）";
-  return `你是某股分行零售决策简报的编辑。请读下面的当日重点，写一句「业务落点判断」，让行长 30 秒内知道这些变化合起来意味着什么、该盯哪条线。
-
-【必须遵守】
-1. 只归纳当天真实存在的关联；有共性就合并成一句，无共性就分簇列述（如「财富端…；信贷端…」）。
-2. ⛔ 不得编造统一主线，不得得出与单条证据相反的结论（例：稳市信号 + 存款定期化 + 风险指数回落，不能说"风险偏好全面回升"——存款定期化恰是风险偏好下降）。
-3. 只写事实归纳与经营落点，⛔ 不写操作建议/行动指令（如"建议…""应当…"）。
-4. 只用给定的信息，不新增事实、不写具体数字、不出现具体银行名称。
-5. 输出**一行纯文本**，${MAX_TAKEAWAY} 字以内（含标点），不要引号、不要前缀、不要解释。
-
-【当日定调】${hero}
-【今日重点】
-${pri}
-
-直接输出这一句判断：`;
-}
-
-/** 严格校验：单行、≤50 字、无换行、无操作建议词。 */
-function validateTakeaway(raw: string): string | null {
-  const t = (raw ?? "")
-    .replace(/^[\s"「『]+|[\s"」』]+$/g, "")
-    .replace(/\r?\n/g, "")
-    .trim();
-  if (!t || t.length > MAX_TAKEAWAY) return null;
-  if (/建议|应当|应尽快|需要立即|务必/.test(t)) return null;
-  return t;
-}
+import { generateCoreTakeaway, needsCoreTakeaway } from "../lib/services/assemble/takeaway";
+import { recoverAudioMeta } from "./lib/audio-meta";
 
 async function main() {
   const clock = new SystemClock();
@@ -75,44 +47,52 @@ async function main() {
     console.error(`[takeaway] 未找到 ${path}（先跑 npm run daily）；跳过，不阻断`);
     return;
   }
-  if ((report.brief?.core_takeaway ?? "").trim()) {
+  // TAKEAWAY_FORCE=1：已有值也重渲染（跳过 LLM）—— 用于修复「页面丢了音频」这类
+  // 产物级事故（2026-12-06：事后重渲染未接回 audio → 播放器消失）。
+  const force = process.env.TAKEAWAY_FORCE === "1";
+  const existing = (report.brief?.core_takeaway ?? "").trim();
+  if (existing && !force) {
     console.log(`[takeaway] ${date} 已有 core_takeaway，保留人工版本，跳过`);
     return;
   }
-  if (!report.brief?.priorities?.length) {
-    console.warn(`[takeaway] ${date} 无 priorities，跳过（不造判断）`);
-    return;
-  }
-  if (backend === "dump" || backend === "replay") {
-    console.warn(`[takeaway] LLM_BACKEND=${backend}（无真实 LLM），跳过；CI 需设 deepseek`);
-    return;
-  }
 
-  let takeaway: string | null = null;
-  try {
+  let takeaway = existing;
+  if (!existing) {
+    if (!needsCoreTakeaway(report)) {
+      console.warn(`[takeaway] ${date} 无 priorities，跳过（不造判断）`);
+      return;
+    }
+    if (backend === "dump" || backend === "replay") {
+      console.warn(`[takeaway] LLM_BACKEND=${backend}（无真实 LLM），跳过；CI 需设 deepseek`);
+      return;
+    }
+
     const llm = new LlmAdapter(backend as never);
-    const raw = await llm.complete({
-      system: "你是银行零售决策简报编辑，只做事实归纳，不给操作建议。",
-      prompt: buildPrompt(report),
-      stage: "brief",
-      temperature: 0.2,
-      maxTokens: 220,
+    const generated = await generateCoreTakeaway(report, {
+      llm,
+      log: {
+        info: (stage, msg) => console.log(`[${stage}] ${msg}`),
+        warn: (stage, msg) => console.warn(`[${stage}] ${msg}`),
+        error: (stage, msg) => console.error(`[${stage}] ${msg}`),
+      },
     });
-    takeaway = validateTakeaway(raw);
-    if (!takeaway) console.warn(`[takeaway] LLM 输出未通过校验（空/超长/含建议词），跳过：${raw.slice(0, 80)}`);
-  } catch (e) {
-    console.warn(`[takeaway] LLM 调用失败，跳过（不阻断发布）：${e instanceof Error ? e.message : String(e)}`);
-    return;
+    if (!generated) return; // 生成失败 / 校验不过：原样保留，不发任何产物
+    takeaway = generated;
+
+    // 1) 写回 JSON（单一真源）
+    report.brief!.core_takeaway = takeaway;
+    await fs.writeText(path, JSON.stringify(report, null, 2));
+  } else {
+    console.log(`[takeaway] ${date} 已有 core_takeaway，TAKEAWAY_FORCE=1 → 仅重渲染并接回音频`);
   }
   if (!takeaway) return;
 
-  // 1) 写回 JSON（单一真源）
-  report.brief!.core_takeaway = takeaway;
-  await fs.writeText(path, JSON.stringify(report, null, 2));
-
   // 2) 重渲染 HTML / MD / 详情页（与 npm run render 同源）
+  //    ⚠️ 必须接回 daily 已产出的音频，否则重渲染后播放器整块消失（2026-12-06 事故）。
+  const prevHtml = await fs.readText(`daily_reports/${date}/${date}.html`);
+  const restored = await recoverAudioMeta(fs, date, prevHtml);
   const withIds = assignItemIds(report);
-  const html = renderHtml(withIds, renderInjectionFromEnv());
+  const html = renderHtml(withIds, { ...renderInjectionFromEnv(), ...restored });
   const md = renderMarkdown(withIds);
   await fs.writeText(`daily_reports/${date}/${date}.html`, html);
   await fs.writeText(`daily_reports/${date}/${date}.md`, md);
@@ -123,10 +103,12 @@ async function main() {
   }
 
   // 3) 重写口播稿（页面/口播同源；⛔ 不能只改 HTML）
+  //    注意：脚本是事后补跑，已合成的 mp3 不会重录 —— 音频含 takeaway 由管线 ⑦.16 保证。
   const script = assembleDecisionBriefingScript(report);
   if (script) await fs.writeText(`daily_reports/${date}/decision_audio_script.txt`, script.script);
 
-  console.log(`[takeaway] ✅ ${date} 已写入并同步 HTML/MD/口播稿：${takeaway}`);
+  const restoredNote = restored.decisionAudio ? "（已接回已有音频）" : "";
+  console.log(`[takeaway] ✅ ${date} 已写入并同步 HTML/MD/口播稿${restoredNote}：${takeaway}`);
 }
 
 main().catch((e) => {

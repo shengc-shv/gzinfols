@@ -18,6 +18,7 @@ import { applyDisplayCaps } from "../services/assemble/display-cap";
 import { annotateDeltas } from "../services/assemble/delta";
 import { buildAttention } from "../services/assemble/attention";
 import { buildBrief, promoteCriticalRisk } from "../services/assemble/brief";
+import { generateCoreTakeaway } from "../services/assemble/takeaway";
 import { linkCoreRisk } from "../services/assemble/core-risk";
 import { annotateMaturity } from "../services/assemble/maturity";
 import { annotateItemMetadata } from "../services/assemble/item-metadata";
@@ -286,6 +287,18 @@ export async function runPipeline(
       `核心判断关联风险：命中 ${annotated.coreRiskLink.anchors.join("/") || "完整标题"}` +
         `${annotated.coreRiskLink.priorityIndex ? `（已进经营重点 #${annotated.coreRiskLink.priorityIndex}，摘要条只给引用）` : ""}`,
     );
+  }
+
+  // —— ⑦.16 业务落点判断（core_takeaway，2026-12-06 前移至管线）——
+  // 🔴 必须在 C8 口播/TTS **之前**：30 秒核心 = 核心判断 + 这句落点，
+  //    放到音频合成之后再补（旧 npm run takeaway 的事后路径）会得到
+  //    「页面/口播稿有、mp3 里没有」，且事后重渲染丢掉 audio meta → 整块播放器消失。
+  // 已有非空值（人工/补写）不覆盖；LLM 空输出/失败 → 保持缺失，页面与口播自动降级。
+  if (ctx.config.briefEngine) {
+    const takeaway = await generateCoreTakeaway(annotated, { llm: deps.llm, log: ctx.log });
+    if (takeaway && annotated.brief) {
+      annotated = { ...annotated, brief: { ...annotated.brief, core_takeaway: takeaway } };
+    }
   }
 
   // —— C8 语音：口播稿拼装（gzinfo 链路：执行摘要 store.json 为主输入，无 exec 则跳过）——

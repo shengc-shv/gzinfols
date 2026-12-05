@@ -5,6 +5,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 const src = readFileSync(join(process.cwd(), "scripts/takeaway.ts"), "utf8");
+const service = readFileSync(join(process.cwd(), "lib/services/assemble/takeaway.ts"), "utf8");
+const pipeline = readFileSync(join(process.cwd(), "lib/pipeline/index.ts"), "utf8");
 const wf = readFileSync(join(process.cwd(), ".github/workflows/daily.yml"), "utf8");
 const pkg = readFileSync(join(process.cwd(), "package.json"), "utf8");
 
@@ -24,11 +26,27 @@ test("takeaway 降级：dump/replay 跳过、失败不阻断、已有人工版�
 });
 
 test("takeaway 归纳纪律：不编统一主线、不给操作建议、≤50 字", () => {
-  assert.ok(src.includes("不得编造统一主线"), "prompt 必须有反编造纪律");
-  assert.ok(src.includes("不得得出与单条证据相反的结论"), "必须防反向归纳");
-  assert.ok(src.includes("不写操作建议"), "禁操作建议");
-  assert.ok(src.includes("MAX_TAKEAWAY = 50"), "字数上限 50");
-  assert.ok(src.includes("建议|应当"), "校验层拦截建议词");
+  assert.ok(service.includes("不得编造统一主线"), "prompt 必须有反编造纪律");
+  assert.ok(service.includes("不得得出与单条证据相反的结论"), "必须防反向归纳");
+  assert.ok(service.includes("不写操作建议"), "禁操作建议");
+  assert.ok(service.includes("MAX_TAKEAWAY = 50"), "字数上限 50");
+  assert.ok(service.includes("建议|应当"), "校验层拦截建议词");
+});
+
+test("takeaway 生成在管线内、且早于口播/TTS（音频必须念到这句）", () => {
+  const iTake = pipeline.indexOf("generateCoreTakeaway(annotated");
+  const iVoice = pipeline.indexOf("assembleDecisionBriefingScript(annotated)");
+  assert.ok(iTake > 0, "管线必须生成 core_takeaway（不再依赖事后脚本）");
+  assert.ok(iVoice > iTake, `顺序错误：takeaway=${iTake} 口播=${iVoice}`);
+  assert.ok(pipeline.includes("core_takeaway: takeaway"), "必须写回 brief 供渲染/口播同源读取");
+});
+
+test("事后重渲染必须接回音频，否则播放器整块消失（2026-12-06 事故）", () => {
+  assert.ok(src.includes("recoverAudio"), "必须恢复 audio / decisionAudio");
+  assert.ok(src.includes("...restored"), "renderHtml 必须收到恢复后的音频元数据");
+  const iRecover = src.indexOf("const restored = await recoverAudio");
+  const iRender = src.indexOf("renderHtml(withIds");
+  assert.ok(iRecover > 0 && iRender > iRecover, "先恢复再渲染");
 });
 
 test("daily.yml：takeaway 步骤插在 daily 之后、归档之前，且透传 key", () => {

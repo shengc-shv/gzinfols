@@ -10,6 +10,7 @@ import type { DailyReport } from "../lib/contracts/report";
 import { setReportLocale } from "../lib/services/render/locale";
 import { assignItemIds } from "../lib/services/assemble/item-id";
 import { detailPagesOf } from "../lib/services/render/detail";
+import { recoverAudioMeta } from "./lib/audio-meta";
 
 async function main() {
   const clock = new SystemClock();
@@ -22,8 +23,13 @@ async function main() {
   }
   // A2：先补齐条目 ID（幂等；老报告重渲染不重新编号），卡片才能链到站内详情页
   const withIds = assignItemIds(report);
+  // 🔴 2026-12-06：重渲染必须接回已产出音频。
+  // 音频元数据只在运行期存在（不落 JSON），此前这里没传 audio/decisionAudio
+  // → 一次 `npm run render` 就会让页面播放器整块消失（同日 takeaway 重渲染事故同因）。
+  const prevHtml = await fs.readText(`daily_reports/${date}/${date}.html`);
+  const restored = await recoverAudioMeta(fs, date, prevHtml);
   // 渲染注入（P0-4）：脚本属允许直读 env 的边界，集中由组合根 helper 解析。
-  const html = renderHtml(withIds, renderInjectionFromEnv());
+  const html = renderHtml(withIds, { ...renderInjectionFromEnv(), ...restored });
   const md = renderMarkdown(withIds);
   await fs.writeText(`daily_reports/${date}/${date}.html`, html);
   await fs.writeText(`daily_reports/${date}/${date}.md`, md);
