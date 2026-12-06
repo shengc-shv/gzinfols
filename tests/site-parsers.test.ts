@@ -72,6 +72,21 @@ test("21jingji：title 属性匹配 + 信贷关键词 + 双频道名", () => {
   assert.ok(b[0].url.startsWith("https://www.21jingji.com/"), "相对链接应补全");
 });
 
+test("21jingji：理财稿可过采集期过滤，湾区泛资讯稿不得混入", () => {
+  const wealthHtml =
+    '<a href="/article/20261206/20261206a.html" title="新规下月施行 借助信托调节理财收益空间收窄">占位</a>';
+  const ghmNoiseHtml =
+    '<a href="/article/20261206/20261206b.html" title="70款渝农优品直通大湾区 渝粤携手擦亮金名片">占位</a>';
+  const crossBorderHtml =
+    '<a href="/article/20261206/20261206c.html" title="跨境理财通投资者突破十九万人">占位</a>';
+
+  assert.equal(parse21jingji(wealthHtml, "金融", src("21jingji-finance")).length, 1);
+  // 「湾区」不在过滤词表：大湾区泛资讯（展销/天气/赛事）不得进池
+  assert.equal(parse21jingji(ghmNoiseHtml, "粤港澳", src("21jingji-finance")).length, 0);
+  // 长词组虽不在词表，但「理财」已覆盖，跨境理财通稿同样能过
+  assert.equal(parse21jingji(crossBorderHtml, "金融", src("21jingji-finance")).length, 1);
+});
+
 test("SITE_PLANS：4 个 enabled scrape 源全部有专用计划", () => {
   for (const id of ["cctv-finance", "govcn-policy", "sina-money", "21jingji-finance"]) {
     assert.ok(SITE_PLANS[id], `${id} 缺少专用抓取计划`);
