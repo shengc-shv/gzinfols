@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-07",
   "events": {
     "信贷|利率|客群": {
       "id": "信贷|利率|客群",
@@ -10243,79 +10243,6 @@
       ],
       "peakScore": 87
     },
-    "ev-9ycvx4": {
-      "id": "ev-9ycvx4",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-10-22",
-      "lastBroadcastAt": "2026-10-22",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-22",
-          "section": "insights",
-          "title": "高质量债券现历史性机会",
-          "text": "高质量债券现历史性机会 贝莱德固收CIO称高质量债券存在历史性机会，跨境配置客户的沟通素材增多，海外固收关注度上升。",
-          "facts": [],
-          "broadcastAt": "2026-10-22T07:51:44+08:00",
-          "url": "https://www.cnbc.com/2026/10/21/rick-rieder-investment-grade-bonds.html",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "高质量债券现历史性机会 高质量债券现历史性机会 贝莱德固收CIO称高质量债券存在历史性机会，跨境配置客户的沟通素材增多，海外固收关注度上升。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
-    "#1.50%|央行": {
-      "id": "#1.50%|央行",
-      "topicTags": [],
-      "anchors": [
-        "央行",
-        "#1.50%"
-      ],
-      "kind": "policy",
-      "firstBroadcastAt": "2026-10-22",
-      "lastBroadcastAt": "2026-10-22",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-22",
-          "section": "insights",
-          "title": "日元12月加息预期升温",
-          "text": "日元12月加息预期升温 路透调查显示日本央行预计12月加息至1.50%，日元汇率波动可能加大，有日元结算或配置需求的客户敞口随之变化。",
-          "facts": [
-            "#12月",
-            "!加息",
-            "#1.50%",
-            "@央行"
-          ],
-          "broadcastAt": "2026-10-22T07:51:44+08:00",
-          "url": "https://www.investing.com/news/economy-news/boj-to-raise-rates-to-150-in-december-sticking-to-quarterly-pace-reuters-poll-4961275",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "日元12月加息预期升温 日元12月加息预期升温 路透调查显示日本央行预计12月加息至1.50%，日元汇率波动可能加大，有日元结算或配置需求的客户敞口随之变化。"
-      ],
-      "broadcastedFacts": [
-        "#12月",
-        "!加息",
-        "#1.50%",
-        "@央行"
-      ],
-      "peakScore": 0
-    },
     "#14.1万亿|信贷|广东": {
       "id": "#14.1万亿|信贷|广东",
       "topicTags": [
@@ -17137,9 +17064,123 @@
     }
   },
   "today": {
-    "date": "2026-12-06",
-    "entries": []
+    "date": "2026-12-07",
+    "entries": [
+      {
+        "date": "2026-12-07",
+        "section": "must_read",
+        "title": "中小银行年末密集降息",
+        "text": "中小银行年末密集降息 岁末揽储时点反而下调存款利率，负债成本压力显性化，本地存款价格与客户资金流向将同步变化。",
+        "facts": [
+          "!降息",
+          "!下调"
+        ],
+        "broadcastAt": "2026-12-07T07:31:30+08:00",
+        "url": "https://finance.cctv.com/2026/12/06/ARTIa27tbDN2M5DVM2z0FctV261206.shtml",
+        "score": 74,
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-07",
+        "section": "must_read",
+        "title": "金价盘初破3800美元",
+        "text": "金价盘初破3800美元 现货黄金升破3800美元为11月18日以来首次，贵金属关注度回升，避险与结售汇需求同步放大。",
+        "facts": [
+          "#11月",
+          "#18日"
+        ],
+        "broadcastAt": "2026-12-07T07:31:30+08:00",
+        "url": "https://finance.sina.com.cn/money/forex/forexroll/2026-12-07/doc-inkchcyy6734738.shtml",
+        "score": 66,
+        "novelty": 0.7606382978723403,
+        "angle": "客户行动"
+      },
+      {
+        "date": "2026-12-07",
+        "section": "must_read",
+        "title": "珠海百亿半导体48小时开工",
+        "text": "珠海百亿半导体48小时开工 省内百亿级项目从签约到开工仅48小时，重大项目落地提速，上下游企业资金流随之启动。",
+        "facts": [
+          "!落地"
+        ],
+        "broadcastAt": "2026-12-07T07:31:30+08:00",
+        "url": "https://www.cnr.cn/gd/guangdongyaowen/20261206/t20261206_527894017.shtml",
+        "score": 69,
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-07",
+        "section": "insights",
+        "title": "代销基金风险评级上调",
+        "text": "代销基金风险评级上调 同风险等级客户可买产品范围收窄，存量持仓的适当性匹配需重新核对，部分客户面临产品替换与再沟通。",
+        "facts": [
+          "!上调"
+        ],
+        "broadcastAt": "2026-12-07T07:31:30+08:00",
+        "url": "https://www.stcn.com/article/detail/4368734.html",
+        "novelty": 0.9789999999999999,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-07",
+        "section": "insights",
+        "title": "消费贷贴息收官倒计时",
+        "text": "消费贷贴息收官倒计时 贴息客户的到期承接与额度投放节奏出现空档，窗口关闭后消费信贷的获客成本与定价同步变化。",
+        "facts": [],
+        "broadcastAt": "2026-12-07T07:31:30+08:00",
+        "url": "https://m.21jingji.com/article/20261206/herald/60271210a011d3057e3f58389b77f4ef.html",
+        "novelty": 0.2989583333333333,
+        "angle": "同业动作"
+      },
+      {
+        "date": "2026-12-07",
+        "section": "insights",
+        "title": "非农后金价波动放大",
+        "text": "非农后金价波动放大 贵金属客户面临波动放大后的仓位调整，短线交易型与长期配置型客户的行为分化加剧。",
+        "facts": [],
+        "broadcastAt": "2026-12-07T07:31:30+08:00",
+        "url": "https://finance.sina.com.cn/money/forex/hbfx/2026-12-07/doc-inkchcza3492808.shtml",
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-07",
+        "section": "insights",
+        "title": "广州投顾生态加速成型",
+        "text": "广州投顾生态加速成型 本地财富客群对买方投顾的关注度抬升，投顾服务能力成为高净值客户选择主办行的重要考量。",
+        "facts": [
+          "@广州"
+        ],
+        "broadcastAt": "2026-12-07T07:31:30+08:00",
+        "url": "https://news.dayoo.com/guangzhou/202612/06/139995_55031126.htm",
+        "novelty": 0.3804255319148936,
+        "angle": "客户行动"
+      },
+      {
+        "date": "2026-12-07",
+        "section": "insights",
+        "title": "金价破3800美元带动贵金属",
+        "text": "金价破3800美元带动贵金属 贵金属关注度回升，积存金与结售汇类业务的客户咨询量上升，持仓客户的仓位管理诉求增强。",
+        "facts": [],
+        "broadcastAt": "2026-12-07T07:31:30+08:00",
+        "url": "https://finance.sina.com.cn/money/forex/forexroll/2026-12-07/doc-inkchcyy6734738.shtml",
+        "novelty": 0.22633540372670802,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-07",
+        "section": "risk",
+        "title": "美股23小时交易流动性风险",
+        "text": "美股23小时交易流动性风险 美股即将开启23小时交易时代，亚洲时段流动性不足问题待解。 跨境与QDII类产品净值波动时段拉长，财富与私行客户的持仓盯盘与赎回时点管理难度上升，风控需关注跨时区估值与流动性错配。",
+        "facts": [],
+        "broadcastAt": "2026-12-07T07:31:30+08:00",
+        "score": 64,
+        "novelty": 0.28823529411764703,
+        "angle": "受影响人群"
+      }
+    ],
+    "runId": "47716633530"
   },
+  "lastHeroLine": "今天主要看三个方面：岁末负债端，中小行密集降息与大额存单并行；财富货架，基金风险评级上调、摊余成本债基上新；贵金属与跨境，金价破3800美元、互换通扩容。",
   "ipoVoicing": {
     "深视智能辅导验收": [
       "2026-11-29"
