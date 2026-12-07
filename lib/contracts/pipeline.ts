@@ -180,6 +180,16 @@ export interface PipelineConfig {
    * 渲染层回退 hero_line / must_read。BRIEF_ENGINE=0 可关闭（省调用/排查）。
    */
   briefEngine: boolean;
+  /**
+   * 旧版资讯口播链路（2026-12-07 sc：老版本下线）。**默认关**。
+   *
+   * 关：不拼装旧版口播稿、不做旧版 TTS、不写 audio_script.txt / audio_parts.json。
+   *    企微推送「广东IPO」行改由新版链路生成（与旧版彻底解耦）。
+   * 开（LEGACY_BRIEFING=1）：恢复旧版全部行为，供回退 —— 改环境变量后**下次运行**生效。
+   *
+   * ⚠️ 采集 / 跑分 / LLM 旁路 / 事件记忆等两版共用链路**不受本开关影响**，一律照常执行。
+   */
+  legacyBriefing: boolean;
   /** 过滤链旁路开关。 */
   filters: FilterFlags;
   /** LLM 模型覆盖（PASS1_MODEL / PASS2_MODEL；空则走后端默认）。 */

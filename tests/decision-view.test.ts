@@ -12,7 +12,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderHtml } from "../lib/services/render";
-import { DV_MODULE_NAV } from "../lib/services/render/decision-view";
+import {
+  DV_MODULE_NAV,
+  renderViewSwitch,
+  generateDecisionViewScript,
+} from "../lib/services/render/decision-view";
 import { BUSINESS_DOMAINS } from "../lib/services/vocab/business-domains";
 import type { DailyReport, ReportAttention, ReportItem, StockRecap } from "../lib/contracts/report";
 import { todayKey } from "../lib/utils/time";
@@ -465,7 +469,18 @@ test("⑰ 专业内容入口：只放独立页面，不得混入页内锚点（�
   );
   assert.ok(!hrefs.some((h) => h.startsWith("#")), "不得混入 # 页内锚点：底部点击会滚回页面上方，像链接没链对");
   assert.ok(d.includes("独立页面与完整视图 · 点击进入对应板块"), "板块副文案说明独立页与完整视图入口");
-  assert.ok(d.includes("data-open-classic") && d.includes("完整资讯视图"), "第三层提供一键切旧版的五大分类/角色视图入口");
+  // 2026-12-07 sc：老版本下线，切回旧版的入口必须消失（独立页入口保留）
+  assert.ok(!d.includes("data-open-classic") && !d.includes("完整资讯视图"), "老版本隐藏后不得残留一键切旧版入口");
+});
+
+test("老版本下线：视角按钮只剩决策、脚本锁死 decision 并升偏好键", () => {
+  const sw = renderViewSwitch();
+  assert.ok(!sw.includes('data-view="classic"'), "不得渲染【原版资讯】按钮");
+  assert.ok(!sw.includes("可切回原版资讯"), "提示文案不得引导回退");
+
+  const script = generateDecisionViewScript();
+  assert.ok(script.includes("gz_view_v5"), "偏好键升版，清除旧读者残留的 classic 记忆");
+  assert.ok(script.includes("CLASSIC_VISIBLE=false"), "脚本层同步关闭旧版切换");
 });
 
 

@@ -732,6 +732,10 @@ export function renderDecisionView(
   // ⛔ 不再直接读 report.sections.ipo 原始数组（会混入非广东/超窗条目，导致两版信息不对齐）。
   const ipoPool = topGdIpo(report.sections?.ipo ?? [], undefined, 9999, IPO_LIST_WINDOW_DAYS, {
     uniqueCompany: false,
+    // 🔴 2026-12-07：窗口基准必须是报告日，不能用 topGdIpo 缺省的 todayKey()（系统当天）。
+    // 否则重渲染历史报告时，候选池按运行日取窗、下方 freshDays 按 report.date 分层，
+    // 两个基准打架 → 更早的 IPO 条目凭空消失（㊱ 实测：12-01 报告在 12-07 重渲染只剩 1/3 条）。
+    today: report.date,
   });
   const ipoLeadItems = ipoPool.filter((it) => !isRoutineIpoItem(it));
   // 2026-12-01 sc 口径：商机内 IPO 分两层——
@@ -874,14 +878,19 @@ export function renderDecisionView(
 </section>`
     : "";
 
-  const legacySection = `<section class="dv-mod" id="dv-legacy">
-  <div class="dv-mod-head"><h2>专业内容与深度阅读</h2><span class="dv-mod-sub">独立页面与完整视图 · 点击进入对应板块</span></div>
-  <div class="dv-deep-entry">
+  // 2026-12-07 sc：老版本下线。【完整资讯视图】按钮是跳回旧版的隐藏路径，一并隐藏；
+  // 独立页面入口（dv-legacy）保留 —— 它们是新版"专业内容与深度阅读"的组成部分，不属于旧版引擎。
+  const deepEntry = CLASSIC_VIEW_VISIBLE
+    ? `<div class="dv-deep-entry">
     <button type="button" class="dv-deep-btn" data-open-classic data-scroll="role-bar">
       <span>完整资讯视图</span>
       <small>五大分类 · 五大角色视图 · 全部原文</small>
     </button>
-  </div>
+  </div>`
+    : "";
+  const legacySection = `<section class="dv-mod" id="dv-legacy">
+  <div class="dv-mod-head"><h2>专业内容与深度阅读</h2><span class="dv-mod-sub">独立页面与完整视图 · 点击进入对应板块</span></div>
+  ${deepEntry}
   <nav class="dv-legacy">${legacyItems.map((i) => `<a class="dv-legacy-item" href="${i.href}"><span class="dv-legacy-label">${escapeHtml(i.label)}</span><span class="dv-legacy-desc">${escapeHtml(i.desc)}</span></a>`).join("")}</nav>
   ${backToTop()}
 </section>`;
@@ -921,13 +930,27 @@ export function renderDecisionView(
 </section>`;
 }
 
-/** 视角切换开关（挂在旧版 role-bar 之上、报头之前）。**默认旧版资讯**，新版手动切换。 */
+/**
+ * 视角切换开关（挂在旧版 role-bar 之上、报头之前）。
+ *
+ * 2026-12-07 sc：老版本下线。【原版资讯】按钮隐藏，只保留决策视角。
+ * ⚠️ 这里是**前端隐藏**，不是删除 DOM —— `#view-classic`、两套 CSS、切换脚本全部保留，
+ *    因此回退只需把 CLASSIC_VIEW_VISIBLE 改回 true（并配合 LEGACY_BRIEFING=1 重跑次日报告）。
+ */
+export const CLASSIC_VIEW_VISIBLE = false;
+
 export function renderViewSwitch(): string {
+  const classicBtn = CLASSIC_VIEW_VISIBLE
+    ? `<button type="button" class="view-switch-btn" data-view="classic" aria-pressed="false">原版资讯</button>`
+    : "";
+  const hint = CLASSIC_VIEW_VISIBLE
+    ? "当前：新版经营情报视角（可切回原版资讯，偏好本机保存）"
+    : "";
   return `<div class="view-switch" id="view-switch" role="group" aria-label="版本视角切换">
   <span class="view-switch-label">视角</span>
-  <button type="button" class="view-switch-btn" data-view="classic" aria-pressed="false">原版资讯</button>
-  <button type="button" class="view-switch-btn active" data-view="decision" aria-pressed="true">经营情报（新）</button>
-  <span class="view-switch-hint" id="view-switch-hint">当前：新版经营情报视角（可切回原版资讯，偏好本机保存）</span>
+  ${classicBtn}
+  <button type="button" class="view-switch-btn active" data-view="decision" aria-pressed="true">经营情报</button>
+  ${hint ? `<span class="view-switch-hint" id="view-switch-hint">${hint}</span>` : ""}
 </div>`;
 }
 
@@ -1322,13 +1345,15 @@ export const DECISION_VIEW_CSS = `
 export function generateDecisionViewScript(): string {
   return `
 (function(){
-  // 20:52 口径：旧版默认、新版手动切换；偏好键再升版，清除旧 decision 偏好。
-  var KEY='gz_view_v4';
+  // 2026-12-07 sc：老版本下线，视角锁定 decision。
+  // 偏好键升版 v4→v5，清掉老读者 localStorage 里残留的 classic 记忆。
+  var KEY='gz_view_v5';
+  var CLASSIC_VISIBLE=${CLASSIC_VIEW_VISIBLE ? "true" : "false"};
   var body=document.body;
   var btns=document.querySelectorAll('.view-switch-btn');
   var hint=document.getElementById('view-switch-hint');
   function apply(view){
-    var v=(view==='classic')?'classic':'decision';
+    var v=CLASSIC_VISIBLE && view==='classic' ? 'classic' : 'decision';
     body.classList.toggle('view-classic',v==='classic');
     body.classList.toggle('view-decision',v==='decision');
     btns.forEach(function(b){
@@ -1341,10 +1366,9 @@ export function generateDecisionViewScript(): string {
       : '当前：新版经营情报视角（可切回原版资讯，偏好本机保存）';
     try{localStorage.setItem(KEY,v);}catch(e){}
   }
-  // 2026-12-03 sc：新版体验已稳定 → 默认切到经营情报（旧版仍可手动切换）。
-  // 偏好键升版（v3→v4）以清除老读者的 classic 记忆，确保新口径真正触达。
+  // 老版本隐藏后：无论历史偏好为何一律 decision；CLASSIC_VISIBLE=true 时才读本机偏好。
   var saved='decision';
-  try{saved=localStorage.getItem(KEY)||'decision';}catch(e){}
+  if(CLASSIC_VISIBLE){ try{saved=localStorage.getItem(KEY)||'decision';}catch(e){} }
   apply(saved);
   var sw=document.getElementById('view-switch');
   if(sw) sw.addEventListener('click',function(e){

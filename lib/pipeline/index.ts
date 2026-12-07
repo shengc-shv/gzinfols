@@ -35,7 +35,11 @@ import {
   type AudioMeta,
 } from "../services/voice";
 import { publishReport } from "../services/publish";
-import { companyNameOf } from "../services/classify/gd-ipo-spoken";
+import {
+  companyNameOf,
+  pickSpokenItems,
+  buildGdIpoPushLine,
+} from "../services/classify/gd-ipo-spoken";
 import { loadHistoryStore, loadExecStore, loadEventMemory, saveEventMemory, writeIpoPushLineStore } from "../adapters/persistence";
 import { llmCallStats } from "../adapters/llm-log";
 import { dayGap } from "../utils/time";
@@ -301,11 +305,13 @@ export async function runPipeline(
     }
   }
 
-  // —— C8 语音：口播稿拼装（gzinfo 链路：执行摘要 store.json 为主输入，无 exec 则跳过）——
-  // → TTS 合成（AUDIO_ENABLED 门控；失败降级为无播放器）
-  const exec = loadExecStore(ctx.date);
-  // IPO 口播事件记忆（gzinfo ipoVoicing）：读库算今日应跳过的企业；写回仅正式发布 run
-  // 开关由组合根从 EVENT_MEMORY 注入 ctx.config（服务层不直读 env）
+  // —— C8 旧版语音（2026-12-07 sc：老版本下线，默认不执行）——
+  // 🔴 LEGACY_BRIEFING=1 才跑：旧版口播稿拼装 / 旧版 TTS / audio_script.txt / audio_parts.json。
+  //    采集、跑分、LLM 旁路、事件记忆等两版共用链路**不受影响**，见下方独立 IPO 段。
+  const exec = ctx.config.legacyBriefing ? loadExecStore(ctx.date) : null;
+
+  // IPO 口播事件记忆（gzinfo ipoVoicing）：读库算今日应跳过的企业；写回仅正式发布 run。
+  // 这是**业务正确性**（防同一企业连续两天被播报），与旧版开关无关，两版共用。
   const memoryOn = ctx.config.eventMemory;
   const ipoMem = memoryOn ? loadEventMemory() : null;
   const ipoSkip = new Set<string>();
@@ -315,24 +321,27 @@ export async function runPipeline(
       if (c && ipoShouldSkip(ipoMem, c, ctx.date)) ipoSkip.add(c);
     }
   }
+  const onVoiced = (companies: string[]) => {
+    if (ipoMem && process.env.PUBLISH_RUN === "true") {
+      saveEventMemory(recordIpoVoicing(ipoMem, companies, ctx.date), { today: ctx.date });
+      ctx.log.info("voice", `IPO 口播记忆写回：${companies.join("、")}`);
+    }
+  };
+
   const briefing = exec
     ? await assembleBriefingScript(capped, {
         exec,
-        ipoMemory: ipoMem
-          ? {
-              skip: ipoSkip,
-              onVoiced: (companies) => {
-                if (process.env.PUBLISH_RUN === "true") {
-                  saveEventMemory(recordIpoVoicing(ipoMem, companies, ctx.date), { today: ctx.date });
-                  ctx.log.info("voice", `IPO 口播记忆写回：${companies.join("、")}`);
-                }
-              },
-            }
-          : undefined,
+        // 记忆写回统一由下方新版 IPO 段负责，避免回退时同一企业写两次
+        ipoMemory: ipoMem ? { skip: ipoSkip, onVoiced: () => {} } : undefined,
       })
     : null;
   if (!exec) {
-    ctx.log.info("voice", "无执行摘要（store.json 缺失），跳过语音播报生成（gzinfo 同款降级）");
+    ctx.log.info(
+      "voice",
+      ctx.config.legacyBriefing
+        ? "无执行摘要（store.json 缺失），跳过旧版语音播报生成（gzinfo 同款降级）"
+        : "旧版口播已关闭（LEGACY_BRIEFING 默认 0），跳过；共用链路照常执行",
+    );
   }
   const speech = briefing?.script ?? "";
   let audio: AudioMeta | undefined;
@@ -353,7 +362,7 @@ export async function runPipeline(
   } else if (briefing) {
     ctx.log.info("voice", `口播稿已拼装（${briefing.script.length} 字）；未启用 TTS（AUDIO_ENABLED !== "true"）`);
   }
-  // 口播稿与段落落盘（可观测性；gzinfo audio_script.txt / audio_parts.json 同款）
+  // 旧版口播稿与段落落盘（仅旧版专属；关掉后不再产生）
   if (briefing) {
     await deps.fs.writeText(`daily_reports/${ctx.date}/audio_script.txt`, briefing.script);
     await deps.fs.writeJson(`daily_reports/${ctx.date}/audio_parts.json`, {
@@ -361,16 +370,26 @@ export async function runPipeline(
       parts: briefing.parts,
       segments: briefing.segments,
     });
-    // —— 企微推送「广东IPO」行与口播同源（2026-11-10 sc）——
-    // 推送原本读 executive.guangdong_ipo.spoken（exec 的 LLM 稿，从 2 天窗全量池自行挑企业），
-    // 而口播段由 pickSpokenItems 确定性选 3 席 → 11-10 实测推送讲「注册生效 / 今天上市」、
-    // 口播讲「辅导备案」，两拨公司。此处写回 voice 用**同一批 selected** 生成的精简行
-    // （sc 口径：不要「今天的」/工商全称/「XX行业」等口播体裁），notify 优先读 push_line。
-    // ⚠️ 只有 briefing 存在才写：exec 缺失（store 不存在）时本就没有可写回的 store。
-    // ⚠️ 口播没念 IPO → 写空串，推送整行消失，杜绝「口播不念、推送照念」。
-    const ipoPushLine = briefing.ipoPushLine ?? "";
+  }
+
+  // —— 企微推送「广东IPO」行（2026-12-07 起归新版，与 LEGACY_BRIEFING 无关）——
+  // 旧版关掉后推送不能断行：这里独立按新版口径生成。
+  // 企业集/顺序/候选总数来自 pickSpokenItems（与展示横滑同源）；不传 spokenText ——
+  // 新版口播不念 IPO 段，故只列候选，不声称「口播念过」。
+  // 旧版开启时优先沿用旧版 briefing 的 ipoPushLine，保证回退行为逐字一致。
+  // ⚠️ 仍需 store.json 存在才写（与旧版同口径：exec 缺失时本就没有可写回的 store）。
+  // 旧版关闭时 loadExecStore 被跳过，这里单独读一次仅作存在性守卫（不参与任何业务逻辑）。
+  const storeExists = exec !== null || loadExecStore(ctx.date) !== null;
+  if (storeExists) {
+    const ipoPick = pickSpokenItems(annotated.sections.ipo ?? [], {
+      skipCompanies: ipoSkip,
+      today: ctx.date,
+    });
+    const ipoPushLine = briefing?.ipoPushLine
+      ?? buildGdIpoPushLine(ipoPick.selected, { totalCandidates: ipoPick.totalCandidates });
     writeIpoPushLineStore(ctx.date, ipoPushLine);
-    ctx.log.info("voice", `🔗 广东IPO 推送行已与口播同源（精简 ${ipoPushLine.length} 字）`);
+    if (ipoPick.selected.length) onVoiced(ipoPick.selected.map((it) => companyNameOf(it.title_cn || "")));
+    ctx.log.info("voice", `🔗 广东IPO 推送行（新版口径，精简 ${ipoPushLine.length} 字）`);
   }
 
   // —— C8.5 新版「重点经营情报」独立语音（2026-11-30 sc）——

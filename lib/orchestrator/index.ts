@@ -61,6 +61,8 @@ function defaultConfig(): PipelineConfig {
     attentionEngine: (process.env.ATTENTION_ENGINE ?? "1") !== "0",
     // 新版首页三层内容（core_judgment + 三段式 priorities）：默认开；BRIEF_ENGINE=0 关闭。
     briefEngine: (process.env.BRIEF_ENGINE ?? "1") !== "0",
+    // 旧版资讯口播链路：2026-12-07 sc 老版本下线，默认关；LEGACY_BRIEFING=1 回退
+    legacyBriefing: process.env.LEGACY_BRIEFING === "1",
     filters: {
       keyword: envFlag("KEYWORD_FILTER"),
       keywordFallback: envFlag("KEYWORD_FILTER_FALLBACK"),

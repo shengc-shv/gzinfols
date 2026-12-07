@@ -121,6 +121,9 @@ test("runPipeline 主链：股市复盘三卡 + 股市消息清单真实产出�
       sources,
       log,
       startTime: new Date(RUN_AT),
+      // 本用例验证旧版股市口播段（exec 驱动），需显式开启旧版链路；
+      // 2026-12-07 起 LEGACY_BRIEFING 默认关闭。
+      config: { legacyBriefing: true },
     });
 
     const out = await runPipeline(ctx, deps);
@@ -181,5 +184,39 @@ test("runPipeline 主链：无爬虫端口时股市旁路优雅降级（不阻�
     // 无 crawled.stocks → 三卡可能仍由行情指数合成（gzinfo 同款保底），但不得抛错
     assert.ok(out.report, "管线应正常完成");
     assert.ok(out.html.length > 0, "HTML 应正常产出");
+  });
+});
+
+test("老版本下线：默认不生成旧版口播/TTS，但新版播报与共用链路照常", async () => {
+  await withTmp(async (tmp) => {
+    const fs = new MemFs();
+    fs.setJson("sources.config.json", { sources });
+    fs.setJson("sources.keywords.json", { global_exclude: {}, dimensions: {}, opportunity_tracker: {}, risk_tracker: {} });
+
+    const deps = { fs, clock, llm: new FakeLlm() as unknown as LlmPort, http, crawlers };
+    const ctx = createContext({
+      date: REPORT_DAY,
+      mode: { kind: "ai" },
+      sources,
+      log,
+      startTime: new Date(RUN_AT),
+    });
+
+    assert.equal(ctx.config.legacyBriefing, false, "旧版口播默认关闭");
+
+    const out = await runPipeline(ctx, deps);
+
+    // 旧版专属产物不生成
+    assert.equal(out.speech, "", "默认不生成旧版口播稿");
+    assert.equal(out.audio, undefined, "默认不做旧版 TTS");
+    assert.equal(await fs.exists(`daily_reports/${REPORT_DAY}/audio_script.txt`), false, "默认不写旧版口播稿文件");
+    assert.equal(await fs.exists(`daily_reports/${REPORT_DAY}/audio_parts.json`), false, "默认不写旧版分段文件");
+
+    // 两版共用链路不受影响
+    assert.ok(out.report.stock_recap, "共用：股市复盘照常产出");
+    assert.ok(out.html.length > 0, "共用：HTML 照常产出");
+    assert.ok(out.html.includes("view-decision"), "页面锁定新版视角");
+    assert.ok(!out.html.includes(">原版资讯</button>"), "页面不含旧版切换按钮");
+    assert.ok(Array.isArray(out.report.insights), "共用：商机洞察照常产出");
   });
 });
