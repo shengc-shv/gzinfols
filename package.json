@@ -24,6 +24,7 @@
     "domains:index": "tsx scripts/domains-index.ts",
     "og:image": "node scripts/make-og-image.mjs",
     "cleanup:history": "node scripts/cleanup-history.mjs",
+    "tts:decision": "tsx scripts/tts-decision.ts",
     "tts:fallback": "tsx scripts/tts-fallback.ts",
     "tts:probe": "tsx scripts/tts-probe.ts",
     "tts:ab": "tsx scripts/tts-ab.ts",

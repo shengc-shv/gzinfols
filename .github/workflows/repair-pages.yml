@@ -22,6 +22,10 @@ on:
         description: "待修复日期，逗号分隔（如 2026-12-05,2026-12-06）"
         required: true
         default: "2026-12-05,2026-12-06"
+      resynth_tts:
+        description: "按修正后的报告重新合成新版播报（页面/口播稿/音频三者同源）"
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # peaceiris 推 gh-pages
@@ -56,15 +60,24 @@ jobs:
             echo "::error::gh-pages 分支不存在，本工作流只做修复、不做首次发布"; exit 1
           fi
 
-      - name: Re-render dates (接回音频)
+      - name: Re-render dates (接回音频 + 可选重合成播报)
         env:
           DATES: ${{ inputs.dates }}
+          RESYNTH: ${{ inputs.resynth_tts }}
           REPORT_BASE_URL: ${{ vars.REPORT_BASE_URL || 'https://shengc-shv.github.io/gzinfols' }}
           WEB_MODE: "true"
           REPORT_LOCALE: ${{ vars.REPORT_LOCALE || 'zh' }}
           TAKEAWAY_FORCE: "1"
           # 不调 LLM：TAKEAWAY_FORCE 走「已有值 → 仅重渲染」分支；dump 只是保险（无 key 也不报错）
           LLM_BACKEND: dump
+          # 仅 resynth_tts=true 时用；与 daily 的新版播报同一条链路（腾讯 TTS）
+          AUDIO_ENABLED: "true"
+          TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
+          TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENTCLOUD_SECRET_KEY }}
+          TENCENTCLOUD_REGION: ${{ vars.TENCENTCLOUD_REGION }}
+          TTS_VOICE_TYPE: ${{ vars.TTS_VOICE_TYPE }}
+          TTS_SPEED: ${{ vars.TTS_SPEED }}
+          TTS_PRONOUNCE: ${{ vars.TTS_PRONOUNCE }}
         run: |
           set -euo pipefail
           IFS=',' read -ra DS <<< "$DATES"
@@ -77,6 +90,19 @@ jobs:
             rm -rf "daily_reports/$d"
             mkdir -p "daily_reports/$d"
             cp -r "history/$d/." "daily_reports/$d/"
+            # ① 内容修正过的期次：先按新 JSON 重合成音频（页面/稿/音频同源）
+            if [ "$RESYNTH" = "true" ]; then
+              mkdir -p "site/$d/audio" "daily_reports/$d/audio"
+              mp3="site/$d/audio/decision-briefing-$d.mp3"
+              before="$(md5sum "$mp3" 2>/dev/null | cut -d' ' -f1 || true)"
+              REPORT_DATE="$d" npm run tts:decision
+              after="$(md5sum "$mp3" | cut -d' ' -f1)"
+              if [ -n "$before" ] && [ "$before" = "$after" ]; then
+                echo "::error::$d 音频未发生变化（重合成可能没生效），中止"; exit 1
+              fi
+              echo "✓ $d 播报已按修正稿重新合成"
+            fi
+            # ② 重渲染（接回已有音频；同时重写口播稿）
             REPORT_DATE="$d" npm run takeaway
             for f in "daily_reports/$d/$d.html" "site/$d/$d.html"; do
               grep -q 'id="decision-audio-player"' "$f" || { echo "::error::$f 缺新版播放器，中止"; exit 1; }
