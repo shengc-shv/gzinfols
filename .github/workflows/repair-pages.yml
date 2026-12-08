@@ -104,11 +104,23 @@ jobs:
             fi
             # ② 重渲染（接回已有音频；同时重写口播稿）
             REPORT_DATE="$d" npm run takeaway
+            # 校验：有几路 mp3 就必须有对应的播放器（历史期不一定两路都有：
+            #  12-09 旧版 TTS 未产出 → 不存在 briefing-<d>.mp3，不应要求旧版播放器）
+            wantD=0; wantC=0
+            [ -f "site/$d/audio/decision-briefing-$d.mp3" ] && wantD=1
+            [ -f "site/$d/audio/briefing-$d.mp3" ] && wantC=1
+            if [ "$wantD" = "0" ] && [ "$wantC" = "0" ]; then
+              echo "::error::$d 无任何 mp3，无法接回音频"; exit 1
+            fi
             for f in "daily_reports/$d/$d.html" "site/$d/$d.html"; do
-              grep -q 'id="decision-audio-player"' "$f" || { echo "::error::$f 缺新版播放器，中止"; exit 1; }
-              grep -q 'id="audio-player"' "$f" || { echo "::error::$f 缺旧版播放器，中止"; exit 1; }
+              if [ "$wantD" = "1" ]; then
+                grep -q 'id="decision-audio-player"' "$f" || { echo "::error::$f 有新版 mp3 但缺新版播放器，中止"; exit 1; }
+              fi
+              if [ "$wantC" = "1" ]; then
+                grep -q 'id="audio-player"' "$f" || { echo "::error::$f 有旧版 mp3 但缺旧版播放器，中止"; exit 1; }
+              fi
             done
-            echo "✓ $d 已接回音频（新版 + 旧版播放器）"
+            echo "✓ $d 播放器已校验（新版=${wantD} 旧版=${wantC}）"
           done
 
       - name: Publish repaired pages to gh-pages
