@@ -1,0 +1,867 @@
+{
+  "date": "2026-12-09",
+  "updatedAt": "2026-12-08T23:12:41.097Z",
+  "executive": {
+    "hero_line": "今天主要看三个方面：政策定调，政治局八处表述指明年；楼市供地，一线高溢价宅地频现；财富配置，金价反弹央行连增二十五月。",
+    "spoken_hero": "今天主要看三个方面：政策定调，政治局八处表述指明明年方向；楼市供地，一线高溢价宅地频现；财富配置，金价反弹、央行连续二十五个月增持黄金。",
+    "must_read": [
+      {
+        "title": "政治局会议八处表述定调明年",
+        "why": "年末最高层会议对明年经济与政策取向给出八处明确表述，是判断信贷投放节奏与财富布局方向的核心依据。",
+        "url": "https://finance.cctv.com/2026/12/08/ARTIPT1DUWvqq9ExfE8BKGix261208.shtml"
+      },
+      {
+        "title": "美股科技股大跌费半跌近4%",
+        "why": "美股收跌、费城半导体指数跌近4%，特斯拉跌逾10%，海外科技股波动可能传导至QDII产品净值。",
+        "url": "https://finance.eastmoney.com/a/202612083949339756.html"
+      },
+      {
+        "title": "港股通名单今起三进三出",
+        "why": "港股通标的调整今日生效，跨境客户持仓与交易安排随之变化，涉及相关标的的流动性重估。",
+        "url": "https://www.guancha.cn/GuanJinRong/2026_12_08_911577.shtml"
+      }
+    ],
+    "spoken_must_read": "政治局会议八处表述定调明年。年末最高层会议对明年经济与政策取向给出八处明确表述，是判断信贷投放节奏与财富布局方向的核心依据。其次，美股科技股大跌费半跌近4%。美股收跌、费城半导体指数跌近4%，特斯拉跌逾10%，海外科技股波动可能传导至QDII产品净值。此外，港股通名单今起三进三出。港股通标的调整今日生效，跨境客户持仓与交易安排随之变化，涉及相关标的的流动性重估。",
+    "insights": [
+      {
+        "topic": "消费贷年末权益竞争升温",
+        "impact": "消费贷获客的价格与权益竞争加剧，客户对利率与权益的比价更敏感，存量客户被同业触达的概率上升。",
+        "tag": [
+          "信贷",
+          "竞对动态"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "立减金、积分奖励轮番上阵 银行消费贷年末营销升温",
+            "url": "https://finance.sina.com.cn/jjxw/2026-12-08/doc-inkckhxv3154153.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "金融活水流向消费末梢",
+        "impact": "本地商圈小微商户的收单与经营贷联动场景增多，商户结算流水成为授信与获客的新入口。",
+        "tag": [
+          "客群",
+          "信贷"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "从夜集市到老字号 金融活水润泽消费毛细血管",
+            "url": "https://www.cnfin.com/hg-lb/detail/20261208/4505803_1.html"
+          }
+        ]
+      },
+      {
+        "topic": "以旧换新带动换新场景",
+        "impact": "家电汽车换新需求集中释放，消费贷与信用卡分期的场景对接空间扩大，客群结构向有换新计划的家庭倾斜。",
+        "tag": [
+          "信贷",
+          "客群"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "以旧换新提质 消费动能增强——一桩桩换新小事里的民生暖意",
+            "url": "https://www.cnfin.com/yw-lb/detail/20261208/4505806_1.html"
+          }
+        ]
+      },
+      {
+        "topic": "广州医药增资扩股落地",
+        "impact": "本地医药产业资本运作活跃，企业及其上下游的结算、代发与融资需求随之增加。",
+        "tag": [
+          "政银合作",
+          "客群"
+        ],
+        "segments": [
+          "中高端客群(过亿资产)"
+        ],
+        "group": "高端客户",
+        "sources": [
+          {
+            "title": "南京医药：拟不超7.24亿元参与广州医药增资扩股",
+            "url": "https://www.stcn.com/article/detail/4371779.html"
+          }
+        ]
+      },
+      {
+        "topic": "逝者资产查询便利化提速",
+        "impact": "继承类业务的查询与办理流程面临对标压力，涉及遗产查询的客户对办理时效与材料要求更敏感。",
+        "tag": [
+          "客群",
+          "监管"
+        ],
+        "sources": [
+          {
+            "title": "亲人离世金融资产在哪找？北京首创一站式查询，便捷查清逝者存款、保单",
+            "url": "https://finance.sina.com.cn/jinrong/yh/2026-12-08/doc-inkcmkmq2885423.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "医保云上线用药清单查询",
+        "impact": "医保服务线上化提速，银发客群使用线上服务的习惯被带动，健康与养老类场景的线上触达条件改善。",
+        "tag": [
+          "客群",
+          "科技金融"
+        ],
+        "sources": [
+          {
+            "title": "用药“清单”一目了然 个人医保云功能上新",
+            "url": "https://www.cnfin.com/hg-lb/detail/20261209/4506356_1.html"
+          }
+        ]
+      }
+    ],
+    "spoken_insights": "第一，普惠小微方面，消费贷年末权益竞争升温、金融活水流向消费末梢、以旧换新带动换新场景，消费贷获客的价格与权益竞争加剧。第二，高端客户方面，广州医药增资扩股落地，本地医药产业资本运作活跃。第三，其他机会方面，逝者资产查询便利化提速、医保云上线用药清单查询，继承类业务的查询与办理流程面临对标压力。",
+    "risk": {
+      "topic": "城商行年内三张罚单落地",
+      "evidence": "某城商行年内已有3张罚单落地，业绩与合规平衡问题受到媒体关注。",
+      "impact": "年末冲量阶段，销售适当性、收费与代销环节的合规瑕疵更易暴露；财富与个贷条线的销售话术、双录与收费公示是被检查的高频点，风控需同步核查。",
+      "source": "T2",
+      "sources": [
+        {
+          "title": "年内3张罚单落地，这家城商行该如何平衡业绩与合规",
+          "url": "https://finance.sina.com.cn/money/bank/gsdt/2026-12-08/doc-inkckxvu2926597.shtml"
+        }
+      ]
+    },
+    "spoken_risk": "今天有 1 个需要警惕：城商行年内三张罚单落地，年末冲量阶段，销售适当性、收费与代销环节的合规瑕疵更易暴露；财富与个贷条线的销售话术、双录与收费公示是被检查的高频点，风控需同步核查。",
+    "guangdong_ipo": {
+      "spoken": "广东企业微容科技创业板IPO注册生效，注册地在广东，保荐机构为华泰联合，主营电子元器件，上市前后募资与结算需求值得留意。",
+      "push_line": "微容科技注册发行"
+    }
+  },
+  "stock_recap": {
+    "us": {
+      "overview": "三大指数集体收涨，纳指领涨0.84%，科技股走强带动大盘。",
+      "sectors": [
+        "纳指涨0.84%领先，标普涨0.48%，道指涨0.63%，科技板块表现居前。",
+        "英伟达AA信用评级遭标普审查，CEO相关治理 scrutiny 拖累债券与信用利差。",
+        "Nu Holdings启动20亿美元回购，股价走高，金融科技个股获资金关注。",
+        "Lululemon三季度营收下滑，关税因素部分抵消，消费股承压。"
+      ],
+      "spoken": "美股三大指数集体收涨，纳指涨0.84%领涨，标普涨0.48%，道指涨0.63%，科技股带动大盘。板块方面，英伟达因治理审查遭标普评估信用评级，债券承压；Nu Holdings启动20亿美元回购，股价走高；Lululemon营收下滑，消费股偏弱。",
+      "meta": {
+        "source": "CNBC Investing",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-09"
+      },
+      "indices": [
+        {
+          "name": "道琼斯",
+          "value": "50738.80",
+          "changePct": "+0.63%"
+        },
+        {
+          "name": "纳斯达克",
+          "value": "24026.10",
+          "changePct": "+0.84%"
+        },
+        {
+          "name": "标普500",
+          "value": "7257.08",
+          "changePct": "+0.48%"
+        }
+      ]
+    },
+    "aShare": {
+      "overview": "上证指数收报3639.59点（+1.08%）；深证成指收报10768.18点（+1.59%）；创业板指收报2335.84点（+1.51%）。",
+      "sectors": [
+        "三大股指均涨超1%",
+        "上涨个股超5200只"
+      ],
+      "meta": {
+        "source": "东方财富",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-09"
+      },
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": "3639.59",
+          "changePct": "+1.08%"
+        },
+        {
+          "name": "深证成指",
+          "value": "10768.18",
+          "changePct": "+1.59%"
+        },
+        {
+          "name": "创业板指",
+          "value": "2335.84",
+          "changePct": "+1.51%"
+        }
+      ]
+    },
+    "hk": {
+      "overview": "恒生指数收报22552.78点（+0.90%）；恒生科技收报3548.75点（+1.33%）。",
+      "sectors": [
+        "科网股普涨",
+        "生物医药板块强势",
+        "智谱涨超12%"
+      ],
+      "meta": {
+        "source": "新浪财经·港股",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-09"
+      },
+      "sourceReport": {
+        "title": "港股收评：恒指涨0.9% 科指涨1.33% 科网股普涨 生物医药板块强势 智谱涨超12%",
+        "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-08/doc-inkcmeei6749810.shtml"
+      },
+      "indices": [
+        {
+          "name": "恒生指数",
+          "value": "22552.78",
+          "changePct": "+0.90%"
+        },
+        {
+          "name": "恒生科技",
+          "value": "3548.75",
+          "changePct": "+1.33%"
+        }
+      ]
+    },
+    "quoteChannel": "新浪行情",
+    "quoteDate": "2026-12-08",
+    "marketStatus": {
+      "reportDate": "2026-12-09",
+      "markets": {
+        "aShare": {
+          "fresh": true,
+          "dataDate": "2026-12-08"
+        },
+        "hk": {
+          "fresh": true,
+          "dataDate": "2026-12-08"
+        },
+        "us": {
+          "fresh": true,
+          "dataDate": "2026-12-08"
+        }
+      },
+      "allStale": false,
+      "note": "",
+      "spokenNote": "A股为 12月8日 周二 收盘；港股为 12月8日 周二 收盘；美股为 12月8日 周二 收盘"
+    }
+  },
+  "stock_news": [
+    {
+      "url": "https://finance.eastmoney.com/a/202612083950063554.html",
+      "title_cn": "华尔街投行唱多中国AI股：资本支出料猛增六只半导体股获点名",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "华尔街投行唱多中国AI股，预计相关资本支出将大幅增长，并点名六只半导体股。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "半导体",
+        "外资观点"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612083949831349.html",
+      "title_cn": "中一签最多赚20万元A股再现“大肉签”",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "A股新股上市再现高收益“大肉签”，中一签最高盈利约20万元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "新股",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612083950010158.html",
+      "title_cn": "中方是否支持各国协作讨论暂停AI开发的有关机制？外交部回应",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "外交部就中方是否支持各国协作讨论暂停AI开发机制的问题作出回应。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "AI",
+        "外交"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612083949996979.html",
+      "title_cn": "A股三大指数集体收涨逾5200只个股上涨航天装备板块涨幅居前",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "A股三大指数集体收涨，逾5200只个股上涨，航天装备板块涨幅居前。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "大盘",
+        "航天装备"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612083949905034.html",
+      "title_cn": "大模型公司集体下场！物理AI成必争之地多股获机构扎堆调研(名单)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "多家大模型公司布局物理AI领域，相关多只个股获机构集中调研。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "大模型",
+        "机构调研"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612083950212784.html",
+      "title_cn": "12月8日晚间沪深上市公司重大事项公告最新快递",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "沪深上市公司12月8日晚间集中披露重大事项公告。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "公告",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612083949898359.html",
+      "title_cn": "盘中直线涨停！一则消息引爆可控核聚变赛道",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "受一则消息影响，可控核聚变概念股盘中直线涨停。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "核聚变",
+        "A股",
+        "题材"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612083949968955.html",
+      "title_cn": "雷曼危机“吹哨人”预警史诗级崩盘英伟达恐成首个倒下的AI巨头！",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "曾预警雷曼危机的“吹哨人”预警市场或现史诗级崩盘，并称英伟达可能成为首个倒下的AI巨头。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "英伟达",
+        "风险警示"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612083949998194.html",
+      "title_cn": "当美联储决议撞上英伟达冲刺10-Q！市场将迎“超级星期三”？",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "美联储利率决议与英伟达提交10-Q财报同日登场，市场关注“超级星期三”。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美联储",
+        "英伟达",
+        "财报"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612083949739664.html",
+      "title_cn": "英伟达GPU、LG新能源接连出事！网安基建升级有望提速(附股)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "英伟达GPU与LG新能源接连发生安全事件，网络安全基础设施升级预期升温。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "网络安全",
+        "英伟达",
+        "新能源"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612093950495615.html",
+      "title_cn": "经济日报评论员：扩大内需和就业优先两大战略并列突出有何深意",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "经济日报评论员文章解读扩大内需与就业优先两大战略并列突出的深意。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "内需",
+        "就业"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612093950491252.html",
+      "title_cn": "脑机接口投资逻辑变了！告别“科幻红利”直面“价值刻度”",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "脑机接口投资逻辑发生变化，从概念炒作转向价值评估。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "脑机接口",
+        "医药",
+        "投资逻辑"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-08/doc-inkcmeei6749810.shtml",
+      "title_cn": "港股收评：恒指涨0.9% 科指涨1.33% 科网股普涨 生物医药板块强势 智谱涨超12%",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "港股收评：恒指涨0.9%，科指涨1.33%，科网股普涨，生物医药板块强势，智谱涨超12%。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "大盘",
+        "生物医药",
+        "AI"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-09/doc-inkcnset2741094.shtml",
+      "title_cn": "恒指牛熊街货比(47:53)︱12月9日",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "12月9日恒指牛熊街货比为47:53。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "衍生品"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/2026-12-08/doc-inkcktpw2965989.shtml",
+      "title_cn": "港股AI应用股集体拉升，智谱涨逾15%，机构指2027年AI产业需求有望延续扩张",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "港股AI应用股集体拉升，智谱涨逾15%，机构预计2027年AI产业需求有望延续扩张。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "AI",
+        "机构观点"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/2026-12-08/doc-inkcktpw2912502.shtml",
+      "title_cn": "金价反弹“带飞”港股黄金股，中国央行连续25个月增持黄金",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "金价反弹带动港股黄金股走强，中国央行已连续25个月增持黄金。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "黄金",
+        "港股",
+        "央行"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-08/doc-inkckhyt6751015.shtml",
+      "title_cn": "袁记食品成功登陆港交所",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "袁记食品成功在香港交易所上市。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO",
+        "食品"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/2026-12-08/doc-inkckpft3050483.shtml",
+      "title_cn": "三个月内四度出手 香港证监会严打IPO“包盘”操纵",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "香港证监会三个月内第四次出手，严打IPO“包盘”操纵行为。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "监管",
+        "IPO"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/roll/2026-12-08/doc-inkckhyt6769610.shtml",
+      "title_cn": "年内超130家公司成功登陆港交所 硬科技集群效应凸显",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "年内超过130家公司成功登陆港交所，硬科技企业集群效应凸显。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO",
+        "硬科技"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-08/doc-inkckasa6291377.shtml",
+      "title_cn": "港交所拟推人民币黄金期货",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "港交所拟推出人民币黄金期货。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港交所",
+        "黄金",
+        "期货"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-08/doc-inkcmqtf3102655.shtml",
+      "title_cn": "欢创科技（06802） 深度研报：环球富盛首予“买入” 评级，目标价246.87港元！",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "环球富盛首次覆盖欢创科技（06802），给予“买入”评级，目标价246.87港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "研报评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-08/doc-inkcmkmn6046404.shtml",
+      "title_cn": "大和：维持康方生物(09926)“买入”评级 目标价130港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "大和维持康方生物（09926）“买入”评级，目标价130港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "医药",
+        "研报评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-08/doc-inkcmkmi3024481.shtml",
+      "title_cn": "花旗：料福耀玻璃(03606)欧盟反倾销风险可控 估值接近十年低位",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "花旗认为福耀玻璃（03606）欧盟反倾销风险可控，估值接近十年低位。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "汽车零部件",
+        "研报评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-08/doc-inkcmecq6148213.shtml",
+      "title_cn": "招银国际：中国资本品行业明年“逆风中存机遇” 潍柴动力(02338)受惠AIDC发电需求",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "招银国际称中国资本品行业明年“逆风中存机遇”，潍柴动力（02338）受惠于AIDC发电需求。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "资本品",
+        "AI数据中心"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/08/nvidia-credit-rating-jensen-huang.html",
+      "title_cn": "Nvidia's credit rating could be next casualty of Jensen Huang scandal",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "CNBC报道称，英伟达的信用评级可能成为黄仁勋相关风波的下一个受害者。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "英伟达",
+        "信用评级"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/08/bond-investing-treasury-yields.html",
+      "title_cn": "Stocks are in a rocky patch as 2026 winds down. Revamp your bond holdings to boost returns",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "CNBC评论指出股市在2026年临近尾声时走势震荡，并讨论调整债券持仓以提升回报。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "债券",
+        "市场策略"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/07/prediction-markets-regulation-kalshi.html",
+      "title_cn": "New York City Council to consider prediction market bills at Dec. 14 hearing",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/07",
+      "summary": "纽约市议会将于12月14日听证会审议预测市场相关法案。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "监管",
+        "预测市场"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/hertz-convertible-holders-tap-piper-sandler-akin-gump--bloomberg-93CH-5074969",
+      "title_cn": "Hertz convertible holders tap Piper Sandler, Akin Gump - Bloomberg",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "据彭博报道，Hertz可转债持有人聘请Piper Sandler与Akin Gump。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "可转债",
+        "汽车租赁"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/openworld-shareholders-approve-increase-in-authorized-common-stock-93CH-5074968",
+      "title_cn": "OpenWorld shareholders approve increase in authorized common stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "OpenWorld股东批准增加授权普通股数量。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公司治理"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/company-news/lululemon-q3-fy26-presentation-tariff-boost-masks-revenue-decline-93CH-5074965",
+      "title_cn": "Lululemon Q3 FY26 presentation: tariff boost masks revenue decline",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "Lululemon 2026财年第三季度业绩演示显示，关税利好掩盖了营收下滑。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "财报",
+        "消费"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/nu-holdings-stock-rises-on-2b-share-repurchase-program-launch-5074963",
+      "title_cn": "Nu Holdings stock rises on $2B share repurchase program launch",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "Nu Holdings因启动20亿美元股票回购计划，股价上涨。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "回购",
+        "金融科技"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/bowen-acquisition-corp-announces-resignation-of-board-member-lawrence-leighton-93CH-5074964",
+      "title_cn": "Bowen Acquisition Corp announces resignation of board member Lawrence Leighton",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "Bowen Acquisition Corp宣布董事会成员Lawrence Leighton辞职。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公司治理"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/pegasystems-executive-leon-trefler-sells-204570-in-stock-93CH-5074962",
+      "title_cn": "Pegasystems executive Leon Trefler sells $204,570 in stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "Pegasystems高管Leon Trefler出售价值204,570美元的公司股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部交易"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/equinox-partners-buys-462390-of-silvercrest-asset-stock-93CH-5074961",
+      "title_cn": "Equinox Partners buys $462,390 of Silvercrest Asset stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "Equinox Partners买入价值462,390美元的Silvercrest Asset股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "机构持仓"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/transcripts/sp-global-at-goldman-sachs-conference-weighs-capiq-split-ai-growth-93CH-5074955",
+      "title_cn": "S&P Global at Goldman Sachs conference: weighs capiq split, AI growth",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "标普全球在高盛会议上讨论分拆Capiq业务及AI增长。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "AI",
+        "公司战略"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/company-news/nu-holdings-launches-2b-share-buyback-program-starting-dec-9-93CH-5074954",
+      "title_cn": "Nu Holdings launches $2B share buyback program starting Dec. 9",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "Nu Holdings宣布自12月9日起启动20亿美元股票回购计划。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "回购",
+        "金融科技"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    }
+  ]
+}
