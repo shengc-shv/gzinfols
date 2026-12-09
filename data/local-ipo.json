@@ -1,13 +1,24 @@
 {
   "version": 1,
-  "fetchedAt": "2026-12-09T07:08:56+08:00",
+  "fetchedAt": "2026-12-10T07:06:06+08:00",
   "generator": "local-ipo-sync",
   "windowDays": 7,
   "sourceCounts": {
-    "gd-csrc-tutoring": 4,
-    "gd-szse-audit": 3
+    "gd-csrc-tutoring": 5,
+    "gd-szse-audit": 1
   },
   "items": [
+    {
+      "title": "深圳市宏济医疗技术开发股份有限公司 (辅导备案) [深圳证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/10/PREIPO_F0101_V01_20261210_37639_Q/2BAAA412879C4E4A8232533A4AC69D39/关于深圳市宏济医疗技术开发股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 中信证券股份有限公司 | 备案时间: 2026-12-09 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-10",
+      "publishedAt": "2026-12-10",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-tutoring"
+    },
     {
       "title": "微容科技：IPO注册生效（拟创业板）",
       "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004348",
@@ -62,28 +73,6 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-coach-done"
-    },
-    {
-      "title": "华普微：IPO问询中（拟创业板）",
-      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004564",
-      "excerpt": "注册地：广东｜保荐：国泰海通｜受理：2026-06-30｜状态：已问询｜更新：2026-12-03",
-      "publishedAt": "2026-12-03",
-      "source": "深交所IPO审核动态",
-      "sourceId": "gd-szse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-reviewing"
-    },
-    {
-      "title": "时创意：IPO问询中（拟创业板）",
-      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004571",
-      "excerpt": "注册地：广东｜保荐：中信证券｜受理：2026-06-25｜状态：已问询｜更新：2026-12-03",
-      "publishedAt": "2026-12-03",
-      "source": "深交所IPO审核动态",
-      "sourceId": "gd-szse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-reviewing"
     }
   ]
 }
