@@ -1,0 +1,867 @@
+{
+  "date": "2026-12-10",
+  "updatedAt": "2026-12-09T23:09:13.950Z",
+  "executive": {
+    "hero_line": "今天主要看三个方面：美联储加息落地，全球资产重定价；物价与罚单数据，看消费与合规；广州园区与外资项目，看本地客群。",
+    "spoken_hero": "今天主要看三个方面：美联储加息落地，全球资产要重定价；物价和罚单数据出来，消费与合规两头看；广州园区和外资项目落地，本地客群有新线索。",
+    "must_read": [
+      {
+        "title": "美联储加息25个基点",
+        "why": "美联储加息并上调利率预测，全球资产定价与汇率预期重估，直接牵动我行外币资产与跨境客群配置判断。",
+        "url": "https://finance.sina.com.cn/jjxw/2026-12-10/doc-inkcqver6070785.shtml"
+      },
+      {
+        "title": "11月CPI同比涨0.6%",
+        "why": "物价温和回升，居民支出预期与消费信贷需求的走向出现边际变化，是开门红客群策略的重要观察变量。",
+        "url": "https://finance.cctv.com/2026/12/09/ARTITQduYMgt1glXc7TVgJqq261209.shtml"
+      },
+      {
+        "title": "11月PPI同比涨5.3%",
+        "why": "新动能引领作用显现，上游与先进制造企业景气分化，相关对公客群的结算与融资需求结构随之变化。",
+        "url": "https://www.cnfin.com/yw-lb/detail/20261209/4506752_1.html"
+      }
+    ],
+    "spoken_must_read": "美联储加息25个基点。美联储加息并上调利率预测，全球资产定价与汇率预期重估，直接牵动我行外币资产与跨境客群配置判断。其次，11月CPI同比涨0.6%。物价温和回升，居民支出预期与消费信贷需求的走向出现边际变化，是开门红客群策略的重要观察变量。此外，11月PPI同比涨5.3%。新动能引领作用显现，上游与先进制造企业景气分化，相关对公客群的结算与融资需求结构随之变化。",
+    "insights": [
+      {
+        "topic": "中小行存款利率扎堆下调",
+        "impact": "客户到期资金面临再配置，续作与产品切换的衔接压力集中释放，存款留存与货架承接的匹配度受到考验。",
+        "tag": [
+          "财富",
+          "客群"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "高息揽储难再现，中小银行年末扎堆下调存款利率",
+            "url": "https://www.stcn.com/article/detail/4374358.html"
+          }
+        ]
+      },
+      {
+        "topic": "智能通知存款收尾调整",
+        "impact": "在售同类产品的定价与宣传口径面临排查，客户对活期类收益的预期与实际到账出现落差，易引发投诉。",
+        "tag": [
+          "财富",
+          "监管"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "涉嫌高息揽储，智能通知存款迎来中小银行“收尾调整”",
+            "url": "https://finance.sina.com.cn/roll/2026-12-09/doc-inkcpxzf0023086.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "社保基金投资范围拓宽",
+        "impact": "长期资金入市导向明确，养老属性资金的配置偏好向权益与多元资产延伸，影响养老客群的产品选择。",
+        "tag": [
+          "财富",
+          "监管"
+        ],
+        "segments": [
+          "中高端客群(过亿资产)"
+        ],
+        "group": "高端客户",
+        "sources": [
+          {
+            "title": "【新华解读】社保基金境内投资管理办法修订：拓宽投资范围 强化风险防控",
+            "url": "https://www.cnfin.com/yw-lb/detail/20261209/4506372_1.html"
+          }
+        ]
+      },
+      {
+        "topic": "普惠服务微弱经济体受关注",
+        "impact": "小微下沉客群的服务成本与风险定价成为同业比拼重点，微弱经济体的产品设计差异将影响客户流向。",
+        "tag": [
+          "信贷",
+          "客群"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "徐晓萍：让普惠可持续服务微弱经济体",
+            "url": "https://finance.sina.com.cn/money/bank/yhpl/2026-12-09/doc-inkcpiam2732250.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "养老服务信托宣教升温",
+        "impact": "养老财富管理赛道竞争前移，中高净值银发客群对传承与养老安排的服务诉求上升，方案供给存在补位空间。",
+        "tag": [
+          "私行",
+          "财富"
+        ],
+        "segments": [
+          "中高端客群(过亿资产)"
+        ],
+        "group": "高端客户",
+        "sources": [
+          {
+            "title": "华宝信托多渠道开展养老服务信托宣教活动",
+            "url": "https://finance.sina.com.cn/trust/2026-12-09/doc-inkcppmf6410348.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "CPI温和回升至0.6%",
+        "impact": "居民支出预期边际改善，消费类信贷的需求结构与客户还款能力判断出现新变量。",
+        "tag": [
+          "信贷",
+          "客群"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "本地消费场景",
+        "sources": [
+          {
+            "title": "国家统计局：2026年11月份居民消费价格同比上涨0.6%",
+            "url": "https://finance.cctv.com/2026/12/09/ARTITQduYMgt1glXc7TVgJqq261209.shtml"
+          }
+        ]
+      }
+    ],
+    "spoken_insights": "零售AUM方面，中小行年末扎堆下调存款利率，高息产品供给收缩，客户到期资金面临再配置，货架上的续作衔接压力集中。高端客户方面，信托机构多渠道推广养老服务信托，养老财富赛道竞争前移，中高净值银发客群的方案供给还有空档。普惠小微方面，业内提出普惠可持续服务微弱经济体，小微下沉客群的风控与成本平衡成为同业比拼重点。本地消费场景方面，11月CPI同比涨0.6%，物价温和回升，消费类信贷需求与客户支出预期同步变化。",
+    "risk": {
+      "topic": "项目未开工即放款被罚",
+      "evidence": "监管单日披露15份罚单，合计罚款超八百万元，其中涉及项目未开工就放款。",
+      "impact": "个贷与对公条线的贷前用途核查、放款条件落实面临更严审视；风控需复核受托支付与工程进度匹配，财富与私行销售环节亦受双罚压力传导。",
+      "source": "T1",
+      "sources": [
+        {
+          "title": "项目未开工就放款！监管单日披露15份罚单，合计罚款超八百万元",
+          "url": "https://m.21jingji.com/article/20261209/herald/a61225659abc9409b890d719f912560d.html"
+        }
+      ]
+    },
+    "spoken_risk": "今天有 1 个需要警惕：项目未开工即放款被罚，个贷与对公条线的贷前用途核查、放款条件落实面临更严审视；风控需复核受托支付与工程进度匹配，财富与私行销售环节亦受双罚压力传导。",
+    "guangdong_ipo": {
+      "spoken": "深圳的宏济医疗技术开发股份有限公司进入IPO辅导备案，由中信证券辅导，注册地深圳、属医疗器械行业，拟登陆境内市场，备案时间为昨天。",
+      "push_line": "宏济医疗技术开发辅导备案"
+    }
+  },
+  "stock_recap": {
+    "us": {
+      "overview": "纳指涨0.16%领跑，三大指数窄幅分化，英伟达评级审查压制情绪。",
+      "sectors": [
+        "标普审查英伟达AA信用评级，治理审查拖累债券与信用利差。",
+        "AI需求仍强，Astera Labs称需求旺盛，支撑科技股韧性。",
+        "中资品牌冲击澳洲皮卡市场，相关车企竞争格局受关注。",
+        "纽约市12月14日听证预测市场法案，Kalshi监管风险升温。"
+      ],
+      "spoken": "美股收盘涨跌互现，纳指涨百分之零点一六，道指微跌，标普基本持平。板块上，英伟达因CEO治理审查遭标普复核AA信用评级，债券端承压；AI需求仍强，Astera Labs称需求旺盛；另外纽约市将就预测市场法案举行听证。",
+      "meta": {
+        "source": "CNBC Investing",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-10"
+      },
+      "indices": [
+        {
+          "name": "道琼斯",
+          "value": "50735.17",
+          "changePct": "-0.01%"
+        },
+        {
+          "name": "纳斯达克",
+          "value": "24063.38",
+          "changePct": "+0.16%"
+        },
+        {
+          "name": "标普500",
+          "value": "7258.07",
+          "changePct": "+0.01%"
+        }
+      ]
+    },
+    "aShare": {
+      "overview": "上证指数收报3635.07点（-0.12%）；深证成指收报10667.45点（-0.94%）；创业板指收报2304.29点（-1.35%）。",
+      "sectors": [
+        "量子科技板块走强"
+      ],
+      "meta": {
+        "source": "东方财富",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-10"
+      },
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": "3635.07",
+          "changePct": "-0.12%"
+        },
+        {
+          "name": "深证成指",
+          "value": "10667.45",
+          "changePct": "-0.94%"
+        },
+        {
+          "name": "创业板指",
+          "value": "2304.29",
+          "changePct": "-1.35%"
+        }
+      ]
+    },
+    "hk": {
+      "overview": "恒生指数收报22443.29点（-0.49%）；恒生科技收报3523.02点（-0.73%）。",
+      "sectors": [
+        "内房股普跌",
+        "石油股逆势活跃"
+      ],
+      "meta": {
+        "source": "新浪财经·港股",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-10"
+      },
+      "sourceReport": {
+        "title": "港股收评：恒指跌0.49% 科指跌0.73% 内房股普跌 石油股逆势活跃",
+        "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-09/doc-inkcppkn5587782.shtml"
+      },
+      "indices": [
+        {
+          "name": "恒生指数",
+          "value": "22443.29",
+          "changePct": "-0.49%"
+        },
+        {
+          "name": "恒生科技",
+          "value": "3523.02",
+          "changePct": "-0.73%"
+        }
+      ]
+    },
+    "quoteChannel": "新浪行情",
+    "quoteDate": "2026-12-09",
+    "marketStatus": {
+      "reportDate": "2026-12-10",
+      "markets": {
+        "aShare": {
+          "fresh": true,
+          "dataDate": "2026-12-09"
+        },
+        "hk": {
+          "fresh": true,
+          "dataDate": "2026-12-09"
+        },
+        "us": {
+          "fresh": true,
+          "dataDate": "2026-12-09"
+        }
+      },
+      "allStale": false,
+      "note": "",
+      "spokenNote": "A股为 12月9日 周三 收盘；港股为 12月9日 周三 收盘；美股为 12月9日 周三 收盘"
+    }
+  },
+  "stock_news": [
+    {
+      "url": "https://finance.eastmoney.com/a/202612093950504287.html",
+      "title_cn": "AI加密攻防升级！网安需求再升温杠杆资金加仓这些股(名单)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "AI加密攻防升级带动网络安全需求升温，报道称杠杆资金加仓相关个股。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "网络安全",
+        "AI",
+        "资金流向"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612093951018991.html",
+      "title_cn": "盘中突然爆发！多则利好瞬间引爆！国产GPU板块异动",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "国产GPU板块盘中突然异动拉升，报道称多则利好消息瞬间引爆行情。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "半导体",
+        "GPU",
+        "国产替代"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612093951116496.html",
+      "title_cn": "美联储加息突传大消息！特朗普最新发声！",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "市场传出美联储加息相关消息，特朗普就此发表最新表态。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美联储",
+        "宏观",
+        "政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612093951082436.html",
+      "title_cn": "A股三大指数收跌成交额不足1.5万亿量子科技概念逆市走强",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "A股三大指数收跌，成交额不足1.5万亿元，量子科技概念逆市走强。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "大盘",
+        "量子科技"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612093951158615.html",
+      "title_cn": "今夜无眠！全球聚焦美联储议息+英伟达季报",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "市场聚焦美联储议息会议与英伟达季报两大事件。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "美联储",
+        "英伟达",
+        "财报"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612093951080187.html",
+      "title_cn": "美联储2026“最后一舞”：今晚这几大看点比加息更重要！",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "报道梳理美联储本次议息会议看点，称部分看点比加息更重要。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美联储",
+        "宏观",
+        "政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612093951296911.html",
+      "title_cn": "12月9日晚间沪深上市公司重大事项公告最新快递",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "汇总12月9日晚间沪深上市公司重大事项公告。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "公司公告"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612093951280112.html",
+      "title_cn": "上交所召开市场专家座谈会：会同有关方面抓紧研究出台更多增量政策",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "上交所召开市场专家座谈会，表示将会同有关方面抓紧研究出台更多增量政策。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "上交所",
+        "监管"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612093950734211.html",
+      "title_cn": "中科曙光将发布新品部分性能参数对标英伟达NVL72",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "中科曙光将发布新品，部分性能参数对标英伟达NVL72。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "算力",
+        "半导体"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612093950848930.html",
+      "title_cn": "刚刚直线飙升！暴涨23.5%！芯片巨头重磅出手",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "某芯片巨头重磅出手，相关标的直线飙升，涨幅达23.5%。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "半导体",
+        "芯片"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612103951625448.html",
+      "title_cn": "申万宏源傅静涛：政策和基本面共振中期正循环正在形成",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/10",
+      "summary": "申万宏源傅静涛表示，政策与基本面共振，中期正循环正在形成。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "券商观点",
+        "宏观",
+        "政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612103951622149.html",
+      "title_cn": "财政政策，“有效”二字有深意（经济时评）",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/10",
+      "summary": "经济时评文章解读财政政策中“有效”二字的深意。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "财政政策",
+        "宏观"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-09/doc-inkcppkn5587782.shtml",
+      "title_cn": "港股收评：恒指跌0.49% 科指跌0.73% 内房股普跌 石油股逆势活跃",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "港股收评：恒指跌0.49%，科指跌0.73%，内房股普跌，石油股逆势活跃。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "大盘",
+        "地产",
+        "能源"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-10/doc-inkcqvet3773956.shtml",
+      "title_cn": "恒指牛熊街货比(45:55)︱12月10日",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/10",
+      "summary": "12月10日恒指牛熊街货比为45:55。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "衍生品"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-10/doc-inkcqeie6815140.shtml",
+      "title_cn": "智通港股投资日志|12月10日",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/10",
+      "summary": "智通发布12月10日港股投资日志，列出当日市场关注事项。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "日程"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-09/doc-inkcnset2754579.shtml",
+      "title_cn": "港股市场明年IPO活跃度或延续",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "报道称港股市场明年IPO活跃度或延续。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/roll/2026-12-09/doc-inkcnsew5721365.shtml",
+      "title_cn": "【看新股】11月港股IPO透视：登临科技、宏芯宇等9家公司成功上市 排队企业数量持续下滑",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "11月港股IPO透视：登临科技、宏芯宇等9家公司成功上市，排队企业数量持续下滑。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/roll/2026-12-09/doc-inkcnsew5705073.shtml",
+      "title_cn": "港股上市公司积极回购 机构建议保持均衡配置",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "港股上市公司积极回购，机构建议保持均衡配置。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "回购",
+        "机构观点"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-09/doc-inkcnset2734933.shtml",
+      "title_cn": "深港通开通十周年 港股市场跨境交易活跃度提升",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "深港通开通十周年，港股市场跨境交易活跃度提升。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "深港通",
+        "互联互通"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/wm/2026-12-09/doc-inkcnsew5711492.shtml",
+      "title_cn": "香港证监：孙然及其相关机构疑再涉IPO造假",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "香港证监会称孙然及其相关机构疑似再次涉及IPO造假。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "监管",
+        "IPO"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/roll/2026-12-09/doc-inkcnsew5736642.shtml",
+      "title_cn": "北交所及港股通双周报（2026.11.23-2026.12.04）：市场底仍待验证，关注12月政策窗口",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "北交所及港股通双周报（2026.11.23-2026.12.04）称市场底仍待验证，关注12月政策窗口。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股通",
+        "北交所",
+        "策略"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/ggscyd/2026-12-09/doc-inkcpttc6306193.shtml",
+      "title_cn": "雄岸科技(01647)：蔡成海辞任公司非执行董事",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "雄岸科技(01647)公告蔡成海辞任公司非执行董事。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "公司公告",
+        "人事"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-09/doc-inkcppkn5619765.shtml",
+      "title_cn": "瑞银：维持和黄医药(00013)“买入”评级 目标价由29.5港元升至33港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "瑞银维持和黄医药(00013)“买入”评级，目标价由29.5港元上调至33港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "医药",
+        "机构评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-09/doc-inkcppkq2396979.shtml",
+      "title_cn": "里昂：维持思摩尔国际(06969)“跑赢大市”评级 目标价由21港元削至8.03港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "里昂维持思摩尔国际(06969)“跑赢大市”评级，目标价由21港元下调至8.03港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "机构评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/08/nvidia-credit-rating-jensen-huang.html",
+      "title_cn": "Nvidia's credit rating could be next casualty of Jensen Huang scandal",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "CNBC报道称，英伟达的信用评级可能成为黄仁勋相关风波的下一个受影响对象。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "英伟达",
+        "信用评级"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/08/bond-investing-treasury-yields.html",
+      "title_cn": "Stocks are in a rocky patch as 2026 winds down. Revamp your bond holdings to boost returns",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "CNBC文章称2026年临近尾声股市走势震荡，并讨论调整债券持仓以提升回报。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "债券",
+        "策略"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/07/prediction-markets-regulation-kalshi.html",
+      "title_cn": "New York City Council to consider prediction market bills at Dec. 14 hearing",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/07",
+      "summary": "纽约市议会将于12月14日听证会审议预测市场相关法案。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "监管",
+        "预测市场"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/chinese-brands-take-aim-at-australias-beloved-ute-trucks-5077660",
+      "title_cn": "Chinese brands take aim at Australia’s beloved ’ute’ trucks",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "报道称中国品牌瞄准澳大利亚受欢迎的“ute”皮卡车型市场。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "汽车",
+        "出海"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/transcripts/globale-at-nasdaq-london-conference-growth-stays-strong-risks-remain-93CH-5077759",
+      "title_cn": "Global-e at Nasdaq London conference: growth stays strong, risks remain",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "Global-e在纳斯达克伦敦会议上表示增长保持强劲，但风险仍存。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公司动态"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/authid-updates-executive-bonus-structure-following-recent-financing-93CH-5077758",
+      "title_cn": "authID updates executive bonus structure following recent financing",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "authID在近期融资后调整高管奖金结构。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公司治理"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/star-equity-holdings-ceo-sells-30000-of-preferred-stock-93CH-5077757",
+      "title_cn": "Star Equity Holdings CEO sells $30,000 of preferred stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "Star Equity Holdings CEO出售价值3万美元的优先股。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/verisign-ceo-james-bidzos-sells-109-million-in-common-stock-93CH-5077756",
+      "title_cn": "Verisign CEO James Bidzos sells $1.09 million in common stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "Verisign CEO James Bidzos出售价值109万美元的普通股。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/piermont-valley-acquisition-shareholders-approve-merger-with-tigerless-health-93CH-5077749",
+      "title_cn": "Piermont Valley Acquisition shareholders approve merger with Tigerless Health",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "Piermont Valley Acquisition股东批准与Tigerless Health的合并。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "并购",
+        "SPAC"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/nth-cycle-holdings-completes-business-combination-and-nyse-debut-93CH-5077748",
+      "title_cn": "Nth Cycle Holdings completes business combination and NYSE debut",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "Nth Cycle Holdings完成业务合并并在纽交所上市。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "IPO",
+        "上市"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/company-news/mag-mile-capital-posts-1375-revenue-growth-swings-to-profit-93CH-5077747",
+      "title_cn": "Mag Mile Capital posts 137.5% revenue growth, swings to profit",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "Mag Mile Capital营收增长137.5%，并实现扭亏为盈。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "财报"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/transcripts/astera-labs-at-barclays-conference-ai-demand-stays-strong-93CH-5077746",
+      "title_cn": "Astera Labs at Barclays conference: AI demand stays strong",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/09",
+      "summary": "Astera Labs在巴克莱会议上表示AI需求保持强劲。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "AI",
+        "公司动态"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    }
+  ]
+}
