@@ -17,6 +17,13 @@
 import { getReportTz, recentMmddSet, spokenRelativeDay, todayKey } from "../../utils/time";
 import type { DailyReport, ReportSectionKey } from "../../contracts/report";
 import { scoreBranchRelevance, isNationalPolicyText } from "../select/filters/relevance-score";
+// 2026-12-09 A 方案：行情稿交易日归属识别（识别失败 → 降权，不丢弃）
+import {
+  detectMarketDate,
+  marketDatePenalty,
+  publishDateFromUrl,
+  stalenessPenalty,
+} from "../select/filters/market-date";
 // S6 同主题终选：事件指纹 / 主体锚 / 集合相似度（与判重层同一套词表，不另起炉灶）
 import {
   eventFingerprint,
@@ -401,8 +408,37 @@ export function buildTwoDayExecPool(opts: BuildTwoDayExecPoolOpts): ExecPoolResu
     finalCache.set(key, v);
     return v;
   };
+  /**
+   * 2026-12-09 sc 授权 A 方案：行情稿「交易日归属」降权。
+   * 从标题/原文识别这条稿讲的是哪天收盘；识别失败或归属日早于报告应覆盖交易日 → 排到池尾。
+   * ⚠️ 只降权不删条 —— 「一天跌 10 个点」仍值得关注，放文章稿即可。
+   * 落第四顺位：正文优先 / 国家政策优先 / 经营重点加权都不受影响。
+   */
+  const mdCache = new Map<string, number>();
+  const mdPenaltyOf = (it: ExecPoolItem): number => {
+    const key = it.url ?? it.title;
+    const hit = mdCache.get(key);
+    if (hit !== undefined) return hit;
+    const sig = detectMarketDate(it.title, it.excerpt?.trim() || it.summary || "", tk);
+    // 报告日 12-09 早上该播的是**美东 12-08 收盘** → 期望交易日 = 报告日前一日。
+    const expectedMd = shiftDayKey(tk, -1);
+    // 归属日识别成功 → 按实际归属日判新旧；失败 → 用 URL 发布日期做时效代理；
+    // 两者都没有 → 固定降权（保守：不确定的行情稿不占必读席位）。
+    // ⚠️ 不能用 `|| 12`：stalenessPenalty 返回 0（当日最新稿）是合法值，不能被当成 falsy 覆盖。
+    const pub = publishDateFromUrl(it.url);
+    const p = sig.marketDate
+      ? marketDatePenalty(sig, expectedMd)
+      : sig.isMarket
+        ? (pub ? stalenessPenalty(pub, tk) : 12)
+        : 0;
+    mdCache.set(key, p);
+    return p;
+  };
   const byRank = (a: ExecPoolItem, b: ExecPoolItem): number =>
-    bodyRank(b) - bodyRank(a) || policyRank(b) - policyRank(a) || finalOf(b) - finalOf(a);
+    bodyRank(b) - bodyRank(a) ||
+    policyRank(b) - policyRank(a) ||
+    finalOf(b) - finalOf(a) ||
+    mdPenaltyOf(a) - mdPenaltyOf(b);
   finance.sort(byRank);
   gz.sort(byRank);
   if (finance.length > MAX_STRICT_ITEMS) finance.length = MAX_STRICT_ITEMS;

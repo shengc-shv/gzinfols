@@ -42,6 +42,8 @@ import {
 } from "../services/classify/gd-ipo-spoken";
 import { loadHistoryStore, loadExecStore, loadEventMemory, saveEventMemory, writeIpoPushLineStore } from "../adapters/persistence";
 import { llmCallStats } from "../adapters/llm-log";
+// 2026-12-09 B 方案：跨模块行情方向一致性（以 stock_recap 为准剔除冲突文章条目）
+import { enforceMarketConsistency } from "../services/assemble/market-consistency";
 import { dayGap } from "../utils/time";
 import { recordIpoVoicing, ipoShouldSkip } from "../services/memory/event-memory";
 
@@ -291,6 +293,23 @@ export async function runPipeline(
       `核心判断关联风险：命中 ${annotated.coreRiskLink.anchors.join("/") || "完整标题"}` +
         `${annotated.coreRiskLink.priorityIndex ? `（已进经营重点 #${annotated.coreRiskLink.priorityIndex}，摘要条只给引用）` : ""}`,
     );
+  }
+
+  // —— ⑦.15.5 跨模块行情方向一致性（2026-12-09 sc 授权 B 方案）——
+  // 🔴 必须在 core_takeaway(⑦.16) **之前**：清空冲突条目后，⑦.16 会基于干净的
+  //    must_read / priorities 重算核心总结。放在之后会导致 takeaway 清空却无人重算。
+  //    文章侧与行情复盘方向相反 → 以行情为准剔除文章侧条目（不从正文删除）。
+  {
+    const checked = enforceMarketConsistency(annotated);
+    if (checked.removed.length) {
+      annotated = checked.report;
+      ctx.log.warn(
+        "consistency",
+        `行情方向冲突：剔除 ${checked.removed.length} 条文章侧条目（以 stock_recap 为准，正文保留）：${checked.removed
+          .map((r) => `${r.where}:${r.title.slice(0, 18)}`)
+          .join(" / ")}`,
+      );
+    }
   }
 
   // —— ⑦.16 业务落点判断（core_takeaway，2026-12-06 前移至管线）——
