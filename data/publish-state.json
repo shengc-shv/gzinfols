@@ -1,12 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-11",
   "reports": {
-    "2026-12-04": {
-      "source": "manual-final",
-      "runId": "47226668123",
-      "publishedAt": "2026-12-04T07:25:49+08:00"
-    },
     "2026-12-05": {
       "source": "manual-final",
       "runId": "47444347789",
@@ -36,6 +31,11 @@
       "source": "manual-final",
       "runId": "48427242501",
       "publishedAt": "2026-12-10T07:10:09+08:00"
+    },
+    "2026-12-11": {
+      "source": "manual-final",
+      "runId": "48669164869",
+      "publishedAt": "2026-12-11T07:09:58+08:00"
     }
   }
 }
