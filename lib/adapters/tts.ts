@@ -94,7 +94,8 @@
  *   —— 腾讯云 ——
  *   TENCENTCLOUD_SECRET_ID / TENCENTCLOUD_SECRET_KEY（无则跳过 tencent）
  *   TENCENTCLOUD_REGION（默认 ap-guangzhou）
- *   TTS_VOICE_TYPE（默认 101011） TTS_SPEED（默认 1.2）
+ *   TTS_VOICE_TYPE（默认 101011）
+ *   TTS_SPEED（默认 1，约快 15%；官方档位整数 -2~6）
  *   TTS_PRONOUNCE（默认 ssml-say-as；可选 translit / none）
  *   —— 百炼 CosyVoice ——
  *   DASHSCOPE_API_KEY（无则跳过 cosyvoice）
@@ -128,7 +129,7 @@ const TCE_SERVICE = "tts";
 const TCE_ACTION = "TextToVoice";
 const TCE_VERSION = "2019-08-23";
 const VOICE_TYPE = parseInt(process.env.TTS_VOICE_TYPE || "101011", 10);
-const SPEED = parseInt(process.env.TTS_SPEED || "1.2", 10);
+const SPEED = parseInt(process.env.TTS_SPEED || "1", 10); // 官方档位 1（约快 15%，基准仓 gzinfo 口径）
 const CHUNK_LIMIT = 120; // 腾讯单次上限 150 个汉字，按 120 字分片留余量
 
 /**
