@@ -1,0 +1,855 @@
+{
+  "date": "2026-12-12",
+  "updatedAt": "2026-12-11T23:08:47.386Z",
+  "executive": {
+    "hero_line": "今天主要看四个方面：宏观政策靠前发力，扩内需稳楼市信号明确；跨境支付通12月14日上线，粤外贸首破十万亿；养老与按揭政策联动，缴存月底截止；财富货架流动性调整，货基快赎取消。",
+    "spoken_hero": "今天主要看四个方面：宏观政策靠前发力，扩内需稳楼市信号明确；跨境支付通后天上线，广东外贸首破十万亿；养老与按揭政策联动，个人养老金缴存月底截止；财富货架流动性有调整，货基快赎取消。",
+    "must_read": [
+      {
+        "title": "央行12月16日招投标500亿国库定存",
+        "why": "跨年资金安排的关键一笔，21天期正好跨年，同业负债成本与资金面松紧的观察窗口就在这两天。",
+        "url": "https://finance.sina.com.cn/jryx/bank/2026-12-11/doc-inkcufxp6319395.shtml"
+      },
+      {
+        "title": "国常会要求靠前发力稳明年经济",
+        "why": "已明确举措要抓紧落地，明年零售信贷与消费金融投放节奏可能整体前移，一季度开门红的量级判断要往上调。",
+        "url": "https://finance.eastmoney.com/a/202612113953616118.html"
+      },
+      {
+        "title": "广东外贸前11月首破10万亿",
+        "why": "历史同期首次突破十万亿元，跨境结算与结售汇需求活跃，外贸客群是广州分行今年最确定的增量来源之一。",
+        "url": "https://www.stcn.com/article/detail/4376553.html"
+      }
+    ],
+    "spoken_must_read": "央行12月16日招投标500亿国库定存。跨年资金安排的关键一笔，21天期正好跨年，同业负债成本与资金面松紧的观察窗口就在这两天。其次，国常会要求靠前发力稳明年经济。已明确举措要抓紧落地，明年零售信贷与消费金融投放节奏可能整体前移，一季度开门红的量级判断要往上调。此外，广东外贸前11月首破10万亿。历史同期首次突破十万亿元，跨境结算与结售汇需求活跃，外贸客群是广州分行今年最确定的增量来源之一。",
+    "insights": [
+      {
+        "topic": "香港税改利好豪宅与写字楼",
+        "impact": "跨境高净值客群对港楼配置的咨询需求上升，涉及跨境资金安排与按揭咨询，是私行客群的新话题入口。",
+        "tag": [
+          "私行"
+        ],
+        "segments": [
+          "中高端客群(过亿资产)"
+        ],
+        "group": "高端客户",
+        "sources": [
+          {
+            "title": "花旗：香港附带权益税改获通过，利好甲级写字楼及豪宅需求",
+            "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-11/doc-inkctvin5995909.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "同业谋划2027对公投放联动零售",
+        "impact": "对公投放扩张会带出代发工资与高管私行机会，代发户与员工理财的联动空间在同业间被重新争夺。",
+        "tag": [
+          "代发",
+          "私行"
+        ],
+        "segments": [
+          "中高端客群(过亿资产)"
+        ],
+        "group": "高端客户",
+        "sources": [
+          {
+            "title": "跨年“双线作战”！银行谋划2027年对公投放重点",
+            "url": "https://m.21jingji.com/article/20261211/herald/5a5ccbd28f436f794befff500e902212.html"
+          }
+        ]
+      },
+      {
+        "topic": "跨境电商法规2027年施行",
+        "impact": "本地跨境电商客群的结算、结售汇与经营融资需求将随法规落地前置释放，是普惠小微客群的新增入口。",
+        "tag": [
+          "客群",
+          "信贷"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "广州跨境电商领域地方性法规2027年1月1日起施行",
+            "url": "https://news.dayoo.com/guangzhou/202612/11/139995_55032856.htm"
+          }
+        ]
+      },
+      {
+        "topic": "个人养老金缴存本月底截止",
+        "impact": "开户未缴存客户面临年度额度作废，缴存转化窗口集中在最后两周，养老客群的资金归集诉求明显上升。",
+        "tag": [
+          "财富",
+          "客群"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "重要提醒！2026年度个人养老金缴存本月底截止",
+            "url": "https://news.dayoo.com/guangzhou/202612/11/139995_55032858.htm"
+          }
+        ]
+      },
+      {
+        "topic": "理财净值披露延迟传导负债端",
+        "impact": "代销产品的信息披露时效成为客户投诉的新触发点，净值披露节奏与渠道解释口径的错位会被放大。",
+        "tag": [
+          "财富",
+          "监管"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "理财产品净值披露“迟到”之后 负债端压力顺着渠道往下传",
+            "url": "https://finance.sina.com.cn/jjxw/2026-12-11/doc-inkctemu6018718.shtml"
+          }
+        ]
+      }
+    ],
+    "spoken_insights": "第一，高端客户方面，香港税改利好豪宅与写字楼、同业谋划2027对公投放联动零售，跨境高净值客群对港楼配置的咨询需求上升。第二，普惠小微方面，跨境电商法规2027年施行，本地跨境电商客群的结算、结售汇与经营融资需求将随法规落地前置释放。第三，零售AUM方面，个人养老金缴存本月底截止、理财净值披露延迟传导负债端，开户未缴存客户面临年度额度作废。",
+    "risk": {
+      "topic": "晶华微涉重大违法强制退市",
+      "evidence": "证监会拟对晶华微罚款1.1亿元，公司可能被实施重大违法强制退市。",
+      "impact": "对财富与私行条线，代销与持仓客户的风险揭示和适当性回访压力上升；对风控条线，退市常态化下股票质押与两融类业务的担保品管理要求趋严。",
+      "source": "T1",
+      "sources": [
+        {
+          "title": "晶华微可能被实施重大违法强制退市 证监会拟对公司罚款1.1亿元",
+          "url": "https://www.stcn.com/article/detail/4378414.html"
+        }
+      ]
+    },
+    "spoken_risk": "今天有 1 个需要警惕：晶华微涉重大违法强制退市，对财富与私行条线，代销与持仓客户的风险揭示和适当性回访压力上升；对风控条线，退市常态化下股票质押与两融类业务的担保品管理要求趋严。",
+    "guangdong_ipo": {
+      "spoken": "广东有两家企业在审推进：深圳的科金明拟登陆北交所，IPO注册已生效，保荐机构是浙商证券；另一家广东企业柳鑫股份拟上创业板，目前处于问询阶段，保荐机构是中信建投。",
+      "push_line": "科金明注册发行、柳鑫股份在审"
+    }
+  },
+  "stock_recap": {
+    "us": {
+      "overview": "纳指涨1.09%领涨，标普微升，道指跌0.31%，英伟达治理风波压制信用与权重情绪。",
+      "sectors": [
+        "纳指涨1.09%强于道指跌0.31%，科技股撑盘、价值股走弱，指数分化明显。",
+        "标普审查英伟达AA信用评级，CEO黄仁勋治理风波拖累其债券与信用利差。",
+        "CCC级垃圾债收益率突破18%，利差走阔，高收益债承压、BB级相对抗跌。",
+        "Welltower推出75亿美元按市价增发股票计划，医疗地产股融资动作受关注。",
+        "Carvana首席运营官减持819万美元普通股，内部人卖出引个股关注。"
+      ],
+      "spoken": "美股收盘涨跌不一，纳指涨1.09%领涨，标普500涨0.28%，道指跌0.31%。板块上，科技股撑盘，价值股偏弱；英伟达因CEO治理风波遭标普审查AA信用评级，债券承压。垃圾债方面，CCC级收益率突破18%，高收益债走弱，BB级相对抗跌。",
+      "meta": {
+        "source": "CNBC Investing",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-12"
+      },
+      "indices": [
+        {
+          "name": "道琼斯",
+          "value": "48993.88",
+          "changePct": "-0.31%"
+        },
+        {
+          "name": "纳斯达克",
+          "value": "23587.96",
+          "changePct": "+1.09%"
+        },
+        {
+          "name": "标普500",
+          "value": "7066.17",
+          "changePct": "+0.28%"
+        }
+      ]
+    },
+    "aShare": {
+      "overview": "上证指数收报3629.10点（-0.65%）；深证成指收报10684.36点（-1.03%）；创业板指收报2316.96点（-0.96%）。",
+      "sectors": [
+        "大消费板块集体爆发"
+      ],
+      "meta": {
+        "source": "东方财富",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-12"
+      },
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": "3629.10",
+          "changePct": "-0.65%"
+        },
+        {
+          "name": "深证成指",
+          "value": "10684.36",
+          "changePct": "-1.03%"
+        },
+        {
+          "name": "创业板指",
+          "value": "2316.96",
+          "changePct": "-0.96%"
+        }
+      ]
+    },
+    "hk": {
+      "overview": "恒生指数收报22227.41点（-0.88%）；恒生科技收报3560.25点（+0.31%）。",
+      "sectors": [
+        "黄金股普跌",
+        "应用软件板块走强",
+        "MINIMAX涨超22%"
+      ],
+      "meta": {
+        "source": "新浪财经·港股",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-11"
+      },
+      "sourceReport": {
+        "title": "港股收评：恒指跌0.88% 科指涨0.31% 黄金股普跌 应用软件板块走强 MINIMAX涨超22%",
+        "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-11/doc-inkctzrk5936452.shtml"
+      },
+      "indices": [
+        {
+          "name": "恒生指数",
+          "value": "22227.41",
+          "changePct": "-0.88%"
+        },
+        {
+          "name": "恒生科技",
+          "value": "3560.25",
+          "changePct": "+0.31%"
+        }
+      ]
+    },
+    "quoteChannel": "新浪行情",
+    "quoteDate": "2026-12-11",
+    "marketStatus": {
+      "reportDate": "2026-12-12",
+      "markets": {
+        "aShare": {
+          "fresh": true,
+          "dataDate": "2026-12-11"
+        },
+        "hk": {
+          "fresh": true,
+          "dataDate": "2026-12-11"
+        },
+        "us": {
+          "fresh": true,
+          "dataDate": "2026-12-11"
+        }
+      },
+      "allStale": false,
+      "note": "",
+      "spokenNote": "A股为 12月11日 周五 收盘；港股为 12月11日 周五 收盘；美股为 12月11日 周五 收盘"
+    }
+  },
+  "stock_news": [
+    {
+      "url": "https://finance.eastmoney.com/a/202612113953290970.html",
+      "title_cn": "中央经济工作会议暗藏投资主线关注A股八大方向",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "中央经济工作会议召开，东方财富报道梳理会议内容中隐含的A股八大投资方向。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612113953115161.html",
+      "title_cn": "突然宣布：下调韩国股市目标点位！大砍超40%！国际巨头集体出手什么情况？",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "某国际巨头突然宣布下调韩国股市目标点位，下调幅度超过40%，多家国际机构集体调整。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "海外市场",
+        "机构观点"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612113953405711.html",
+      "title_cn": "习近平将赴美国出席二十国集团领导人峰会",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "习近平将赴美国出席二十国集团领导人峰会。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "外交"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612113953264364.html",
+      "title_cn": "A股重要调整今日收市后生效",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "A股一项重要调整于当日收市后生效。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612113952809670.html",
+      "title_cn": "清晨！全线大跳水！资金大规模出逃美股发生了啥？",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "美股清晨交易时段全线大幅下跌，资金出现大规模出逃。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "资金流向"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612113953326369.html",
+      "title_cn": "突然逆市拉升！3分钟涨停！电力板块集体异动",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "电力板块集体异动，部分个股逆市拉升，3分钟内涨停。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "能源",
+        "电力"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612113953422192.html",
+      "title_cn": "特朗普称将延长对华“贸易休战”外交部：中美应落实好两国元首达成的重要共识",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "特朗普称将延长对华“贸易休战”，外交部回应称中美应落实好两国元首达成的重要共识。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "中美关系",
+        "贸易"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612113953262826.html",
+      "title_cn": "什么信号？马斯克重磅警告：AI数据中心债务危机已至！",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "马斯克警告称AI数据中心债务危机已至。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "债务",
+        "科技"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612113953431660.html",
+      "title_cn": "黄仁勋承诺将通过加强有关的监管措施来防止芯片流入中国中方回应",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "黄仁勋承诺通过加强监管措施防止芯片流入中国，中方对此作出回应。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "半导体",
+        "中美关系",
+        "监管"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612113953404649.html",
+      "title_cn": "A股三大指数集体收跌大消费板块逆市走强",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "A股三大指数集体收跌，大消费板块逆市走强。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "消费",
+        "大盘"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612123953959296.html",
+      "title_cn": "观见|中央经济工作会议里的“转型节奏”",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/12",
+      "summary": "东方财富“观见”栏目解读中央经济工作会议中体现的“转型节奏”。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "宏观"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612123953952470.html",
+      "title_cn": "宏观政策重心转向提质增效扩内需与稳就业协同发力",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/12",
+      "summary": "宏观政策重心转向提质增效，扩内需与稳就业协同发力。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "宏观",
+        "就业"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-11/doc-inkctzrk5936452.shtml",
+      "title_cn": "港股收评：恒指跌0.88% 科指涨0.31% 黄金股普跌 应用软件板块走强 MINIMAX涨超22%",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "港股收评：恒指跌0.88%，科指涨0.31%，黄金股普跌，应用软件板块走强，MINIMAX涨超22%。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "大盘",
+        "黄金",
+        "软件"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/2026-12-11/doc-inkctvii3357465.shtml",
+      "title_cn": "恒生科技指数午后翻红 MINIMAX一度涨超20% 获瑞银看高至500港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "恒生科技指数午后翻红，MINIMAX一度涨超20%，瑞银将其目标价看高至500港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "科技",
+        "机构观点"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/roll/2026-12-11/doc-inkctktv4967649.shtml",
+      "title_cn": "12月11日投资日历| A股与港交所同日调样",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "12月11日投资日历显示，A股与港交所同日进行样本调整。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "港股",
+        "指数调整"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/2026-12-11/doc-inkctktp3456836.shtml",
+      "title_cn": "国泰君安国际(01788)：员工个人涉洗黑钱，与公司无关",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "国泰君安国际(01788)回应称，员工个人涉嫌洗黑钱与公司无关。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "券商",
+        "监管"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkstocknews/2026-12-11/doc-inkctemu6046726.shtml",
+      "title_cn": "港股概念追踪 | 机构预估2027年全球人形机器人出货量上看15万台 国产具身零部件企业或受益(附概念股)",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "机构预估2027年全球人形机器人出货量上看15万台，国产具身零部件企业或受益。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "机器人",
+        "港股",
+        "机构观点"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-11/doc-inkctvii3363814.shtml",
+      "title_cn": "美银证券：鸣鸣很忙维持“买入”评级 目标价550港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "美银证券维持鸣鸣很忙“买入”评级，目标价550港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "机构观点",
+        "消费"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-11/doc-inkctvit6318834.shtml",
+      "title_cn": "小摩：华润置地维持“增持”评级 目标价由40港元降至35港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "小摩维持华润置地“增持”评级，目标价由40港元下调至35港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "地产",
+        "机构观点"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-11/doc-inkctvit6318128.shtml",
+      "title_cn": "美银证券：渣打集团维持“中性”评级 目标价263.41港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "美银证券维持渣打集团“中性”评级，目标价263.41港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "银行",
+        "机构观点"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-11/doc-inkctzrk5972710.shtml",
+      "title_cn": "花旗：小米集团-W(01810)发布小米18 手机定价上调及AI边缘生态产品线扩展",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "花旗指出小米集团-W(01810)发布小米18手机并上调定价，同时扩展AI边缘生态产品线。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "消费电子",
+        "AI"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-11/doc-inkctzrk5969786.shtml",
+      "title_cn": "小摩：中国锂价短期难反弹 维持赣锋锂业(01772)及天齐锂业(09696)“中性”评级",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "小摩认为中国锂价短期难反弹，维持赣锋锂业(01772)及天齐锂业(09696)“中性”评级。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "锂电",
+        "机构观点"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-11/doc-inkctzrp4965274.shtml",
+      "title_cn": "花旗：腾讯控股(00700)再向育碧增资4.48亿欧元 进一步巩固长期合作",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "花旗指出腾讯控股(00700)再向育碧增资4.48亿欧元，进一步巩固长期合作。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "游戏",
+        "投资"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-11/doc-inkctzrf3390280.shtml",
+      "title_cn": "招银国际：半导体行业明年供需缺口有望收窄 列四大投资主线 荐天岳先进(02631)及中芯国际(00981)等",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "招银国际认为半导体行业明年供需缺口有望收窄，列出四大投资主线并推荐天岳先进(02631)及中芯国际(00981)等。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "半导体",
+        "港股",
+        "机构观点"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/08/nvidia-credit-rating-jensen-huang.html",
+      "title_cn": "Nvidia's credit rating could be next casualty of Jensen Huang scandal",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "CNBC报道称，英伟达的信用评级可能成为黄仁勋相关风波的下一个受害者。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "半导体",
+        "信用评级"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/08/bond-investing-treasury-yields.html",
+      "title_cn": "Stocks are in a rocky patch as 2026 winds down. Revamp your bond holdings to boost returns",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/08",
+      "summary": "CNBC指出股市在2026年临近尾声时处于震荡阶段，并讨论调整债券持仓以提升回报。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "债券",
+        "市场策略"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/04/junk-bond-ccc-yields-bond-funds.html",
+      "title_cn": "Junk bond yields top 18% as CCC stress grows. What it means for fund investors ",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/10",
+      "summary": "垃圾债收益率突破18%，CCC级债券压力上升，报道分析其对基金投资者的影响。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "债券",
+        "信用风险"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/apimeds-pharmaceuticals-issues-shares-to-settle-portion-of-mindwave-debt-93CH-5082881",
+      "title_cn": "Apimeds Pharmaceuticals issues shares to settle portion of MindWave debt",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "Apimeds Pharmaceuticals发行股份，以清偿对MindWave的部分债务。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "医药",
+        "债务"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/aytu-biopharma-stockholders-approve-equity-plan-amendments-and-new-employee-stock-plan-93CH-5082878",
+      "title_cn": "Aytu BioPharma stockholders approve equity plan amendments and new employee stock plan",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "Aytu BioPharma股东批准股权计划修订及新的员工股票计划。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "医药",
+        "公司治理"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/carvana-coo-sells-819m-in-common-stock-93CH-5082877",
+      "title_cn": "Carvana COO sells $8.19M in common stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "Carvana首席运营官出售价值819万美元的普通股。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "汽车",
+        "内部交易"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/stepstone-group-director-sells-22m-in-class-a-shares-93CH-5082876",
+      "title_cn": "StepStone Group director sells $2.2M in class A shares",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "StepStone Group一名董事出售价值220万美元的A类股份。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部交易"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/investar-holding-corp-announces-board-resignation-and-initiates-401k-blackout-93CH-5082869",
+      "title_cn": "Investar Holding Corp announces board resignation and initiates 401(k) blackout",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "Investar Holding Corp宣布董事会成员辞职，并启动401(k)计划禁售期。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公司治理"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/economy-news/venezuela-clears-idb-arrears-with-us-treasury-bridge-loan-5082868",
+      "title_cn": "Venezuela clears IDB arrears with US Treasury bridge loan",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "委内瑞拉通过美国财政部的过桥贷款清偿对美洲开发银行的欠款。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "宏观",
+        "债务"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/welltower-announces-new-75-billion-atthemarket-equity-program-93CH-5082866",
+      "title_cn": "Welltower announces new $7.5 billion at-the-market equity program",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "Welltower宣布新的75亿美元按市价发行股票计划。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "地产",
+        "融资"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/first-watch-restaurant-group-announces-completion-of-mel-hopes-advisory-role-93CH-5082865",
+      "title_cn": "First Watch Restaurant Group announces completion of Mel Hope’s advisory role",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "First Watch Restaurant Group宣布Mel Hope的顾问职务结束。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公司治理"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/company-news/genesis-goldfields-closes-second-tranche-raises-260000-93CH-5082864",
+      "title_cn": "Genesis Goldfields closes second tranche, raises $260,000",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/11",
+      "summary": "Genesis Goldfields完成第二期融资，募资26万美元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "黄金",
+        "融资"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    }
+  ]
+}
