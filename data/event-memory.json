@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-13",
   "events": {
     "信贷|利率|客群": {
       "id": "信贷|利率|客群",
@@ -11360,37 +11360,6 @@
       ],
       "peakScore": 71
     },
-    "ev-hf1mly": {
-      "id": "ev-hf1mly",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "policy",
-      "firstBroadcastAt": "2026-10-28",
-      "lastBroadcastAt": "2026-10-28",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-28",
-          "section": "must_read",
-          "title": "加力扩内需促利润修复",
-          "text": "加力扩内需促利润修复 权威社论定调加力扩大内需、推动工业利润均衡修复，消费端政策预期延续，零售场景的政策环境仍在宽松一侧。",
-          "facts": [],
-          "broadcastAt": "2026-10-28T07:16:32+08:00",
-          "url": "https://finance.eastmoney.com/a/202610283910686371.html",
-          "score": 21,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "加力扩内需促利润修复 加力扩内需促利润修复 权威社论定调加力扩大内需、推动工业利润均衡修复，消费端政策预期延续，零售场景的政策环境仍在宽松一侧。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 21
-    },
     "个贷|信贷": {
       "id": "个贷|信贷",
       "topicTags": [
@@ -17634,9 +17603,123 @@
     }
   },
   "today": {
-    "date": "2026-12-12",
-    "entries": []
+    "date": "2026-12-13",
+    "entries": [
+      {
+        "date": "2026-12-13",
+        "section": "must_read",
+        "title": "金价罕见大跌，仍有约10%下行空间",
+        "text": "金价罕见大跌，仍有约10%下行空间 金价六十多年来罕见大跌，世界黄金协会提示仍有约一成下行空间，贵金属类产品净值与客户情绪同步承压。",
+        "facts": [
+          "#10%"
+        ],
+        "broadcastAt": "2026-12-13T07:06:30+08:00",
+        "url": "https://finance.sina.com.cn/jjxw/2026-12-12/doc-inkcwkwm4362279.shtml",
+        "score": 64,
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-13",
+        "section": "must_read",
+        "title": "财政定调转向更加积极有效",
+        "text": "财政定调转向更加积极有效 财政从积极转向更加积极有效，惠民生、促消费、增后劲三大抓手，居民端补贴与消费场景的政策储备空间打开。",
+        "facts": [],
+        "broadcastAt": "2026-12-13T07:06:30+08:00",
+        "url": "https://finance.eastmoney.com/a/202612123954246459.html",
+        "score": 73,
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-13",
+        "section": "must_read",
+        "title": "美元指数走弱",
+        "text": "美元指数走弱 美元指数下跌，人民币汇率外部压力缓和，外币资产与跨境结算的客户预期随之调整。",
+        "facts": [],
+        "broadcastAt": "2026-12-13T07:06:30+08:00",
+        "url": "https://www.cnfin.com/yw-lb/detail/20261212/4508160_1.html",
+        "score": 64,
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-13",
+        "section": "insights",
+        "title": "持金客户浮亏焦虑上升",
+        "text": "持金客户浮亏焦虑上升 持有黄金类产品的客户账面浮亏扩大，理财经理面对的是安抚与再平衡诉求，赎回与转换压力集中在贵金属持仓较重的客群。",
+        "facts": [],
+        "broadcastAt": "2026-12-13T07:06:30+08:00",
+        "url": "https://finance.sina.com.cn/jjxw/2026-12-12/doc-inkcwkwm4362279.shtml",
+        "novelty": 0.3137931034482758,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-13",
+        "section": "insights",
+        "title": "美元走弱带动外币配置问询",
+        "text": "美元走弱带动外币配置问询 外币资产与跨境结算客户的预期在调整，持有美元存款与外币理财的客群对汇率敞口的关注度上升，配置问询增加。",
+        "facts": [
+          "!问询"
+        ],
+        "broadcastAt": "2026-12-13T07:06:30+08:00",
+        "url": "https://www.cnfin.com/yw-lb/detail/20261212/4508160_1.html",
+        "novelty": 0.675943396226415,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-13",
+        "section": "insights",
+        "title": "扩内需政策储备加码",
+        "text": "扩内需政策储备加码 消费与投资两端政策储备增加，消费贷与信用卡的场景类需求预期改善，居民端补贴落地节奏影响获客窗口。",
+        "facts": [
+          "!落地"
+        ],
+        "broadcastAt": "2026-12-13T07:06:30+08:00",
+        "url": "https://www.cnfin.com/yw-lb/detail/20261212/4508168_1.html",
+        "novelty": 0.907142857142857,
+        "angle": "数据验证"
+      },
+      {
+        "date": "2026-12-13",
+        "section": "insights",
+        "title": "大湾区农交会超12省域参展",
+        "text": "大湾区农交会超12省域参展 农产品流通与供应链主体在广州集聚，涉农小微与个体工商户的结算与短期周转需求随之增加。",
+        "facts": [
+          "@大湾区"
+        ],
+        "broadcastAt": "2026-12-13T07:06:30+08:00",
+        "url": "https://news.dayoo.com/guangzhou/202612/12/139995_55033178.htm",
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-13",
+        "section": "insights",
+        "title": "广东新能源装机破亿千瓦",
+        "text": "广东新能源装机破亿千瓦 新能源产业链上下游小微主体扩容，设备安装、运维与配套服务类经营主体的融资与结算需求发生变化。",
+        "facts": [
+          "@广东"
+        ],
+        "broadcastAt": "2026-12-13T07:06:30+08:00",
+        "url": "https://www.cnr.cn/gd/meiliguangdong/20261212/t20261212_527901238.shtml",
+        "novelty": 0.315,
+        "angle": "受影响人群"
+      },
+      {
+        "date": "2026-12-13",
+        "section": "risk",
+        "title": "金价大跌下的适当性风险",
+        "text": "金价大跌下的适当性风险 金价六十多年来罕见大跌，世界黄金协会称仍有约10%下行空间，黄金盘中涨近2%后又跌破3800。 财富条线面临贵金属类产品销售适当性与客户投诉压力，私行客户浮亏后对产品推荐链条的追溯诉求上升，风控需关注销售留痕与风险揭示完整性。",
+        "facts": [
+          "#10%",
+          "#2%"
+        ],
+        "broadcastAt": "2026-12-13T07:06:30+08:00",
+        "score": 64,
+        "novelty": 0.4716666666666667,
+        "angle": "政策变化"
+      }
+    ],
+    "runId": "49038126231"
   },
+  "lastHeroLine": "今天主要看三个方面：财政货币双宽松定调，扩内需惠民生；金价罕见大跌，持金客户浮亏焦虑；医保缴费与药品目录调整，保障类客群有新话题。",
   "ipoVoicing": {
     "华普微": [
       "2026-12-04",
