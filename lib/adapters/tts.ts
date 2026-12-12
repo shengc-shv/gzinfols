@@ -34,7 +34,8 @@
  *
  * ## 腾讯云（tencent）
  *
- *  - 腾讯云语音合成（TTS）TextToVoice：免费资源包 800 万字符，精品女声。
+ *  - 腾讯云语音合成（TTS）TextToVoice：按音色类型分免费包（精品音色 800 万字符 /
+ *    超自然大模型音色 2 万字符等，领取后 3 个月有效）；当前音色见 `VOICE_TYPE`。
  *    因腾讯 Node SDK 在运行时不导出请求模型类（Models 为空），此处手写
  *    TC3-HMAC-SHA256 签名 + 原生 fetch 调 REST API，零 SDK 依赖、完全可控。
  *  - 腾讯特有坑（2026-08-24 实测 + 官方文档核实，文档 https://cloud.tencent.com/document/api/1073/37995）：
@@ -94,7 +95,7 @@
  *   —— 腾讯云 ——
  *   TENCENTCLOUD_SECRET_ID / TENCENTCLOUD_SECRET_KEY（无则跳过 tencent）
  *   TENCENTCLOUD_REGION（默认 ap-guangzhou）
- *   TTS_VOICE_TYPE（默认 101011）
+ *   TTS_VOICE_TYPE（默认 502004 智小满·超自然大模型音色；2026-12-12 换音色）
  *   TTS_SPEED（默认 1，约快 15%；官方档位整数 -2~6）
  *   TTS_PRONOUNCE（默认 ssml-say-as；可选 translit / none）
  *   —— 百炼 CosyVoice ——
@@ -128,7 +129,7 @@ const TCE_HOST = "tts.tencentcloudapi.com";
 const TCE_SERVICE = "tts";
 const TCE_ACTION = "TextToVoice";
 const TCE_VERSION = "2019-08-23";
-const VOICE_TYPE = parseInt(process.env.TTS_VOICE_TYPE || "101011", 10);
+const VOICE_TYPE = parseInt(process.env.TTS_VOICE_TYPE || "502004", 10); // 智小满·超自然大模型音色（2026-12-12 换）
 const SPEED = parseInt(process.env.TTS_SPEED || "1", 10); // 官方档位 1（约快 15%，基准仓 gzinfo 口径）
 const CHUNK_LIMIT = 120; // 腾讯单次上限 150 个汉字，按 120 字分片留余量
 
