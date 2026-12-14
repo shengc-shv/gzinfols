@@ -399,6 +399,21 @@
     "notes": "国家级宏观政策权威源：国务院政策文件/批复/条例（服务端渲染列表，标题+日期+链接可稳定解析）。央行/金监总局/统计局官网为 JS/模板渲染不可静态抓，其权威动态由新浪/央视媒体解读在同子标签覆盖"
   },
   {
+    "id": "pbc-news",
+    "tier": "T1",
+    "name": "中国人民银行·新闻发布",
+    "type": "scrape",
+    "url": "http://www.pbc.gov.cn/goutongjiaoliu/113456/113469/index.html",
+    "category": "finance",
+    "subcategory": "cn-policy",
+    "enabled": true,
+    "lang": "zh",
+    "locales": [
+      "zh"
+    ],
+    "notes": "T1 权威源（2026-12-14 补）：央行一手规章/公告/答记者问。gov.cn/zhengce 只收国务院政策，央行文件在 pbc.gov.cn；原注释承诺的「媒体解读覆盖」实测不稳。URL 内嵌 YYYYMMDD 取真实发布时间，与页面标注 15/15 一致。仍走 2 天采集窗，发布早生效远的政策不在覆盖范围。"
+  },
+  {
     "id": "nfra",
     "tier": "T1",
     "name": "国家金融监督管理总局",

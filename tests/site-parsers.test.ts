@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import {
   parseCctvFinance,
   parseGovCnPolicy,
+  parsePbcNews,
   parseSinaMoney,
   parse21jingji,
   SITE_PLANS,
@@ -87,11 +88,34 @@ test("21jingji：理财稿可过采集期过滤，湾区泛资讯稿不得混入
   assert.equal(parse21jingji(crossBorderHtml, "金融", src("21jingji-finance")).length, 1);
 });
 
-test("SITE_PLANS：4 个 enabled scrape 源全部有专用计划", () => {
-  for (const id of ["cctv-finance", "govcn-policy", "sina-money", "21jingji-finance"]) {
+test("SITE_PLANS：5 个 enabled scrape 源全部有专用计划", () => {
+  for (const id of ["cctv-finance", "govcn-policy", "pbc-news", "sina-money", "21jingji-finance"]) {
     assert.ok(SITE_PLANS[id], `${id} 缺少专用抓取计划`);
   }
   assert.equal(SITE_PLANS["21jingji-finance"].urls.length, 2, "21jingji 应含金融+粤港澳双频道");
   // 计划必须带浏览器头（这些源有 UA 校验）
   assert.ok(SITE_PLANS["cctv-finance"].headers["User-Agent"].includes("Mozilla"));
+});
+
+// —— 2026-12-14 新增央行新闻源（pbc-news）——
+test("pbc-news：从 URL 内嵌日期取真实发布时间（R6），页面 span 只作旁证", () => {
+  const html = [
+    '<a href="/goutongjiaoliu/113456/113469/2026121415432414320/index.html" onclick="void(0)" target="_blank" title="2026年11月金融统计数据报告" istitle="true">2026年11月金融统计数据报告</a></font><span class="hui12">2026-12-14</span>',
+    '<a href="/goutongjiaoliu/113456/113469/2026112715482536082/index.html" onclick="void(0)" target="_blank" title="中国人民银行有关部门负责人就《大额存单管理办法》答记者问" istitle="true">中国人民银行有关部门负责人就《大额存单管理办法》答记者问</a></font><span class="hui12">2026-11-27</span>',
+  ].join("");
+  const out = parsePbcNews(html, src("pbc-news"));
+  assert.equal(out.length, 2);
+  assert.equal(out[0].publishedAt?.toISOString().slice(0, 10), "2026-12-14");
+  assert.equal(out[1].publishedAt?.toISOString().slice(0, 10), "2026-11-27");
+  assert.equal(out[0].url, "https://www.pbc.gov.cn/goutongjiaoliu/113456/113469/2026121415432414320/index.html");
+  assert.ok(out[0].excerpt?.includes("央行发布"));
+  assert.equal(out[0].subcategory, undefined, "src() 未带 subcategory 时不得臆造");
+});
+
+test("pbc-news：非新闻发布路径 / 短标题 / 无日期 → 不产出（红线#1 无真实时间即丢弃）", () => {
+  const html = [
+    '<a href="/zhengce/20261214/index.html" title="央行重要政策文件发布" istitle="true">央行重要政策文件发布</a></font><span class="hui12">2026-12-14</span>', // 非新闻路径
+    '<a href="/goutongjiaoliu/113456/113469/2026121415432414320/index.html" title="短标题" istitle="true">短标题</a></font><span class="hui12">2026-12-14</span>', // <8字
+  ].join("");
+  assert.equal(parsePbcNews(html, src("pbc-news")).length, 0);
 });

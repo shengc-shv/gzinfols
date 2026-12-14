@@ -91,6 +91,47 @@ export function parseGovCnPolicy(html: string, source: SourceDef, limit = 25): R
   return out;
 }
 
+/* ───────── 中国人民银行·新闻发布（pbc-news，2026-12-14 新增）───────── */
+
+/**
+ * 央行新闻发布页解析（T1 权威源）。
+ *
+ * 页面结构（服务端渲染，实测 2026-12-14）：
+ *   <a href="/goutongjiaoliu/113456/113469/2026121415432414320/index.html"
+ *      title="2026年11月金融统计数据报告" istitle="true">…</a><span class="hui12">2026-12-14</span>
+ *
+ * 时间真实性红线（R6）：publishedAt **从 URL 内嵌 YYYYMMDD 取**，页面 span 只作一致性旁证，
+ * 绝不拿抓取日兜底。实测 15/15 条 URL 日期与页面标注一致（见 tests/site-parsers.test.ts）。
+ *
+ * 为什么补这个源：gov.cn/zhengce 只收国务院政策，央行规章/公告（如《大额存单管理办法》）
+ * 在 pbc.gov.cn 发布，原 sources.config.json 注释里承诺的「媒体解读覆盖」实测不稳
+ * （12-13/14 央视 0 条、新浪 3/1 条且无相关政策）→ 一手源补位。
+ * ⚠️ 本源仍走既有 2 天采集窗；「发布早、生效远」的政策（大额存单 11-27）不在本次范围。
+ */
+export function parsePbcNews(html: string, source: SourceDef, limit = 25): RawArticle[] {
+  const re =
+    /<a href="(\/goutongjiaoliu\/113456\/113469\/(20\d{2})(\d{2})(\d{2})\d+\/index\.html)"[^>]*?title="([^"]+)" istitle="true">([^<]+)<\/a><\/font><span class="hui12">(20\d{2}-\d{2}-\d{2})<\/span>/g;
+  const out: RawArticle[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html)) !== null && out.length < limit) {
+    const url = `https://www.pbc.gov.cn${m[1]}`;
+    const title = clean(m[5] || m[4]);
+    if (title.length < 8) continue;
+    // URL 内嵌日期为权威；页面 span 仅作旁证，不参与取值（避免解析歧义污染时间）
+    const publishedAt = dateAt(`${m[2]}-${m[3]}-${m[4]}`);
+    out.push({
+      sourceId: source.id,
+      title,
+      url,
+      excerpt: `【央行发布】${title}`,
+      ...(publishedAt ? { publishedAt } : {}),
+      category: source.category,
+      ...(source.subcategory ? { subcategory: source.subcategory } : {}),
+    });
+  }
+  return out;
+}
+
 /* ───────── 新浪财经·理财频道（sina-money）───────── */
 
 /** 财富业务关键词（理财/保险/基金/黄金/存款/利率） */
@@ -206,6 +247,11 @@ export const SITE_PLANS: Record<string, SitePlan> = {
     urls: ["https://www.gov.cn/zhengce/"],
     headers: BROWSER_HEADERS,
     parse: (html, _url, source) => parseGovCnPolicy(html, source),
+  },
+  "pbc-news": {
+    urls: ["http://www.pbc.gov.cn/goutongjiaoliu/113456/113469/index.html"],
+    headers: BROWSER_HEADERS,
+    parse: (html, _url, source) => parsePbcNews(html, source),
   },
   "sina-money": {
     urls: ["https://finance.sina.com.cn/money/"],
