@@ -23,6 +23,8 @@ import { writeIpoPushLineStore } from "../lib/adapters/persistence";
 import { assembleBriefingScript } from "../lib/services/voice";
 import { buildWecomText } from "../lib/adapters/notify/wecom";
 import { buildGdIpoPushLine, ipoCompanyShortOf, pickSpokenItems } from "../lib/services/classify/gd-ipo-spoken";
+import { ipoPushExcludedCompanies, ipoShouldSkip } from "../lib/services/memory/event-memory";
+import type { EventMemoryStore } from "../lib/services/memory/event-types";
 import type { DailyReport, ReportItem } from "../lib/contracts/report";
 import type { ExecutiveSummary } from "../lib/services/enrich/executive-summary";
 
@@ -271,4 +273,29 @@ test("buildGdIpoPushLine 边界：无选中 → 空串；候选全念完 → 不
   const pick = pickSpokenItems(ipoItems().slice(0, 3), { today: DATE });
   const line = buildGdIpoPushLine(pick.selected, { totalCandidates: pick.totalCandidates });
   assert.ok(!line.includes("共"), "3 席全念完不应再标总数");
+});
+
+// —— 2026-12-14 事故：同一里程碑跨周重发稿被当成今日动态推到企微 ——
+test("推送行 7 天去重：12-11 播过的企业，12-14 不再进推送（口播窗口 2 天不动）", () => {
+  const TODAY = "2026-12-14";
+  const name = "华普微";
+  const mem = (dates: string[]) =>
+    ({ ipoVoicing: { [name]: dates } }) as unknown as EventMemoryStore;
+
+  const store = mem(["2026-12-04", "2026-12-11"]);
+  // 2 天口播窗：12-11 距今天 3 天 → 不跳过（口播/横滑行为保持不变）
+  assert.equal(ipoShouldSkip(store, name, TODAY), false);
+  // 7 天推送窗：命中 → 剔除
+  assert.deepEqual([...ipoPushExcludedCompanies(store, [name], TODAY)], [name]);
+
+  // 边界：第 7 天命中、第 8 天放行（IPO_VOICE_PRUNE_DAYS=7）
+  assert.equal(ipoPushExcludedCompanies(mem(["2026-12-07"]), [name], TODAY).size, 1);
+  assert.equal(ipoPushExcludedCompanies(mem(["2026-12-06"]), [name], TODAY).size, 0);
+
+  // 今天刚播过的也必须剔除（重复推送防护）
+  assert.equal(ipoPushExcludedCompanies(mem([TODAY]), [name], TODAY).size, 1);
+
+  // 无记忆 / 空企业名 → 不剔除
+  assert.equal(ipoPushExcludedCompanies(null, [name], TODAY).size, 0);
+  assert.equal(ipoPushExcludedCompanies(store, [""], TODAY).size, 0);
 });

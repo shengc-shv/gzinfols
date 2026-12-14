@@ -45,7 +45,11 @@ import { llmCallStats } from "../adapters/llm-log";
 // 2026-12-09 B 方案：跨模块行情方向一致性（以 stock_recap 为准剔除冲突文章条目）
 import { enforceMarketConsistency } from "../services/assemble/market-consistency";
 import { dayGap } from "../utils/time";
-import { recordIpoVoicing, ipoShouldSkip } from "../services/memory/event-memory";
+import {
+  recordIpoVoicing,
+  ipoShouldSkip,
+  ipoPushExcludedCompanies,
+} from "../services/memory/event-memory";
 
 export interface RunOutput {
   report: DailyReport;
@@ -404,10 +408,26 @@ export async function runPipeline(
       skipCompanies: ipoSkip,
       today: ctx.date,
     });
+    // 🔴 推送行专用 7 天去重（2026-12-14 sc 拍板方案③）：近 7 天播过的企业不进推送行，
+    //    避免同一里程碑跨周重发被当成今日动态（华普微 12-04/12-11/12-14 连播事故）。
+    //    口播/横滑仍用 ipoPick（2 天窗），不受影响。
+    const allNames = ipoPick.selected.map((it) => companyNameOf(it.title_cn || ""));
+    const pushExcluded = ipoPushExcludedCompanies(ipoMem, allNames, ctx.date);
+    const pushSelected = ipoPick.selected.filter(
+      (it) => !pushExcluded.has(companyNameOf(it.title_cn || "")),
+    );
     const ipoPushLine = briefing?.ipoPushLine
-      ?? buildGdIpoPushLine(ipoPick.selected, { totalCandidates: ipoPick.totalCandidates });
+      ?? buildGdIpoPushLine(pushSelected, {
+          totalCandidates: pushSelected.length,
+        });
     writeIpoPushLineStore(ctx.date, ipoPushLine);
-    if (ipoPick.selected.length) onVoiced(ipoPick.selected.map((it) => companyNameOf(it.title_cn || "")));
+    if (pushExcluded.size) {
+      ctx.log.info(
+        "voice",
+        `广东IPO 推送行剔除 ${pushExcluded.size} 家近 7 天已播企业：${[...pushExcluded].join("、")}`,
+      );
+    }
+    if (pushSelected.length) onVoiced(pushSelected.map((it) => companyNameOf(it.title_cn || "")));
     ctx.log.info("voice", `🔗 广东IPO 推送行（新版口径，精简 ${ipoPushLine.length} 字）`);
   }
 

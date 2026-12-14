@@ -294,6 +294,37 @@ export function ipoShouldSkip(
   return recent.length >= IPO_VOICE_MAX_IN_WINDOW;
 }
 
+/**
+ * 推送行专用（2026-12-14 sc 拍板方案③）：近 `IPO_VOICE_PRUNE_DAYS`(7) 天内播过的企业
+ * 不再进企微推送行 —— 口播/横滑的 2 天窗口规则（`ipoShouldSkip`）**完全不动**。
+ *
+ * 背景：同一企业同一里程碑常跨周重发稿（12-14 事故：华普微 12-04 / 12-11 / 12-14
+ * 连播三次），2 天窗口天然挡不住「隔 3 天重播」。推送是用户可见的最终摘要，
+ * 宁可少列，不可把老稿伪装成今日动态。
+ *
+ * @returns 应在推送行里剔除的企业集合（只含近 7 天确实播过的）
+ */
+export function ipoPushExcludedCompanies(
+  store: EventMemoryStore | null,
+  companies: readonly string[],
+  today: string,
+): Set<string> {
+  const out = new Set<string>();
+  if (!store || companies.length === 0) return out;
+  const voicing = store.ipoVoicing ?? {};
+  for (const c of companies) {
+    if (!c) continue;
+    const ds = voicing[c];
+    if (!ds?.length) continue;
+    const recent = ds.some((d) => {
+      const gap = diffDays(d, today);
+      return gap >= 0 && gap <= IPO_VOICE_PRUNE_DAYS;
+    });
+    if (recent) out.add(c);
+  }
+  return out;
+}
+
 /** 简易字符串 hash（事件 id 兜底，无锚点时使用）。 */
 function hash(s: string): string {
   let h = 0;
