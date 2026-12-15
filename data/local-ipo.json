@@ -1,14 +1,37 @@
 {
   "version": 1,
-  "fetchedAt": "2026-12-15T07:07:23+08:00",
+  "fetchedAt": "2026-12-16T07:07:39+08:00",
   "generator": "local-ipo-sync",
   "windowDays": 7,
   "sourceCounts": {
     "gd-bse-audit": 1,
-    "gd-csrc-tutoring": 3,
+    "gd-csrc-tutoring": 5,
+    "gd-sse-audit": 1,
     "gd-szse-audit": 2
   },
   "items": [
+    {
+      "title": "广东热立方科技股份有限公司 (辅导验收) [广东证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/16/PREIPO_F0101_V01_20261216_37654_Q/8CDA48D99E4043C28620F329EC3A419A/关于广东热立方科技股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导工作完成报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 广发证券股份有限公司 | 备案时间: 2023-12-14 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-16",
+      "publishedAt": "2026-12-16",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-coach-done"
+    },
+    {
+      "title": "深圳迅策科技股份有限公司 (辅导备案) [深圳证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/16/PREIPO_F0101_V01_20261216_37656_Q/C07B7B24AB9A40A9A1D74CE93BF1DC9B/关于深圳迅策科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 国泰海通证券股份有限公司 | 备案时间: 2026-12-15 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-16",
+      "publishedAt": "2026-12-16",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-tutoring"
+    },
     {
       "title": "广东高斯宝电气股份有限公司 (辅导验收) [广东证监局]",
       "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/15/PREIPO_F0101_V01_20261215_37645_Q/10F0A225A8B74D379225D6ED91D83D27/关于广东高斯宝电气股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
@@ -30,6 +53,17 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-coach-done"
+    },
+    {
+      "title": "龙行天下：IPO注册生效（拟主板）",
+      "url": "https://www.sse.com.cn/listing/renewal/ipo/#2193@5",
+      "excerpt": "注册地：广东东莞市｜保荐：招商证券股份有限公司｜受理：2026-05-29｜状态：IPO注册生效｜更新：2026-12-15｜行业：皮革、毛皮、羽毛及其制品和制鞋业",
+      "publishedAt": "2026-12-15",
+      "source": "上交所IPO审核动态",
+      "sourceId": "gd-sse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-registered"
     },
     {
       "title": "华普微：IPO提交注册（拟创业板）",
