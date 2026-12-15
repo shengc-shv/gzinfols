@@ -178,10 +178,22 @@ export function parseBrief(raw: string, cands: BriefCandidate[]): ReportBrief | 
  * 风险硬兜底（2026-11-28）：极高优先级风险 = 官方源 T1 且非纯续报。
  * 这是确定性下限，不依赖 LLM 是否选中；口径集中在这里，后续可调。
  */
+/**
+ * 是否为「非续报」风险（2026-12-15 事故后从 isCriticalRisk 抽出共用）。
+ *
+ * 事件记忆给旧事件打 `delta.state="followup"`；续报风险不该主导今日核心判断 ——
+ * 12-15 一条 12-14 已播、累计播报 6 次的旧稿，被当成今日风险写进核心判断，
+ * 与当日必读/定调脱节。这里把「是不是续报」的判定抽成单一真源，
+ * 同时供风险置顶（isCriticalRisk）与核心判断输入过滤（buildBrief）使用。
+ */
+export function isFreshRisk(risk: DailyReport["risk"]): boolean {
+  return !!risk?.topic && (!risk.delta || risk.delta.state !== "followup");
+}
+
 export function isCriticalRisk(risk: DailyReport["risk"]): boolean {
   if (!risk?.topic) return false;
   if (risk.source !== "T1") return false;
-  return !risk.delta || risk.delta.state !== "followup";
+  return isFreshRisk(risk);
 }
 
 export function flatTitle(s: string): string {
@@ -246,7 +258,10 @@ export async function buildBrief(
 ): Promise<ReportBrief | undefined> {
   const cands = collectBriefCandidates(report);
   if (cands.length < 1 || !opts.llm) return undefined;
-  const { system, prompt } = buildBriefPrompt(cands, report.risk);
+  // 🔴 续报风险不进核心判断的材料（2026-12-15 事故）：事件记忆已标 followup 的旧事件
+  // 只能影响风险置顶显示，不得主导「今日主判断」。判定与 isCriticalRisk 共用 isFreshRisk。
+  const riskForCore = isFreshRisk(report.risk) ? report.risk : undefined;
+  const { system, prompt } = buildBriefPrompt(cands, riskForCore);
   try {
     const raw = await opts.llm.complete({
       system,

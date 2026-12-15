@@ -14,6 +14,7 @@
 import type { DailyReport, ReportBriefPriority } from "../../contracts/report";
 import { formatCnDateShort } from "../market/market-status";
 import { selectOpportunities } from "../assemble/opportunity-selection";
+import { MAX_TAKEAWAY } from "../assemble/takeaway";
 
 const CHARS_PER_SEC = 5.2;
 const ORDINALS = ["第一件", "第二件", "第三件", "第四件", "第五件"];
@@ -119,7 +120,7 @@ export function assembleDecisionBriefingScript(report: DailyReport): DecisionAud
     const takeaway = clean(brief?.core_takeaway || "");
     // hero_line 兜底时常常没有句尾标点 → 先补句号再接 takeaway，避免粘成一句
     const coreClause = clip(core, 96).replace(/[。！？；;]+$/, "") + "。";
-    const spokenCore = takeaway ? `${coreClause}${clip(takeaway, 50)}。` : coreClause;
+    const spokenCore = takeaway ? `${coreClause}${clip(takeaway, MAX_TAKEAWAY)}。` : coreClause;
     parts.push(spokenCore);
     partMap.core_judgment = spokenCore;
   }

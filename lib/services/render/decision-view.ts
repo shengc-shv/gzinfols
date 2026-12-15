@@ -23,6 +23,7 @@ import type { AudioMeta } from "../voice";
 import { escapeHtml } from "./cards";
 import { renderStockCompact } from "./stock-block";
 import { stripHeroPrefix } from "../../utils/hero-text";
+import { MAX_TAKEAWAY } from "../assemble/takeaway";
 import { BUSINESS_DOMAINS, DOMAIN_IDS, classifyBusinessDomainWithFallback } from "../vocab/business-domains";
 import { linkCoreRisk } from "../assemble/core-risk";
 import { selectOpportunities } from "../assemble/opportunity-selection";
@@ -607,7 +608,7 @@ export function renderDecisionView(
   const coreSection = `<section class="dv-core" id="dv-core">
   <p class="dv-core-eyebrow">核心判断</p>
   <p class="dv-core-text">${escapeHtml(core)}</p>
-  ${takeaway ? `<p class="dv-core-takeaway">${escapeHtml(takeaway.length > 50 ? `${takeaway.slice(0, 49)}…` : takeaway)}</p>` : ""}
+  ${takeaway ? `<p class="dv-core-takeaway">${escapeHtml(takeaway.length > MAX_TAKEAWAY ? `${takeaway.slice(0, MAX_TAKEAWAY - 1)}…` : takeaway)}</p>` : ""}
   <p class="dv-core-meta">${nowHm ? `更新 ${escapeHtml(nowHm)}` : `生成日 ${escapeHtml(date)}`} · 关联事件 ${report.must_read?.length ?? 0} 条${
     coreSources.length
       ? ` · 来源 ${coreSources.map(([url, label]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`).join(" / ")}`

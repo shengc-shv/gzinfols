@@ -8,6 +8,7 @@ import {
   buildBriefPrompt,
   collectBriefCandidates,
   isCriticalRisk,
+  isFreshRisk,
   parseBrief,
   promoteCriticalRisk,
 } from "../lib/services/assemble/brief";
@@ -206,4 +207,40 @@ test("brief 解析：核心判断超长且重点不足 3 条 → 整体回退；
   assert.equal(b, undefined, "只有 1 条重点 + core 非法 → 不用半成品");
   assert.equal(parseBrief("{}", cands), undefined);
   assert.equal(parseBrief("not json", cands), undefined);
+});
+
+// —— 2026-12-15 事故：12-14 已播的旧稿（续报）不能主导今日核心判断 ——
+test("续报风险不进核心判断材料：T2 followup 不出现在 prompt 里，新增风险仍出现", async () => {
+  const followup = {
+    topic: "银行业双罚制进一步落实",
+    evidence: "上月银行业罚单数量环比翻倍，双罚制落实到人。",
+    impact: "合规操作与案防自查压力上升。",
+    source: "T2" as const,
+    delta: { state: "followup" as const, issueNo: 6, confidence: "medium" as const },
+  };
+  assert.equal(isFreshRisk(followup), false, "续报判定：单一真源");
+
+  let seenPrompt = "";
+  const llm = {
+    complete: async (args: { prompt?: string }) => {
+      seenPrompt = args.prompt ?? "";
+      return '{"core_judgment":"今日信贷总量增长。","priorities":[{"ref":"m1","short":"信贷增长","what":"前11月贷款增加。","impact":"影响投放节奏。","watch":"关注12月数据。"}]}';
+    },
+  };
+  await buildBrief({ ...report(), risk: followup }, { llm: llm as any });
+  assert.ok(!seenPrompt.includes("风险候选"), "续报风险不得喂给生成核心判断的 prompt");
+  assert.ok(!seenPrompt.includes("双罚制"), "旧稿标题不得出现在 prompt 里");
+
+  // 新增风险（非续报）仍照常进入 —— 不能因修事故把正常风险也挡掉
+  seenPrompt = "";
+  await buildBrief(
+    { ...report(), risk: { ...followup, delta: { state: "new" as const } } },
+    { llm: llm as any },
+  );
+  assert.ok(seenPrompt.includes("风险候选"), "新增风险仍应进 prompt");
+  assert.ok(seenPrompt.includes("双罚制"));
+
+  // isCriticalRisk 行为零回归：T1 新增仍 critical，T1 续报仍不 critical
+  assert.equal(isCriticalRisk({ ...followup, source: "T1" as const, delta: { state: "new" as const } }), true);
+  assert.equal(isCriticalRisk({ ...followup, source: "T1" as const }), false);
 });

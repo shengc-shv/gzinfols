@@ -25,11 +25,15 @@ test("takeaway 降级：dump/replay 跳过、失败不阻断、已有人工版�
   assert.ok(!src.includes("process.exit(1)"), "脚本顶层不得 exit 1 阻断发布");
 });
 
-test("takeaway 归纳纪律：不编统一主线、不给操作建议、≤50 字", () => {
+test("takeaway 归纳纪律：与核心判断同源、不编统一主线、不给操作建议、≤80 字", () => {
   assert.ok(service.includes("不得编造统一主线"), "prompt 必须有反编造纪律");
   assert.ok(service.includes("不得得出与单条证据相反的结论"), "必须防反向归纳");
   assert.ok(service.includes("不写操作建议"), "禁操作建议");
-  assert.ok(service.includes("MAX_TAKEAWAY = 50"), "字数上限 50");
+  assert.ok(service.includes("必须与【核心判断】同源"), "落点必须看着核心判断写，不得各说一套");
+  assert.ok(service.includes("【核心判断（落点必须与它同源）】"), "提示词必须把核心判断原文喂给模型");
+  assert.ok(service.includes("优先归纳成一句"), "分簇是最后手段，不得默认分簇");
+  assert.ok(service.includes("不要复述事项"), "落点不得把重点换个说法重念一遍");
+  assert.ok(service.includes("MAX_TAKEAWAY = 80"), "字数上限 80（三簇场景实测 58/59 字被 50 上限拒收）");
   assert.ok(service.includes("建议|应当"), "校验层拦截建议词");
 });
 

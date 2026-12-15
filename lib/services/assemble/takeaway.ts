@@ -1,5 +1,5 @@
 /**
- * 核心判断的业务落点（core_takeaway，≤50 字）。
+ * 核心判断的业务落点（core_takeaway，≤80 字）。
  *
  * 2026-12-04 sc 授权突破零 LLM；2026-12-06 从 scripts/takeaway.ts 前移到管线：
  * 🔴 必须在 **C8 口播/TTS 之前**生成 —— 否则音频先合成、takeaway 后补，
@@ -15,7 +15,7 @@
 import type { DailyReport } from "../../contracts/report";
 import type { LlmPort, Logger } from "../../contracts/pipeline";
 
-export const MAX_TAKEAWAY = 50;
+export const MAX_TAKEAWAY = 80;
 
 export interface TakeawayDeps {
   llm: LlmPort;
@@ -29,23 +29,29 @@ export function buildTakeawayPrompt(report: DailyReport): string {
     .map((p, i) => `${i + 1}. 变化：${p.short}\n   事实：${p.what}\n   经营影响：${p.impact}`)
     .join("\n");
   const hero = report.hero_line?.trim() || "（无）";
-  return `你是某股分行零售决策简报的编辑。请读下面的当日重点，写一句「业务落点判断」，让行长 30 秒内知道这些变化合起来意味着什么、该盯哪条线。
+  // 同源约束（2026-12-15 sc 拍板）：落点必须看着核心判断写，恢复 12-03 手写时的协同关系。
+  // 12-04 改 CI 自动生成后两块各看各的材料 → 核心讲旧风险、落点讲当日三条重点，各说一套。
+  const core = report.brief?.core_judgment?.trim() || "（本期无核心判断）";
+  return `你是某股分行零售决策简报的编辑。请读下面的核心判断与当日重点，写一句「业务落点判断」，让行长 30 秒内知道这些变化合起来意味着什么、该盯哪条线。
 
 【必须遵守】
-1. 只归纳当天真实存在的关联；有共性就合并成一句，无共性就分簇列述（如「财富端…；信贷端…」）。
+0. 🔴 **必须与【核心判断】同源**：落点是核心判断的业务落点，不得另起一套主线或引入与之无关的主题；核心判断没提的方向，落点也不得凭空拔高为主线。
+1. 🔴 **优先归纳成一句**：先找几条重点之间的共同经营含义，能用一句话说清就只写一句。**分簇是最后手段**——只有在几条确实分属不同经营条线、且找不到任何共同落点时才用（如「财富端…；信贷端…」），**不得因为要点多就习惯性分簇**。
+1b. ⛔ **不要复述事项**：分簇时每簇写的是「该盯什么/意味着什么」的判断，不是把当天重点换个说法再念一遍；不得逐条罗列「变化＋事实」，也不得照抄重点里的主体和数字。落点比重点高一层，读完应得到重点里没有的一句判断。
 2. ⛔ 不得编造统一主线，不得得出与单条证据相反的结论（例：稳市信号 + 存款定期化 + 风险指数回落，不能说"风险偏好全面回升"——存款定期化恰是风险偏好下降）。
 3. 只写事实归纳与经营落点，⛔ 不写操作建议/行动指令（如"建议…""应当…"）。
 4. 只用给定的信息，不新增事实、不写具体数字、不出现具体银行名称。
 5. 输出**一行纯文本**，${MAX_TAKEAWAY} 字以内（含标点），不要引号、不要前缀、不要解释。
 
 【当日定调】${hero}
+【核心判断（落点必须与它同源）】${core}
 【今日重点】
 ${pri}
 
 直接输出这一句判断：`;
 }
 
-/** 严格校验：单行、≤50 字、无换行、无操作建议词。 */
+/** 严格校验：单行、≤80 字、无换行、无操作建议词。 */
 export function validateTakeaway(raw: string): string | null {
   const t = (raw ?? "")
     .replace(/^[\s"「『]+|[\s"」』]+$/g, "")
@@ -81,7 +87,7 @@ export async function generateCoreTakeaway(
     if (!takeaway) {
       deps.log?.warn(
         "takeaway",
-        `LLM 输出未通过校验（空/超长/含建议词），跳过：${(raw ?? "").slice(0, 80)}`,
+        `LLM 输出未通过校验（空/超长/含建议词），跳过：${(raw ?? "").slice(0, 120)}`,
       );
       return null;
     }
