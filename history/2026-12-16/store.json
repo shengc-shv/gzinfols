@@ -1,0 +1,842 @@
+{
+  "date": "2026-12-16",
+  "updatedAt": "2026-12-15T23:10:54.161Z",
+  "executive": {
+    "hero_line": "今天主要看三个方面：年末流动性，五千亿逆回购护航；理财货架，规模回撤约一万亿；跨境窗口，外汇新政下月生效。",
+    "spoken_hero": "今天主要看三个方面：年末流动性，五千亿逆回购护航；理财货架，规模回撤约一万亿；跨境窗口，外汇新政下月生效。",
+    "must_read": [
+      {
+        "title": "11月跨境资金保持净流入",
+        "why": "涉外交易规模上升，结售汇与跨境结算需求活跃，客户窗口值得提示。",
+        "url": "https://www.cnfin.com/yw-lb/detail/20261215/4509328_1.html"
+      },
+      {
+        "title": "11月社零仅增0.5%",
+        "why": "消费端偏弱，零售客群消费信贷需求的边际变化值得关注。",
+        "url": "https://finance.eastmoney.com/a/202612153955554289.html"
+      },
+      {
+        "title": "外汇新政下月生效减负出海",
+        "why": "跨境投融资便利度提升，出海企业跨境结算与融资需求窗口打开。",
+        "url": "https://www.stcn.com/article/detail/4382546.html"
+      }
+    ],
+    "spoken_must_read": "11月跨境资金保持净流入。涉外交易规模上升，结售汇与跨境结算需求活跃，客户窗口值得提示。其次，11月社零仅增0.5%。消费端偏弱，零售客群消费信贷需求的边际变化值得关注。此外，外汇新政下月生效减负出海。跨境投融资便利度提升，出海企业跨境结算与融资需求窗口打开。",
+    "insights": [
+      {
+        "topic": "六大行年末集体发声",
+        "impact": "同业零售与财富端口径变化引导客户预期，竞争位次与产品定价参照在变。",
+        "tag": [
+          "竞对动态"
+        ],
+        "group": "同业竞争",
+        "sources": [
+          {
+            "title": "工、农、中、建、交、邮储，六大行集体发声！",
+            "url": "https://www.stcn.com/article/detail/4382568.html"
+          }
+        ]
+      },
+      {
+        "topic": "服务消费需求持续释放",
+        "impact": "服务类客群的经营贷与消费贷场景扩容，消费信贷需求的边际变化值得关注。",
+        "tag": [
+          "信贷",
+          "客群"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "11月经济运行总体平稳：新动能领域增速加快，服务消费需求持续释放",
+            "url": "https://www.cnfin.com/hg-lb/detail/20261216/4509520_1.html"
+          }
+        ]
+      },
+      {
+        "topic": "R2级理财破净率超17%",
+        "impact": "低风险客群的产品适配与风险揭示需重新检视，客户对净值波动的敏感度上升。",
+        "tag": [
+          "财富",
+          "监管"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "R2级理财破净率超17%，贵州银行8只产品压降权益投资上限",
+            "url": "https://finance.sina.com.cn/roll/2026-12-15/doc-inkefhin7396495.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "分红险占比超九成价值率探底",
+        "impact": "银保渠道产品组合与客户分层需求变化，高净值客户对保障与收益的平衡诉求上升。",
+        "tag": [
+          "财富",
+          "私行"
+        ],
+        "segments": [
+          "中高端客群(过亿资产)"
+        ],
+        "group": "高端客户",
+        "sources": [
+          {
+            "title": "分红险占比超九成、价值率探底，银保开门红单一打法还能走多远",
+            "url": "https://finance.cctv.com/2026/12/15/ARTIh0m6JUzI1WoEnTAOAAoC261215.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "支付软联通落子澳门",
+        "impact": "跨境消费与商户收单场景机会增加，澳门方向客群的支付与结算需求活跃。",
+        "tag": [
+          "客群",
+          "科技金融"
+        ],
+        "group": "跨境客群",
+        "sources": [
+          {
+            "title": "支付“软联通”落子澳门 大湾区金融互联添便利",
+            "url": "https://www.stcn.com/article/detail/4380911.html"
+          }
+        ]
+      },
+      {
+        "topic": "外汇新政下月生效",
+        "impact": "出海企业跨境投融资成本下降，跨境客群的业务窗口与存量需求同步变化。",
+        "tag": [
+          "客群",
+          "政银合作"
+        ],
+        "group": "跨境客群",
+        "sources": [
+          {
+            "title": "外汇新政下月生效，出海企业跨境投融资再减负",
+            "url": "https://www.stcn.com/article/detail/4382546.html"
+          }
+        ]
+      }
+    ],
+    "spoken_insights": "第一，同业竞争方面，六大行年末集体发声，同业零售与财富端口径变化引导客户预期。第二，普惠小微方面，服务消费需求持续释放，服务类客群的经营贷与消费贷场景扩容。第三，零售AUM方面，R2级理财破净率超17%，低风险客群的产品适配与风险揭示需重新检视。第四，高端客户方面，分红险占比超九成价值率探底，银保渠道产品组合与客户分层需求变化。第五，跨境客群方面，支付软联通落子澳门、外汇新政下月生效，跨境消费与商户收单场景机会增加。",
+    "guangdong_ipo": {
+      "spoken": "广东东莞的龙行天下，皮革制鞋行业，拟主板上市，IPO注册已生效，保荐机构招商证券。",
+      "push_line": "迅策科技辅导备案、热立方科技辅导完成"
+    }
+  },
+  "stock_recap": {
+    "us": {
+      "overview": "三大指数集体收跌，道指跌1.62%领跌，AI交易松动拖累科技股。",
+      "sectors": [
+        "AI交易松动，苹果期权隐含波动率异常，市场关注其波动风险。",
+        "Coinbase面向美国客户推出55只股票永续合约，含英伟达、苹果等。",
+        "联合健康设定2027年盈利下限高于预期，但营收指引不及市场。",
+        "Allstate披露AI驱动网络攻击，正调查客服中断情况。",
+        "波音董事会周三将会见737 MAX空难遇难者家属。"
+      ],
+      "spoken": "美股三大指数集体收跌，道指跌1.62%，纳指跌0.87%，标普500跌1.30%，AI交易松动拖累科技股。板块方面，苹果期权隐含波动率出现异常，Coinbase推出55只股票永续合约，联合健康2027年盈利指引高于预期但营收不及预期。",
+      "meta": {
+        "source": "CNBC Investing",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-16"
+      },
+      "indices": [
+        {
+          "name": "道琼斯",
+          "value": "47713.51",
+          "changePct": "-1.62%"
+        },
+        {
+          "name": "纳斯达克",
+          "value": "23106.43",
+          "changePct": "-0.87%"
+        },
+        {
+          "name": "标普500",
+          "value": "6893.46",
+          "changePct": "-1.30%"
+        }
+      ]
+    },
+    "aShare": {
+      "overview": "上证指数收报3627.56点（-0.14%）；深证成指收报10771.87点（+0.21%）；创业板指收报2329.16点（+0.28%）。",
+      "sectors": [
+        "人形机器人板块走强"
+      ],
+      "meta": {
+        "source": "东方财富",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-16"
+      },
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": "3627.56",
+          "changePct": "-0.14%"
+        },
+        {
+          "name": "深证成指",
+          "value": "10771.87",
+          "changePct": "+0.21%"
+        },
+        {
+          "name": "创业板指",
+          "value": "2329.16",
+          "changePct": "+0.28%"
+        }
+      ]
+    },
+    "hk": {
+      "overview": "恒生指数收报22126.36点（-0.92%）；恒生科技收报3596.52点（-1.00%）。",
+      "sectors": [
+        "科网股普跌",
+        "MINIMAX跌超11%"
+      ],
+      "meta": {
+        "source": "新浪财经·港股",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-16"
+      },
+      "sourceReport": {
+        "title": "港股收评：恒指跌0.92% 科指跌1% 科网股普跌 MINIMAX跌超11%",
+        "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-15/doc-inkeezzi2576228.shtml"
+      },
+      "indices": [
+        {
+          "name": "恒生指数",
+          "value": "22126.36",
+          "changePct": "-0.92%"
+        },
+        {
+          "name": "恒生科技",
+          "value": "3596.52",
+          "changePct": "-1.00%"
+        }
+      ]
+    },
+    "quoteChannel": "新浪行情",
+    "quoteDate": "2026-12-15",
+    "marketStatus": {
+      "reportDate": "2026-12-16",
+      "markets": {
+        "aShare": {
+          "fresh": true,
+          "dataDate": "2026-12-15"
+        },
+        "hk": {
+          "fresh": true,
+          "dataDate": "2026-12-15"
+        },
+        "us": {
+          "fresh": true,
+          "dataDate": "2026-12-15"
+        }
+      },
+      "allStale": false,
+      "note": "",
+      "spokenNote": "A股为 12月15日 周二 收盘；港股为 12月15日 周二 收盘；美股为 12月15日 周二 收盘"
+    }
+  },
+  "stock_news": [
+    {
+      "url": "https://finance.eastmoney.com/a/202612153955657098.html",
+      "title_cn": "全线异动！英伟达突传大消息！",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "东方财富报道称英伟达传出重大消息，A股相关板块出现全线异动，但标题未披露具体内容。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "半导体",
+        "美股映射"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612153955752673.html",
+      "title_cn": "新一代全国产超节点发布提升我国算力供给能力",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "新一代全国产超节点产品发布，报道称将提升我国算力供给能力。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "算力",
+        "AI",
+        "国产替代"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612153955593455.html",
+      "title_cn": "盘中直线涨停！超200万手封单大肆抢筹！机器人赛道集体异动",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "机器人赛道集体异动，盘中出现直线涨停个股，封单超200万手。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "机器人",
+        "题材股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612153955213575.html",
+      "title_cn": "主动ETF最新调仓揭秘14股获集中持仓（附名单）",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "主动ETF最新调仓情况披露，14只个股获集中持仓。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "ETF",
+        "资金流向"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612153955693250.html",
+      "title_cn": "A股三大指数涨跌不一成交额不足1.4万亿机器人与半导体板块领涨",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "A股三大指数涨跌不一，两市成交额不足1.4万亿元，机器人与半导体板块领涨。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "大盘",
+        "机器人",
+        "半导体"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612153955933297.html",
+      "title_cn": "12月15日晚间沪深上市公司重大事项公告最新快递",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "汇总12月15日晚间沪深上市公司披露的重大事项公告。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "公告",
+        "上市公司"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612153955651248.html",
+      "title_cn": "红利股逆市走强美的集团创历史新高！20股股息率超8%",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "红利股逆市走强，美的集团股价创历史新高，20只个股股息率超过8%。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "红利股",
+        "高股息"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612153955599758.html",
+      "title_cn": "高位人气股批量跌停华为算力概念证通电子连续2日跌停",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "高位人气股批量跌停，华为算力概念股证通电子连续两日跌停。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "算力",
+        "题材股",
+        "跌停"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612153955621320.html",
+      "title_cn": "双利好共振！固态电池拉升明年或为量产元年(附股)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "固态电池板块受双重利好推动拉升，报道提及明年或为量产元年。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "固态电池",
+        "新能源"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612153955554289.html",
+      "title_cn": "统计局：11月规模以上工业增加值同比增长4.6%社会消费品零售总额增长0.5%",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "国家统计局数据显示，11月规模以上工业增加值同比增长4.6%，社会消费品零售总额增长0.5%。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "宏观数据",
+        "工业",
+        "消费"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612163956208471.html",
+      "title_cn": "粤开证券罗志恒：统筹推进稳市机制改革助力资本市场行稳致远",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/16",
+      "summary": "粤开证券罗志恒表示，应统筹推进稳市机制改革，助力资本市场行稳致远。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "资本市场"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612163956191968.html",
+      "title_cn": "巴菲特遗嘱里的财富观：取之有道用之有度",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/16",
+      "summary": "文章介绍巴菲特遗嘱中体现的财富观，强调取之有道、用之有度。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "人物",
+        "财富观"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-15/doc-inkeezzi2576228.shtml",
+      "title_cn": "港股收评：恒指跌0.92% 科指跌1% 科网股普跌 MINIMAX跌超11%",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "港股收评：恒指跌0.92%，恒生科技指数跌1%，科网股普跌，MINIMAX跌超11%。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "大盘",
+        "科网股"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-16/doc-inkehqaw7009131.shtml",
+      "title_cn": "恒指牛熊街货比(42:58)︱12月16日",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/16",
+      "summary": "12月16日恒指牛熊街货比为42:58。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "衍生品"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-15/doc-inkecpyh7785990.shtml",
+      "title_cn": "年内港股IPO合计募资近4100亿港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "年内港股IPO合计募资近4100亿港元。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO",
+        "融资"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-15/doc-inkefhii4348430.shtml",
+      "title_cn": "东吴证券：维持鸣鸣很忙(01768)“买入”评级 拟派特别股息20亿元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "东吴证券维持鸣鸣很忙(01768)“买入”评级，公司拟派特别股息20亿元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "券商评级",
+        "分红"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-15/doc-inkeezzp2175160.shtml",
+      "title_cn": "中信里昂：给予华润啤酒(00291)“优于大市”评级 目标价30港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "中信里昂给予华润啤酒(00291)“优于大市”评级，目标价30港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "券商评级",
+        "消费"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-15/doc-inkeezzp2157058.shtml",
+      "title_cn": "瑞银：看好中国乳制品行业前景 维持蒙牛乳业(02319)“买入”评级",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "瑞银看好中国乳制品行业前景，维持蒙牛乳业(02319)“买入”评级。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "券商评级",
+        "乳制品"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-15/doc-inkeezzp2130052.shtml",
+      "title_cn": "小摩：维持招商局港口(00144)“增持”评级 目标价24港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "摩根大通维持招商局港口(00144)“增持”评级，目标价24港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "券商评级",
+        "港口"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-15/doc-inkeezzi2507808.shtml",
+      "title_cn": "瑞银：投资者情绪由淡转旺 看好吉利汽车(00175)等",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "瑞银称投资者情绪由淡转旺，看好吉利汽车(00175)等标的。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "券商评级",
+        "汽车"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-15/doc-inkeezzp2038953.shtml",
+      "title_cn": "瑞银：澳门全月赌收预测有下行风险 首选金沙中国(01928)及美高梅中国",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "瑞银认为澳门全月赌收预测存在下行风险，首选金沙中国(01928)及美高梅中国。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "券商评级",
+        "博彩"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-15/doc-inkeevtr2142089.shtml",
+      "title_cn": "大和：维持长城汽车(02333)“买入”评级 收到俄罗斯报废税补贴",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "大和维持长城汽车(02333)“买入”评级，公司收到俄罗斯报废税补贴。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "券商评级",
+        "汽车"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/ggscyd/2026-12-15/doc-inkeevtr2067079.shtml",
+      "title_cn": "英诺赛科拟回购不超过5亿元的H股股份",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "英诺赛科拟回购不超过5亿元人民币的H股股份。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "回购",
+        "半导体"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/ggscyd/2026-12-15/doc-inkeemcv2138441.shtml",
+      "title_cn": "锦兴国际控股获授予6.8亿港元定期贷款融资",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "锦兴国际控股获授予6.8亿港元定期贷款融资。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "融资"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/15/coinbase-us-stock-perpetual-futures.html",
+      "title_cn": "Coinbase launches stock perpetual futures for U.S. customers in push toward round-the-clock trading",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "Coinbase面向美国客户推出股票永续期货，推进全天候交易布局。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "加密",
+        "衍生品"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/15/as-the-ai-trade-cracks-apples-options-are-doing-something-unusual-heres-one-way-to-play-it.html",
+      "title_cn": "As the AI trade cracks, Apple's options are doing something unusual. Here's one way to play it",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "报道称AI交易出现松动迹象，苹果期权市场出现异常表现。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "AI",
+        "期权"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/12/kalshi-block-trades-sports-contracts.html",
+      "title_cn": "From sports combos to election contracts, here’s where Kalshi’s big block trades happen",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/12",
+      "summary": "报道梳理Kalshi平台大额大宗交易集中的领域，包括体育组合与选举合约。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "预测市场"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/allstate-reports-aidriven-cyberattack-investigates-customer-service-disruptions-93CH-5088555",
+      "title_cn": "Allstate reports AI-driven cyberattack, investigates customer service disruptions",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "Allstate报告遭遇AI驱动的网络攻击，并正在调查客服中断情况。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "网络安全",
+        "保险"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/company-news/borr-drilling-names-rafael-andrade-as-cfo-effective-jan-1-93CH-5088554",
+      "title_cn": "Borr Drilling names Rafael Andrade as CFO effective Jan. 1",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "Borr Drilling任命Rafael Andrade为首席财务官，自1月1日起生效。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "人事",
+        "能源"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/company-news/bunker-hill-silver-plans-public-offering-for-mine-development-93CH-5088553",
+      "title_cn": "Bunker Hill Silver plans public offering for mine development",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "Bunker Hill Silver计划进行公开发行，用于矿山开发。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "融资",
+        "矿业"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/lovesac-ceo-buys-10166-in-company-stock-93CH-5088547",
+      "title_cn": "Lovesac CEO buys $10,166 in company stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "Lovesac首席执行官买入公司股票，金额为10,166美元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/lovesac-cfo-buys-41497-in-company-stock-93CH-5088546",
+      "title_cn": "Lovesac CFO buys $41,497 in company stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "Lovesac首席财务官买入公司股票，金额为41,497美元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/boeing-board-to-meet-families-of-737-max-crash-victims-on-wednesday-5088542",
+      "title_cn": "Boeing board to meet families of 737 MAX crash victims on Wednesday",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "波音董事会将于周三会见737 MAX空难遇难者家属。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "航空",
+        "法律"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/eightco-holdings-shareholders-approve-major-increase-in-authorized-shares-93CH-5088537",
+      "title_cn": "Eightco Holdings shareholders approve major increase in authorized shares",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "Eightco Holdings股东批准大幅增加授权股本。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公司治理"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/company-news/kodiak-sciences-launches-public-offering-of-3m-shares-93CH-5088536",
+      "title_cn": "Kodiak Sciences launches public offering of 3M shares",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "Kodiak Sciences启动300万股公开发行。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "融资",
+        "医药"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/unitedhealth-sets-2027-earnings-floor-above-consensus-revenue-view-trails-street-5088535",
+      "title_cn": "UnitedHealth sets 2027 earnings floor above consensus, revenue view trails Street",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "联合健康设定2027年每股收益下限高于市场预期，但营收展望低于华尔街预期。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "财报",
+        "医药"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    }
+  ]
+}
