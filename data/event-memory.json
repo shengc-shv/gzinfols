@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "events": {
     "信贷|利率|客群": {
       "id": "信贷|利率|客群",
@@ -11863,112 +11863,6 @@
       ],
       "peakScore": 74
     },
-    "#200%|#8bp": {
-      "id": "#200%|#8bp",
-      "topicTags": [],
-      "anchors": [
-        "#200%",
-        "#8bp"
-      ],
-      "kind": "market",
-      "firstBroadcastAt": "2026-10-31",
-      "lastBroadcastAt": "2026-10-31",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-31",
-          "section": "must_read",
-          "title": "六大行息差拨备双向承压",
-          "text": "六大行息差拨备双向承压 中行拨备覆盖率跌破200%、邮储净息差同比降8bp，行业盈利压力向零售定价传导。",
-          "facts": [
-            "#200%",
-            "#8bp"
-          ],
-          "broadcastAt": "2026-10-31T07:08:35+08:00",
-          "url": "https://finance.sina.com.cn/jinrong/yh/2026-10-30/doc-iniwzprk5363882.shtml",
-          "score": 50,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "六大行息差拨备双向承压 六大行息差拨备双向承压 中行拨备覆盖率跌破200%、邮储净息差同比降8bp，行业盈利压力向零售定价传导。"
-      ],
-      "broadcastedFacts": [
-        "#200%",
-        "#8bp"
-      ],
-      "peakScore": 50
-    },
-    "#12.63%": {
-      "id": "#12.63%",
-      "topicTags": [],
-      "anchors": [
-        "#12.63%"
-      ],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-10-31",
-      "lastBroadcastAt": "2026-10-31",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-31",
-          "section": "insights",
-          "title": "邮储非息收入增12.63%",
-          "text": "邮储非息收入增12.63% 大行中收贡献抬升，财富与代销赛道的同业竞争加剧，客户在代销产品上的比价行为更频繁。",
-          "facts": [
-            "#12.63%"
-          ],
-          "broadcastAt": "2026-10-31T07:08:35+08:00",
-          "url": "https://m.21jingji.com/article/20261030/herald/30c70eff3cbd69ca5988929f16a3f57c.html",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "邮储非息收入增12.63% 邮储非息收入增12.63% 大行中收贡献抬升，财富与代销赛道的同业竞争加剧，客户在代销产品上的比价行为更频繁。"
-      ],
-      "broadcastedFacts": [
-        "#12.63%"
-      ],
-      "peakScore": 0
-    },
-    "ev-yh7cnm": {
-      "id": "ev-yh7cnm",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-10-31",
-      "lastBroadcastAt": "2026-10-31",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-10-31",
-          "section": "insights",
-          "title": "金饰需求转弱偏好迁移",
-          "text": "金饰需求转弱偏好迁移 大克重金饰需求转弱，贵金属客户的偏好从实物饰品向积存类、投资类迁移，产品结构面临调整。",
-          "facts": [],
-          "broadcastAt": "2026-10-31T07:08:35+08:00",
-          "url": "https://finance.sina.com.cn/jjxw/2026-10-30/doc-iniwxqyp5025384.shtml",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "金饰需求转弱偏好迁移 金饰需求转弱偏好迁移 大克重金饰需求转弱，贵金属客户的偏好从实物饰品向积存类、投资类迁移，产品结构面临调整。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
     "#49.3%": {
       "id": "#49.3%",
       "topicTags": [
@@ -18054,8 +17948,116 @@
     }
   },
   "today": {
-    "date": "2026-12-15",
-    "entries": []
+    "date": "2026-12-16",
+    "entries": [
+      {
+        "date": "2026-12-16",
+        "section": "must_read",
+        "title": "11月跨境资金保持净流入",
+        "text": "11月跨境资金保持净流入 涉外交易规模上升，结售汇与跨境结算需求活跃，客户窗口值得提示。",
+        "facts": [
+          "#11月"
+        ],
+        "broadcastAt": "2026-12-16T07:09:17+08:00",
+        "url": "https://www.cnfin.com/yw-lb/detail/20261215/4509328_1.html",
+        "score": 87,
+        "novelty": 0.46842105263157896,
+        "angle": "客户行动"
+      },
+      {
+        "date": "2026-12-16",
+        "section": "must_read",
+        "title": "11月社零仅增0.5%",
+        "text": "11月社零仅增0.5% 消费端偏弱，零售客群消费信贷需求的边际变化值得关注。",
+        "facts": [
+          "#11月",
+          "#0.5%"
+        ],
+        "broadcastAt": "2026-12-16T07:09:17+08:00",
+        "url": "https://finance.eastmoney.com/a/202612153955554289.html",
+        "score": 59,
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-16",
+        "section": "must_read",
+        "title": "外汇新政下月生效减负出海",
+        "text": "外汇新政下月生效减负出海 跨境投融资便利度提升，出海企业跨境结算与融资需求窗口打开。",
+        "facts": [],
+        "broadcastAt": "2026-12-16T07:09:17+08:00",
+        "url": "https://www.stcn.com/article/detail/4382546.html",
+        "score": 66,
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-16",
+        "section": "insights",
+        "title": "六大行年末集体发声",
+        "text": "六大行年末集体发声 同业零售与财富端口径变化引导客户预期，竞争位次与产品定价参照在变。",
+        "facts": [],
+        "broadcastAt": "2026-12-16T07:09:17+08:00",
+        "url": "https://www.stcn.com/article/detail/4382568.html",
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-16",
+        "section": "insights",
+        "title": "服务消费需求持续释放",
+        "text": "服务消费需求持续释放 服务类客群的经营贷与消费贷场景扩容，消费信贷需求的边际变化值得关注。",
+        "facts": [],
+        "broadcastAt": "2026-12-16T07:09:17+08:00",
+        "url": "https://www.cnfin.com/hg-lb/detail/20261216/4509520_1.html",
+        "novelty": 0.20810810810810812,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-16",
+        "section": "insights",
+        "title": "R2级理财破净率超17%",
+        "text": "R2级理财破净率超17% 低风险客群的产品适配与风险揭示需重新检视，客户对净值波动的敏感度上升。",
+        "facts": [
+          "#17%"
+        ],
+        "broadcastAt": "2026-12-16T07:09:17+08:00",
+        "url": "https://finance.sina.com.cn/roll/2026-12-15/doc-inkefhin7396495.shtml",
+        "novelty": 0.4583333333333333,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-16",
+        "section": "insights",
+        "title": "分红险占比超九成价值率探底",
+        "text": "分红险占比超九成价值率探底 银保渠道产品组合与客户分层需求变化，高净值客户对保障与收益的平衡诉求上升。",
+        "facts": [],
+        "broadcastAt": "2026-12-16T07:09:17+08:00",
+        "url": "https://finance.cctv.com/2026/12/15/ARTIh0m6JUzI1WoEnTAOAAoC261215.shtml",
+        "novelty": 0.3119565217391304,
+        "angle": "受影响人群"
+      },
+      {
+        "date": "2026-12-16",
+        "section": "insights",
+        "title": "支付软联通落子澳门",
+        "text": "支付软联通落子澳门 跨境消费与商户收单场景机会增加，澳门方向客群的支付与结算需求活跃。",
+        "facts": [],
+        "broadcastAt": "2026-12-16T07:09:17+08:00",
+        "url": "https://www.stcn.com/article/detail/4380911.html",
+        "novelty": 0.3216216216216216,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-16",
+        "section": "insights",
+        "title": "外汇新政下月生效",
+        "text": "外汇新政下月生效 出海企业跨境投融资成本下降，跨境客群的业务窗口与存量需求同步变化。",
+        "facts": [],
+        "broadcastAt": "2026-12-16T07:09:17+08:00",
+        "url": "https://www.stcn.com/article/detail/4382546.html",
+        "novelty": 0.15135135135135136,
+        "angle": "政策变化"
+      }
+    ],
+    "runId": "49670660718"
   },
   "ipoVoicing": {
     "华普微": [
@@ -18083,6 +18085,12 @@
     ],
     "广东东岛新能源股份有限公司": [
       "2026-12-15"
+    ],
+    "深圳迅策科技股份有限公司": [
+      "2026-12-16"
+    ],
+    "广东热立方科技股份有限公司": [
+      "2026-12-16"
     ],
     "广东卡夫特新材料科技股份有限公司": [
       "2026-12-05"
