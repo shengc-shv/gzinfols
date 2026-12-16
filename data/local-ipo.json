@@ -1,15 +1,59 @@
 {
   "version": 1,
-  "fetchedAt": "2026-12-16T07:07:39+08:00",
+  "fetchedAt": "2026-12-17T07:07:47+08:00",
   "generator": "local-ipo-sync",
   "windowDays": 7,
   "sourceCounts": {
     "gd-bse-audit": 1,
-    "gd-csrc-tutoring": 5,
-    "gd-sse-audit": 1,
+    "gd-csrc-tutoring": 8,
+    "gd-sse-audit": 2,
     "gd-szse-audit": 2
   },
   "items": [
+    {
+      "title": "广东彩龙新材料股份有限公司 (辅导备案) [广东证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37660_Q/EBD616387D084493AA3475A261114EC9/关于广东彩龙新材料股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 东莞证券股份有限公司 | 备案时间: 2026-12-16 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-17",
+      "publishedAt": "2026-12-17",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-tutoring"
+    },
+    {
+      "title": "深圳硕日新能科技股份有限公司 (辅导验收) [深圳证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37661_Q/649131F7316246F2824BB7D96419D3F1/关于深圳硕日新能科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 国泰海通证券股份有限公司 | 备案时间: 2026-01-23 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-17",
+      "publishedAt": "2026-12-17",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-coach-done"
+    },
+    {
+      "title": "深圳市合川智能股份有限公司 (辅导备案) [深圳证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37665_Q/F25C71AE6C8440F7BFBCC654500AE701/关于深圳市合川智能股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 国信证券股份有限公司 | 备案时间: 2026-12-16 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-17",
+      "publishedAt": "2026-12-17",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-tutoring"
+    },
+    {
+      "title": "深圳市道元工业股份有限公司 (辅导验收) [深圳证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37668_Q/0D009D77D9144E7C8D6E473FE902D9E8/关于深圳市道元工业股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导工作完成报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 国联民生证券承销保荐有限公司 | 备案时间: 2024-01-08 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-17",
+      "publishedAt": "2026-12-17",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-coach-done"
+    },
     {
       "title": "广东热立方科技股份有限公司 (辅导验收) [广东证监局]",
       "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/16/PREIPO_F0101_V01_20261216_37654_Q/8CDA48D99E4043C28620F329EC3A419A/关于广东热立方科技股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导工作完成报告.pdf",
@@ -31,6 +75,17 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-tutoring"
+    },
+    {
+      "title": "云洲智能：IPO问询中（拟科创板）",
+      "url": "https://www.sse.com.cn/listing/renewal/ipo/#2208@2",
+      "excerpt": "注册地：广东珠海市｜保荐：中信证券股份有限公司｜受理：2026-06-24｜状态：IPO问询中｜更新：2026-12-16｜行业：通用设备制造业",
+      "publishedAt": "2026-12-16",
+      "source": "上交所IPO审核动态",
+      "sourceId": "gd-sse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
     },
     {
       "title": "广东高斯宝电气股份有限公司 (辅导验收) [广东证监局]",
@@ -97,17 +152,6 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-reviewing"
-    },
-    {
-      "title": "深圳市宏济医疗技术开发股份有限公司 (辅导备案) [深圳证监局]",
-      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/10/PREIPO_F0101_V01_20261210_37639_Q/2BAAA412879C4E4A8232533A4AC69D39/关于深圳市宏济医疗技术开发股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 中信证券股份有限公司 | 备案时间: 2026-12-09 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-10",
-      "publishedAt": "2026-12-10",
-      "source": "证监会辅导企业(csrcfd)",
-      "sourceId": "gd-csrc-tutoring",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-tutoring"
     }
   ]
 }
