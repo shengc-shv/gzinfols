@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-17",
   "events": {
     "信贷|利率|客群": {
       "id": "信贷|利率|客群",
@@ -11862,99 +11862,6 @@
       ],
       "peakScore": 74
     },
-    "#49.3%": {
-      "id": "#49.3%",
-      "topicTags": [
-        "消费信贷"
-      ],
-      "anchors": [
-        "#49.3%"
-      ],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-11-01",
-      "lastBroadcastAt": "2026-11-01",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read",
-        "insights"
-      ],
-      "anglesUsed": [
-        "政策变化"
-      ],
-      "samples": [
-        {
-          "date": "2026-11-01",
-          "section": "must_read",
-          "title": "10月制造业PMI回落至49.3%",
-          "text": "10月制造业PMI回落至49.3% 制造业景气重回收缩区间，对公与普惠客户的经营预期偏弱，订单与现金流的变化会先于报表反映出来。",
-          "facts": [
-            "#10月",
-            "#49.3%"
-          ],
-          "broadcastAt": "2026-11-01T07:07:02+08:00",
-          "url": "https://www.cnfin.com/yw-lb/detail/20261031/4489234_1.html",
-          "score": 19,
-          "novelty": 1
-        },
-        {
-          "date": "2026-11-01",
-          "section": "insights",
-          "title": "制造业景气回落传导",
-          "text": "制造业景气回落传导 制造业订单走弱会先影响小微与个体工商户的经营性现金流，授信与贷后的观察窗口前移。",
-          "facts": [],
-          "broadcastAt": "2026-11-01T07:07:02+08:00",
-          "url": "https://www.cnfin.com/yw-lb/detail/20261031/4489234_1.html",
-          "novelty": 0.2545454545454545,
-          "angle": "政策变化"
-        }
-      ],
-      "broadcastedTexts": [
-        "10月制造业PMI回落至49.3% 10月制造业PMI回落至49.3% 制造业景气重回收缩区间，对公与普惠客户的经营预期偏弱，订单与现金流的变化会先于报表反映出来。",
-        "制造业景气回落传导 制造业景气回落传导 制造业订单走弱会先影响小微与个体工商户的经营性现金流，授信与贷后的观察窗口前移。"
-      ],
-      "broadcastedFacts": [
-        "#10月",
-        "#49.3%"
-      ],
-      "peakScore": 19
-    },
-    "ev-ed48fj": {
-      "id": "ev-ed48fj",
-      "topicTags": [
-        "广州本地"
-      ],
-      "anchors": [],
-      "kind": "local",
-      "firstBroadcastAt": "2026-11-01",
-      "lastBroadcastAt": "2026-11-01",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-01",
-          "section": "must_read",
-          "title": "10月服务业指数回升",
-          "text": "10月服务业指数回升 假期消费呈出行旺、线上增、文旅热，服务消费的修复节奏快于制造，广州文旅与线上消费商户景气相对占优。",
-          "facts": [
-            "#10月"
-          ],
-          "broadcastAt": "2026-11-01T07:07:02+08:00",
-          "url": "https://finance.eastmoney.com/a/202610313917631012.html",
-          "score": 21,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "10月服务业指数回升 10月服务业指数回升 假期消费呈出行旺、线上增、文旅热，服务消费的修复节奏快于制造，广州文旅与线上消费商户景气相对占优。"
-      ],
-      "broadcastedFacts": [
-        "#10月"
-      ],
-      "peakScore": 21
-    },
     "ev-so1s01": {
       "id": "ev-so1s01",
       "topicTags": [
@@ -12114,36 +12021,6 @@
       ],
       "broadcastedFacts": [],
       "peakScore": 66
-    },
-    "ev-3go0vl": {
-      "id": "ev-3go0vl",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-11-01",
-      "lastBroadcastAt": "2026-11-01",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-01",
-          "section": "insights",
-          "title": "实物金消费回暖",
-          "text": "实物金消费回暖 金价年内大幅回落带动实物金需求回升，贵金属咨询量上升，客户风险偏好分层更明显。",
-          "facts": [],
-          "broadcastAt": "2026-11-01T07:07:02+08:00",
-          "url": "https://news.southcn.com/node_812903b83a/1e88a0eaac.shtml",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "实物金消费回暖 实物金消费回暖 金价年内大幅回落带动实物金需求回升，贵金属咨询量上升，客户风险偏好分层更明显。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
     },
     "个贷|存款": {
       "id": "个贷|存款",
@@ -18101,19 +17978,137 @@
     }
   },
   "today": {
-    "date": "2026-12-16",
-    "entries": []
+    "date": "2026-12-17",
+    "entries": [
+      {
+        "date": "2026-12-17",
+        "section": "must_read",
+        "title": "科技企业外债额度放宽至2000万美元",
+        "text": "科技企业外债额度放宽至2000万美元 外汇局将科技企业借外债额度放宽至两千万美元，科创客群跨境融资空间打开，跨境资金流在变。",
+        "facts": [
+          "@外汇局"
+        ],
+        "broadcastAt": "2026-12-17T07:09:32+08:00",
+        "url": "https://www.guancha.cn/GuanJinRong/2026_12_16_912550.shtml",
+        "score": 79,
+        "novelty": 0.2784090909090909,
+        "angle": "数据验证"
+      },
+      {
+        "date": "2026-12-17",
+        "section": "must_read",
+        "title": "一线房价同比由降转涨",
+        "text": "一线房价同比由降转涨 一线城市商品住宅价格同比转涨，住房金融客群预期出现拐点，按揭与涉房资产质量判断的基准在变。",
+        "facts": [],
+        "broadcastAt": "2026-12-17T07:09:32+08:00",
+        "url": "https://www.cnfin.com/hg-lb/detail/20261216/4509521_1.html",
+        "score": 64,
+        "novelty": 0.33541666666666664,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-17",
+        "section": "must_read",
+        "title": "新华时评聚焦稳住楼市",
+        "text": "新华时评聚焦稳住楼市 权威时评聚焦稳住房地产市场，住房金融政策取向的表述在变，按揭与相关客群服务节奏受影响。",
+        "facts": [],
+        "broadcastAt": "2026-12-17T07:09:32+08:00",
+        "url": "https://www.cnfin.com/yw-lb/detail/20261217/4510109_1.html",
+        "score": 66,
+        "novelty": 0.2930232558139535,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-17",
+        "section": "insights",
+        "title": "债市收益率新低传导理财",
+        "text": "债市收益率新低传导理财 债券类与固收理财收益中枢下移，客户对收益落差的敏感度上升，产品货架的收益预期需要重新校准。",
+        "facts": [],
+        "broadcastAt": "2026-12-17T07:09:32+08:00",
+        "url": "https://finance.sina.com.cn/roll/2026-12-16/doc-inkeimhs1215316.shtml",
+        "novelty": 0.33541666666666664,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-17",
+        "section": "insights",
+        "title": "QDII限购至个位数",
+        "text": "QDII限购至个位数 跨境配置通道收窄、溢价风险抬升，客户配置诉求向替代品转移，理财经理的沟通内容随之变化。",
+        "facts": [],
+        "broadcastAt": "2026-12-17T07:09:32+08:00",
+        "url": "https://finance.sina.com.cn/stock/zqgd/2026-12-16/doc-inkeimhn6994624.shtml",
+        "novelty": 0.3351063829787234,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-17",
+        "section": "insights",
+        "title": "6亿基金资产待确权",
+        "text": "6亿基金资产待确权 存量基金确权事项浮出水面，涉及客户的账户资产完整性受影响，是存量客户经营的现成触点。",
+        "facts": [],
+        "broadcastAt": "2026-12-17T07:09:32+08:00",
+        "url": "https://www.guancha.cn/GuanJinRong/2026_12_16_912666.shtml",
+        "novelty": 0.325,
+        "angle": "受影响人群"
+      },
+      {
+        "date": "2026-12-17",
+        "section": "insights",
+        "title": "保险代理人七年减700万",
+        "text": "保险代理人七年减700万 代销保险的客户服务与合规话术面临复盘，代理渠道的服务供给结构在变。",
+        "facts": [],
+        "broadcastAt": "2026-12-17T07:09:32+08:00",
+        "url": "https://finance.cctv.com/2026/12/16/ARTIdq0iGlXrUR39AujFfDaU261216.shtml",
+        "novelty": 0.27820512820512816,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-17",
+        "section": "insights",
+        "title": "年末不良贷款密集挂牌",
+        "text": "年末不良贷款密集挂牌 零售资产质量与催收节奏承压，处置进度与同业对照的参照系在变。",
+        "facts": [],
+        "broadcastAt": "2026-12-17T07:09:32+08:00",
+        "url": "https://www.guancha.cn/GuanJinRong/2026_12_16_912715.shtml",
+        "novelty": 0.3310810810810811,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-17",
+        "section": "insights",
+        "title": "跨境支付通落地横琴",
+        "text": "跨境支付通落地横琴 跨境支付场景向横琴延伸，跨境客群的结算与资金归集路径出现新通道。",
+        "facts": [
+          "!落地"
+        ],
+        "broadcastAt": "2026-12-17T07:09:32+08:00",
+        "url": "https://www.cnr.cn/gd/dishidongtai/20261216/t20261216_527905686.shtml",
+        "novelty": 0.9681818181818183,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-17",
+        "section": "risk",
+        "title": "互金平台支付信贷区隔整改不到位",
+        "text": "互金平台支付信贷区隔整改不到位 互金协会通报8家平台支付工具与信贷产品区隔展示整改不到位。 合作渠道的支付与信贷混同展示面临合规排查，个贷获客渠道与信用卡分期合作方受影响，风控需复核渠道展示口径。",
+        "facts": [
+          "!整改",
+          "#8家",
+          "!通报"
+        ],
+        "broadcastAt": "2026-12-17T07:09:32+08:00",
+        "score": 77,
+        "novelty": 0.4125,
+        "angle": "受影响人群"
+      }
+    ],
+    "runId": "49928347575"
   },
   "ipoVoicing": {
     "华普微": [
       "2026-12-04",
       "2026-12-11",
       "2026-12-14"
-    ],
-    "微容科技": [
-      "2026-10-30",
-      "2026-11-03",
-      "2026-12-09"
     ],
     "深圳市宏济医疗技术开发股份有限公司": [
       "2026-12-10",
@@ -18136,6 +18131,17 @@
     ],
     "广东热立方科技股份有限公司": [
       "2026-12-16"
+    ],
+    "广东彩龙新材料股份有限公司": [
+      "2026-12-17"
+    ],
+    "深圳市合川智能股份有限公司": [
+      "2026-12-17"
+    ],
+    "微容科技": [
+      "2026-10-30",
+      "2026-11-03",
+      "2026-12-09"
     ],
     "广东卡夫特新材料科技股份有限公司": [
       "2026-12-05"
