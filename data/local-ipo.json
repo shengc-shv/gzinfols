@@ -1,13 +1,12 @@
 {
   "version": 1,
-  "fetchedAt": "2026-12-17T07:07:47+08:00",
+  "fetchedAt": "2026-12-18T07:07:48+08:00",
   "generator": "local-ipo-sync",
   "windowDays": 7,
   "sourceCounts": {
-    "gd-bse-audit": 1,
     "gd-csrc-tutoring": 8,
     "gd-sse-audit": 2,
-    "gd-szse-audit": 2
+    "gd-szse-audit": 1
   },
   "items": [
     {
@@ -130,28 +129,6 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-registered"
-    },
-    {
-      "title": "科金明：IPO注册生效（拟北交所）",
-      "url": "https://www.bse.cn/audit/project_news_select.html#874445@P07",
-      "excerpt": "注册地：广东省深圳市｜保荐：浙商证券股份有限公司｜代码：874445｜状态：IPO注册生效｜更新：2026-12-11",
-      "publishedAt": "2026-12-11",
-      "source": "北交所IPO审核动态",
-      "sourceId": "gd-bse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-registered"
-    },
-    {
-      "title": "柳鑫股份：IPO问询中（拟创业板）",
-      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004431",
-      "excerpt": "注册地：广东｜保荐：中信建投｜受理：2026-06-12｜状态：已问询｜更新：2026-12-11",
-      "publishedAt": "2026-12-11",
-      "source": "深交所IPO审核动态",
-      "sourceId": "gd-szse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-reviewing"
     }
   ]
 }
