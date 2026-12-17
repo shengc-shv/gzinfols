@@ -414,6 +414,21 @@
     "notes": "T1 权威源（2026-12-14 补）：央行一手规章/公告/答记者问。gov.cn/zhengce 只收国务院政策，央行文件在 pbc.gov.cn；原注释承诺的「媒体解读覆盖」实测不稳。URL 内嵌 YYYYMMDD 取真实发布时间，与页面标注 15/15 一致。仍走 2 天采集窗，发布早生效远的政策不在覆盖范围。"
   },
   {
+    "id": "yicai-news",
+    "tier": "T1.5",
+    "name": "第一财经·新闻",
+    "type": "scrape",
+    "url": "https://www.yicai.com/news/",
+    "category": "finance",
+    "subcategory": "cn-finance",
+    "enabled": true,
+    "lang": "zh",
+    "locales": [
+      "zh"
+    ],
+    "notes": "2026-12-17 补源（冠军挑战者反推）：首页内嵌 JSON 数组（NewsTitle/url/CreateDate），实测产出 30 条/次、含当日稿。时间从 CreateDate 真实取，不用抓取日兜底。"
+  },
+  {
     "id": "nfra",
     "tier": "T1",
     "name": "国家金融监督管理总局",

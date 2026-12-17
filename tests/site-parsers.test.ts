@@ -11,6 +11,7 @@ import {
   parseCctvFinance,
   parseGovCnPolicy,
   parsePbcNews,
+  parseYicai,
   parseSinaMoney,
   parse21jingji,
   SITE_PLANS,
@@ -88,8 +89,8 @@ test("21jingji：理财稿可过采集期过滤，湾区泛资讯稿不得混入
   assert.equal(parse21jingji(crossBorderHtml, "金融", src("21jingji-finance")).length, 1);
 });
 
-test("SITE_PLANS：5 个 enabled scrape 源全部有专用计划", () => {
-  for (const id of ["cctv-finance", "govcn-policy", "pbc-news", "sina-money", "21jingji-finance"]) {
+test("SITE_PLANS：6 个 enabled scrape 源全部有专用计划", () => {
+  for (const id of ["cctv-finance", "govcn-policy", "pbc-news", "yicai-news", "sina-money", "21jingji-finance"]) {
     assert.ok(SITE_PLANS[id], `${id} 缺少专用抓取计划`);
   }
   assert.equal(SITE_PLANS["21jingji-finance"].urls.length, 2, "21jingji 应含金融+粤港澳双频道");
@@ -118,4 +119,16 @@ test("pbc-news：非新闻发布路径 / 短标题 / 无日期 → 不产出（�
     '<a href="/goutongjiaoliu/113456/113469/2026121415432414320/index.html" title="短标题" istitle="true">短标题</a></font><span class="hui12">2026-12-14</span>', // <8字
   ].join("");
   assert.equal(parsePbcNews(html, src("pbc-news")).length, 0);
+});
+
+
+// —— 2026-12-17 补源：第一财经（内嵌 JSON，CreateDate 真实时间）——
+test("yicai-news：从内嵌 JSON 的 CreateDate 取真实发布时间，无日期即丢弃", () => {
+  const html = `var firstlist = [{"NewsTitle":"多家银行取消年末硬性揽储指标","CreateDate":"2026-12-16T09:30:00","url":"/news/103494183.html"},{"NewsTitle":"无日期的稿子","CreateDate":"","url":"/news/103494184.html"}];`;
+  const out = parseYicai(html, src("yicai-news"));
+  assert.equal(out.length, 1);
+  assert.equal(out[0].title, "多家银行取消年末硬性揽储指标");
+  assert.equal(out[0].publishedAt?.toISOString().slice(0, 10), "2026-12-16");
+  assert.equal(out[0].url, "https://www.yicai.com/news/103494183.html");
+  assert.ok(out[0].excerpt?.includes("第一财经"));
 });

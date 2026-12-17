@@ -132,6 +132,76 @@ export function parsePbcNews(html: string, source: SourceDef, limit = 25): RawAr
   return out;
 }
 
+/* ───────── 第一财经（yicai，2026-12-17 新增）───────── */
+
+/**
+ * 第一财经新闻页在 `<script>` 内嵌 JSON 数组（`var firstlist = [{...}]`），
+ * 字段 NewsTitle / url / CreateDate。实测 2026-12-17。
+ * 时间真实性（R6）：CreateDate 是真实发布时间；解析失败或缺失即跳过，不兜底。
+ */
+export function parseYicai(html: string, source: SourceDef, limit = 30): RawArticle[] {
+  const out: RawArticle[] = [];
+  const seen = new Set<string>();
+  // 找 `var xxx = [` 后用括号配对截取（页面数组末尾不一定是 `];`）
+  for (const vm of html.matchAll(/var\s+\w+\s*=\s*\[/g)) {
+    const arrStart = vm.index! + vm[0].length - 1;
+    let depth = 0;
+    let arrEnd = -1;
+    let inStr = false;
+    let escaped = false;
+    for (let i = arrStart; i < html.length && i < arrStart + 500000; i++) {
+      const c = html[i];
+      if (inStr) {
+        if (escaped) escaped = false;
+        else if (c === "\\") escaped = true;
+        else if (c === '"') inStr = false;
+        continue;
+      }
+      if (c === '"') inStr = true;
+      else if (c === "[") depth++;
+      else if (c === "]") {
+        depth--;
+        if (depth === 0) {
+          arrEnd = i + 1;
+          break;
+        }
+      }
+    }
+    if (arrEnd < 0) continue;
+    let arr: unknown;
+    try {
+      arr = JSON.parse(html.slice(arrStart, arrEnd));
+    } catch {
+      continue;
+    }
+    if (!Array.isArray(arr)) continue;
+    for (const o of arr) {
+      if (out.length >= limit) break;
+      if (!o || typeof o !== "object") continue;
+      const x = o as Record<string, unknown>;
+      const title = clean(String(x.NewsTitle ?? ""));
+      const urlPath = String(x.url ?? "");
+      const dateStr = String(x.CreateDate ?? "");
+      if (title.length < 8 || !/^\/news\/\d+\.html$/.test(urlPath)) continue;
+      const d = /^(20\d{2}-\d{2}-\d{2})T/.exec(dateStr);
+      if (!d) continue; // R6：无真实时间即丢弃
+      const url = `https://www.yicai.com${urlPath}`;
+      if (seen.has(url)) continue;
+      seen.add(url);
+      out.push({
+        sourceId: source.id,
+        title,
+        url,
+        excerpt: `【第一财经】${title}`,
+        publishedAt: dateAt(d[1]),
+        category: source.category,
+        ...(source.subcategory ? { subcategory: source.subcategory } : {}),
+      });
+    }
+  }
+  return out;
+}
+
 /* ───────── 新浪财经·理财频道（sina-money）───────── */
 
 /** 财富业务关键词（理财/保险/基金/黄金/存款/利率） */
@@ -252,6 +322,11 @@ export const SITE_PLANS: Record<string, SitePlan> = {
     urls: ["http://www.pbc.gov.cn/goutongjiaoliu/113456/113469/index.html"],
     headers: BROWSER_HEADERS,
     parse: (html, _url, source) => parsePbcNews(html, source),
+  },
+  "yicai-news": {
+    urls: ["https://www.yicai.com/news/"],
+    headers: BROWSER_HEADERS,
+    parse: (html, _url, source) => parseYicai(html, source),
   },
   "sina-money": {
     urls: ["https://finance.sina.com.cn/money/"],
