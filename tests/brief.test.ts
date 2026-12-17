@@ -116,7 +116,9 @@ test("brief 解析：只认合法 ref 与字数，保留 URL 回填", () => {
   assert.equal(b.priorities.length, 3);
   assert.equal(b.priorities[0].title, "房贷利率下调");
   assert.equal(b.priorities[0].url, "https://e.com/a");
-  assert.ok(b.core_judgment.length >= 15);
+  // 2026-12-17 sc：只约束上限，短核心也通过（不再要求 ≥15 字）
+  const short = parseBrief(JSON.stringify({ core_judgment: "信贷与财富双线承压。", priorities: [] }), cands);
+  assert.equal(short?.core_judgment, "信贷与财富双线承压。");
 });
 
 test("buildBrief：一次 LLM 调用，回填候选标题/URL", async () => {
@@ -245,20 +247,21 @@ test("续报风险不进核心判断材料：T2 followup 不出现在 prompt 里
   assert.equal(isCriticalRisk({ ...followup, source: "T1" as const }), false);
 });
 
-test("核心判断拒收时可观测：warn 带原始值与长度（2026-12-17 事故取证缺口）", () => {
+test("核心判断拒收：warn 带原始值与长度 + 整块 brief 回退（2026-12-17 sc 拍板）", () => {
   const cands = collectBriefCandidates(report());
   const warns: string[] = [];
   const log = { info: () => {}, warn: (_s: string, m: string) => warns.push(m), error: () => {} } as any;
 
   // 超长核心被拒收 → 必须打 warn 且带长度与实际值片段
   const longCore = "信贷端".repeat(40);
-  parseBrief(JSON.stringify({ core_judgment: longCore, priorities: [] }), cands, log);
+  assert.equal(parseBrief(JSON.stringify({ core_judgment: longCore, priorities: [] }), cands, log), undefined, "超长核心 → 整块 brief 不用");
   assert.ok(warns.some((w) => w.includes(`长度 ${longCore.length}`)), "warn 必须带长度");
+  assert.ok(warns.some((w) => w.includes("整块 brief 回退")), "warn 必须说明回退行为");
   assert.ok(warns.some((w) => w.includes(longCore.slice(0, 20))), "warn 必须带原始值片段");
 
   // 缺字段 → 也要有 warn（空串提示）
   warns.length = 0;
-  parseBrief(JSON.stringify({ priorities: [] }), cands, log);
+  assert.equal(parseBrief(JSON.stringify({ priorities: [] }), cands, log), undefined, "空核心 → 整块 brief 不用");
   assert.ok(warns.some((w) => w.includes("空串/字段缺失")), "缺字段也要留下诊断");
 
   // 合规核心 → 不打 warn

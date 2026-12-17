@@ -3,7 +3,7 @@
  *
  * 只做**一次批量 LLM**：输入是已定稿的 must_read（标题 / why / 正文 summary /
  * 同 URL 商机 impact），输出：
- *   - core_judgment：50~80 字核心判断；
+ *   - core_judgment：不超过 90 字的核心判断；
  *   - priorities：3~5 条「今日经营重点」三段式（short / what / impact / watch）。
  *
  * 边界（与 attention 同口径）：
@@ -25,7 +25,6 @@ import { extractJson } from "../enrich/json-util";
 
 export const BRIEF_MIN_PRIORITIES = 3;
 export const BRIEF_MAX_PRIORITIES = 5;
-const CORE_MIN = 15;
 const CORE_MAX = 90;
 const SHORT_MIN = 5;
 const SHORT_MAX = 50;
@@ -94,7 +93,7 @@ export function buildBriefPrompt(
     "5. 三段式分工：what = 发生了什么（主体/事件/关键数字）；impact = 对广州分行零售经营意味着什么；watch = 接下来值得观察的变量（不是动作）。",
     "6. impact 尽量落到六个方向之一：财富管理与AUM、客户经营与客群增长、零售信贷与住房金融、渠道经营/数字化/AI、风险管理与消费者保护、区域经济与同业竞争。",
     "7. priorities 按真实重要度排序，3~5 条；不足 3 条不要凑；同一事件不得拆成多条。",
-    "8. core_judgment 只做今日主判断，50~80 字；不要复述某一条候选，不要写成分点清单。",
+    "8. core_judgment 只做今日主判断，不超过 90 字；不要复述某一条候选，不要写成分点清单。",
     "9. ref 只能填候选的 mN 编号，不得自造；只输出 JSON，不要解释文字。",
     "10. 若【风险候选】比必读更重大，core_judgment 可以直接点出该风险；但 priorities 仍只能从 mN 选，不得把风险编号写进 ref。",
   ].join("\n");
@@ -113,10 +112,10 @@ export function buildBriefPrompt(
   lines.push("");
   lines.push("【输出格式】严格 JSON：");
   lines.push(
-    '{"core_judgment":"核心判断，50~80字","priorities":[{"ref":"m1","short":"一句话变化，≤40字","what":"发生了什么，≤90字","impact":"对经营意味着什么，≤90字","watch":"接下来关注什么，≤60字"}]}',
+    '{"core_judgment":"核心判断，≤90字","priorities":[{"ref":"m1","short":"一句话变化，≤40字","what":"发生了什么，≤90字","impact":"对经营意味着什么，≤90字","watch":"接下来关注什么，≤60字"}]}',
   );
   lines.push("");
-  lines.push("【字数】core_judgment 50~80 字；short 15~40 字；what/impact 各 30~90 字；watch 15~60 字。");
+  lines.push("【字数】core_judgment ≤90 字（只限上限，越短越精炼）；short 15~40 字；what/impact 各 30~90 字；watch 15~60 字。");
   return { system, prompt: lines.join("\n") };
 }
 
@@ -135,14 +134,17 @@ export function parseBrief(
   if (!parsed || typeof parsed !== "object") return undefined;
   const o = parsed as Record<string, unknown>;
   const core = str(o.core_judgment);
-  const coreOk = core.length >= CORE_MIN && core.length <= CORE_MAX;
+  const coreOk = core.length > 0 && core.length <= CORE_MAX;
   // 🔴 拒收可观测（2026-12-17）：此前核心被拒收完全静默，只有一句「核心判断 无」，
   // 无法判断是缺字段 / 超长 / 格式错。打原始值与长度便于下次定位（不打整段 raw，避免刷屏）。
   if (!coreOk) {
     log?.warn(
       "brief",
-      `核心判断未通过校验（长度 ${core.length}，要求 ${CORE_MIN}~${CORE_MAX}），本期留空：${core.slice(0, 120) || "（空串/字段缺失）"}`,
+      `核心判断未通过校验（长度 ${core.length}，要求 1~${CORE_MAX}），本期整块 brief 回退 must_read+定调：${core.slice(0, 120) || "（空串/字段缺失）"}`,
     );
+    // 🔴 2026-12-17 sc 拍板：核心空/超长 → 整块 brief 不用（渲染层天然回退 must_read+定调），
+    // 不再留「空核心配 3 条重点」让页面拿定调冒充核心。
+    return undefined;
   }
   const arr = Array.isArray(o.priorities) ? o.priorities : [];
   const byRef = new Map(cands.map((c) => [c.ref, c]));
@@ -178,12 +180,9 @@ export function parseBrief(
   // 3 条以上候选却只选出 1~2 条 → 视为不合格，只保留核心判断，重点交渲染层回退 must_read。
   const min = Math.min(BRIEF_MIN_PRIORITIES, cands.length);
   if (priorities.length < min) {
-    return coreOk ? { core_judgment: core, priorities: [] } : undefined;
+    return { core_judgment: core, priorities: [] };
   }
-  return {
-    core_judgment: coreOk ? core : "",
-    priorities,
-  };
+  return { core_judgment: core, priorities };
 }
 
 /**
