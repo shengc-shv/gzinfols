@@ -1,5 +1,24 @@
 {
-  "capturedAt": "2026-12-17T07:08:15+08:00",
-  "count": 0,
-  "projects": []
+  "capturedAt": "2026-12-18T07:08:23+08:00",
+  "count": 1,
+  "projects": [
+    {
+      "appId": "us-1877971",
+      "nameCn": "POMDOCTOR Ltd  (POM)",
+      "nameEn": "",
+      "board": "美股",
+      "status": "F-1/F-1A",
+      "submitDate": "2026-12-17",
+      "domicile": "开曼群岛",
+      "isOffshore": true,
+      "gdCityHits": 56,
+      "gdCityMentions": 92,
+      "isGdConnected": true,
+      "vie": "historical",
+      "verdict": "redchip",
+      "discoveredAt": "2026-12-18T07:08:23+08:00",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1877971/000121390026130216/ea0315402-f1_pomdoc.htm",
+      "market": "us"
+    }
+  ]
 }
