@@ -244,3 +244,33 @@ test("续报风险不进核心判断材料：T2 followup 不出现在 prompt 里
   assert.equal(isCriticalRisk({ ...followup, source: "T1" as const, delta: { state: "new" as const } }), true);
   assert.equal(isCriticalRisk({ ...followup, source: "T1" as const }), false);
 });
+
+test("核心判断拒收时可观测：warn 带原始值与长度（2026-12-17 事故取证缺口）", () => {
+  const cands = collectBriefCandidates(report());
+  const warns: string[] = [];
+  const log = { info: () => {}, warn: (_s: string, m: string) => warns.push(m), error: () => {} } as any;
+
+  // 超长核心被拒收 → 必须打 warn 且带长度与实际值片段
+  const longCore = "信贷端".repeat(40);
+  parseBrief(JSON.stringify({ core_judgment: longCore, priorities: [] }), cands, log);
+  assert.ok(warns.some((w) => w.includes(`长度 ${longCore.length}`)), "warn 必须带长度");
+  assert.ok(warns.some((w) => w.includes(longCore.slice(0, 20))), "warn 必须带原始值片段");
+
+  // 缺字段 → 也要有 warn（空串提示）
+  warns.length = 0;
+  parseBrief(JSON.stringify({ priorities: [] }), cands, log);
+  assert.ok(warns.some((w) => w.includes("空串/字段缺失")), "缺字段也要留下诊断");
+
+  // 合规核心 → 不打 warn
+  warns.length = 0;
+  const good = JSON.stringify({
+    core_judgment: "信贷与财富两端随政策定调校准，年末节奏是主线。",
+    priorities: [
+      { ref: "m1", short: "信贷增长", what: "贷款总量保持增长态势。", impact: "影响年末投放节奏与额度安排。", watch: "关注12月数据。" },
+      { ref: "m2", short: "跨境便利", what: "跨境结算试点继续扩容。", impact: "影响跨境客群经营节奏。", watch: "关注细则。" },
+      { ref: "m3", short: "黄金配置", what: "金价区间震荡。", impact: "影响财富货架配置。", watch: "关注波动。" },
+    ],
+  });
+  parseBrief(good, cands, log);
+  assert.equal(warns.length, 0, "合规输入不该报警");
+});

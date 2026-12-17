@@ -121,7 +121,11 @@ export function buildBriefPrompt(
 }
 
 /** 解析 + 确定性校验（纯函数，不信任 LLM）。 */
-export function parseBrief(raw: string, cands: BriefCandidate[]): ReportBrief | undefined {
+export function parseBrief(
+  raw: string,
+  cands: BriefCandidate[],
+  log?: Logger,
+): ReportBrief | undefined {
   let parsed: unknown;
   try {
     parsed = JSON.parse(extractJson(raw));
@@ -132,6 +136,14 @@ export function parseBrief(raw: string, cands: BriefCandidate[]): ReportBrief | 
   const o = parsed as Record<string, unknown>;
   const core = str(o.core_judgment);
   const coreOk = core.length >= CORE_MIN && core.length <= CORE_MAX;
+  // 🔴 拒收可观测（2026-12-17）：此前核心被拒收完全静默，只有一句「核心判断 无」，
+  // 无法判断是缺字段 / 超长 / 格式错。打原始值与长度便于下次定位（不打整段 raw，避免刷屏）。
+  if (!coreOk) {
+    log?.warn(
+      "brief",
+      `核心判断未通过校验（长度 ${core.length}，要求 ${CORE_MIN}~${CORE_MAX}），本期留空：${core.slice(0, 120) || "（空串/字段缺失）"}`,
+    );
+  }
   const arr = Array.isArray(o.priorities) ? o.priorities : [];
   const byRef = new Map(cands.map((c) => [c.ref, c]));
   const seen = new Set<string>();
@@ -271,7 +283,7 @@ export async function buildBrief(
       maxTokens: 1200,
       stage: "brief",
     });
-    const brief = parseBrief(raw, cands);
+    const brief = parseBrief(raw, cands, opts.log);
     if (!brief) {
       opts.log?.warn("brief", "新版首页 brief 校验未通过，渲染层回退 must_read");
       return undefined;
