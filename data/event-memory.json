@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "events": {
     "信贷|利率|客群": {
       "id": "信贷|利率|客群",
@@ -2255,41 +2255,6 @@
         "@央行"
       ],
       "peakScore": 87
-    },
-    "ev-3qq43q": {
-      "id": "ev-3qq43q",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-09-18",
-      "lastBroadcastAt": "2026-09-18",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-09-18",
-          "section": "must_read",
-          "title": "金融业AI落地转向生产",
-          "text": "金融业AI落地转向生产 头部机构组团接入，零售智能客服与营销工具选型窗口打开，信息技术部需提前对标同业落地节奏。",
-          "facts": [
-            "!落地"
-          ],
-          "broadcastAt": "2026-09-18T07:34:51+08:00",
-          "url": "https://m.21jingji.com/article/20260917/herald/af7e0cf1c2bc595d2ead93e29ec0e0d2.html",
-          "score": 69,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "金融业AI落地转向生产 金融业AI落地转向生产 头部机构组团接入，零售智能客服与营销工具选型窗口打开，信息技术部需提前对标同业落地节奏。"
-      ],
-      "broadcastedFacts": [
-        "!落地"
-      ],
-      "peakScore": 69
     },
     "#5%|ETF|客群|私行": {
       "id": "#5%|ETF|客群|私行",
@@ -12229,41 +12194,6 @@
       ],
       "peakScore": 74
     },
-    "ev-oryrc5": {
-      "id": "ev-oryrc5",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "policy",
-      "firstBroadcastAt": "2026-11-02",
-      "lastBroadcastAt": "2026-11-02",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-02",
-          "section": "must_read",
-          "title": "十五五扩内需着力点明确",
-          "text": "十五五扩内需着力点明确 统筹消费投资、畅通经济循环的规划方向落地，消费与投资的政策抓手更清晰。",
-          "facts": [
-            "!落地"
-          ],
-          "broadcastAt": "2026-11-02T07:05:18+08:00",
-          "url": "https://www.cnfin.com/yw-lb/detail/20261101/4489425_1.html",
-          "score": 21,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "十五五扩内需着力点明确 十五五扩内需着力点明确 统筹消费投资、畅通经济循环的规划方向落地，消费与投资的政策抓手更清晰。"
-      ],
-      "broadcastedFacts": [
-        "!落地"
-      ],
-      "peakScore": 21
-    },
     "ev-87yjsn": {
       "id": "ev-87yjsn",
       "topicTags": [],
@@ -12325,186 +12255,6 @@
       ],
       "broadcastedFacts": [],
       "peakScore": 61
-    },
-    "ev-b2kwnj": {
-      "id": "ev-b2kwnj",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-11-02",
-      "lastBroadcastAt": "2026-11-02",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-02",
-          "section": "insights",
-          "title": "贵金属替代品类爆单",
-          "text": "贵金属替代品类爆单 高金价下客户转向替代性贵金属品类，收藏与配置类咨询结构发生变化。",
-          "facts": [],
-          "broadcastAt": "2026-11-02T07:05:18+08:00",
-          "url": "https://news.southcn.com/node_812903b83a/005859cc34.shtml",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "贵金属替代品类爆单 贵金属替代品类爆单 高金价下客户转向替代性贵金属品类，收藏与配置类咨询结构发生变化。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
-    "ev-ni4nza": {
-      "id": "ev-ni4nza",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-11-02",
-      "lastBroadcastAt": "2026-11-02",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-02",
-          "section": "insights",
-          "title": "红利资产咨询升温",
-          "text": "红利资产咨询升温 稳健型客户对分红类产品的关注度上升，财富货架上的产品对照与说明材料面临更新需求。",
-          "facts": [],
-          "broadcastAt": "2026-11-02T07:05:18+08:00",
-          "url": "https://finance.sina.com.cn/stock/zqgd/2026-11-01/doc-inixetzy1032168.shtml",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "红利资产咨询升温 红利资产咨询升温 稳健型客户对分红类产品的关注度上升，财富货架上的产品对照与说明材料面临更新需求。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
-    "ev-qxyjz3": {
-      "id": "ev-qxyjz3",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-11-02",
-      "lastBroadcastAt": "2026-11-02",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-02",
-          "section": "insights",
-          "title": "纪念币评选揭晓",
-          "text": "纪念币评选揭晓 实物贵金属话题度延续，收藏类客户到店咨询与话题互动增多。",
-          "facts": [],
-          "broadcastAt": "2026-11-02T07:05:18+08:00",
-          "url": "https://finance.sina.com.cn/money/nmetal/hjzx/2026-11-01/doc-inixfvpu7753364.shtml",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "纪念币评选揭晓 纪念币评选揭晓 实物贵金属话题度延续，收藏类客户到店咨询与话题互动增多。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
-    "ev-2jc43r": {
-      "id": "ev-2jc43r",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-11-02",
-      "lastBroadcastAt": "2026-11-02",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-02",
-          "section": "insights",
-          "title": "机构建议均衡配置",
-          "text": "机构建议均衡配置 客户对弹性资产与防御底仓的搭配诉求上升，资产配置沟通从单一产品转向组合框架。",
-          "facts": [],
-          "broadcastAt": "2026-11-02T07:05:18+08:00",
-          "url": "https://finance.eastmoney.com/a/202611023917815340.html",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "机构建议均衡配置 机构建议均衡配置 客户对弹性资产与防御底仓的搭配诉求上升，资产配置沟通从单一产品转向组合框架。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
-    "ev-szji7h": {
-      "id": "ev-szji7h",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-11-02",
-      "lastBroadcastAt": "2026-11-02",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-02",
-          "section": "insights",
-          "title": "中金称估值有吸引力",
-          "text": "中金称估值有吸引力 机构对估值吸引力的表态增多，客户对中期配置话题的讨论意愿回升。",
-          "facts": [],
-          "broadcastAt": "2026-11-02T07:05:18+08:00",
-          "url": "https://finance.sina.com.cn/roll/2026-11-01/doc-inixfkxv3029796.shtml",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "中金称估值有吸引力 中金称估值有吸引力 机构对估值吸引力的表态增多，客户对中期配置话题的讨论意愿回升。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
-    "ev-zaz4jt": {
-      "id": "ev-zaz4jt",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-11-02",
-      "lastBroadcastAt": "2026-11-02",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-02",
-          "section": "insights",
-          "title": "六大机构后市研判分歧",
-          "text": "六大机构后市研判分歧 机构观点分歧仍存，客户沟通素材增多但口径一致性要求上升。",
-          "facts": [],
-          "broadcastAt": "2026-11-02T07:05:18+08:00",
-          "url": "https://finance.sina.com.cn/jjxw/2026-11-01/doc-inixfvpu7784101.shtml",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "六大机构后市研判分歧 六大机构后市研判分歧 机构观点分歧仍存，客户沟通素材增多但口径一致性要求上升。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
     },
     "ETF|证监会": {
       "id": "ETF|证监会",
@@ -18080,8 +17830,120 @@
     }
   },
   "today": {
-    "date": "2026-12-17",
-    "entries": []
+    "date": "2026-12-18",
+    "entries": [
+      {
+        "date": "2026-12-18",
+        "section": "must_read",
+        "title": "欧央行年内第三次加息",
+        "text": "欧央行年内第三次加息 海外利率路径分化，客户结售汇与外币资产配置的窗口期出现变化。",
+        "facts": [
+          "!加息",
+          "@央行"
+        ],
+        "broadcastAt": "2026-12-18T07:09:33+08:00",
+        "url": "https://www.yicai.com/news/103495843.html",
+        "score": 66,
+        "novelty": 0.5196911196911197,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-18",
+        "section": "must_read",
+        "title": "券商跨境业务试点拟扩大",
+        "text": "券商跨境业务试点拟扩大 已有2家券商启动申请，跨境资金服务参与主体扩容，客户分流压力上升。",
+        "facts": [
+          "!试点",
+          "#2家"
+        ],
+        "broadcastAt": "2026-12-18T07:09:33+08:00",
+        "url": "https://www.stcn.com/article/detail/4386076.html",
+        "score": 87,
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-18",
+        "section": "must_read",
+        "title": "人均持卡量7.3张继续增长",
+        "text": "人均持卡量7.3张继续增长 信用卡从增量扩张转向存量经营，银行继续淘汰ATM，渠道成本结构在变。",
+        "facts": [],
+        "broadcastAt": "2026-12-18T07:09:33+08:00",
+        "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-17/doc-inkekxkf7376970.shtml",
+        "score": 77,
+        "novelty": 0.29024390243902437,
+        "angle": "同业动作"
+      },
+      {
+        "date": "2026-12-18",
+        "section": "insights",
+        "title": "老城运动商圈启幕",
+        "text": "老城运动商圈启幕 老城运动消费场景新增，周边商户收单与信用卡权益联动出现新落点，社区客群经营有了新载体。",
+        "facts": [],
+        "broadcastAt": "2026-12-18T07:09:33+08:00",
+        "url": "https://news.dayoo.com/guangzhou/202612/17/139995_55034760.htm",
+        "novelty": 0.3261363636363636,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-18",
+        "section": "insights",
+        "title": "外资行亚洲架构调整",
+        "text": "外资行亚洲架构调整 外资行区域架构调整后跨境客群服务动作可能变化，高端客户的跨境服务竞争位次出现松动。",
+        "facts": [],
+        "broadcastAt": "2026-12-18T07:09:33+08:00",
+        "url": "https://m.21jingji.com/article/20261217/herald/b099f2e0433dbed9b2c60cb85e9619da.html",
+        "novelty": 0.33249999999999996,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-18",
+        "section": "insights",
+        "title": "港股银行股续跌叠加网络攻击",
+        "text": "港股银行股续跌叠加网络攻击 跨境业务的安全与舆情风险上升，跨境客群对账户安全与资金通道的关注度提高。",
+        "facts": [],
+        "broadcastAt": "2026-12-18T07:09:33+08:00",
+        "url": "https://finance.sina.com.cn/stock/hkstock/2026-12-17/doc-inkekxit1663491.shtml",
+        "novelty": 0.3255813953488372,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-18",
+        "section": "insights",
+        "title": "2027年A股定价转向盈利兑现",
+        "text": "2027年A股定价转向盈利兑现 客户年度资产配置沟通有了新框架，权益类产品的配置诉求从主题转向盈利确定性。",
+        "facts": [
+          "#2027年"
+        ],
+        "broadcastAt": "2026-12-18T07:09:33+08:00",
+        "url": "https://finance.sina.com.cn/jjxw/2026-12-17/doc-inkemixp1616722.shtml",
+        "novelty": 0.30333333333333334,
+        "angle": "受影响人群"
+      },
+      {
+        "date": "2026-12-18",
+        "section": "insights",
+        "title": "银行板块集体回调",
+        "text": "银行板块集体回调 银行股持仓客户的资产配置沟通需求上升，权益类产品的波动解释压力增加。",
+        "facts": [],
+        "broadcastAt": "2026-12-18T07:09:33+08:00",
+        "url": "https://m.21jingji.com/article/20261217/herald/c9c6916f8ce947e4a8324070718d2814.html",
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-18",
+        "section": "insights",
+        "title": "以旧换新团购带动50亿",
+        "text": "以旧换新团购带动50亿 商圈团购场景持续释放，消费分期与信用卡权益的落地场景增多，商户收单联动空间扩大。",
+        "facts": [
+          "!落地"
+        ],
+        "broadcastAt": "2026-12-18T07:09:33+08:00",
+        "url": "https://news.dayoo.com/guangzhou/202612/17/139995_55034772.htm",
+        "novelty": 0.6816666666666666,
+        "angle": "市场反应"
+      }
+    ],
+    "runId": "50180128484"
   },
   "ipoVoicing": {
     "华普微": [
@@ -18116,6 +17978,9 @@
     ],
     "深圳市合川智能股份有限公司": [
       "2026-12-17"
+    ],
+    "深圳硕日新能科技股份有限公司": [
+      "2026-12-18"
     ],
     "微容科技": [
       "2026-10-30",

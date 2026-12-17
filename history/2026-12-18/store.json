@@ -1,0 +1,852 @@
+{
+  "date": "2026-12-18",
+  "updatedAt": "2026-12-17T23:11:32.284Z",
+  "executive": {
+    "hero_line": "今天主要看三个方面：楼市制度文件出齐，住房金融口径待落地；个人养老金缴存倒计时，货架扩容至上千只；支付牌照缩至150张，收单合作方存续资质需关注。",
+    "spoken_hero": "今天主要看三个方面：楼市制度文件出齐，住房金融口径待落地；个人养老金缴存倒计时，货架扩容至上千只；支付牌照缩至150张，收单合作方存续资质需关注。",
+    "must_read": [
+      {
+        "title": "欧央行年内第三次加息",
+        "why": "海外利率路径分化，客户结售汇与外币资产配置的窗口期出现变化。",
+        "url": "https://www.yicai.com/news/103495843.html"
+      },
+      {
+        "title": "券商跨境业务试点拟扩大",
+        "why": "已有2家券商启动申请，跨境资金服务参与主体扩容，客户分流压力上升。",
+        "url": "https://www.stcn.com/article/detail/4386076.html"
+      },
+      {
+        "title": "人均持卡量7.3张继续增长",
+        "why": "信用卡从增量扩张转向存量经营，银行继续淘汰ATM，渠道成本结构在变。",
+        "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-17/doc-inkekxkf7376970.shtml"
+      }
+    ],
+    "spoken_must_read": "欧央行年内第三次加息。海外利率路径分化，客户结售汇与外币资产配置的窗口期出现变化。其次，券商跨境业务试点拟扩大。已有2家券商启动申请，跨境资金服务参与主体扩容，客户分流压力上升。此外，人均持卡量7.3张继续增长。信用卡从增量扩张转向存量经营，银行继续淘汰ATM，渠道成本结构在变。",
+    "insights": [
+      {
+        "topic": "老城运动商圈启幕",
+        "impact": "老城运动消费场景新增，周边商户收单与信用卡权益联动出现新落点，社区客群经营有了新载体。",
+        "tag": [
+          "客群",
+          "信贷"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "西村悦动商圈启幕，激活广州老城“运动生活新主场”",
+            "url": "https://news.dayoo.com/guangzhou/202612/17/139995_55034760.htm"
+          }
+        ]
+      },
+      {
+        "topic": "外资行亚洲架构调整",
+        "impact": "外资行区域架构调整后跨境客群服务动作可能变化，高端客户的跨境服务竞争位次出现松动。",
+        "tag": [
+          "竞对动态",
+          "私行"
+        ],
+        "segments": [
+          "中高端客群(过亿资产)"
+        ],
+        "group": "高端客户",
+        "sources": [
+          {
+            "title": "花旗亚洲银行业务启用“双联席主管”",
+            "url": "https://m.21jingji.com/article/20261217/herald/b099f2e0433dbed9b2c60cb85e9619da.html"
+          }
+        ]
+      },
+      {
+        "topic": "港股银行股续跌叠加网络攻击",
+        "impact": "跨境业务的安全与舆情风险上升，跨境客群对账户安全与资金通道的关注度提高。",
+        "tag": [
+          "科技金融",
+          "监管"
+        ],
+        "group": "跨境客群",
+        "sources": [
+          {
+            "title": "港股银行股继续下跌，汇丰中银香港刷新阶段新低，香港金融业接连遭遇网络攻击",
+            "url": "https://finance.sina.com.cn/stock/hkstock/2026-12-17/doc-inkekxit1663491.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "2027年A股定价转向盈利兑现",
+        "impact": "客户年度资产配置沟通有了新框架，权益类产品的配置诉求从主题转向盈利确定性。",
+        "tag": [
+          "财富"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "把脉2027年A股：定价逻辑转向盈利兑现，结构性行情下均衡配置成共识",
+            "url": "https://finance.sina.com.cn/jjxw/2026-12-17/doc-inkemixp1616722.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "银行板块集体回调",
+        "impact": "银行股持仓客户的资产配置沟通需求上升，权益类产品的波动解释压力增加。",
+        "tag": [
+          "财富"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "银行板块集体回调 34家银行股下跌",
+            "url": "https://m.21jingji.com/article/20261217/herald/c9c6916f8ce947e4a8324070718d2814.html"
+          }
+        ]
+      },
+      {
+        "topic": "以旧换新团购带动50亿",
+        "impact": "商圈团购场景持续释放，消费分期与信用卡权益的落地场景增多，商户收单联动空间扩大。",
+        "tag": [
+          "信贷",
+          "客群"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "广州三年开展消费品以旧换新集体团购活动超1200场 直接带动消费超50亿元",
+            "url": "https://news.dayoo.com/guangzhou/202612/17/139995_55034772.htm"
+          }
+        ]
+      }
+    ],
+    "spoken_insights": "第一，普惠小微方面，老城运动商圈启幕、以旧换新团购带动50亿，老城运动消费场景新增。第二，高端客户方面，外资行亚洲架构调整，外资行区域架构调整后跨境客群服务动作可能变化。第三，跨境客群方面，港股银行股续跌叠加网络攻击，跨境业务的安全与舆情风险上升。第四，零售AUM方面，2027年A股定价转向盈利兑现、银行板块集体回调，客户年度资产配置沟通有了新框架。",
+    "guangdong_ipo": {
+      "spoken": "广东彩龙新材料股份有限公司完成IPO辅导备案，注册地广东，辅导机构为东莞证券，备案时间12月16日，状态为辅导备案。",
+      "push_line": "硕日新能科技辅导完成"
+    }
+  },
+  "stock_recap": {
+    "us": {
+      "overview": "三大指数集体大涨，纳指涨4.14%领跑，AI交易回暖带动科技股反弹。",
+      "sectors": [
+        "纳指涨4.14%、标普涨3.19%，科技股领涨，AI交易情绪修复。",
+        "美光FQ1营收创纪录636亿美元，AI需求驱动指引乐观，存储芯片走强。",
+        "苹果期权隐含波动率异动，市场关注AI交易分化下的对冲需求。",
+        "Coinbase面向美国客户推出55只股票永续合约，含英伟达、苹果等。",
+        "英国央行暂停、欧央行加息，政策路径与美联储分化预期升温。"
+      ],
+      "spoken": "美股三大指数集体大涨，纳指涨4.14%领跑，标普涨3.19%，道指涨2.21%。AI交易回暖带动科技股反弹，美光营收创纪录636亿美元、AI需求指引乐观，存储芯片走强。苹果期权波动率异动，市场关注对冲需求。Coinbase推出55只股票永续合约。英欧央行政策与美联储现分化预期。",
+      "meta": {
+        "source": "CNBC Investing",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-18"
+      },
+      "indices": [
+        {
+          "name": "道琼斯",
+          "value": "48973.79",
+          "changePct": "+2.21%"
+        },
+        {
+          "name": "纳斯达克",
+          "value": "24420.18",
+          "changePct": "+4.14%"
+        },
+        {
+          "name": "标普500",
+          "value": "7196.60",
+          "changePct": "+3.19%"
+        }
+      ]
+    },
+    "aShare": {
+      "overview": "上证指数收报3616.04点（-0.17%）；深证成指收报10813.23点（+0.07%）；创业板指收报2366.47点（+0.31%）。",
+      "sectors": [
+        "消费电子板块全天强势"
+      ],
+      "meta": {
+        "source": "东方财富",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-18"
+      },
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": "3616.04",
+          "changePct": "-0.17%"
+        },
+        {
+          "name": "深证成指",
+          "value": "10813.23",
+          "changePct": "+0.07%"
+        },
+        {
+          "name": "创业板指",
+          "value": "2366.47",
+          "changePct": "+0.31%"
+        }
+      ]
+    },
+    "hk": {
+      "overview": "恒生指数收报21872.67点（-0.38%）；恒生科技收报3553.97点（-0.08%）。",
+      "sectors": [
+        "科网股普跌",
+        "智谱涨超7%"
+      ],
+      "meta": {
+        "source": "新浪财经·港股",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-18"
+      },
+      "sourceReport": {
+        "title": "港股收评：恒指跌0.38% 科指跌0.08% 科网股普跌 智谱涨超7%",
+        "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-17/doc-inkemqfm1617755.shtml"
+      },
+      "indices": [
+        {
+          "name": "恒生指数",
+          "value": "21872.67",
+          "changePct": "-0.38%"
+        },
+        {
+          "name": "恒生科技",
+          "value": "3553.97",
+          "changePct": "-0.08%"
+        }
+      ]
+    },
+    "quoteChannel": "新浪行情",
+    "quoteDate": "2026-12-17",
+    "marketStatus": {
+      "reportDate": "2026-12-18",
+      "markets": {
+        "aShare": {
+          "fresh": true,
+          "dataDate": "2026-12-17"
+        },
+        "hk": {
+          "fresh": true,
+          "dataDate": "2026-12-17"
+        },
+        "us": {
+          "fresh": true,
+          "dataDate": "2026-12-17"
+        }
+      },
+      "allStale": false,
+      "note": "",
+      "spokenNote": "A股为 12月17日 周四 收盘；港股为 12月17日 周四 收盘；美股为 12月17日 周四 收盘"
+    }
+  },
+  "stock_news": [
+    {
+      "url": "https://finance.eastmoney.com/a/202612173957503249.html",
+      "title_cn": "美联储大消息！贝森特突然发声",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "东方财富报道称，美国财长贝森特就美联储相关事宜突然发声，具体内容未在标题中披露。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美联储",
+        "宏观",
+        "政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612173957301896.html",
+      "title_cn": "豆包世界模型“接棒”Astra！物理AI站上风口(附股)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "东方财富报道称，豆包世界模型接棒Astra，物理AI概念受到市场关注，相关个股被提及。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "大模型",
+        "机器人"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612173957905695.html",
+      "title_cn": "美参议院通过法案拟禁中国汽车输美直至2042年中方回应",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "美国参议院通过法案，拟禁止中国汽车输美直至2042年中，中方对此作出回应。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "汽车",
+        "贸易",
+        "政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612173958084292.html",
+      "title_cn": "今夜全线拉升！“大空头”重大转向！AI交易再度活跃",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "东方财富报道称，隔夜市场全线拉升，此前看空的大空头出现重大转向，AI相关交易再度活跃。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "美股",
+        "市场情绪"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612173957790945.html",
+      "title_cn": "站回光里！光通信模块概念四连涨多股获融资客抢筹(名单)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "光通信模块概念连续四个交易日上涨，多只个股获融资客加仓，名单被披露。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "光通信",
+        "融资",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612173957818031.html",
+      "title_cn": "美国众议院第三次否决《国防授权法案》内含芯片出口管制等内容",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "美国众议院第三次否决《国防授权法案》，该法案包含芯片出口管制等内容。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "半导体",
+        "出口管制",
+        "美国政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612173957884169.html",
+      "title_cn": "A股三大指数涨跌不一成交额不足1.4万亿消费电子板块领涨",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "A股三大指数涨跌不一，两市成交额不足1.4万亿元，消费电子板块领涨。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "消费电子",
+        "成交额"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612173958085462.html",
+      "title_cn": "12月17日晚间沪深上市公司重大事项公告最新快递",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "东方财富汇总12月17日晚间沪深上市公司重大事项公告。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "公告"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612173957813058.html",
+      "title_cn": "大模型上新+具身智能放量！物理AI多股涨停2027成落地元年？",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "大模型上新叠加具身智能放量，物理AI概念多股涨停，市场讨论2027年是否为落地元年。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "具身智能",
+        "大模型"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612173957813184.html",
+      "title_cn": "OpenAI重磅大招！消费电子价值或重塑(附股)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "东方财富报道称，OpenAI发布重磅产品，消费电子行业价值或面临重塑，相关个股被提及。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "消费电子",
+        "OpenAI"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612183958360824.html",
+      "title_cn": "中国发展研究基金会理事长张军扩：为经济跃迁夯实内需基础",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/18",
+      "summary": "中国发展研究基金会理事长张军扩表示，需为经济跃迁夯实内需基础。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "宏观",
+        "内需",
+        "政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612183958360724.html",
+      "title_cn": "相聚资本总经理梁辉：2027年或是市场筑底之年",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/18",
+      "summary": "相聚资本总经理梁辉表示，2027年可能是市场筑底之年。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "市场观点",
+        "宏观"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-17/doc-inkemqfm1617755.shtml",
+      "title_cn": "港股收评：恒指跌0.38% 科指跌0.08% 科网股普跌 智谱涨超7%",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "港股收评：恒指跌0.38%，科指跌0.08%，科网股普遍下跌，智谱涨超7%。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "恒指",
+        "科网股"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-18/doc-inkepahu6081011.shtml",
+      "title_cn": "恒指牛熊街货比(42:58)︱12月18日",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/18",
+      "summary": "12月18日恒指牛熊街货比为42:58。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "恒指",
+        "衍生品"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/2026-12-17/doc-inkekxit1663491.shtml",
+      "title_cn": "港股银行股继续下跌，汇丰中银香港刷新阶段新低，香港金融业接连遭遇网络攻击",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "港股银行股继续下跌，汇丰、中银香港刷新阶段新低；香港金融业接连遭遇网络攻击。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "银行",
+        "网络安全"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-17/doc-inkekaec1805219.shtml",
+      "title_cn": "存储龙头加码算力产业链！长鑫拟26.44亿港元认购中兴通讯H股",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "存储龙头长鑫拟以26.44亿港元认购中兴通讯H股，加码算力产业链。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "存储",
+        "算力",
+        "港股"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-17/doc-inkekszw6622225.shtml",
+      "title_cn": "成绩亮眼！驻港公司和香港初创企业数目均创新高",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "驻港公司和香港初创企业数目均创新高，成绩亮眼。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "香港",
+        "经济",
+        "企业"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/roll/2026-12-17/doc-inkeknty6688571.shtml",
+      "title_cn": "停牌20个月，“安徽首家港股IPO上市房企”三巽控股被强制除牌，业内：多家涉房港股公司仍存退市风险",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "停牌20个月的安徽首家港股IPO上市房企三巽控股被强制除牌，业内称多家涉房港股公司仍存退市风险。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "地产",
+        "退市"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/stockzmt/2026-12-17/doc-inkekxiu6523859.shtml",
+      "title_cn": "华泰|房地产：租金收益率上行支撑香港住宅韧性",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "华泰证券研报认为，租金收益率上行支撑香港住宅市场韧性。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "地产",
+        "香港"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-17/doc-inkemupk6425404.shtml",
+      "title_cn": "开源证券：首次覆盖四环医药(00460)“买入”评级 双轮驱动战略逐步兑现",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "开源证券首次覆盖四环医药（00460），给予“买入”评级，称其双轮驱动战略逐步兑现。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "医药",
+        "券商评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-17/doc-inkemupz0330484.shtml",
+      "title_cn": "东吴证券：维持百胜中国(09987)“买入”评级 上调全年净开店目标",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "东吴证券维持百胜中国（09987）“买入”评级，并上调全年净开店目标。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "消费",
+        "券商评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-17/doc-inkemqhc0456429.shtml",
+      "title_cn": "广发证券：首次覆盖九兴控股(01836)予“买入”评级 目标价14.56港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "广发证券首次覆盖九兴控股（01836），给予“买入”评级，目标价14.56港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "券商评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-17/doc-inkemqfn6533289.shtml",
+      "title_cn": "中金：维持汇丰控股(00005)“跑赢行业”评级 目标价171港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "中金维持汇丰控股（00005）“跑赢行业”评级，目标价171港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "银行",
+        "券商评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-17/doc-inkemqfs0953240.shtml",
+      "title_cn": "花旗：上调石药集团(01093)、翰森制药(03692)及中国生物制药(01177)目标价 维持“买入”评级",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "花旗上调石药集团（01093）、翰森制药（03692）及中国生物制药（01177）目标价，维持“买入”评级。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "医药",
+        "券商评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/16/santa-claus-rally-qqq-put-spread-hedge.html",
+      "title_cn": "The 'Santa Claus' rally looks in doubt. Here's how to hedge",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/16",
+      "summary": "CNBC报道称，美股“圣诞老人行情”存疑，并讨论对冲方式。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "市场情绪",
+        "对冲"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/15/coinbase-us-stock-perpetual-futures.html",
+      "title_cn": "Coinbase launches stock perpetual futures for U.S. customers in push toward round-the-clock trading",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "Coinbase面向美国客户推出股票永续期货，推动全天候交易。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "加密",
+        "衍生品"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/15/as-the-ai-trade-cracks-apples-options-are-doing-something-unusual-heres-one-way-to-play-it.html",
+      "title_cn": "As the AI trade cracks, Apple's options are doing something unusual. Here's one way to play it",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/15",
+      "summary": "CNBC报道称，随着AI交易出现裂痕，苹果期权出现异常表现。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "AI",
+        "期权"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/economy-news/boe-rate-pause-ecb-hike-open-door-to-possible-policy-divergence-from-fed-5093231",
+      "title_cn": "BoE rate pause, ECB hike open door to possible policy divergence from Fed",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "英国央行暂停加息、欧洲央行加息，为与美联储的政策分化打开空间。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "宏观",
+        "央行",
+        "利率"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/company-news/micron-fq1-2027-slides-record-636b-revenue-ai-demand-drives-outlook-93CH-5093856",
+      "title_cn": "Micron FQ1 2027 slides: record $63.6B revenue, AI demand drives outlook",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "美光FQ1 2027业绩显示营收创纪录达636亿美元，AI需求驱动其展望。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "半导体",
+        "财报"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/generation-income-properties-receives-nasdaq-notice-on-minimum-market-value-93CH-5093852",
+      "title_cn": "Generation Income Properties receives Nasdaq notice on minimum market value",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "Generation Income Properties收到纳斯达克关于最低市值要求的通知。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "退市风险",
+        "REITs"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/company-news/fnx-inc-closes-first-tranche-of-private-placement-at-366m-93CH-5093851",
+      "title_cn": "FNX Inc. closes first tranche of private placement at $3.66M",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "FNX Inc.完成私募配售第一期，金额366万美元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "融资"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/company-news/westbridge-closes-red-willow-solar-sale-for-c105m-93CH-5093850",
+      "title_cn": "Westbridge closes Red Willow Solar sale for C$10.5M",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "Westbridge完成Red Willow Solar出售，交易金额1050万加元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "能源",
+        "并购"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/company-news/forward-industries-q4-fy26-slides-sol-gains-fuel-390m-profit-93CH-5093849",
+      "title_cn": "Forward Industries Q4 FY26 slides: SOL gains fuel $390M profit",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "Forward Industries FY26第四季度业绩显示，SOL收益推动其实现3.9亿美元利润。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "加密",
+        "财报"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/freshpet-officer-sells-550689-in-company-stock-93CH-5093847",
+      "title_cn": "Freshpet officer sells $550,689 in company stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "Freshpet一名高管出售公司股票，金额550,689美元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部交易"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/alexandria-real-estate-copresident-sells-172m-in-stock-93CH-5093846",
+      "title_cn": "Alexandria real estate co-president sells $1.72M in stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "Alexandria房地产公司联席总裁出售股票，金额172万美元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "地产",
+        "内部交易"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/telephone--data-systems-files-8k-on-array-2027-annual-incentive-plan-93CH-5093844",
+      "title_cn": "Telephone & Data Systems files 8-K on Array 2027 annual incentive plan",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/17",
+      "summary": "Telephone & Data Systems就Array 2027年度激励计划提交8-K文件。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公告"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    }
+  ]
+}
