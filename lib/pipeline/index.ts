@@ -39,6 +39,7 @@ import {
   companyNameOf,
   pickSpokenItems,
   buildGdIpoPushLine,
+  isIpoDisplayFocus,
 } from "../services/classify/gd-ipo-spoken";
 import { loadHistoryStore, loadExecStore, loadEventMemory, saveEventMemory, writeIpoPushLineStore } from "../adapters/persistence";
 import { llmCallStats } from "../adapters/llm-log";
@@ -404,7 +405,10 @@ export async function runPipeline(
   // 旧版关闭时 loadExecStore 被跳过，这里单独读一次仅作存在性守卫（不参与任何业务逻辑）。
   const storeExists = exec !== null || loadExecStore(ctx.date) !== null;
   if (storeExists) {
-    const ipoPick = pickSpokenItems(annotated.sections.ipo ?? [], {
+    // 🔴 2026-12-17 sc（IPO 优化后「微信触达也要改」）：企微推送 IPO 行与页面同白名单 ——
+    //    只推对业务最有帮助的阶段（辅导备案/辅导完成/注册发行）；在审/已上市/例行不进推送。
+    const ipoPushPool = (annotated.sections.ipo ?? []).filter(isIpoDisplayFocus);
+    const ipoPick = pickSpokenItems(ipoPushPool, {
       skipCompanies: ipoSkip,
       today: ctx.date,
     });

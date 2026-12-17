@@ -27,8 +27,8 @@ import { MAX_TAKEAWAY } from "../assemble/takeaway";
 import { BUSINESS_DOMAINS, DOMAIN_IDS, classifyBusinessDomainWithFallback } from "../vocab/business-domains";
 import { linkCoreRisk } from "../assemble/core-risk";
 import { selectOpportunities } from "../assemble/opportunity-selection";
-import { IPO_DISPLAY_STAGE_LABEL, IPO_DISPLAY_FOCUS_STAGES } from "../classify/gd-ipo";
-import { gdIpoDisplayStageOf, ipoCompanyShortOf, isRoutineIpoItem, topGdIpo, companyNameOf } from "../classify/gd-ipo-spoken";
+import { IPO_DISPLAY_STAGE_LABEL } from "../classify/gd-ipo";
+import { gdIpoDisplayStageOf, ipoCompanyShortOf, isRoutineIpoItem, isIpoDisplayFocus, topGdIpo, companyNameOf } from "../classify/gd-ipo-spoken";
 import { IPO_LIST_WINDOW_DAYS, IPO_VOICE_WINDOW_DAYS } from "../../ipo-config";
 import { recentMmddSet } from "../../utils/time";
 import { renderRedchipPanel } from "./redchip-panel";
@@ -739,7 +739,7 @@ export function renderDecisionView(
     today: report.date,
   });
   // 2026-12-17 sc：页面只展示对业务最有帮助的阶段（辅导备案/辅导完成/注册发行），在审/已上市不上页面
-  const ipoLeadItems = ipoPool.filter((it) => !isRoutineIpoItem(it) && IPO_DISPLAY_FOCUS_STAGES.has(gdIpoDisplayStageOf(it)));
+  const ipoLeadItems = ipoPool.filter((it) => !isRoutineIpoItem(it) && isIpoDisplayFocus(it));
   // 2026-12-01 sc 口径：商机内 IPO 分两层——
   //  ① 近 2 天（今天+昨天，**不加 1**，与口播窗同口径）→ 高亮提示，一眼看到；
   //  ② 近 7 天其余 → 折叠留档，可展开查询（用户要「留档供查询」，不是丢弃）。

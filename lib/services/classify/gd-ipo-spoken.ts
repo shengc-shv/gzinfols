@@ -14,6 +14,7 @@ import {
   tutoringProgressOf,
   IPO_ROUTINE_STAGE,
   GD_IPO_STAGE_LABEL,
+  IPO_DISPLAY_FOCUS_STAGES,
   type GdStage,
 } from "./gd-ipo";
 import { hkexAppIdOf } from "./redchip";
@@ -394,6 +395,14 @@ export function gdIpoStageOf(it: ReportItem): GdStage | "" {
  *
  * 判定依据：`excerpt` 里明写「报告: 辅导进展情况报告」，标题亦可能带「（第 N 期）」。
  */
+/**
+ * 页面/微信触达共用的展示聚焦判断（2026-12-17 sc）：只保留对业务最有帮助的阶段，
+ * 底层链路（阶段判定/排序/口播口径）不动，消费方（页面三入口 + 企微推送 IPO 行）统一调本函数。
+ */
+export function isIpoDisplayFocus(it: ReportItem): boolean {
+  return IPO_DISPLAY_FOCUS_STAGES.has(gdIpoDisplayStageOf(it));
+}
+
 export function gdIpoDisplayStageOf(it: ReportItem): string {
   const st = gdIpoStageOf(it);
   if (st !== "stage-tutoring") return st;

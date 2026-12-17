@@ -6,12 +6,12 @@
 import type { DailyReport, MarketCard, ReportItem } from "../../contracts/report";
 import { STR } from "./i18n";
 import { escapeHtml, GD_IPO_STAGE_BIZ } from "./cards";
-import { GD_IPO_STAGE_LABEL, IPO_DISPLAY_FOCUS_STAGES } from "../classify/gd-ipo";
+import { GD_IPO_STAGE_LABEL } from "../classify/gd-ipo";
 import { companyNameOf } from "../classify/gd-ipo-spoken";
 import { relativeDayLabel } from "./atoms";
 import { itemAnchorId } from "./atoms";
 import { tagClsOf } from "./atoms";
-import { gdIpoStageOf, gdIpoDisplayStageOf, topGdIpo } from "../classify/gd-ipo-spoken";
+import { gdIpoStageOf, isIpoDisplayFocus, topGdIpo } from "../classify/gd-ipo-spoken";
 import { renderReportItemHtml } from "./report-item";
 
 /**
@@ -205,7 +205,7 @@ export function renderGdIpoStrip(items: ReportItem[], opts?: { section?: "must" 
   // 顶部横滑＝口播同源池：同样排除「单纯赴港上市」（非红筹）与「季度例行报送」，
   // 与 pickSpokenItems 口径一致（看到的就是听到的；2026-10-19 sc）
   const picks = topGdIpo(
-    items.filter((it) => IPO_DISPLAY_FOCUS_STAGES.has(gdIpoDisplayStageOf(it))),
+    items.filter(isIpoDisplayFocus),
     undefined,
     3,
     undefined,

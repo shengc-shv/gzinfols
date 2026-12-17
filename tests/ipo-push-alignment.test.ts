@@ -22,7 +22,7 @@ import path from "node:path";
 import { writeIpoPushLineStore } from "../lib/adapters/persistence";
 import { assembleBriefingScript } from "../lib/services/voice";
 import { buildWecomText } from "../lib/adapters/notify/wecom";
-import { buildGdIpoPushLine, ipoCompanyShortOf, pickSpokenItems } from "../lib/services/classify/gd-ipo-spoken";
+import { buildGdIpoPushLine, ipoCompanyShortOf, pickSpokenItems, isIpoDisplayFocus } from "../lib/services/classify/gd-ipo-spoken";
 import { ipoPushExcludedCompanies, ipoShouldSkip } from "../lib/services/memory/event-memory";
 import type { EventMemoryStore } from "../lib/services/memory/event-types";
 import type { DailyReport, ReportItem } from "../lib/contracts/report";
@@ -298,4 +298,34 @@ test("推送行 7 天去重：12-11 播过的企业，12-14 不再进推送（�
   // 无记忆 / 空企业名 → 不剔除
   assert.equal(ipoPushExcludedCompanies(null, [name], TODAY).size, 0);
   assert.equal(ipoPushExcludedCompanies(store, [""], TODAY).size, 0);
+});
+
+
+test("微信触达 IPO 行同白名单：在审/已上市不进推送行（2026-12-17 sc，IPO 优化同源）", () => {
+  const mk = (title_cn: string, summary: string): ReportItem =>
+    ({
+      url: `https://example.com/${encodeURIComponent(title_cn)}`,
+      title_cn,
+      summary,
+      date: "11/10",
+      tags: ["粤"],
+      source: "test",
+      source_type: "official",
+      tier: "T1",
+      importance: 2,
+      rank: 0,
+      locale: "national",
+    }) as unknown as ReportItem;
+  const items = [
+    mk("粤芯科技：IPO已受理（拟科创板）", "注册地：广东广州市｜状态：已受理"),
+    mk("南粤数科：IPO问询中（拟创业板）", "注册地：广东深圳市｜状态：问询"),
+    mk("保伦股份：IPO上市首日", "注册地：广东广州市｜状态：已上市"),
+    mk("蜂巢互联：IPO辅导备案（拟创业板）", "注册地：广东深圳市｜状态：辅导备案"),
+  ];
+  const pool = items.filter(isIpoDisplayFocus);
+  assert.equal(pool.length, 1, "只有辅导备案阶段在展示白名单内");
+  const pick = pickSpokenItems(pool, { today: DATE });
+  const line = buildGdIpoPushLine(pick.selected, { totalCandidates: pick.totalCandidates });
+  assert.ok(line.includes("蜂巢互联"), "辅导备案进推送行");
+  assert.ok(!line.includes("粤芯") && !line.includes("南粤数科") && !line.includes("保伦"), "在审/已上市不进推送行");
 });

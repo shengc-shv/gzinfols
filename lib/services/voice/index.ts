@@ -28,6 +28,7 @@ import {
   pickGdIpoCompanies,
   companyNameOf,
   pickSpokenItems,
+  isIpoDisplayFocus,
 } from "../classify/gd-ipo-spoken";
 // 广东企业注册表（纯数据模块，与卡面判定同源；类型由 lib/guangdong.d.mts 提供）
 import { isGuangdongEnterprise } from "../../guangdong.mjs";
@@ -329,7 +330,8 @@ export async function assembleBriefingScript(
   }
 
   // —— 广东IPO（gzinfo 三级链 + 事件记忆 2 天去重）：确定性拼装优先，与横滑卡同池同序同量——
-  const ipoItems = report.sections.ipo ?? [];
+  // 2026-12-17 sc：与页面同白名单——旧版口播/推送也不讲非展示聚焦阶段（IPO 优化后微信触达同源）
+  const ipoItems = (report.sections.ipo ?? []).filter(isIpoDisplayFocus);
   const llmIpo = exec?.guangdong_ipo?.spoken ? sanitize(exec.guangdong_ipo.spoken) : "";
   let ipo = "";
   let ipoPushLine = "";
