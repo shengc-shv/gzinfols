@@ -419,3 +419,14 @@ test("renderIpoPanelHtml：进展条随卡片一并渲染（数据-stage 仍在�
   assert.ok(html.includes("ipo-progress"), "面板应含进展条");
   assert.ok(html.includes('data-stage="stage-registered"'), "卡片仍带 data-stage（阶段筛选依赖）");
 });
+
+// —— 2026-12-17 sc：页面只展示「对业务最有帮助」的阶段（底层枚举/排序/口播不动）——
+test("IPO 页面展示聚焦：辅导备案/辅导完成/注册发行上页面；在审/已上市被展示层过滤", async () => {
+  const { IPO_DISPLAY_FOCUS_STAGES } = await import("../lib/services/classify/gd-ipo");
+  assert.ok(IPO_DISPLAY_FOCUS_STAGES.has("stage-tutoring"));
+  assert.ok(IPO_DISPLAY_FOCUS_STAGES.has("stage-coach-done"));
+  assert.ok(IPO_DISPLAY_FOCUS_STAGES.has("stage-registered"));
+  assert.ok(!IPO_DISPLAY_FOCUS_STAGES.has("stage-reviewing"), "在审不上页面");
+  assert.ok(!IPO_DISPLAY_FOCUS_STAGES.has("stage-listed"), "已上市不上页面");
+  assert.ok(!IPO_DISPLAY_FOCUS_STAGES.has(IPO_ROUTINE_STAGE), "季度例行辅导进展不上页面");
+});

@@ -92,7 +92,7 @@ test("① 非空板块的条目必须出现在产物中（板块不得静默吞�
     biz_insight: "银行理财规模回升至年内高位",
     policy_market: "国务院部署金融支持实体经济",
     tech: "大模型驱动银行智能风控升级",
-    ipo: "廣東微電新能源股份有限公司（主板递表·广东企业）",
+    ipo: "廣東微電新能源股份有限公司（辅导备案·广东企业）",
   };
   const r = report();
   (Object.keys(titles) as Array<keyof typeof r.sections>).forEach((k) => {
@@ -112,9 +112,9 @@ test("① 非空板块的条目必须出现在产物中（板块不得静默吞�
 test("①b 展示层地域标签不得露出简称「粤」——统一为「广东」或注册城市", () => {
   const r = report();
   r.sections.ipo = [
-    item("甲：IPO问询中（拟创业板）", { tags: ["粤"] }), // 无 ipoCity → 广东
+    item("甲：IPO辅导备案（拟创业板）", { tags: ["粤"] }), // 无 ipoCity → 广东
     item("乙：IPO注册生效（拟北交所）", { tags: ["粤"], ipoCity: "深圳市" }), // 有 → 城市
-    item("丙：IPO已受理（拟主板）", { tags: ["粤"], ipoCity: "广东" }),
+    item("丙：IPO辅导验收（拟主板）", { tags: ["粤"], ipoCity: "广东" }),
   ];
   r.sections.gz_local = [item("广州首套房贷利率下调", { tags: ["粤"] })];
   const html = renderHtml(r);

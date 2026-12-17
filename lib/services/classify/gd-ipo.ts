@@ -208,6 +208,20 @@ export const IPO_STAGE_ORDER: GdStage[] = [
 ];
 
 /**
+ * 页面展示聚焦阶段（2026-12-17 sc 口径）：底层链路（阶段判定/枚举/排序/口播）**不动**，
+ * 只在最终呈现的页面效果上，只保留「对业务最有帮助」的几个阶段。
+ *
+ * 取商机价值排序前三：辅导备案（Pre-IPO 最佳商机）> 辅导完成（授信落地窗口）> 注册发行（募资入账在即）。
+ * 在审（储备商机）、已上市（已兑现）不进页面展示 —— 数据仍在 report.sections.ipo，不丢。
+ * 消费点：决策页「广东IPO 线索」/ 经典页「广东IPO动态」tab / 横滑卡（renderGdIpoStrip）。
+ */
+export const IPO_DISPLAY_FOCUS_STAGES: ReadonlySet<string> = new Set<GdStage>([
+  "stage-tutoring",
+  "stage-coach-done",
+  "stage-registered",
+]);
+
+/**
  * 阶段展示标签（徽章 / 分栏标题 / 筛选条共用；`""` = 无阶段信号的待定组）。
  *
  * 🔴 本表是**契约阶段**（GdStage）的标签真源 → 键数必须恒等于 `GD_STAGES.size + 1`

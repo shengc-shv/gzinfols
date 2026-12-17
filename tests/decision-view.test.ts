@@ -507,7 +507,7 @@ test("⑱ 经营重点追踪入口：底部入口与模块内链都指向跨期�
 
 test("⑲ IPO 线索：判不出领域时兜底进客户经营，商机洞察内嵌速览，季度例行报送不入列", () => {
   // tags 置空：模拟「短标题+纯阶段词」的真实形态（夹具默认带「财富」，会先把领域判走）
-  const milestone = item("深鹏科技：IPO问询中（拟北交所）", { url: "https://e.com/ipo-milestone", tags: ["粤"] });
+  const milestone = item("深鹏科技：IPO注册生效（拟北交所）", { url: "https://e.com/ipo-milestone", tags: ["粤"] });
   const routine = item("盛凌电子辅导工作进展情况报告（第五期）", {
     url: "https://e.com/ipo-routine",
     tags: [],
@@ -847,7 +847,7 @@ test("㉕ 商机无 sources 时按标题找回当日条目：卡片外链 + 进�
 });
 
 test("㉖ IPO 线索与旧版同源：走 topGdIpo（广东 + 7 天窗口），非广东条目不混入", () => {
-  const gd = item("深鹏科技：IPO问询中（拟北交所）", { url: "https://e.com/ipo-gd", tags: ["粤"] });
+  const gd = item("深鹏科技：IPO注册生效（拟北交所）", { url: "https://e.com/ipo-gd", tags: ["粤"] });
   const other = item("浙江某科技 IPO 受理", { url: "https://e.com/ipo-other", tags: [] });
   const d = decisionPart(
     renderHtml(report({ sections: { gz_local: [], biz_insight: [], policy_market: [], tech: [], ipo: [gd, other] } })),
@@ -878,8 +878,8 @@ test("㉜ 商机卡的「线索」由头：有 basis 才显示，缺省保持旧
 
 // —— 2026-12-01 sc：商机内 IPO 分层（近 2 天提示 + 近 7 天留档）——
 test("㊱ IPO 分层：今天/昨天进提示区高亮，更早的折叠留档可查", () => {
-  const fresh = item("深鹏科技：IPO问询中（拟北交所）", { url: "https://e.com/ipo-fresh", tags: ["粤"] });
-  const fresh2 = item("深达威：IPO问询中（拟北交所）", { url: "https://e.com/ipo-fresh2", tags: ["粤"] });
+  const fresh = item("深鹏科技：IPO注册生效（拟北交所）", { url: "https://e.com/ipo-fresh", tags: ["粤"] });
+  const fresh2 = item("深达威：IPO注册生效（拟北交所）", { url: "https://e.com/ipo-fresh2", tags: ["粤"] });
   const old = item("飞扬骏研：辅导验收 [深圳证监局]", { url: "https://e.com/ipo-old", tags: ["粤"] });
   // 报告日 12-01：近 2 天 = 12/01 + 11/30；11/28 属往期留档
   fresh.date = "12/01";
@@ -900,7 +900,7 @@ test("㊱ IPO 分层：今天/昨天进提示区高亮，更早的折叠留档�
 });
 
 test("㊲ IPO 分层：全部在 2 天内 → 不渲染空的折叠区", () => {
-  const recent = item("深鹏科技：IPO问询中（拟北交所）", { url: "https://e.com/ipo-r", tags: ["粤"] });
+  const recent = item("深鹏科技：IPO注册生效（拟北交所）", { url: "https://e.com/ipo-r", tags: ["粤"] });
   recent.date = "12/01";
   const d = decisionPart(renderHtml(report({
     date: "2026-12-01",
@@ -947,4 +947,19 @@ test("页面商机洞察上限 5 条，与口播对齐（sc 2026-12-03）", () =
   const seg = html.slice(i, j < 0 ? i + 8000 : j);
   assert.ok(seg.includes("页面商机5"), "第 5 条应显示");
   assert.ok(!seg.includes("页面商机6"), "第 6 条不显示（上限 5）");
+});
+
+// —— 2026-12-17 sc：页面只展示对业务最有帮助的阶段（底层链路不动，展示层过滤）——
+test("㊴ IPO 展示聚焦：决策页线索只留在审以外的三阶段（辅导备案/辅导完成/注册发行）", () => {
+  const keep = item("深鹏科技：IPO辅导备案（拟北交所）", { url: "https://e.com/ipo-keep", tags: ["粤"] });
+  const drop = item("深达威：IPO问询中（拟北交所）", { url: "https://e.com/ipo-drop", tags: ["粤"] });
+  const drop2 = item("飞扬骏研：IPO上市首日", { url: "https://e.com/ipo-drop2", tags: ["粤"] });
+  const d = decisionPart(renderHtml(report({
+    sections: { gz_local: [], biz_insight: [], policy_market: [], tech: [], ipo: [keep, drop, drop2] },
+  })));
+  const opp = d.slice(d.indexOf('id="dv-opportunity"'), d.indexOf('id="dv-risk"'));
+  assert.ok(opp.includes("深鹏科技"), "辅导备案保留");
+  assert.ok(!opp.includes("深达威"), "在审不上页面");
+  assert.ok(!opp.includes("飞扬骏研"), "已上市不上页面");
+  assert.match(opp, /近 7 天共 1 条/, "计数只认展示内条目");
 });

@@ -76,6 +76,7 @@ import {
   isGdStage,
   IPO_STAGE_ORDER,
   GD_IPO_STAGE_LABEL,
+  IPO_DISPLAY_FOCUS_STAGES,
   type GdIssuerRegistry,
   type GdStage,
 } from "../classify/gd-ipo";
@@ -83,7 +84,7 @@ import {
 // 在 services/classify/gd-ipo.ts。渲染层此前各留一份私有副本（2026-09-14 P0-3 修复），
 // 与「新增阶段漏改某一处」的风险同构；此处 re-export 保持既有 import 路径可用。
 export { IPO_STAGE_ORDER };
-import { topGdIpo, gdIpoStageOf, companyNameOf } from "../classify/gd-ipo-spoken";
+import { topGdIpo, gdIpoStageOf, gdIpoDisplayStageOf, companyNameOf } from "../classify/gd-ipo-spoken";
 import { IPO_LIST_WINDOW_DAYS } from "../../ipo-config";
 
 // ----- C-1 Phase3：执行摘要 / 股市区块已外移到独立模块（纯搬移，行为零变化）-----
@@ -268,7 +269,7 @@ export function renderHtml(
   // 企业级去重只作用于 3 个稀缺的横滑位与口播（P1-4）。
   const ipoAll = topGdIpo(report.sections?.ipo ?? [], undefined, 9999, IPO_LIST_WINDOW_DAYS, {
     uniqueCompany: false,
-  });
+  }).filter((it) => IPO_DISPLAY_FOCUS_STAGES.has(gdIpoDisplayStageOf(it))); // 2026-12-17 sc：页面只展示对业务最有帮助的阶段
   // 股市动态（底部消息清单，非 AI 生成）：直接来自 report.stock_news（三市场原始新闻）。
   // 补 id（A2）：卡片标题才能链到**站内详情页**而不是直链外链（与正文口径一致）；
   // id 由 url 派生，与 detailPagesOf 同源 → 详情页必然存在，不会是死链。

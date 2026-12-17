@@ -60,7 +60,7 @@ test("五板块面板齐全（完整版渲染：panel id 与 gzinfo 同款）", 
   report.sections.biz_insight = [one("https://e.com/biz", "银行理财规模回升")];
   report.sections.policy_market = [one("https://e.com/pol", "国务院发布金融政策")];
   report.sections.tech = [one("https://e.com/tech", "AI 大模型驱动金融科技升级")];
-  const ipoItem = one("https://e.com/ipo", "广东某企业赴港上市");
+  const ipoItem = one("https://e.com/ipo", "广东某企业IPO辅导备案");
   ipoItem.tags = ["粤"]; // IPO 面板只展示广东企业（topGdIpo 判定），fixture 需带粤标
   report.sections.ipo = [ipoItem];
   const html = renderHtml(report);
