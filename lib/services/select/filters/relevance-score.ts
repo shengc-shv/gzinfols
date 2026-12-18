@@ -186,6 +186,55 @@ const BUSINESS_LINES: LineRule[] = [
 /** 行长5分钟核心线（select-top.ts:19 DEPT_TAGS；2026-08-29 起住房金融并入信贷） */
 const CORE_LINES = ["信贷", "客群", "财富", "私行"];
 
+// ---------------------------------------------------------------------------
+// 泛国际宏观降档（2026-12-18 sc 授权）
+// ---------------------------------------------------------------------------
+// 背景：跨境线（weight 1.0）同时含「大湾区词」与「泛国际词」，导致「欧央行加息」
+// 与「港股异动」同分、被 LLM 挑进必读 —— 12-18 三件事 2/3 跨境、竞对 2/2 境外主体，
+// 读起来像给跨境部门一把手的报告。sc 口径：
+//   ① 港股/港澳/大湾区 与信贷同级（1.0）—— 2026-10-03 判断不变；
+//   ② 美联储仍重要，与港股同级（1.0）；
+//   ③ 其余泛国际（欧央行/日央行/英国央行/美元/美债/汇率…）降档 0.5；
+//   ④ 两层过滤：标题主判（拍板，不被全文推翻）；标题无定论者才用全文补判。
+// ⚠️ 全文层只补判、不捞回：已由标题判为泛国际的稿，摘要里的「结售汇」不得把它救回
+//    大湾区档（否则每条国际稿都写「提示关注结售汇」即可免降）。
+const FED_RE = /美联储|贝森特|鲍威尔|联邦储备|\bFed\b|Federal Reserve|Bessent/i;
+const BAY_RE =
+  /港股|港股通|沪深港通|恒生|港交所|港元|H股|澳门|澳门元|横琴|粤港澳|跨境理财通|跨境|结售汇|外汇|出海|离岸|QDII|QFII/;
+const GLOBAL_RE =
+  /美元|美债|汇率|非农|欧央行|日央行|英国央行|英格兰银行|海外|国际|美股|纳指|道琼斯|标普|全球投资者|美光|\bECB\b|\bBoE\b|European Central|Bank of England|dollar|yield/i;
+/** 其他外国央行词：判断 Fed 是否为标题主体（比较对象不算主体） */
+const OTHER_CB_RE = /ECB|BoE|欧央行|英国央行|日央行|英格兰银行|European Central|Bank of England/i;
+/** 公司财报类：市场信息，不是跨境业务输入端的政策/汇率信号 → 不走降档 */
+const EARNINGS_RE = /财报|营收|业绩|季报|年报|财年|FQ\d|quarterly|earnings|revenue|results/i;
+
+/** Fed 是否为标题主体：标题无其他外国央行词、或 Fed 出现在其他央行词之前 */
+function fedIsSubject(title: string): boolean {
+  if (!FED_RE.test(title)) return false;
+  const otherIdx = title.search(OTHER_CB_RE);
+  const fedIdx = title.search(FED_RE);
+  return otherIdx < 0 || fedIdx <= otherIdx;
+}
+
+/**
+ * 是否判为「泛国际宏观稿」→ 跨境线权重 1.0→0.5。
+ * 两层过滤：标题主判（拍板）→ 标题无定论者全文补判；美联储主体/财报/大湾区豁免。
+ */
+function isGlobalMacroDowngrade(article: ScorableArticle): boolean {
+  const title = article.title ?? "";
+  const full = `${title} ${article.summary ?? ""}`;
+  // 硬豁免：美联储为主体（任一层，全文层同样要求主体 —— Fed 仅作比较对象不算）· 公司财报
+  if (fedIsSubject(title) || fedIsSubject(full)) return false;
+  if (EARNINGS_RE.test(title)) return false;
+  // 第一层：标题主判（拍板，不被全文推翻）
+  if (BAY_RE.test(title)) return false;
+  if (GLOBAL_RE.test(title)) return true;
+  // 第二层：仅标题无定论者用全文补判
+  if (BAY_RE.test(full)) return false;
+  if (GLOBAL_RE.test(full)) return true;
+  return false;
+}
+
 /**
  * 外埠区域性银行（他省城商行 / 农商行）：对广州分行只有「参考」意义，没有「借鉴」意义。
  * 2026-08-29 用户：客户是广州的股份行领导，其他区域的银行（如江苏银行）不具本地执行关联，
@@ -454,8 +503,14 @@ export function scoreBranchRelevance(
     matched.push({ line: "政策信号", weight: 0.5 });
     matched.sort((a, b) => b.weight - a.weight);
   }
-  const lineW = matched[0]?.weight ?? 0;
+  let lineW = matched[0]?.weight ?? 0;
   const businessLines = matched.slice(0, 3).map((m) => m.line);
+  // 泛国际宏观降档：跨境线命中且判为泛国际稿 → 业务线权重整体 1.0→0.5
+  // （含「加息」等信贷词时也降 —— 该稿的分数主要来自跨境线，语义是国际宏观而非本地信贷）
+  if (matched.some((m) => m.line === "跨境") && isGlobalMacroDowngrade(article)) {
+    lineW = 0.5;
+    signals.push("泛国际宏观稿（两层过滤·美联储/财报豁免）→ 业务线权重 1.0→0.5");
+  }
   if (matched.length) signals.push(`业务线[${businessLines.join("/")}] 权重${lineW}`);
 
   // 权威度
