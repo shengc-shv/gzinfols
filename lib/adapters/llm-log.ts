@@ -146,14 +146,18 @@ export function loadStageCalls(date?: string): AiCallMetric[] {
  */
 let callCount = 0;
 let failureCount = 0;
+/** 按 stage 的进程内计数（2026-12-18：排查「为何 14 次 / 12 次」用，明细与总数同源）。 */
+const stageCounts = new Map<string, number>();
 
 /** 记一次 LLM 调用（由 adapters/llm.ts 的成功/最终失败出口各调一次，重试算一次）。 */
-export function bumpLlmCallStat(ok: boolean): void {
+export function bumpLlmCallStat(ok: boolean, stage?: string): void {
   callCount += 1;
   if (!ok) failureCount += 1;
+  const key = stage ?? "other";
+  stageCounts.set(key, (stageCounts.get(key) ?? 0) + 1);
 }
 
 /** 读取进程内累计计数（调用方做差值即得本次运行次数）。 */
-export function llmCallStats(): { calls: number; failures: number } {
-  return { calls: callCount, failures: failureCount };
+export function llmCallStats(): { calls: number; failures: number; byStage: Record<string, number> } {
+  return { calls: callCount, failures: failureCount, byStage: Object.fromEntries(stageCounts) };
 }

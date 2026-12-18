@@ -274,8 +274,8 @@ export class LlmAdapter implements LlmPort {
           tokens: this.backend === "claude-cli" ? 0 : estimateTokens((req.system ?? "") + req.prompt) + estimateTokens(text),
           modelTag: model,
         });
-        // 进程内计数（供管线末尾「观测汇总」；此前 ctx.stats.llmCalls 从未被写入）
-        bumpLlmCallStat(true);
+        // 进程内计数（供管线末尾「观测汇总」；带 stage 以拆分明细）
+        bumpLlmCallStat(true, req.stage);
         return this.postProcess(text, req);
       } catch (e) {
         lastErr = e;
@@ -304,7 +304,7 @@ export class LlmAdapter implements LlmPort {
             modelTag: model,
           });
           // 进程内计数：重试算一次调用，仅在**最终失败**出口计一次（与 logLlmCall 口径一致）
-          bumpLlmCallStat(false);
+          bumpLlmCallStat(false, req.stage);
           throw e;
         }
         const delay = BASE_DELAY_MS * Math.pow(2, attempt);

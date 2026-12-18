@@ -506,9 +506,19 @@ export async function runPipeline(
   const llmNow = llmCallStats();
   const llmCalls = llmNow.calls - llmBase.calls;
   const llmFailures = llmNow.failures - llmBase.failures;
+  // 按 stage 拆分明细：与运行起点快照做差值，定位「14 次 / 12 次」的波动来自哪个阶段。
+  const stageDelta: Record<string, number> = {};
+  for (const [stage, n] of Object.entries(llmNow.byStage)) {
+    const d = n - (llmBase.byStage[stage] ?? 0);
+    if (d > 0) stageDelta[stage] = d;
+  }
+  const stageDetail = Object.entries(stageDelta)
+    .sort((a, b) => b[1] - a[1])
+    .map(([s, n]) => `${s}=${n}`)
+    .join(" · ");
   ctx.log.info(
     "pipeline",
-    `观测汇总：LLM 调用 ${llmCalls} 次（失败 ${llmFailures}）`,
+    `观测汇总：LLM 调用 ${llmCalls} 次（失败 ${llmFailures}）｜明细：${stageDetail || "无"}`,
   );
   return { report: annotated, html, markdown, speech, audio, decisionAudio, paths };
 }
