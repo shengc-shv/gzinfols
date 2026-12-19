@@ -61,13 +61,13 @@ function defaultConfig(): PipelineConfig {
       if (v === "shadow") return "shadow" as const;
       return "enforce" as const;
     })(),
-    // D3 判断层 v2（2026-12-19）：默认 shadow（只做确定性 lint 体检 + 日志，零 LLM、不改产物）；
-    // enforce 才走同源重生成；JUDGE_V2=off 关闭。
+    // D3 判断层 v2（2026-12-19 23:00 用户拍板默认切 enforce）：同源生成 + lint + 重试/兜底；
+    // 回退 JUDGE_V2=off/0（旧 exec + brief 双路径）或 shadow（只做确定性 lint 体检 + 日志，零 LLM、不改产物）。
     judgeV2: (() => {
       const v = (process.env.JUDGE_V2 ?? "").trim().toLowerCase();
       if (v === "off" || v === "0" || v === "false") return "off" as const;
-      if (v === "enforce" || v === "1" || v === "on" || v === "true") return "enforce" as const;
-      return "shadow" as const;
+      if (v === "shadow") return "shadow" as const;
+      return "enforce" as const;
     })(),
     windowDays: Number(process.env.FETCH_WINDOW_DAYS || 2),
     maxPerSection: Number(process.env.MAX_PER_SECTION || 18),

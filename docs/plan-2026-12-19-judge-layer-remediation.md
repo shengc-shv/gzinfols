@@ -416,7 +416,7 @@ npm run judge:audit -- --candidate out/report.json   # 回检新产物
 
 ---
 
-## D3 已交付（2026-12-19 23:30；默认 `JUDGE_V2=shadow`，只体检不改产物）
+## D3 已交付（2026-12-19 22:45；交付时默认 `JUDGE_V2=shadow`，22:50 已切默认 enforce，见下）
 
 - 新增 `lib/services/assemble/judge-lint.ts`：`validateJudge` 实现 L1~L8（L1 URL ∈ sections、L2 固定 4 槽且每簇 ≤1 槽、L3 必读 1~4 条且不得与重点同集合、L4 hero 15~90 字/方面覆盖 ≥2/3/core ≥60 字不设上限/与 hero bigram Dice <0.6/覆盖 ≥2 重点簇、L5 洞察 4~6 条且每条 ≥1 来源、L6 非市场观点、L7 禁建议词/空转句、L8 残缺/截断），导出 `formatJudgeFeedback`、`bigramDice`、`heroAspects`、`heroCoveredAspects`、`coreCoveredPriorities`、`targetPrioritySlots`；常量 `JUDGE_CORE_MIN_CHARS=60`、`JUDGE_CORE_MAX_SIMILARITY=0.6`、`JUDGE_HERO_MIN_CHARS=15`、`JUDGE_HERO_MAX_CHARS=90`、`JUDGE_MUST_READ_MAX=4`、`JUDGE_INSIGHTS_MAX=6`。
 - 新增 `lib/services/assemble/judge-v2.ts`：`collectJudgeV2Candidates`（终稿 sections top8 簇代表 + 同簇材料）、`judgeLintContext`、`buildJudgeV2Prompt`（一次输出五字段、只允许 ref、固定 4 槽/每簇 1 槽/必读不得同集合/字数与禁建议约束）、`parseJudgeV2`（ref 回填 title/url/why，未知 ref 与外部 URL 丢弃）、`fallbackJudge`（按簇确定性兜底：4 槽 + 非重点簇补必读 + 主题标签 hero + 事实拼装 core + 簇来源洞察，永不为空、永不复读 hero）、`runJudgeV2`（LLM → lint → 带问题重试 1 次 → 兜底，`maxTokens:2200`）、`auditJudgeReport`（shadow 只读体检）、`applyJudgeDraft`。
@@ -428,4 +428,19 @@ npm run judge:audit -- --candidate out/report.json   # 回检新产物
 - 确定性回检：`docs/d3-judge-v2-2026-12-19.md`（4 期兜底 lint 0 问题；K1 0/57、洞察 0/24；K2 4/4；K3 0/4；K4 8/16；K5 同集合 0/4、重合 0/0/0/1；K6 4/4·3/4·4/4·3/4 均 ≥2/3；K7 0/4）。shadow 体检冠军成品命中 7/7/5/3 条 lint。
 - 已知残留（不在 D3 范围）：sections 残缺 6 条 / stock_news 噪音 → D4；IPO 分层 0/4、tech 空 4/4 → D5；12-19 K5 重合 1 条（未同集合，符合拍板 B=①）。
 - 上线节奏：12-20 真实 run 先用默认 `JUDGE_V2=shadow` 看体检日志 → 无异常切 `JUDGE_V2=enforce` → `npm run judge:audit -- --candidate <报告>` 复核 LLM 真实产物 K1~K7 与 token 实测。回退 `JUDGE_V2=off`（回旧 exec+brief 双路径），独立于 D1/D2。
+- 独立提交，未推送（等用户确认推送）。
+
+---
+
+## D3 默认切 enforce（2026-12-19 22:50 用户拍板）
+
+- 用户指令：「先切 JUDGE_V2=enforce，跑 judge:audit 复核真实产物」。
+- 代码：`lib/orchestrator/index.ts::defaultConfig` 未设 `JUDGE_V2`（或非法值）→ `enforce`；`off|0|false` → off、`shadow` → shadow。`lib/pipeline/index.ts` 的 `judgeV2Gate` 缺省同步为 `enforce`。判定逻辑与阈值零改动。
+- 口径卡：`docs/judge-criteria-change-log.md` §6 C14（12-19 真实报告前后实例 + 影响面）。
+- 回退：`JUDGE_V2=off`（回旧 exec+brief 双路径）或 `shadow`（只体检不改产物），独立于 D1/D2。
+- 测试：`tests/judge-defaults.test.ts` 更新为「未设/非法值 → enforce、off/0/false → off、shadow → shadow」；全量 1267 例仍 1252 过 / 15 个既有失败（与切默认前一致，无新增），`tsc --noEmit`、`architecture:check` 通过。
+- 真实产物复核（本机无 LLM 凭据：无 `.env`、无 `claude` CLI）：
+  - 旧 12-19 真实报告（`history/2026-12-19/2026-12-19.json`，`judge:audit --candidate`）：K1 1/5、K1b 1/16、K2 0/1、K3 1/1、K4 4/4、K5 同集合 1/1（重合 4）、K6 2/3、K7 0、K8 3 条 / stock 2/8、K9 0/1。
+  - 真实 12-19 sections 跑 enforce 链路：LLM 后端不可用（replay 空响应）→ 两次解析失败后 `fallbackJudge` 兜底；`judge:audit --candidate`：K1 0/6、K1b 0/17、K2 1/1、K3 0/1、K4 2/4、K5 非同集合（重合 1）、K6 3/4、K7 0、K8 3 条 / stock 2/8、K9 0/1；lint 0 问题。
+  - **待补**：真实 LLM 同源产物尚未回检（需在配置 DeepSeek key / claude CLI 的环境跑 `npm run daily` 后 `npm run judge:audit -- --candidate <报告>`）；12-20 CI 真实 run 后复核 K1~K7 与 token。
 - 独立提交，未推送（等用户确认推送）。

@@ -7,7 +7,7 @@
  *  - 解析后走 `judge-lint.ts` L1~L8 确定性校验；失败把问题清单回填 prompt 重试 1 次；
  *  - 再失败 → `fallbackJudge` 按簇确定性兜底（永不为空、永不复读 hero）。
  *
- * 开关（`JUDGE_V2`，默认 shadow）：
+ * 开关（`JUDGE_V2`，默认 enforce）：
  *  - off / 0：不跑；
  *  - shadow：只对现有报告判断层跑确定性 lint 并记日志（零 LLM、不改产物）；
  *  - enforce / 1：走本模块生成并替换 hero_line / brief / must_read / insights。

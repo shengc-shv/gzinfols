@@ -115,10 +115,11 @@ export async function runPipeline(
   );
   let capped = applyStockNewsCaps(withSides, ctx);
   // —— ⑦.4b 判断层 v2（整改 D3，2026-12-19）——
-  // 开关 JUDGE_V2（默认 shadow）：shadow 只做确定性 lint 体检（见 ⑦.16 后），不改产物；
-  // enforce 走同源生成（一次 LLM 产出 hero / core / priorities / must_read / insights，
-  // 校验失败重试 1 次，再失败走 fallbackJudge 确定性兜底），并跳过 ⑦.13 旧 brief 调用。
-  const judgeV2Gate = ctx.config.judgeV2 ?? "shadow";
+  // 开关 JUDGE_V2（默认 enforce，2026-12-19 23:00 用户拍板）：enforce 走同源生成（一次 LLM 产出
+  // hero / core / priorities / must_read / insights，校验失败重试 1 次，再失败走 fallbackJudge
+  // 确定性兜底），并跳过 ⑦.13 旧 brief 调用；shadow 只做确定性 lint 体检（见 ⑦.16b），不改产物；
+  // off 回旧 exec + brief 双路径。
+  const judgeV2Gate = ctx.config.judgeV2 ?? "enforce";
   let judgeV2Applied = false;
   if (judgeV2Gate === "enforce") {
     try {
@@ -401,7 +402,7 @@ export async function runPipeline(
     }
   }
 
-  // —— ⑦.16b 判断层 v2 shadow 体检（默认；零 LLM、只记日志、不改产物）——
+  // —— ⑦.16b 判断层 v2 shadow 体检（JUDGE_V2=shadow 时；零 LLM、只记日志、不改产物）——
   if (judgeV2Gate === "shadow") {
     try {
       const issues = auditJudgeReport(annotated);
