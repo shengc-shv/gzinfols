@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "fetchedAt": "2026-12-19T07:08:41+08:00",
+  "fetchedAt": "2026-12-20T07:07:53+08:00",
   "generator": "local-ipo-sync",
   "windowDays": 7,
   "sourceCounts": {
     "gd-bse-audit": 1,
     "gd-csrc-tutoring": 10,
     "gd-sse-audit": 2,
-    "gd-szse-audit": 3
+    "gd-szse-audit": 2
   },
   "items": [
     {
@@ -171,17 +171,6 @@
       "publishedAt": "2026-12-15",
       "source": "上交所IPO审核动态",
       "sourceId": "gd-sse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-registered"
-    },
-    {
-      "title": "华普微：IPO提交注册（拟创业板）",
-      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004564",
-      "excerpt": "注册地：广东｜保荐：国泰海通｜受理：2026-06-30｜状态：提交注册｜更新：2026-12-13",
-      "publishedAt": "2026-12-13",
-      "source": "深交所IPO审核动态",
-      "sourceId": "gd-szse-audit",
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-registered"
