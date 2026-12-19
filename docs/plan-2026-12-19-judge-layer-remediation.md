@@ -377,3 +377,18 @@ npm run judge:audit -- --candidate out/report.json   # 回检新产物
 - 测试：`tests/judge-trace.test.ts` 5 例全过（11/57 剥离、洞察 23→16、12-17 4509521 从 priority+must_read 剥离、attention 保留、方案 2 baseGate 顺延）；`tests/display-cap.test.ts`、`judge-audit.test.ts`、`must-read-target.test.ts`、`global-macro-downgrade.test.ts`、`exec-insight-refill.test.ts` 36 例 + 旁路/执行摘要 41 例 + `pipeline-replay` 3 例全过；`tsc --noEmit` 与 `architecture:check` 通过。
 - 回检（4 期冠军快照 deterministic）：总剥离 11/57 引用；洞察 7 条整条丢弃（23→16）；12-17 must_read 3→2、priorities 3→2；12-17/12-18 attention 各剥 1 个越界来源但条目保留。
 - 上线节奏：12-20 真实 run 先看 shadow 日志（`判断层引用越界 N 条`），无异常再设 `JUDGE_TRACE_GATE=enforce`；回滚 `=off`（off 或 shadow 均为旧行为零变化）。
+
+
+---
+
+## D2 已交付（2026-12-19 22:05）
+
+- 新增 `lib/services/enrich/same-topic.ts`：`isSameTopic` 单一真源（exec-pool `pruneHomogeneousTopics` 改 import 此处，不再各写一份）。
+- 新增 `lib/services/assemble/cluster.ts`：`clusterSections`（并簇 = `isSameTopic` ∪ 标题主题词表 `THEME_RULES`；IPO 不走主题并簇）；簇分 = count × maxImp；代表按 imp↓→摘要长度↓→focus_hits↓→相关性分↓→原序；`themeOfItem` / `clusterIdOfUrl`。
+  - **口径修正**：单用 `isSameTopic` 四期只并出 1 个多成员簇（29/33/33/39→29/33/33/37 簇），无法复现金标簇（12-16 理财 4 条 Dice 仅 0.04~0.21）。故加主题词表补「同一主题、不同事件」。
+- `lib/services/assemble/brief.ts`：`collectClusterBriefCandidates`（top8 簇代表 + 簇元信息/同簇材料）、`buildBriefPrompt(..., {clusterMode, mustRead})`（固定 4 条/每簇 1 槽/不得与必读同集合）、`parseBrief(..., {clusterMode})`（同 clusterId 丢弃、max/target=4、不足 4 槽不合格）、`divergePriorityFromMustRead`（K5 确定性兜底换槽）；`buildBrief` 接 `clusterGate`。
+- `lib/contracts/report.ts`：`ReportBriefPriority.clusterId?`；`lib/contracts/pipeline.ts` + `lib/orchestrator/index.ts`：`judgeCluster`（env `JUDGE_CLUSTER`：off/0、shadow 默认、enforce/1）；`lib/pipeline/index.ts` 传入 `ctx.config.judgeCluster`。
+- 测试：`tests/cluster.test.ts` 7 例、`tests/brief-cluster.test.ts` 7 例全过；相关回归 40 例全过；`tsc --noEmit`、`architecture:check` 通过。
+- 确定性回检：见 `docs/d2-cluster-slot-simulation-2026-12-19.md`（K2 4/4、K3 0/4、K6 4/4、K5 非同集合；K4 8/16 槽且 12-16 为 3/4 未达每日 ≤2/4，已如实记录）；口径卡见 `docs/judge-criteria-change-log.md` §3。
+- 待办：12-20 真实 run 看 `JUDGE_CLUSTER=shadow` 日志 → 切 `enforce` 后用 `judge:audit --candidate` 复核 LLM 实际选槽（K2~K5）与误并。
+- 独立提交，未推送（等用户确认推送）。
