@@ -127,6 +127,15 @@ test("parseJudgeV2：ref 解析回填真实 title/url/why，越界与未知 ref 
         group: "财富管理",
         refs: ["m1", "https://evil.example/z"],
       },
+      {
+        topic: "个人养老金缴存期结束后的承接产品",
+        basis: "个人养老金年度缴存进入倒计时。",
+        impact: "养老客群的缴存资金面临配置与承接选择。",
+        tag: ["养老"],
+        segments: ["零售AUM"],
+        group: "养老金融",
+        refs: ["m5"],
+      },
     ],
   });
   const draft = parseJudgeV2(raw, cands);
@@ -134,8 +143,8 @@ test("parseJudgeV2：ref 解析回填真实 title/url/why，越界与未知 ref 
   assert.equal(draft.priorities.length, 3, "未知 ref 应被丢弃（m999 / 外部链接）");
   assert.ok(draft.priorities.every((p) => p.url && !p.url.includes("evil.example")));
   assert.equal(draft.must_read.length, 2, "未知 ref 应被丢弃");
-  assert.equal(draft.insights.length, 1);
-  assert.deepEqual(draft.insights[0].sources?.map((s) => s.url), [cands[0].url]);
+  assert.equal(draft.insights.length, 1, "只引用已进重点候选的洞察（与重点同题）被丢弃");
+  assert.deepEqual(draft.insights[0].sources?.map((s) => s.url), [cands[4].url]);
   assert.ok(draft.must_read[0].why.length > 0, "why 由系统回填");
 });
 
@@ -265,7 +274,9 @@ test("prompt：含候选项/固定 4 槽/每簇 ≤1 槽/必读不得同集合/h
   assert.match(system, /固定 4 条/);
   assert.match(system, /每簇最多 1 槽/);
   assert.match(system, /不得与 priorities 完全同集合/);
-  assert.match(system, /至少 60 字/);
+  assert.match(system, /60~120 字/);
+  assert.match(system, /不得把 priorities 的 what \/ impact 原句搬进来复述/);
+  assert.match(system, /不得与 priorities 同题/);
   assert.match(system, /相似度须 <0\.6/);
   assert.match(prompt, /\[m1\] 标题：/);
   assert.match(prompt, /"hero_line"/);

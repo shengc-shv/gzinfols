@@ -5,8 +5,8 @@
  *  - L1 所有判断层 URL ∈ 当日终稿 sections（硬边界，与 D1 白名单一致）
  *  - L2 重点固定 4 槽（簇数 <4 取实际数），每簇 ≤1 槽
  *  - L3 必读与重点不得完全同集合（2026-12-19 拍板 B=①；不强制重合 ≤2）
- *  - L4 hero 方面 ∩ 重点 ≥2（N≥3 时 ≥2/3）；core 非空、≥60 字（拍板 C=③ 不设上限）、
- *       与 hero 相似度 <0.6、覆盖 ≥2 个重点簇
+ *  - L4 hero 方面 ∩ 重点 ≥2（N≥3 时 ≥2/3）；core 非空、60~120 字（2026-12-20 允许上限，
+ *       防止判断层把重点细节再讲一遍）、与 hero 相似度 <0.6、覆盖 ≥2 个重点簇
  *  - L5 每条洞察 ≥1 个来源且 ∈ sections
  *  - L6 洞察不得为纯市场观点（沿用 `isMarketViewInsight`）
  *  - L7 禁建议词 / 空转句（沿用既有禁建议口径）
@@ -45,6 +45,8 @@ export interface JudgeLintContext {
 }
 
 export const JUDGE_CORE_MIN_CHARS = 60;
+/** 2026-12-20：核心判断上限 120 字（30 秒读完的定位；避免把 4 件事在判断层再讲一遍）。 */
+export const JUDGE_CORE_MAX_CHARS = 120;
 export const JUDGE_CORE_MAX_SIMILARITY = 0.6;
 export const JUDGE_HERO_MIN_CHARS = 15;
 export const JUDGE_HERO_MAX_CHARS = 90;
@@ -236,8 +238,11 @@ export function validateJudge(draft: JudgeDraft, ctx: JudgeLintContext): JudgeLi
   if (!core) {
     push("L4", "core_judgment", "核心判断为空");
   } else {
-    if (codePointLen(core) < JUDGE_CORE_MIN_CHARS) {
-      push("L4", "core_judgment", `核心判断长度 ${codePointLen(core)}，要求 ≥${JUDGE_CORE_MIN_CHARS} 字（不设上限）`);
+    const coreLen = codePointLen(core);
+    if (coreLen < JUDGE_CORE_MIN_CHARS) {
+      push("L4", "core_judgment", `核心判断长度 ${coreLen}，要求 ≥${JUDGE_CORE_MIN_CHARS} 字`);
+    } else if (coreLen > JUDGE_CORE_MAX_CHARS) {
+      push("L4", "core_judgment", `核心判断长度 ${coreLen}，要求 ≤${JUDGE_CORE_MAX_CHARS} 字（判断层不复述重点细节）`);
     }
     const sim = bigramDice(hero, core);
     if (sim >= JUDGE_CORE_MAX_SIMILARITY) {

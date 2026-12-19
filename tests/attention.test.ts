@@ -157,23 +157,32 @@ test("④ 凭空来源（不在候选里）→ 整条剔除", () => {
 
 test("⑤ 非法领域 id → 过滤；全非法则用来源条目已有领域兜底", () => {
   const cands = collectAttentionCandidates(report());
+  const link = "财富管理与客户经营在代销费率调整与黄金配置区间上调中同步变化";
   const items = parseAttention(
     JSON.stringify([
       {
         topic: "跨条线管理议题",
         rationale: "依据",
         significance: "意义",
-        domains: ["不存在的领域", "wealth_aum"],
-        source_urls: [U1],
+        domains: ["不存在的领域", "wealth_aum", "customer_growth"],
+        source_urls: [U1, U2],
+        cross_domain_link: link,
       },
     ]),
     cands,
   );
-  assert.deepEqual(items[0].domains, ["wealth_aum"], "非法 id 被过滤，合法的留下");
+  assert.deepEqual(items[0].domains, ["wealth_aum", "customer_growth"], "非法 id 被过滤，合法的留下");
 
   const fallback = parseAttention(
     JSON.stringify([
-      { topic: "另一个议题", rationale: "依据", significance: "意义", domains: [], source_urls: [U1] },
+      {
+        topic: "另一个议题",
+        rationale: "依据",
+        significance: "意义",
+        domains: [],
+        source_urls: [U1, U2],
+        cross_domain_link: link,
+      },
     ]),
     cands,
   );
@@ -252,12 +261,26 @@ test("⑨ 主题自身重复 → 只留先出现的；超过上限 → 截断", 
     source_urls: [U1, U2],
   }));
   const items = parseAttention(JSON.stringify(many), cands);
-  assert.equal(items.length, MAX_ATTENTION, "最多 3 条");
+  assert.equal(items.length, MAX_ATTENTION, `最多 ${MAX_ATTENTION} 条`);
 
   const dup = parseAttention(
     JSON.stringify([
-      { topic: "客户资产配置需求变化", rationale: "依据A", significance: "意义", domains: ["wealth_aum"], source_urls: [U1] },
-      { topic: "客户资产配置需求变化", rationale: "依据B", significance: "意义", domains: ["customer_growth"], source_urls: [U2] },
+      {
+        topic: "客户资产配置需求变化",
+        rationale: "依据A",
+        significance: "意义",
+        domains: ["wealth_aum", "customer_growth"],
+        cross_domain_link: "财富管理与客户经营在代销费率调整与黄金配置区间上调中同步变化",
+        source_urls: [U1, U2],
+      },
+      {
+        topic: "客户资产配置需求变化",
+        rationale: "依据B",
+        significance: "意义",
+        domains: ["wealth_aum", "customer_growth"],
+        cross_domain_link: "财富管理与客户经营在代销费率调整与黄金配置区间上调中同步变化",
+        source_urls: [U2, U1],
+      },
     ]),
     cands,
   );
@@ -314,14 +337,15 @@ test("⑭ 合法但不相关的领域 ID 必须与来源领域取交集，不得
         topic: "财富业务沟通口径值得进一步了解",
         rationale: "代销费率调整",
         significance: "值得持续观察",
-        domains: ["wealth_aum", "retail_credit"], // retail_credit 合法，但来源没这个领域
-        source_urls: [U1],
+        domains: ["wealth_aum", "customer_growth", "retail_credit"], // retail_credit 合法，但来源没这个领域
+        source_urls: [U1, U2],
+        cross_domain_link: "财富管理与客户经营在代销费率调整与黄金配置区间上调中同步变化",
       },
     ]),
     collectAttentionCandidates(report()),
   );
   assert.equal(items.length, 1);
-  assert.deepEqual(items[0].domains, ["wealth_aum"], "来源不支持的合法 ID 必须被剔除");
+  assert.deepEqual(items[0].domains, ["wealth_aum", "customer_growth"], "来源不支持的合法 ID 必须被剔除");
 });
 
 test("⑮ 一条候选自带多个标签不构成跨条线；跨条线需两条候选分别支撑", () => {
@@ -338,8 +362,7 @@ test("⑮ 一条候选自带多个标签不构成跨条线；跨条线需两条�
     ]),
     cands,
   );
-  assert.deepEqual(one[0].domains, ["wealth_aum"], "单来源多标签 ≠ 跨条线");
-  assert.equal(one[0].cross_domain_link, undefined);
+  assert.deepEqual(one, [], "单来源多标签 ≠ 跨条线：单条线事件不构成管理议题");
 
   const noLink = parseAttention(
     JSON.stringify([
@@ -362,8 +385,9 @@ test("⑯ confidence 分档：事实全可核 → high；夹带无法核到的�
     topic: "财富业务沟通口径值得进一步了解",
     rationale: "代销费率调整",
     significance: "值得持续观察",
-    domains: ["wealth_aum"],
-    source_urls: [U1],
+    domains: ["wealth_aum", "customer_growth"],
+    source_urls: [U1, U2],
+    cross_domain_link: "财富管理与客户经营在代销费率调整与黄金配置区间上调中同步变化",
   };
   const high = parseAttention(JSON.stringify([base]), cands);
   assert.equal(high[0].confidence, "high", "未给摘录时用候选事实兜底，全部可核");
@@ -463,4 +487,39 @@ test("⑲ prompt 不搬运整篇正文：长标题只截断展示，判定用候
   assert.ok(!prompt.includes(longTitle), "prompt 不得塞进整篇正文");
   assert.ok(prompt.includes("…"), "超长标题应有截断标记");
   assert.equal(c.title.length, longTitle.length, "候选对象本身不 mutate，titleSim 口径不变");
+});
+
+test("⑳ 与经营重点同事件的候选不进池（重点专题命中例外）；单条线事件不成管理议题", () => {
+  const r = report({
+    brief: {
+      core_judgment: "判断",
+      priorities: [
+        {
+          title: "多家银行调整财富产品策略",
+          url: U1,
+          short: "代销费率调整",
+          what: "发生了什么",
+          impact: "意味着什么",
+          watch: "关注什么",
+        },
+      ],
+    } as never,
+  });
+  const cands = collectAttentionCandidates(r);
+  assert.ok(!cands.some((c) => c.urls.includes(U1)), "与经营重点同一 URL 的必读/商机不再进管理关注候选");
+  assert.ok(cands.some((c) => c.urls.includes(U3)), "风险候选保留");
+
+  const single = parseAttention(
+    JSON.stringify([
+      {
+        topic: "黄金客户配置需求变化",
+        rationale: "黄金配置区间上调",
+        significance: "值得关注",
+        domains: ["customer_growth"],
+        source_urls: [U2],
+      },
+    ]),
+    collectAttentionCandidates(report()),
+  );
+  assert.deepEqual(single, [], "单条线、非重点专题命中、非风险 → 不构成管理议题");
 });

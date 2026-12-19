@@ -32,8 +32,8 @@ import { normText, titleSim } from "../memory/event-text";
 import { extractJson } from "../enrich/json-util";
 import { focusPromotionTargets, mergeFocusAttention } from "./focus-attention";
 
-/** 最多展示条数（任务书 3.6）。 */
-export const MAX_ATTENTION = 3;
+/** 最多展示条数（2026-12-20：3 → 2；管理关注只留真正的跨条线议题，避免与经营重点重复占屏）。 */
+export const MAX_ATTENTION = 2;
 /** 候选上限（重点专题命中 ≤3 + 必读 5 + 商机 6 + 风险 1，留点余量）。 */
 const MAX_CANDIDATES = 16;
 /** 候选事实截断（只给 LLM 一句，避免把整份报告塞进 prompt）。 */
@@ -94,6 +94,15 @@ export function collectAttentionCandidates(
     if (out.length < MAX_CANDIDATES) out.push({ id: `c${out.length + 1}`, ...c });
   };
 
+  // 2026-12-20：与经营重点同事件（URL 全部落在 priorities 上）的必读/商机候选不进池 ——
+  // 那些事实已在经营重点里讲过一遍，再写管理关注就是复述。重点专题命中（kind=focus）
+  // 例外：D6 要求必出。风险候选不在此列（风险议题本来就要独立成条）。
+  const priorityUrls = new Set(
+    (report.brief?.priorities ?? []).map((p) => p.url).filter((u): u is string => Boolean(u)),
+  );
+  const overlapsPriority = (urls: string[]): boolean =>
+    priorityUrls.size > 0 && urls.length > 0 && urls.every((u) => priorityUrls.has(u));
+
   // ① 重点专题命中（D6）：排在最前，LLM 优先为它们写管理关注；同 url 的必读/商机候选不重复给
   const focusTargets =
     opts.focusAttention === false ? [] : focusPromotionTargets(report, MAX_ATTENTION);
@@ -114,12 +123,12 @@ export function collectAttentionCandidates(
   for (const m of report.must_read ?? []) {
     if (!m.url) continue;
     const urls = [m.url];
-    if (allFocusUrl(urls)) continue;
+    if (allFocusUrl(urls) || overlapsPriority(urls)) continue;
     add({ kind: "must_read", title: m.title ?? "", fact: m.why ?? "", urls, domains: domsOf(urls) });
   }
   for (const it of report.insights ?? []) {
     const urls = (it.sources ?? []).map((s) => s?.url).filter((u): u is string => Boolean(u));
-    if (!urls.length || allFocusUrl(urls)) continue;
+    if (!urls.length || allFocusUrl(urls) || overlapsPriority(urls)) continue;
     add({ kind: "insight", title: it.topic ?? "", fact: it.impact ?? "", urls, domains: domsOf(urls) });
   }
   if (report.risk) {
@@ -167,6 +176,9 @@ export function buildAttentionPrompt(cands: AttentionCandidate[]): { system: str
     "    必须为每一个这类候选输出一条管理关注（可与其他候选合并，须在 source_candidate_ids 引用对应 [cN]），",
     "    topic/significance 要点明对应重点方向与经营含义，不得漏项；其表述不受第4条限制，",
     "    但同样要回答「管理层该了解什么」。",
+    "11. 只收三类管理议题：① 跨 ≥2 个经营领域的议题（须有 ≥2 条不同候选分别支撑，并写 cross_domain_link）；",
+    "    ② 标注「重点专题命中」的候选（必须覆盖）；③ 风险类新增议题。与经营重点同题的单条事件已从候选中剔除，不得凭记忆写回。",
+    "12. topic ≤40 字；rationale 只点出引用了哪几条候选的什么关键事实，不要整段复述原文；significance 写管理层要了解或协调什么，不重复事实。",
   ].join("\n");
 
   const lines: string[] = [];
@@ -188,7 +200,7 @@ export function buildAttentionPrompt(cands: AttentionCandidate[]): { system: str
     );
   });
   lines.push("");
-  lines.push("【输出格式】严格如下 JSON 数组（最多 3 条，可为 []）：");
+  lines.push(`【输出格式】严格如下 JSON 数组（最多 ${MAX_ATTENTION} 条，可为 []）：`);
   lines.push(
     '[{"topic":"管理关注主题（一句话，不超过 40 字）","rationale":"关注依据：引用了哪些候选的哪些关键事实",' +
       '"significance":"管理意义：为什么值得管理层关注（审慎措辞）","domains":["领域id"],' +
@@ -310,6 +322,11 @@ export function parseAttention(raw: string, cands: AttentionCandidate[]): Report
     }
     const distinctSupporters = new Set([...supporters.values()].flatMap((s) => [...s]));
     const crossLine = domains.length >= 2 && distinctSupporters.size >= 2;
+    // 2026-12-20：管理关注的成条门槛 —— 非「重点专题命中」、非风险议题的事件必须跨 ≥2 条线。
+    // 单条事件 / 单条线只是事件摘要，事实留在经营重点，不在管理关注再讲一遍。
+    const citedFocus = cited.some((c) => c.kind === "focus");
+    const citedRisk = cited.some((c) => c.kind === "risk");
+    if (!crossLine && !citedFocus && !citedRisk) continue;
     if (!crossLine && domains.length > 1) domains = domains.slice(0, 1);
     let crossDomainLink: string | undefined;
     if (crossLine) {
@@ -322,7 +339,6 @@ export function parseAttention(raw: string, cands: AttentionCandidate[]): Report
     // ⑥ 复述检查：只引用一条必读/商机且标题高度相似 → 是卡片摘要，不是管理议题
     // D6 例外：引用重点专题命中候选（kind=focus）的条目不判复述 —— 提级本身要求它出现；
     // 命令式措辞、来源支撑、领域交集等其余校验照常。
-    const citedFocus = cited.some((c) => c.kind === "focus");
     const restating =
       !citedFocus &&
       ((cited.length === 1 &&
@@ -369,7 +385,7 @@ export async function buildAttention(
   const cands = collectAttentionCandidates(report, { focusAttention: withFocus });
   if (!cands.length) return [];
   const fallback = (): ReportAttention[] =>
-    withFocus && targets.length ? mergeFocusAttention(report, []) : [];
+    withFocus && targets.length ? mergeFocusAttention(report, [], MAX_ATTENTION) : [];
   if (!opts.llm) return fallback();
 
   const { system, prompt } = buildAttentionPrompt(cands);
@@ -383,7 +399,7 @@ export async function buildAttention(
       stage: "attention",
     });
     const items = parseAttention(raw, cands);
-    const final = withFocus ? mergeFocusAttention(report, items) : items;
+    const final = withFocus ? mergeFocusAttention(report, items, MAX_ATTENTION) : items;
     const promoted = final.filter((a) => (a.promoted_focus?.length ?? 0) > 0).length;
     opts.log?.info(
       "attention",

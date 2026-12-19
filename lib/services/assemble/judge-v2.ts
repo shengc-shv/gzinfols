@@ -20,6 +20,7 @@ import { collectClusterBriefCandidates, type BriefCandidate } from "./brief";
 import { sectionsUrlSet } from "./judge-trace";
 import {
   formatJudgeFeedback,
+  JUDGE_CORE_MAX_CHARS,
   JUDGE_CORE_MIN_CHARS,
   JUDGE_HERO_MAX_CHARS,
   JUDGE_HERO_MIN_CHARS,
@@ -111,9 +112,9 @@ export function buildJudgeV2Prompt(
     "5. 每簇同簇材料只作事实参考，不得另占一槽。",
     "6. must_read（今日必读）：选 1~4 条（优先 4 条），只能从候选 ref 选；**不得与 priorities 完全同集合**（至少 1 条来自不同候选）；只输出 ref，why 由系统回填。",
     `7. hero_line（今日定调）：${JUDGE_HERO_MIN_CHARS}~${JUDGE_HERO_MAX_CHARS} 字，用「今天主要看N个方面：方面1；方面2；…」句式，用「；」分 2~4 个方面，**每个方面必须对应一个重点候选的主题**（至少覆盖 2 个重点簇）；不复述 core_judgment，不写建议。`,
-    `8. core_judgment（核心判断）：只做今日主判断，**至少 ${JUDGE_CORE_MIN_CHARS} 字（不设字数上限）**；必须覆盖至少 2 个重点簇的主题；不得与 hero_line 雷同（相似度须 <0.6，禁止把 hero 改几个字重复）；不要写成分点清单。`,
+    `8. core_judgment（核心判断）：只做今日主判断，**${JUDGE_CORE_MIN_CHARS}~${JUDGE_CORE_MAX_CHARS} 字**（30 秒能读完）；必须覆盖至少 2 个重点簇的主题；不得与 hero_line 雷同（相似度须 <0.6，禁止把 hero 改几个字重复）；**不得把 priorities 的 what / impact 原句搬进来复述**（细节交给经营重点，判断层只说判断）；不要写成分点清单。`,
     "9. core_takeaway：一句话业务落点（≤50 字），只归纳重点里的真实关联，不编造统一主线；可留空。",
-    `10. insights（商机洞察）：4~${JUDGE_INSIGHTS_MAX} 条；每条 {topic, basis, impact, tag, segments, group, refs}；topic 一句话主题（≥4字），basis 交代事实由头（20~30字），impact 说明对客群/业务的影响；refs 至少 1 个候选 ref（来源链接由系统回填）；不得是纯市场观点（券商研判/估值/配置建议类）。`,
+    `10. insights（商机洞察）：4~${JUDGE_INSIGHTS_MAX} 条；每条 {topic, basis, impact, tag, segments, group, refs}；topic 一句话主题（≥4字），basis 交代事实由头（20~30字），impact 说明对客群/业务的影响；refs 至少 1 个候选 ref（来源链接由系统回填）；**不得与 priorities 同题**——refs 不得全部落在已进入 priorities 的候选上（同一事件不在判断层写两遍）；不得是纯市场观点（券商研判/估值/配置建议类）。`,
     "11. 只输出严格 JSON，不要解释文字；字段缺失或长度不符会被校验拒绝。",
   ].join("\n");
 
@@ -166,7 +167,7 @@ export function buildJudgeV2Prompt(
     }),
   );
   lines.push(
-    `【字数】hero_line ${JUDGE_HERO_MIN_CHARS}~${JUDGE_HERO_MAX_CHARS} 字；core_judgment ≥${JUDGE_CORE_MIN_CHARS} 字（无上限）；short 5~40 字；what/impact 30~90 字；watch 15~60 字；must_read 1~${JUDGE_MUST_READ_MAX} 条；insights 4~${JUDGE_INSIGHTS_MAX} 条。`,
+    `【字数】hero_line ${JUDGE_HERO_MIN_CHARS}~${JUDGE_HERO_MAX_CHARS} 字；core_judgment ${JUDGE_CORE_MIN_CHARS}~${JUDGE_CORE_MAX_CHARS} 字；short 5~40 字；what/impact 30~90 字；watch 15~60 字；must_read 1~${JUDGE_MUST_READ_MAX} 条；insights 4~${JUDGE_INSIGHTS_MAX} 条。`,
   );
   if (opts.feedback) {
     lines.push("");
@@ -226,6 +227,9 @@ export function parseJudgeV2(raw: string, cands: JudgeV2Candidate[]): JudgeDraft
     must_read.push({ title: c.title, url: c.url, why });
   }
 
+  // 2026-12-20：洞察不得与经营重点同题（来源全部落在 priorities 候选上的视为复述，丢弃）。
+  const priorityUrls = new Set(priorities.map((p) => p.url).filter((u): u is string => Boolean(u)));
+
   const insights: ReportInsight[] = [];
   for (const x of Array.isArray(o.insights) ? o.insights : []) {
     if (!x || typeof x !== "object") continue;
@@ -242,6 +246,7 @@ export function parseJudgeV2(raw: string, cands: JudgeV2Candidate[]): JudgeDraft
       sources.push({ title: c.title, url: c.url });
     }
     if (!sources.length) continue;
+    if (priorityUrls.size && sources.every((s) => priorityUrls.has(s.url))) continue;
     const tags = Array.isArray(it.tag) ? it.tag.map(str).filter(Boolean).slice(0, 2) : [];
     const segments = Array.isArray(it.segments) ? it.segments.map(str).filter(Boolean) : [];
     insights.push({
@@ -358,9 +363,19 @@ export function fallbackJudge(report: DailyReport, cands?: JudgeV2Candidate[]): 
   const hero_line = fallbackHero(priorities);
 
   const top = priorities.slice(0, Math.min(2, priorities.length));
+  // 2026-12-20：判断层只给判断，60~120 字（不复述重点 what，细节交给经营重点三段式）。
+  const bare = (s: string, n: number): string => {
+    const cs = [...s];
+    return cs.length > n ? cs.slice(0, n).join("") : s;
+  };
   const core_judgment = top.length
-    ? scrub(
-        `今日判断：${top.map((p) => `${p.title}${p.what ? `（${clip(p.what, 48)}）` : ""}`).join("与")}是当前零售经营环境中值得优先跟踪的${top.length === 1 ? "一条主线" : "两条主线"}，二者分别落在不同板块，共同指向客群需求、产品供给与渠道服务的变化；其余事项可围绕上述主线作参照，后续以官方口径与数据更新为准，不宜仅凭单日信息判断趋势。`,
+    ? clip(
+        scrub(
+          `今日主线在${top.map((p) => `「${bare(p.title, 24)}」`).join("与")}：${top
+            .map((p) => themeLabelOf(p.title))
+            .join("、")}${top.length > 1 ? "两类" : "这类"}变化牵动客群需求与产品供给，其余事项以官方口径与数据更新为准。`,
+        ),
+        JUDGE_CORE_MAX_CHARS,
       )
     : "";
   const core_takeaway = top.length
@@ -394,12 +409,14 @@ export function fallbackJudge(report: DailyReport, cands?: JudgeV2Candidate[]): 
     }
   }
 
+  // 2026-12-20：兜底洞察优先取未进重点的候选（不与经营重点同题）；
+  // 仅当剩余候选不足 4 条（个别候选残缺）时，才从已进重点的候选中补齐到 4 条。
   const insights: ReportInsight[] = [];
-  for (const c of pool) {
-    if (insights.length >= JUDGE_INSIGHTS_MAX) break;
-    if (!c.url) continue;
+  const pushInsight = (c: JudgeV2Candidate): void => {
+    if (!c.url) return;
+    if (insights.some((x) => (x.sources ?? []).some((s) => s.url === c.url))) return;
     const topic = clip(c.title.trim(), 40);
-    if (topic.length < 4) continue;
+    if (topic.length < 4) return;
     const tabs = (c.clusterTabs ?? []).join("、");
     insights.push({
       topic: scrub(topic),
@@ -413,6 +430,16 @@ export function fallbackJudge(report: DailyReport, cands?: JudgeV2Candidate[]): 
       basis: clip(scrub((c.fact || c.title).trim()), 60),
       sources: [{ title: c.title, url: c.url }],
     });
+  };
+  for (const c of rest.length ? rest : pool) {
+    if (insights.length >= JUDGE_INSIGHTS_MAX) break;
+    pushInsight(c);
+  }
+  if (rest.length && insights.length < 4) {
+    for (const c of pCands) {
+      if (insights.length >= 4) break;
+      pushInsight(c);
+    }
   }
 
   return {
