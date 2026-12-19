@@ -128,7 +128,12 @@ function capSrc(
  */
 export const DEFAULT_MAX_STOCK_NEWS_PER_MARKET = 3;
 
-export function applyDisplayCaps(report: DailyReport, ctx: PipelineContext): DailyReport {
+/**
+ * 板块展示限额（D1 2026-12-19 拆分自 `applyDisplayCaps`）：每源 ≤4、板块总量上限、
+ * gz 展示保底。**不再顺带处理 stock_news** —— 拆开是为了让管线能把它前移到
+ * `buildSideOutputs` 之前（判断层看到的就是读者看到的板块清单）。
+ */
+export function applySectionCaps(report: DailyReport, ctx: PipelineContext): DailyReport {
   const sec = report.sections as unknown as Record<string, ReportItem[]>;
   const cappedGz = capSrc(sec.gz_local ?? [], 4, 10);
   const cappedBiz = capSrc(sec.biz_insight ?? [], 4, 8);
@@ -156,7 +161,19 @@ export function applyDisplayCaps(report: DailyReport, ctx: PipelineContext): Dai
     );
   }
 
-  // 股市新闻面板：每市场 ≤5
+  ctx.log.info(
+    "cap",
+    `📉 展示限额(价值排序): gz ${newSections.gz_local.length} / biz ${newSections.biz_insight.length} / policy ${newSections.policy_market.length}`,
+  );
+
+  return { ...report, sections: newSections };
+}
+
+/**
+ * 股市动态面板每市场条数上限（D1 拆分自 `applyDisplayCaps`）：每市场 ≤5。
+ * 留在管线末尾（D1 前移只移 `applySectionCaps`）。
+ */
+export function applyStockNewsCaps(report: DailyReport, ctx: PipelineContext): DailyReport {
   let newStockNews = report.stock_news;
   if (Array.isArray(report.stock_news)) {
     const byMkt = new Map<string, NonNullable<typeof report.stock_news>>();
@@ -174,12 +191,19 @@ export function applyDisplayCaps(report: DailyReport, ctx: PipelineContext): Dai
     const cappedNews: NonNullable<typeof report.stock_news> = [];
     for (const list of byMkt.values()) cappedNews.push(...list.slice(0, perMarket));
     newStockNews = cappedNews;
+    ctx.log.info(
+      "cap",
+      `📉 展示限额(股市面板): stock_news ${newStockNews.length}（每市场 ≤${perMarket}）`,
+    );
   }
+  return newStockNews === report.stock_news ? report : { ...report, stock_news: newStockNews };
+}
 
-  ctx.log.info(
-    "cap",
-    `📉 展示限额(价值排序): gz ${newSections.gz_local.length} / biz ${newSections.biz_insight.length} / policy ${newSections.policy_market.length} / stock_news ${newStockNews?.length ?? 0}`,
-  );
-
-  return { ...report, sections: newSections, stock_news: newStockNews };
+/**
+ * 兼容入口：板块限额 + 股市面板限额（等价于旧的 `applyDisplayCaps` 行为）。
+ * 管线 D1 起改为分两步调用（section caps 前移、stock caps 留在末尾）；
+ * 本函数保留给脚本/测试与尚未迁移的调用方。
+ */
+export function applyDisplayCaps(report: DailyReport, ctx: PipelineContext): DailyReport {
+  return applyStockNewsCaps(applySectionCaps(report, ctx), ctx);
 }
