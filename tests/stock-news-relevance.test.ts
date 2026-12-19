@@ -43,3 +43,36 @@ test("美股/港股：纯地缘/海外个股噪声 → 丢弃（P1④ 用户示�
   assert.equal(stockNewsRelevant(mk("us", "伊朗去美元化进程加速")), false); // 地缘、无汇率动作
   assert.equal(stockNewsRelevant(mk("us", "Trump 委内瑞拉石油协议达成")), false); // 地缘石油
 });
+
+test("D4 素材门禁：英文转译源 / 非中文稿 / A股「附股」→ 剔除（A股亦不豁免）", () => {
+  const src = (market: StockNewsItem["market"], source: string, title: string, summary = ""): StockNewsItem => ({
+    ...mk(market, title, summary),
+    source,
+  });
+  // Investing.com / CNBC 英文源黑名单
+  assert.equal(
+    stockNewsRelevant(src("us", "Investing.com News", "MillerKnoll Q2 FY27 slides: guidance cut sends stock tumbling 18%")),
+    false,
+  );
+  assert.equal(
+    stockNewsRelevant(src("us", "CNBC Investing", "Anthropic is set to join the Nasdaq-100. The shares should be in demand")),
+    false,
+  );
+  // 非中文稿（标题拉丁词≥4 且几乎无中文）
+  assert.equal(
+    stockNewsRelevant(src("hk", "某源", "BoE rate pause, ECB hike open door to possible policy divergence from Fed")),
+    false,
+  );
+  // A股「附股」题材清单稿
+  assert.equal(
+    stockNewsRelevant(src("a-share", "东方财富", "豆包世界模型“接棒”Astra！物理AI站上风口(附股)")),
+    false,
+  );
+  // 正常中文 A股稿件仍不过滤
+  assert.equal(stockNewsRelevant(src("a-share", "东方财富", "沪指震荡整理，银行板块走强")), true);
+  // MATERIAL_GATE 关闭 → 退回旧行为（仅非黑名单，A股恒 true）
+  assert.equal(
+    stockNewsRelevant(src("a-share", "东方财富", "豆包世界模型“接棒”Astra！物理AI站上风口(附股)"), { materialGate: false }),
+    true,
+  );
+});

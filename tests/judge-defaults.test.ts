@@ -9,8 +9,16 @@ import type { SourceDef } from "../lib/contracts/source";
 
 const sources: SourceDef[] = [];
 
+const ENV_KEYS = [
+  "JUDGE_TRACE_GATE",
+  "JUDGE_CLUSTER",
+  "JUDGE_V2",
+  "MATERIAL_GATE",
+  "CROSS_DAY_ACTION",
+];
+
 function withEnv(env: Record<string, string | undefined>, fn: () => void): void {
-  const keys = ["JUDGE_TRACE_GATE", "JUDGE_CLUSTER", "JUDGE_V2"];
+  const keys = ENV_KEYS;
   const saved: Record<string, string | undefined> = {};
   for (const k of keys) {
     saved[k] = process.env[k];
@@ -31,13 +39,41 @@ function cfg() {
   return createContext({ date: "2026-12-19", mode: { kind: "ai" }, sources }).config;
 }
 
-test("默认配置：未设 env 时 D1/D2/D3 均为 enforce", () => {
-  withEnv({ JUDGE_TRACE_GATE: undefined, JUDGE_CLUSTER: undefined, JUDGE_V2: undefined }, () => {
-    const c = cfg();
-    assert.equal(c.judgeTraceGate, "enforce");
-    assert.equal(c.judgeCluster, "enforce");
-    assert.equal(c.judgeV2, "enforce");
-  });
+test("默认配置：未设 env 时 D1/D2/D3 均为 enforce，D4 开关默认开启", () => {
+  withEnv(
+    {
+      JUDGE_TRACE_GATE: undefined,
+      JUDGE_CLUSTER: undefined,
+      JUDGE_V2: undefined,
+      MATERIAL_GATE: undefined,
+      CROSS_DAY_ACTION: undefined,
+    },
+    () => {
+      const c = cfg();
+      assert.equal(c.judgeTraceGate, "enforce");
+      assert.equal(c.judgeCluster, "enforce");
+      assert.equal(c.judgeV2, "enforce");
+      // D4
+      assert.equal(c.materialGate, true);
+      assert.equal(c.crossDayAction, "mark");
+    },
+  );
+});
+
+test("D4 回退：MATERIAL_GATE=off/0/false 关闭；CROSS_DAY_ACTION=off/drop 生效，非法值回落 mark", () => {
+  for (const v of ["off", "0", "false", "OFF"]) {
+    withEnv({ MATERIAL_GATE: v }, () => assert.equal(cfg().materialGate, false, v));
+  }
+  for (const v of ["on", "1", "true", "bogus"]) {
+    withEnv({ MATERIAL_GATE: v }, () => assert.equal(cfg().materialGate, true, v));
+  }
+  for (const v of ["off", "0", "false"]) {
+    withEnv({ CROSS_DAY_ACTION: v }, () => assert.equal(cfg().crossDayAction, "off", v));
+  }
+  withEnv({ CROSS_DAY_ACTION: "drop" }, () => assert.equal(cfg().crossDayAction, "drop"));
+  for (const v of ["mark", "enforce", "bogus"]) {
+    withEnv({ CROSS_DAY_ACTION: v }, () => assert.equal(cfg().crossDayAction, "mark", v));
+  }
 });
 
 test("D1 回退：JUDGE_TRACE_GATE=off/shadow 生效，非法值回落默认 enforce", () => {

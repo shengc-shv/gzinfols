@@ -10,9 +10,9 @@ import { rollUpTags } from "./tag-rollup";
 import { categoryToSection, isGzLocalCandidate } from "./heuristics";
 import {
   validateReport,
-  ALLOWED_TAGS,
   BANNED_WORDS,
   SECTIONS,
+  isAllowedTag,
   type Issue,
   type ValidationPool,
 } from "./validator";
@@ -177,6 +177,11 @@ export interface PipelineOptions {
    * 由 AI 入口从 article-history 构建后传入；SKIP_AI 模式不依赖此字段。
    */
   prefillCache?: Map<string, string>;
+  /**
+   * D4 素材门禁（`MATERIAL_GATE`，默认开）：R13 升 block + R14/R15 + degrade 兜底；
+   * 关闭时退回旧行为（R13 仅 warn、不校验 title/summary）。
+   */
+  materialGate?: boolean;
 }
 
 /** 把 block 问题清单格式化为回炉 prompt 片段。 */
@@ -307,16 +312,37 @@ function dropItemByWhere(report: DailyReport, where: string): void {
   }
 }
 
+/** 按 where（url 或标题）清空某条摘要（D4 R15 兜底：拍板 D=② 保留标题、清空摘要 + 留痕）。 */
+function clearSummaryByWhere(report: DailyReport, where: string): void {
+  for (const sec of SECTIONS) {
+    report.sections[sec] = report.sections[sec].map((it) =>
+      it.url === where || (it.title_cn || "") === where
+        ? { ...it, summary: "", summaryCleared: true }
+        : it,
+    );
+  }
+}
+
 /**
  * 降级（文档第 7.2 节，绝不带病上线，粒度从细到粗）。
  * 返回是否发生任何修改（便于测试）。
+ *
+ * D4 素材门禁（materialGate，默认开）兜底：
+ *  - R13 外文标题 / R14 标题残缺 → 丢弃该条；
+ *  - R15 摘要残缺/截断 → 按拍板 D=② **保留标题、清空摘要**（条目仍入 sections，摘要留空）。
  */
-export function degrade(report: DailyReport, blockers: Issue[]): DailyReport {
+export function degrade(report: DailyReport, blockers: Issue[], opts: { materialGate?: boolean } = {}): DailyReport {
   // ① R9 去重
   degradeDedup(report);
-  // ② 单条内容错误（where 为条目标题或 url）
+  // ② 单条内容错误（where 为条目标题或 url）：R1/R2/R3/R7/R10 + D4 R13/R14 → 丢条
   for (const b of blockers) {
-    if (/R2|R3|R7|R10|R1/.test(b.msg)) dropItemByWhere(report, b.where);
+    if (/R2|R3|R7|R10|R1(?!\d)|R13|R14/.test(b.msg)) dropItemByWhere(report, b.where);
+  }
+  // ②b D4 R15（摘要残缺）：保留标题、清空摘要（拍板 D=②）
+  if (opts.materialGate !== false) {
+    for (const b of blockers) {
+      if (/R15/.test(b.msg)) clearSummaryByWhere(report, b.where);
+    }
   }
   // ③ R5 importance 超限
   degradeImportance(report);
@@ -333,9 +359,8 @@ export function degrade(report: DailyReport, blockers: Issue[]): DailyReport {
     .slice(0, 5);
   // ⑥ R10 非法 tag 兜底（清理而非丢条）
   for (const sec of SECTIONS) {
-    const allowed = new Set<string>(ALLOWED_TAGS);
     for (const it of report.sections[sec]) {
-      it.tags = it.tags.filter((t) => allowed.has(t));
+      it.tags = it.tags.filter((t) => isAllowedTag(t));
     }
   }
   // ⑦ hero_line 兜底
@@ -372,6 +397,7 @@ export async function generateDaily(
 ): Promise<DailyReport> {
   const runner = opts.runner;
   const maxRetry = opts.maxPass2Retry ?? MAX_PASS2_RETRY;
+  const materialGate = opts.materialGate !== false;
   const pool = buildPool(inputs);
 
   // AI 前置低成本过滤（零 LLM）：违禁词 + 同正文指纹去重，省 token
@@ -410,7 +436,7 @@ export async function generateDaily(
     report.date = date;
     ensureSchema(report);
     finalizeRanks(report);
-    const issues = validateReport(report, pool);
+    const issues = validateReport(report, pool, { materialGate });
     blockers = issues.filter((i) => i.level === "block");
     if (blockers.length === 0) break;
     console.warn(
@@ -420,7 +446,7 @@ export async function generateDaily(
 
   if (blockers.length > 0) {
     console.warn(`[pipeline] 进入降级路径，block ${blockers.length} 条`);
-    report = degrade(report, blockers);
+    report = degrade(report, blockers, { materialGate });
     ensureSchema(report);
     finalizeRanks(report);
   }

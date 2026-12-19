@@ -9,7 +9,7 @@
  * 返回后由管线调用 _ensure_schema + finalize_ranks，再跑 13 条校验。
  */
 import { extractJson } from "./json-util";
-import { ALLOWED_TAGS, SECTIONS } from "./validator";
+import { isAllowedTag, SECTIONS } from "./validator";
 import { buildPass2User, PASS2_SYSTEM } from "./prompts";
 import { rollUpTags } from "./tag-rollup";
 import { dedupeSections } from "./dedupe-sections";
@@ -45,8 +45,7 @@ function normalizeImportance(i: unknown): 1 | 2 | 3 {
 }
 function normalizeTags(t: unknown): string[] {
   if (!Array.isArray(t)) return [];
-  const allowed = new Set<string>(ALLOWED_TAGS);
-  return Array.from(new Set(t.filter((x) => allowed.has(String(x))))).slice(0, 6);
+  return Array.from(new Set(t.filter((x) => isAllowedTag(String(x))))).slice(0, 6);
 }
 
 function assembleItem(kept: KeptLookup, ai: any): ReportItem {

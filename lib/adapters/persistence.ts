@@ -17,9 +17,9 @@ import type { HistoryStore } from "../services/memory/history";
 import { reviveEventMemory, prepareEventMemory, MEMORY_RETAIN_DAYS } from "../services/memory/store";
 import { emptyMemory, type EventMemoryStore } from "../services/memory/event-memory";
 import type { DeliveryRecord } from "../services/memory/event-types";
-import { REPORT_TZ } from "../utils/time";
+import { REPORT_TZ, prevDateKey } from "../utils/time";
 import type { ExecutiveSummary } from "../services/enrich/executive-summary";
-import type { StockRecap, StockNewsItem } from "../contracts/report";
+import type { DailyReport, StockRecap, StockNewsItem } from "../contracts/report";
 import { emptyPublishState, type PublishState } from "../services/publish/publish-state";
 
 /**
@@ -398,6 +398,29 @@ export function writeIpoPushLineStore(
   } catch {
     // 归档失败不打断主流程
   }
+}
+
+/**
+ * 读取近 N 日（不含 baseDate 当日）的历史日报 sections（D4 跨日重复 / D5 tech 连续空告警共用）。
+ *
+ * 数据源：`history/<date>/<date>.json`（publishReport 落盘的日报 JSON）。
+ * 文件缺失/损坏的日期直接跳过（不抛错、不阻断主流程）；返回按日期**由近到远**排列。
+ * 只做读取，不写盘、不改历史报告（不回溯既有产物）。
+ */
+export function loadRecentReportSections(
+  baseDate: string,
+  days = 3,
+): Array<{ date: string; sections: Partial<Record<keyof DailyReport["sections"], unknown[]>> }> {
+  const out: Array<{ date: string; sections: Partial<Record<keyof DailyReport["sections"], unknown[]>> }> = [];
+  for (let i = 1; i <= days; i++) {
+    const d = prevDateKey(baseDate, i);
+    const raw = readJsonSync(path.resolve(root(), `history/${d}/${d}.json`));
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+    const sections = (raw as { sections?: unknown }).sections;
+    if (!sections || typeof sections !== "object" || Array.isArray(sections)) continue;
+    out.push({ date: d, sections: sections as Record<string, unknown[]> });
+  }
+  return out;
 }
 
 /** 测试/工具用：确保空库形状可得（与 gzinfo emptyMemory 对齐的导出转发）。 */

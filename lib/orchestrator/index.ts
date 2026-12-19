@@ -69,6 +69,20 @@ function defaultConfig(): PipelineConfig {
       if (v === "shadow") return "shadow" as const;
       return "enforce" as const;
     })(),
+    // D4 素材门禁（2026-12-19）：默认开；回退 MATERIAL_GATE=off/0/false。
+    materialGate: (() => {
+      const v = (process.env.MATERIAL_GATE ?? "").trim().toLowerCase();
+      if (v === "off" || v === "0" || v === "false") return false;
+      return true;
+    })(),
+    // D4 跨日重复动作（2026-12-19）：默认 mark（保留+打续报标，先观察 1 周误伤再考虑切 drop）；
+    // 回退 CROSS_DAY_ACTION=off，或切 drop 删除非 IPO 跨日重复。
+    crossDayAction: (() => {
+      const v = (process.env.CROSS_DAY_ACTION ?? "").trim().toLowerCase();
+      if (v === "off" || v === "0" || v === "false") return "off" as const;
+      if (v === "drop") return "drop" as const;
+      return "mark" as const;
+    })(),
     windowDays: Number(process.env.FETCH_WINDOW_DAYS || 2),
     maxPerSection: Number(process.env.MAX_PER_SECTION || 18),
     maxPerSourcePerSection: Number(process.env.MAX_PER_SOURCE_PER_SECTION || 4),

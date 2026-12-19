@@ -10,6 +10,7 @@
  */
 import type { DailyReport, ReportItem, ReportSectionKey } from "../../contracts/report";
 import { titleSimilarity } from "../select/filters/dedup-similar";
+import { hasCjk, isTruncatedSummary, isValidTitle, latinWordCount } from "./lang-gate";
 
 /** tag 封闭词表（文档第 2.2 节）。 */
 export const ALLOWED_TAGS = [
@@ -32,6 +33,16 @@ export const ALLOWED_TAGS = [
   "粤",
 ] as const;
 export type AllowedTag = (typeof ALLOWED_TAGS)[number];
+
+/**
+ * tag 合法性（R10）：封闭词表 + D5 IPO 状态标签「状态:xx」。
+ *
+ * IPO 分层（D5）给 sections.ipo 条目加 `状态:注册生效 / 状态:问询中 …`；
+ * 词表仍封闭——只放行 `状态:` 前缀 + 1~8 个中英文/数字，其余非法 tag 照旧 block。
+ */
+export function isAllowedTag(tag: string): boolean {
+  return (ALLOWED_TAGS as readonly string[]).includes(tag) || /^状态:[\u4e00-\u9fffA-Za-z0-9]{1,8}$/.test(tag);
+}
 
 /**
  * **加密资产**类违禁词（红线 2026-09-12 用户拍板，永久）：不移植、不渲染、不进契约。
@@ -307,10 +318,9 @@ function checkR9(report: DailyReport): Issue[] {
 /** R10 tag 封闭词表（block）。 */
 function checkR10(report: DailyReport): Issue[] {
   const issues: Issue[] = [];
-  const allowed = new Set<string>(ALLOWED_TAGS);
   for (const { item } of allItems(report)) {
     for (const t of item.tags ?? []) {
-      if (!allowed.has(t)) {
+      if (!isAllowedTag(t)) {
         issues.push({
           level: "block",
           where: itemWhere(item),
@@ -325,7 +335,6 @@ function checkR10(report: DailyReport): Issue[] {
 /** R11 商机结构完整性（block）。 */
 function checkR11(report: DailyReport): Issue[] {
   const issues: Issue[] = [];
-  const allowed = new Set<string>(ALLOWED_TAGS);
   if (report.insights.length > 7) {
     issues.push({
       level: "block",
@@ -338,7 +347,7 @@ function checkR11(report: DailyReport): Issue[] {
       issues.push({ level: "block", where: `insights[${i}]`, msg: `R11 impact 为空` });
     }
     for (const t of it.tags ?? []) {
-      if (!allowed.has(t)) {
+      if (!isAllowedTag(t)) {
         issues.push({ level: "block", where: `insights[${i}]`, msg: `R11 非法 tag「${t}」` });
       }
     }
@@ -361,16 +370,57 @@ function checkR12(report: DailyReport): Issue[] {
   return [];
 }
 
-/** R13 外文标题翻译（warn）：title_cn 中连续拉丁单词 ≥4 个疑似未翻译。 */
-function checkR13(report: DailyReport): Issue[] {
+/**
+ * R13 外文标题翻译（D4 后升 block，`MATERIAL_GATE` 关闭时退回旧 warn）：
+ * title_cn 连续拉丁词 ≥4 且**无任何 CJK 字符** → 判未翻译的非中文稿。
+ * （仅拉丁词 ≥4 但有中文的混排标题不拦，如「SpaceX IPO 追踪：估值创新高」。）
+ */
+function checkR13(report: DailyReport, materialGate: boolean): Issue[] {
   const issues: Issue[] = [];
   for (const { item } of allItems(report)) {
-    const latinRuns = (item.title_cn.match(/[A-Za-z]{3,}/g) ?? []).length;
+    const title = (item.title_cn ?? "").trim();
+    if (hasCjk(title)) continue;
+    const latinRuns = latinWordCount(title);
     if (latinRuns >= 4) {
       issues.push({
-        level: "warn",
+        level: materialGate ? "block" : "warn",
         where: itemWhere(item),
-        msg: `R13 外文标题翻译：title_cn 疑似未翻译（连续拉丁词 ${latinRuns} 个）`,
+        msg: `R13 外文标题翻译：title_cn 疑似未翻译（无中文且连续拉丁词 ${latinRuns} 个）`,
+      });
+    }
+  }
+  return issues;
+}
+
+/** R14 标题合法性（D4 · block）：≥4 码点、非纯符号/纯数字、非单字（如「每」）。 */
+function checkR14(report: DailyReport, materialGate: boolean): Issue[] {
+  if (!materialGate) return [];
+  const issues: Issue[] = [];
+  for (const { item } of allItems(report)) {
+    const title = (item.title_cn || item.title_orig || "").trim();
+    if (!isValidTitle(title)) {
+      issues.push({
+        level: "block",
+        where: item.url || title,
+        msg: `R14 标题残缺：标题「${title}」不足 4 码点或非文字（纯符号/纯数字）`,
+      });
+    }
+  }
+  return issues;
+}
+
+/** R15 摘要残缺/截断（D4 · block）：空、<12 字、或以省略号/日期残尾结束。 */
+function checkR15(report: DailyReport, materialGate: boolean): Issue[] {
+  if (!materialGate) return [];
+  const issues: Issue[] = [];
+  for (const { item } of allItems(report)) {
+    // D4 拍板 D=② 已清空留痕的条目不重复记（degrade 后再校验的幂等）
+    if (item.summaryCleared) continue;
+    if (isTruncatedSummary(item.summary)) {
+      issues.push({
+        level: "block",
+        where: itemWhere(item),
+        msg: `R15 摘要残缺：summary 为空/不足 12 字或以日期、省略号截断（尾「${(item.summary ?? "").slice(-16)}」）`,
       });
     }
   }
@@ -393,12 +443,26 @@ function checkMustRead(report: DailyReport): Issue[] {
   return issues;
 }
 
+export interface ValidateOptions {
+  /**
+   * D4 素材门禁（`MATERIAL_GATE`，默认开）：开时 R13 升 block 并启用 R14/R15；
+   * 关时 R13 退回 warn、R14/R15 不产出（旧行为，可回退）。
+   */
+  materialGate?: boolean;
+}
+
 /**
- * 运行全部 13 条规则 + must_read 引用完整性。
+ * 运行全部 15 条规则 + must_read 引用完整性。
  * @param report 待校验报告（Item 可携带临时 `_sec` 字段，校验器忽略它）
  * @param pool 输入池（url → {raw_text}），供 R1/R2/R8 比对
+ * @param opts 开关（D4 素材门禁）
  */
-export function validateReport(report: DailyReport, pool: ValidationPool): Issue[] {
+export function validateReport(
+  report: DailyReport,
+  pool: ValidationPool,
+  opts: ValidateOptions = {},
+): Issue[] {
+  const materialGate = opts.materialGate !== false;
   const issues: Issue[] = [
     ...checkR1(report, pool),
     ...checkR2R3(report, pool),
@@ -411,7 +475,9 @@ export function validateReport(report: DailyReport, pool: ValidationPool): Issue
     ...checkR10(report),
     ...checkR11(report),
     ...checkR12(report),
-    ...checkR13(report),
+    ...checkR13(report, materialGate),
+    ...checkR14(report, materialGate),
+    ...checkR15(report, materialGate),
     ...checkMustRead(report),
   ];
   return issues;

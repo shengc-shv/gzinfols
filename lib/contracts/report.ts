@@ -78,10 +78,22 @@ export interface ReportItem {
   focus_hits?: ReportFocusHit[];
   /** ≤90 字，结构 = 发生了什么 + 关键数字 + 所以呢。 */
   summary: string;
+  /**
+   * D4 截断摘要处置留痕（2026-12-19 拍板 D=②：保留标题、清空摘要）。
+   * `degrade()` 对 R15 命中条目清空 summary 时置 true；渲染照常（无摘要），
+   * 回检 K8 不再把这类「已按 D4 清空」的条目记为 empty-summary 残缺。
+   */
+  summaryCleared?: boolean;
   /** 3=今日必知 / 2=默认 / 1=折叠。 */
   importance: 1 | 2 | 3;
   /** 板块内排序，由代码生成。 */
   rank: number;
+  /**
+   * 跨日重复「续报」标（D4 `cross-day-gate`，2026-12-19）。
+   * 仅当条目 URL/归一化标题在近 3 日 history sections 出现过时写入 `{state:"followup"}`；
+   * 旧报告/未命中条目缺省。渲染层复用 `renderDeltaBadge` 显示「续报」徽章。
+   */
+  delta?: DeltaMark;
   tags: string[];
   /** gz | national | overseas。 */
   locale: "gz" | "national" | "overseas";

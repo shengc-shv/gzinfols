@@ -8,6 +8,7 @@ import { escapeHtml } from "./cards";
 import { STR } from "./i18n";
 import { tagClsOf, MARKET_BADGE, capSummary, relativeDayLabel, itemAnchorId } from "./atoms";
 import { detailHrefOf } from "./detail";
+import { renderDeltaBadge } from "./delta-badge";
 import type { ReportItem } from "../../contracts/report";
 import { mapTagsToSegments } from "../classify/customer-segment";
 
@@ -55,7 +56,7 @@ export function renderReportItemHtml(
     ? `<a class="to-detail" href="${escapeHtml(detailHref)}">${title}</a>`
     : `<a href="${url}" target="_blank" rel="noopener noreferrer">${title}</a>`;
   return `<article class="brief${item.importance === 3 ? " must" : ""}" id="${item.url ? itemAnchorId(item.url) : ""}" data-source="${item.source_type}" data-tags="${(item.tags ?? []).join(" ")}" data-market="${escapeHtml(item.market ?? "")}" data-stage="${escapeHtml(stage ?? "")}" data-segs="${escapeHtml(segs.join(" "))}">
-  <div class="bm">${mktBadge}<span class="src-badge ${badge.cls}">${badge.label}</span>${showSource && item.source ? `<span>${escapeHtml(item.source)}</span>` : ""}${time ? `<span>${time}</span>` : ""}${item.importance === 3 ? `<span class="imp-badge">必知</span>` : ""}</div>
+  <div class="bm">${mktBadge}<span class="src-badge ${badge.cls}">${badge.label}</span>${showSource && item.source ? `<span>${escapeHtml(item.source)}</span>` : ""}${time ? `<span>${time}</span>` : ""}${item.importance === 3 ? `<span class="imp-badge">必知</span>` : ""}${renderDeltaBadge(item.delta)}</div>
   <h3>${titleLink}</h3>
   ${summary ? `<p class="sum">${summary}</p>` : ""}
   ${progressHtml ?? ""}

@@ -82,7 +82,10 @@ export async function enrich(
   if (ctx.mode.kind === "skip-ai") {
     const skipRunner = makeSkipAiRunner(ctx.mode.summaryCache, ctx.mode.relevantUrls);
     try {
-      const report = await generateDaily(inputs, ctx.date, { runner: skipRunner });
+      const report = await generateDaily(inputs, ctx.date, {
+        runner: skipRunner,
+        materialGate: ctx.config.materialGate,
+      });
       return report;
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
@@ -93,7 +96,11 @@ export async function enrich(
   try {
     // 全 AI 模式：从历史构建 prefillCache（预分析复用，命中条目 PASS2 不进 payload）
     const prefillCache = buildPrefillCache(deps.history, ctx.startTime, ctx.config.windowDays);
-    const report = await generateDaily(inputs, ctx.date, { runner: combined, prefillCache });
+    const report = await generateDaily(inputs, ctx.date, {
+      runner: combined,
+      prefillCache,
+      materialGate: ctx.config.materialGate,
+    });
     const totalKept = Object.values(report.sections).reduce((n, s) => n + s.length, 0) as number;
     ctx.log.info(
       "ai",

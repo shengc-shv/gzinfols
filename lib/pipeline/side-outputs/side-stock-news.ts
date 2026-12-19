@@ -20,6 +20,7 @@ import { analyzeStockNews } from "../../services/market/news-analysis";
 import { makeMarketRunner } from "../../services/market/runner";
 import { writeStockNewsStore, loadStockNewsStore } from "../../adapters/persistence";
 import { filterStockNewsAgainstSections } from "../../services/enrich/dedupe-sections";
+import { isStockNewsNoise } from "../../services/enrich/lang-gate";
 
 interface CrawledSubset {
   stocks: CrawledArticle[];
@@ -68,9 +69,15 @@ function collect(
 }
 
 /**
- * P1④ 美股/港股 二次业务相关性过滤（纯函数，不耗 AI）。
+ * P1④ 股市消息二次过滤（纯函数，不耗 AI）。
  * 只留能挂钩客群/财富/私行/信贷/市场涨跌的条目；砍掉纯地缘/海外个股等弱相关噪声
  * （Buffett 96岁、伊朗去美元化、Trump 石油协议类）。A股为内地零售主战场，不过滤。
+ *
+ * D4 素材门禁（MATERIAL_GATE 开时生效）：先挡三类噪音，再走原有业务/市场相关词表——
+ *  ① 英文转译源黑名单（Investing.com / CNBC / Playboy 等）；
+ *  ② A 股题材「(附股)」清单稿；
+ *  ③ 非中文稿（CJK 占比 <15% 且拉丁词 ≥4）。
+ * 12-17/18/19 夹具 stock_news 噪音 7/30 均由此拦下（口径卡 C8）。
  */
 const STOCK_BIZ_KW = [
   "财富", "私行", "理财", "保险", "基金", "黄金", "贵金属", "存款", "房贷", "消费贷",
@@ -82,7 +89,9 @@ const STOCK_MARKET_KW = [
   "涨", "跌", "收评", "收盘", "盘", "指数", "恒指", "上证", "纳指", "道指", "标普",
   "板块", "成交", "市值", "业绩", "盈警", "盈喜", "财报", "破发", "创新高", "波动", "异动",
 ];
-export function stockNewsRelevant(n: StockNewsItem): boolean {
+export function stockNewsRelevant(n: StockNewsItem, opts: { materialGate?: boolean } = {}): boolean {
+  // D4 素材门禁（默认开）：英文转译源/非中文稿/A股「附股」清单稿一律剔除（A股亦不豁免）
+  if (opts.materialGate !== false && isStockNewsNoise(n)) return false;
   if (n.market === "a-share") return true; // A股为内地零售主战场，不过滤
   const t = `${n.title_cn || ""}${n.summary || ""}`;
   return STOCK_BIZ_KW.some((k) => t.includes(k)) || STOCK_MARKET_KW.some((k) => t.includes(k));
@@ -137,12 +146,14 @@ export async function buildStockNews(
       `🧹 股市动态剔除 ${news.length - dedupedNews.length} 条已在主板块出现的宏观政策条目`,
     );
   }
-  // P1④ 美股/港股 二次业务相关性过滤：砍掉纯地缘/海外个股等弱相关噪声（纯函数，不耗 AI）
-  const relNews = dedupedNews.filter(stockNewsRelevant);
+  // P1④ 二次业务相关性过滤 + D4 素材门禁（英文源/非中文稿/附股；纯函数，不耗 AI）
+  const relNews = dedupedNews.filter((n) =>
+    stockNewsRelevant(n, { materialGate: ctx.config.materialGate }),
+  );
   if (relNews.length !== dedupedNews.length) {
     ctx.log.info(
       "stock-news",
-      `🧹 美股/港股弱相关过滤 ${dedupedNews.length - relNews.length} 条（纯地缘/海外个股噪声）`,
+      `🧹 股市消息过滤 ${dedupedNews.length - relNews.length} 条（弱相关/英文源/非中文/附股）`,
     );
   }
   ctx.log.info(

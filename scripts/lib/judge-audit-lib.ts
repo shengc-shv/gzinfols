@@ -39,6 +39,8 @@ export interface JudgeSectionItem {
   source?: string;
   date?: string;
   summary?: string;
+  /** D4 拍板 D=② 清空摘要留痕（`degrade()` 写入）：K8 不把这类条目记为 empty-summary。 */
+  summaryCleared?: boolean;
   importance?: number;
   tags?: string[];
   [k: string]: unknown;
@@ -535,7 +537,8 @@ export function auditDay(fixture: JudgeReplayFixture, report: JudgeReportLike, o
       sectionIssues.push({ kind: "title-too-short", url: it.url, title: trimmedTitle });
     }
     if (!summary) {
-      sectionIssues.push({ kind: "empty-summary", url: it.url, title: trimmedTitle });
+      // 拍板 D=②（2026-12-19）：截断摘要经 D4 保留标题、清空摘要（summaryCleared 留痕）→ 不算残缺
+      if (!it.summaryCleared) sectionIssues.push({ kind: "empty-summary", url: it.url, title: trimmedTitle });
     } else if (TRUNCATED_SUMMARY_RE.test(summary)) {
       sectionIssues.push({ kind: "truncated-summary", url: it.url, title: trimmedTitle, tail: summary.slice(-24) });
     }

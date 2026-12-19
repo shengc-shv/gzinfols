@@ -105,9 +105,15 @@ test("R4 gz_local 纯洁性：板块内 locale≠gz → block", () => {
 
 test("R4 gz_local 纯洁性：locale=gz 但标题+摘要无广州关键词 → warn（不 block）", () => {
   const r = reportWith("gz_local", [
-    mk({ url: "https://x/g", locale: "gz", locale_evidence: "广州", title_cn: "社区活动", summary: "社区举办文艺活动。" }),
+    mk({
+      url: "https://x/g",
+      locale: "gz",
+      locale_evidence: "广州",
+      title_cn: "社区活动",
+      summary: "社区举办文艺活动，居民参与积极。",
+    }),
   ]);
-  const p = pool({ "https://x/g": "广州社区举办文艺活动。" });
+  const p = pool({ "https://x/g": "广州社区举办文艺活动，居民参与积极。" });
   assert.equal(blocksOf(r, p).length, 0, "R2 通过（evidence 在原文）→ 不应 block");
   assert.ok(warnsOf(r, p).some((i) => i.msg.includes("R4")));
 });
@@ -211,10 +217,41 @@ test("R12 hero_line：字数 < 15 → block", () => {
   assert.ok(bs.some((i) => i.msg.includes("R12")));
 });
 
-test("R13 外文标题翻译：title_cn 连续拉丁词 ≥4 → warn", () => {
+test("R13 外文标题翻译（D4 升 block）：title_cn 无中文且连续拉丁词 ≥4 → block；关 MATERIAL_GATE 退 warn", () => {
   const r = reportWith("tech", [mk({ title_cn: "The Quick Brown Fox Jump" })]);
-  const ws = warnsOf(r, pool({ "https://x/a": RAW }));
-  assert.ok(ws.some((i) => i.msg.includes("R13")));
+  const bs = blocksOf(r, pool({ "https://x/a": RAW }));
+  assert.ok(bs.some((i) => i.msg.includes("R13")));
+  const old = validateReport(r, pool({ "https://x/a": RAW }), { materialGate: false });
+  assert.ok(old.some((i) => i.level === "warn" && i.msg.includes("R13")));
+  assert.ok(!old.some((i) => i.level === "block" && i.msg.includes("R13")));
+});
+
+test("R13 不误伤中英混排标题：有中文即不拦", () => {
+  const r = reportWith("tech", [mk({ title_cn: "SpaceX IPO 追踪：估值创新高，投资者关注发行窗口" })]);
+  const bs = blocksOf(r, pool({ "https://x/a": RAW }));
+  assert.ok(!bs.some((i) => i.msg.includes("R13")));
+});
+
+test("R14 标题残缺（D4 block）：单字「每」/ 纯符号 → block；关 MATERIAL_GATE 不产出", () => {
+  const r = reportWith("policy_market", [mk({ url: "https://x/a", title_cn: "每", summary: "" })]);
+  const bs = blocksOf(r, pool({ "https://x/a": RAW }));
+  assert.ok(bs.some((i) => i.msg.includes("R14")));
+  const old = validateReport(r, pool({ "https://x/a": RAW }), { materialGate: false });
+  assert.ok(!old.some((i) => i.msg.includes("R14")));
+});
+
+test("R15 摘要截断（D4 block）：日期残尾 → block；关 MATERIAL_GATE 不产出", () => {
+  const r = reportWith("ipo", [
+    mk({
+      url: "https://x/a",
+      title_cn: "深圳市道元工业股份有限公司 (辅导验收) [深圳证监局]",
+      summary: "IPO辅导备案 | 辅导机构: 国联民生 | 状态: 辅导验收 | 披露: 2026-12-",
+    }),
+  ]);
+  const bs = blocksOf(r, pool({ "https://x/a": RAW }));
+  assert.ok(bs.some((i) => i.msg.includes("R15")));
+  const old = validateReport(r, pool({ "https://x/a": RAW }), { materialGate: false });
+  assert.ok(!old.some((i) => i.msg.includes("R15")));
 });
 
 test("must_read 引用完整性：url 不在成稿条目 → block", () => {

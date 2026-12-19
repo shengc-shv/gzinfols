@@ -17,6 +17,7 @@ import { assembleReport } from "../services/assemble";
 import { applySectionCaps, applyStockNewsCaps } from "../services/assemble/display-cap";
 import { filterJudgeRefs, sectionsUrlSet } from "../services/assemble/judge-trace";
 import { annotateDeltas } from "../services/assemble/delta";
+import { applyCrossDayGate, type CrossDayHistoryDay } from "../services/enrich/cross-day-gate";
 import { buildAttention } from "../services/assemble/attention";
 import { buildBrief, promoteCriticalRisk } from "../services/assemble/brief";
 import { applyJudgeDraft, auditJudgeReport, runJudgeV2 } from "../services/assemble/judge-v2";
@@ -43,7 +44,7 @@ import {
   buildGdIpoPushLine,
   isIpoDisplayFocus,
 } from "../services/classify/gd-ipo-spoken";
-import { loadHistoryStore, loadExecStore, loadEventMemory, saveEventMemory, writeIpoPushLineStore } from "../adapters/persistence";
+import { loadHistoryStore, loadExecStore, loadEventMemory, saveEventMemory, writeIpoPushLineStore, loadRecentReportSections } from "../adapters/persistence";
 import { llmCallStats } from "../adapters/llm-log";
 // 2026-12-09 B 方案：跨模块行情方向一致性（以 stock_recap 为准剔除冲突文章条目）
 import { enforceMarketConsistency } from "../services/assemble/market-consistency";
@@ -181,6 +182,34 @@ export async function runPipeline(
       `A3 增量三态：新增 ${tally.new} / 有进展 ${tally.changed} / 续报 ${tally.followup}` +
         `（基线=运行前快照，当天排除；低置信 ${lowConfidence.length} 条）`,
     );
+  }
+
+  // —— ⑦.7b D4 跨日重复门禁（CROSS_DAY_ACTION=mark|drop|off，默认 mark；IPO 恒 mark，D5 联动）——
+  // 判定：非 IPO 条目 URL / 归一化标题在近 3 日 history sections 出现过 → 标续报（或按开关删除）；
+  // IPO 7 天滚动重复属正常形态 → 只标续报不删。放在 A3 之后：强制续报标覆盖记忆判定。
+  {
+    const crossAction = ctx.config.crossDayAction ?? "mark";
+    const ipoMark = true; // D4：IPO 恒 mark（D5 起由 IPO_LAYER 联动）
+    if (crossAction !== "off" || ipoMark) {
+      const recent = loadRecentReportSections(ctx.date, 3) as unknown as CrossDayHistoryDay[];
+      const gated = applyCrossDayGate(annotated, recent, {
+        action: crossAction,
+        ipoMark,
+        onMatch: (m) =>
+          ctx.log.info(
+            "cross-day",
+            `${m.action === "drop" ? "🗑️ 删除" : "🏷️ 续报标"} [${m.section}]「${m.title.slice(0, 30)}」← ${m.matchedDate} [${m.matchedSection}]（${m.by === "url" ? "URL" : "标题"}）`,
+          ),
+      });
+      if (gated.matches.length > 0) {
+        annotated = gated.report;
+        const dropped = gated.matches.filter((m) => m.action === "drop").length;
+        ctx.log.info(
+          "cross-day",
+          `跨日重复门禁（${crossAction}）：命中 ${gated.matches.length} 条（丢 ${dropped} / 标续报 ${gated.matches.length - dropped}）`,
+        );
+      }
+    }
   }
 
   // —— ⑦.8 C4 产品条线覆盖（2026-09-17）：按揭 / 信用卡 / 代发 三条线的命中情况 ——

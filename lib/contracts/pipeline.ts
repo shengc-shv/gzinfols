@@ -156,6 +156,23 @@ export interface PipelineConfig {
    *  - enforce / 1（默认）：同源生成 + lint（失败带问题重试 1 次）+ 确定性兜底，替换判断层五字段。
    */
   judgeV2?: "off" | "shadow" | "enforce";
+  /**
+   * 素材门禁（整改 D4，2026-12-19；env `MATERIAL_GATE`，默认开）。
+   *  - 开（1/on/true/默认/非法值）：R13 升 block（仅无 CJK 且拉丁词≥4）+ R14 标题合法性
+   *    + R15 摘要截断为 block；degrade 兜底：标题不合法/外文丢条、截断摘要保留标题清空摘要（拍板 D=②）；
+   *    stock_news 过滤英文源黑名单/非中文稿/「附股」。
+   *  - 关（off/0/false）：退回旧行为（R13 仅 warn、不校验 title/summary、stock_news 旧过滤）。
+   */
+  materialGate?: boolean;
+  /**
+   * 跨日重复动作（整改 D4，2026-12-19；env `CROSS_DAY_ACTION`，默认 `mark`）。
+   * 非 IPO 条目 URL/归一化标题在近 3 日 history sections 出现过：
+   *  - off：不处理；
+   *  - mark（默认/非法值）：保留并强制打 `delta.state="followup"`（续报标）；
+   *  - drop：从 sections 移除并清掉悬空 must_read 引用。
+   * IPO 板块恒为 mark（D5 `IPO_LAYER` 联动），不复用 drop。
+   */
+  crossDayAction?: "off" | "mark" | "drop";
   /** 采集窗口（天）：仅取该窗口内发布的条目。 */
   windowDays: number;
   /** 单板块展示条数上限。 */
