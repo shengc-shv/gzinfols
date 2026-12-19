@@ -149,6 +149,11 @@ export interface ReportInsight {
   related_url?: string;
   /** A3 增量三态标注。 */
   delta?: DeltaMark;
+  /**
+   * D5 洞察-来源矛盾「观察标」（2026-12-19）：`checkInsightContradiction` 命中时写入理由，
+   * 只告警不丢条（连续一周无误报后再考虑丢弃）。缺省 = 未命中/老报告。
+   */
+  watch?: string[];
   /** C2 商机成熟度（阶段 + 依据词 + 按阶段给出的下一步动作）。 */
   maturity?: MaturityMark;
 }
@@ -544,6 +549,34 @@ export interface MustReadFunnel {
   target: number;
 }
 
+/** 洞察审计单条（D5 · `InsightAudit.items`）。 */
+export interface InsightAuditItem {
+  topic: string;
+  reasons: string[];
+}
+
+/**
+ * 洞察一致性审计（D5 · 2026-12-19）：
+ * 合成「来源是否 ∈ sections（与 D1/K1 同口径）」与「矛盾检查（watch，不丢条）」，
+ * 落盘在 `insightFunnel.audit`（历史报告无该字段，渲染不依赖）。
+ */
+export interface InsightAudit {
+  /** 洞察总条数 */
+  total: number;
+  /** 全部洞察的来源引用总条数 */
+  sourcesTotal: number;
+  /** 其中 ∈ 终稿 sections URL 集的来源条数 */
+  sourcesInSections: number;
+  /** 全部来源均在 sections 内的洞察条数 */
+  grounded: number;
+  /** 至少 1 个来源不在 sections 的洞察条数（与 K1 同口径） */
+  outOfSections: number;
+  /** 矛盾/量级冲突命中的洞察条数（watch，不丢条） */
+  contradicted: number;
+  /** 命中矛盾检查的明细 */
+  items: InsightAuditItem[];
+}
+
 /** 商机漏斗计数（见 `DailyReport.insightFunnel`）。 */
 export interface InsightFunnel {
   /** LLM 给出的商机候选数 */
@@ -561,6 +594,8 @@ export interface InsightFunnel {
   sameAsMustRead: number;
   /** 定调/必读目标上限（便于一眼看出「缺口」） */
   target: number;
+  /** D5 洞察审计（来源 ∈ sections + 矛盾检查）；缺省 = 未启用/老报告。 */
+  audit?: InsightAudit;
 }
 
 /**
@@ -607,6 +642,11 @@ export interface RenderInjection {
    * 数据照常抓取入库（零 LLM 成本），只控制渲染 —— 想恢复不用重跑管线。
    */
   hideResearchPanel?: boolean;
+  /**
+   * D5 tech 空态显式展示（`TECH_EMPTY`，默认开）：tech tab `alwaysShow:true` +
+   * 空态文案「今日暂无科技前沿」，md 同步输出空态小节；false 回退旧行为（空板块隐藏）。
+   */
+  techEmpty?: boolean;
   /** 渲染时刻（页面「数据截至 HH:mm」）。缺省 = 不显示时刻，禁止服务层回落到 `new Date()`。 */
   now?: Date;
 }

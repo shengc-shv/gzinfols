@@ -23,7 +23,11 @@ export const SIGNAL_TONE: Record<string, "bull" | "bear" | "caution"> = {
 
 // ----- markdown（新管线 schema: report.sections）-----
 
-export function renderMarkdown(report: DailyReport, date: string): string {
+export function renderMarkdown(
+  report: DailyReport,
+  date: string,
+  opts: { techEmpty?: boolean } = {},
+): string {
   const blocks: string[] = [];
   blocks.push(`# ${STR.siteTitle} · ${date}\n`);
   if (report.hero_line) blocks.push(`> ${report.hero_line}\n`);
@@ -39,6 +43,8 @@ export function renderMarkdown(report: DailyReport, date: string): string {
     const items = report.sections?.[key] ?? [];
     if (items.length === 0) {
       if (key === "gz_local") blocks.push(`## 广州本地\n\n（今日无广州本地要闻）\n`);
+      // D5 tech 空态显式展示（TECH_EMPTY 默认开）：md 档案同样保留小节与空态文案
+      else if (key === "tech" && opts.techEmpty !== false) blocks.push(`## 科技前沿\n\n（今日暂无科技前沿）\n`);
       continue;
     }
     const body = items

@@ -462,6 +462,8 @@ export async function buildExecutiveSummary(
         ...(pool.ipo.length > 0 ? { ipo: pool.ipo } : {}),
         ...(riskCandidates.length > 0 ? { riskCandidates } : {}),
         ...(memoryBrief ? { memoryBrief } : {}),
+        // D5 洞察-来源一致性（INSIGHT_CONSIST 默认开）；关闭时 exec 侧不检查/不标 watch
+        insightConsist: ctx.config.insightConsist !== false,
       },
       execRunner,
     );
@@ -530,6 +532,7 @@ export async function buildExecutiveSummary(
           ...(it.action ? { action: it.action } : {}),
           ...(it.segments && it.segments.length ? { segments: it.segments } : {}),
           ...(it.sources && it.sources.length ? { sources: it.sources } : {}),
+          ...(it.watch && it.watch.length ? { watch: it.watch } : {}),
         }));
       }
       // M 层：风险落地（ExecRisk → DailyReport.risk）

@@ -173,6 +173,25 @@ export interface PipelineConfig {
    * IPO 板块恒为 mark（D5 `IPO_LAYER` 联动），不复用 drop。
    */
   crossDayAction?: "off" | "mark" | "drop";
+  /**
+   * IPO 状态分层（整改 D5，2026-12-19；env `IPO_LAYER`，默认开）。
+   * 开：sections.ipo 按审核状态赋 importance（注册生效/上市/过会→3 且每日≤1；提交注册/问询/招股/申购→2；
+   * 辅导备案/验收/受理→1）、加 `tags:["状态:xx"]`、按状态分层排序；跨日 IPO 重复保留并打续报标。
+   * 关（off/0/false）：全部 importance=2、无状态标签（旧行为）。
+   */
+  ipoLayer?: boolean;
+  /**
+   * tech 空态显式展示（整改 D5，2026-12-19；env `TECH_EMPTY`，默认开）。
+   * 开：渲染层 tech tab `alwaysShow:true`（空态文案「今日暂无科技前沿」），md 同步输出空态小节；
+   * 关（off/0/false）：空板块不渲染（旧行为）。
+   */
+  techEmpty?: boolean;
+  /**
+   * 洞察-来源一致性检查（整改 D5，2026-12-19；env `INSIGHT_CONSIST`，默认开）。
+   * 开：exec 洞察过滤处对「极性/量级矛盾」只 warn + 标 `watch`（不丢条），并把来源∈sections 与矛盾检查
+   * 合成 `insightFunnel.audit` 落盘；关（off/0/false）：不检查、不落盘 audit。
+   */
+  insightConsist?: boolean;
   /** 采集窗口（天）：仅取该窗口内发布的条目。 */
   windowDays: number;
   /** 单板块展示条数上限。 */

@@ -15,6 +15,9 @@ const ENV_KEYS = [
   "JUDGE_V2",
   "MATERIAL_GATE",
   "CROSS_DAY_ACTION",
+  "IPO_LAYER",
+  "TECH_EMPTY",
+  "INSIGHT_CONSIST",
 ];
 
 function withEnv(env: Record<string, string | undefined>, fn: () => void): void {
@@ -39,7 +42,7 @@ function cfg() {
   return createContext({ date: "2026-12-19", mode: { kind: "ai" }, sources }).config;
 }
 
-test("默认配置：未设 env 时 D1/D2/D3 均为 enforce，D4 开关默认开启", () => {
+test("默认配置：未设 env 时 D1/D2/D3 均为 enforce，D4/D5 开关默认开启", () => {
   withEnv(
     {
       JUDGE_TRACE_GATE: undefined,
@@ -47,6 +50,9 @@ test("默认配置：未设 env 时 D1/D2/D3 均为 enforce，D4 开关默认开
       JUDGE_V2: undefined,
       MATERIAL_GATE: undefined,
       CROSS_DAY_ACTION: undefined,
+      IPO_LAYER: undefined,
+      TECH_EMPTY: undefined,
+      INSIGHT_CONSIST: undefined,
     },
     () => {
       const c = cfg();
@@ -56,6 +62,10 @@ test("默认配置：未设 env 时 D1/D2/D3 均为 enforce，D4 开关默认开
       // D4
       assert.equal(c.materialGate, true);
       assert.equal(c.crossDayAction, "mark");
+      // D5
+      assert.equal(c.ipoLayer, true);
+      assert.equal(c.techEmpty, true);
+      assert.equal(c.insightConsist, true);
     },
   );
 });
@@ -73,6 +83,19 @@ test("D4 回退：MATERIAL_GATE=off/0/false 关闭；CROSS_DAY_ACTION=off/drop �
   withEnv({ CROSS_DAY_ACTION: "drop" }, () => assert.equal(cfg().crossDayAction, "drop"));
   for (const v of ["mark", "enforce", "bogus"]) {
     withEnv({ CROSS_DAY_ACTION: v }, () => assert.equal(cfg().crossDayAction, "mark", v));
+  }
+});
+
+test("D5 回退：IPO_LAYER / TECH_EMPTY / INSIGHT_CONSIST=off/0/false 各自独立关闭", () => {
+  for (const key of ["IPO_LAYER", "TECH_EMPTY", "INSIGHT_CONSIST"] as const) {
+    const field =
+      key === "IPO_LAYER" ? "ipoLayer" : key === "TECH_EMPTY" ? "techEmpty" : "insightConsist";
+    for (const v of ["off", "0", "false"]) {
+      withEnv({ [key]: v }, () => assert.equal(cfg()[field], false, `${key}=${v}`));
+    }
+    for (const v of ["on", "1", "true", "bogus"]) {
+      withEnv({ [key]: v }, () => assert.equal(cfg()[field], true, `${key}=${v}`));
+    }
   }
 });
 

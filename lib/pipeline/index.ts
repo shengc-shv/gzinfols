@@ -18,6 +18,7 @@ import { applySectionCaps, applyStockNewsCaps } from "../services/assemble/displ
 import { filterJudgeRefs, sectionsUrlSet } from "../services/assemble/judge-trace";
 import { annotateDeltas } from "../services/assemble/delta";
 import { applyCrossDayGate, type CrossDayHistoryDay } from "../services/enrich/cross-day-gate";
+import { attachInsightAudit, auditInsights } from "../services/assemble/insight-consistency";
 import { buildAttention } from "../services/assemble/attention";
 import { buildBrief, promoteCriticalRisk } from "../services/assemble/brief";
 import { applyJudgeDraft, auditJudgeReport, runJudgeV2 } from "../services/assemble/judge-v2";
@@ -48,7 +49,7 @@ import { loadHistoryStore, loadExecStore, loadEventMemory, saveEventMemory, writ
 import { llmCallStats } from "../adapters/llm-log";
 // 2026-12-09 B 方案：跨模块行情方向一致性（以 stock_recap 为准剔除冲突文章条目）
 import { enforceMarketConsistency } from "../services/assemble/market-consistency";
-import { dayGap } from "../utils/time";
+import { dayGap, prevDateKey } from "../utils/time";
 import {
   recordIpoVoicing,
   ipoShouldSkip,
@@ -152,6 +153,17 @@ export async function runPipeline(
   checkIpoHealth(capped, ctx);
 
   // —— ⑦.6 主板块覆盖度（2026-09-14 P0-2）：四主板块合计为 0 → 显式告警 ——
+  // D5 tech 漏斗诊断（2026-12-19）：落一行「采集 → 漏斗保留 → 终稿 sections」定位是源里没有
+  // 还是被关键词漏斗砍了；离线排查可用 `npm run tech:funnel`。
+  {
+    const techIn = articles.filter((a) => a.category === "tech").length;
+    const techSel = selected.articles.filter((a) => a.category === "tech").length;
+    const techOut = capped.sections.tech?.length ?? 0;
+    ctx.log.info(
+      "tech-funnel",
+      `科技前沿漏斗：采集 ${techIn} 条（category=tech）→ 漏斗保留 ${techSel} 条 → 终稿 sections ${techOut} 条`,
+    );
+  }
   checkSectionCoverage(capped, ctx);
 
   // —— ⑦.7 A3 增量三态（2026-09-17）：标注「新增 / 有进展 / 续报」——
@@ -189,7 +201,7 @@ export async function runPipeline(
   // IPO 7 天滚动重复属正常形态 → 只标续报不删。放在 A3 之后：强制续报标覆盖记忆判定。
   {
     const crossAction = ctx.config.crossDayAction ?? "mark";
-    const ipoMark = true; // D4：IPO 恒 mark（D5 起由 IPO_LAYER 联动）
+    const ipoMark = ctx.config.ipoLayer !== false;
     if (crossAction !== "off" || ipoMark) {
       const recent = loadRecentReportSections(ctx.date, 3) as unknown as CrossDayHistoryDay[];
       const gated = applyCrossDayGate(annotated, recent, {
@@ -232,6 +244,18 @@ export async function runPipeline(
     ctx.log.info(
       "maturity",
       `C2 商机成熟度：线索 ${tally.clue} / 推进 ${tally.progress} / 落地 ${tally.landed}（零 LLM 词表判定）`,
+    );
+  }
+
+  // —— ⑦.9b D5 洞察审计（INSIGHT_CONSIST 默认开）：来源∈sections + 矛盾检查 → insightFunnel.audit ——
+  // 与 K1（D1 白名单）同源口径：来源必须 ∈ 终稿 sections；矛盾检查只标 watch/记日志、不丢条。
+  if (ctx.config.insightConsist !== false) {
+    const audit = auditInsights(annotated, { consistency: true });
+    annotated = attachInsightAudit(annotated, audit);
+    ctx.log.info(
+      "insight-audit",
+      `洞察审计：${audit.total} 条，来源 ${audit.sourcesInSections}/${audit.sourcesTotal} ∈ sections（全来源可回溯 ${audit.grounded} 条 / 越界 ${audit.outOfSections} 条），矛盾 watch ${audit.contradicted} 条` +
+        (audit.items.length ? `：${audit.items.map((i) => i.topic).join(" / ")}` : ""),
     );
   }
 
@@ -609,9 +633,10 @@ export async function runPipeline(
     decisionAudio,
     baseUrl: ctx.config.reportBaseUrl,
     webMode: ctx.config.webMode,
+    techEmpty: ctx.config.techEmpty,
     now: ctx.startTime,
   });
-  const markdown = renderMarkdown(annotated);
+  const markdown = renderMarkdown(annotated, { techEmpty: ctx.config.techEmpty });
   // gzinfo render-and-write ②③：sidecar（滚动列表）+ 全量池导出（漏斗后条目）
   const paths = await publishReport(
     {
@@ -718,6 +743,25 @@ function checkSectionCoverage(report: DailyReport, ctx: PipelineContext): void {
           "请检查：① SKIP_AI 的 PASS1 allow-list 是否为空集（历史库 ai_relevant 是否已打标）；" +
           "② 全 AI 模式下 PASS1 是否整体 drop / LLM 是否降级；③ 采集与漏斗是否异常。详阅 docs/review-2026-09-14-arch.md P0-2",
       );
+    }
+    // D5（2026-12-19）：tech 连续 2 日 0 条 → ::warning::（此前 tech 空 tab 静默消失、无任何告警）
+    const techCount = report.sections?.tech?.length ?? 0;
+    if (techCount === 0) {
+      const recent = loadRecentReportSections(ctx.date, 2);
+      const prevKey = prevDateKey(ctx.date, 1);
+      const prevDay = recent.find((d) => d.date === prevKey);
+      const prevTech = prevDay ? ((prevDay.sections.tech as unknown[] | undefined)?.length ?? 0) : null;
+      const consecutive = prevTech === 0 ? 2 : 1;
+      ctx.log.info(
+        "coverage",
+        `科技前沿今日 0 条（连续 ${consecutive} 日空${prevTech === null ? "，无昨日历史" : ""}）`,
+      );
+      if (consecutive >= 2) {
+        console.warn(
+          "::warning:: [daily] 科技前沿板块连续 2 日 0 条：请用 `npm run tech:funnel -- --dates <日期>` " +
+            "核对是源里没有 tech 稿，还是被关键词漏斗/过滤链砍掉（tech 现为 alwaysShow 空态展示，不再静默消失）",
+        );
+      }
     }
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);

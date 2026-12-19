@@ -60,6 +60,9 @@ export function recalibrateImportance(report: DailyReport): DailyReport {
   const slots: Slot[] = [];
   for (const key of Object.keys(sections) as ReportSectionKey[]) {
     const list = sections[key] ?? [];
+    // D5（2026-12-19）：IPO 板块已按审核状态分层（tags 带「状态:xx」）→ 不再按相关性重标定，
+    // 否则渲染前会把「注册生效 imp=3 / 辅导备案 imp=1」的层级打平，与页面/JSON 口径不一致。
+    if (key === "ipo" && list.some((it) => (it.tags ?? []).some((t) => t.startsWith("状态:")))) continue;
     for (let idx = 0; idx < list.length; idx++) {
       slots.push({ key, idx, score: relevanceScoreOf(list[idx]) });
     }

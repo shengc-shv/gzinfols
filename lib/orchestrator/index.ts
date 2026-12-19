@@ -83,6 +83,24 @@ function defaultConfig(): PipelineConfig {
       if (v === "drop") return "drop" as const;
       return "mark" as const;
     })(),
+    // D5 IPO 状态分层（2026-12-19）：默认开；回退 IPO_LAYER=off/0/false。
+    ipoLayer: (() => {
+      const v = (process.env.IPO_LAYER ?? "").trim().toLowerCase();
+      if (v === "off" || v === "0" || v === "false") return false;
+      return true;
+    })(),
+    // D5 tech 空态显式展示（2026-12-19）：默认开；回退 TECH_EMPTY=off/0/false。
+    techEmpty: (() => {
+      const v = (process.env.TECH_EMPTY ?? "").trim().toLowerCase();
+      if (v === "off" || v === "0" || v === "false") return false;
+      return true;
+    })(),
+    // D5 洞察-来源一致性（2026-12-19）：默认开；回退 INSIGHT_CONSIST=off/0/false。
+    insightConsist: (() => {
+      const v = (process.env.INSIGHT_CONSIST ?? "").trim().toLowerCase();
+      if (v === "off" || v === "0" || v === "false") return false;
+      return true;
+    })(),
     windowDays: Number(process.env.FETCH_WINDOW_DAYS || 2),
     maxPerSection: Number(process.env.MAX_PER_SECTION || 18),
     maxPerSourcePerSection: Number(process.env.MAX_PER_SOURCE_PER_SECTION || 4),
@@ -130,6 +148,8 @@ export function renderInjectionFromEnv(now: Date = new Date()): RenderInjection 
     webMode: process.env.WEB_MODE === "true",
     // 高客前瞻参考区：默认显示；RESEARCH_PANEL=off 一键首页屏蔽（数据仍照常入库，只控渲染）
     hideResearchPanel: process.env.RESEARCH_PANEL === "off",
+    // D5 tech 空态显式展示（默认开；TECH_EMPTY=off/0/false 回退空板块隐藏）
+    techEmpty: !["off", "0", "false"].includes((process.env.TECH_EMPTY ?? "").trim().toLowerCase()),
     now,
   };
 }

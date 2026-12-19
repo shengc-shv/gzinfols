@@ -43,6 +43,9 @@ export function renderHtml(
   return renderHtmlFull(prepared, report.date, opts);
 }
 
-export function renderMarkdown(report: DailyReport): string {
-  return renderMarkdownFull(report, report.date);
+export function renderMarkdown(
+  report: DailyReport,
+  opts: { techEmpty?: boolean } = {},
+): string {
+  return renderMarkdownFull(report, report.date, opts);
 }

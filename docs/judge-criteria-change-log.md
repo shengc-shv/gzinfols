@@ -95,17 +95,21 @@
 
 ### C8 · 素材门禁：非中文 / 残缺 / 跨日旧稿 / stock_news（D4）
 
+> ✅ **已交付（2026-12-19）**：落地口径卡 C15（`MATERIAL_GATE` / `CROSS_DAY_ACTION`，含拍板 D=② 保留标题+清空摘要）；回检见 `docs/d4-material-gate-2026-12-19.md`。
+
 - **旧口径**：R13 英文只 warn；无 title/summary 必填与截断校验；跨日重复允许再入；`stock_news` 无语言/来源过滤。
-- **新口径**：非中文稿（CJK 占比 <0.15 且拉丁词 ≥4）丢弃；标题 <4 码点/单字/纯符号丢弃；summary 以日期/省略号截断或 <12 字丢弃（**整条丢 or 保留标题+清空摘要，待定**）；stock_news 加来源黑名单+语言判定；非 IPO 跨日重复默认 `mark`（打"续报"标，不删；可切 `drop`）。
+- **新口径**：非中文稿（CJK 占比 <0.15 且拉丁词 ≥4）丢弃；标题 <4 码点/单字/纯符号丢弃；summary 以日期/省略号截断或 <12 字 → **按拍板 D=② 保留标题、清空摘要（`summaryCleared` 留痕）**；stock_news 加来源黑名单+语言判定+「附股」过滤；非 IPO 跨日重复默认 `mark`（打"续报"标，不删；可切 `drop`）。
 - **前后实例**：
   - 12-16 `biz_insight#8`「Where Are They Now? SpaceX And Anthropic Up As 2026 Winds Down, But Other IPO Newcomers Posted Mixed Results」（Crunchbase News，imp=2）→ 旧：保留为业务启示第 8 条；新：丢弃（sections 29→28）。
   - 12-19 `policy_market` 第 5 条 标题「每」、summary 空（`…/103497495.html`）→ 旧：保留展示「每」；新：丢弃（policy 12→11）。
-  - 12-17 `ipo` 道元工业「(辅导验收)」summary 尾部「披露: 2026-12-」→ 旧：展示截断句；新：丢弃整条或保留标题清空摘要（**待拍板 D**）。
+  - 12-17 `ipo` 道元工业「(辅导验收)」summary 尾部「披露: 2026-12-」→ 旧：展示截断句；新：按拍板 D=② 保留标题、清空摘要（`summaryCleared=true` 留痕）。
   - 12-17 跨日重复 3 条：`4382698`「全域市级统一法人改革再落地 贵州农信系统"1+9"两级架构成型」（12-16 `biz_insight imp=1` → 12-17 `policy_market imp=2`）、`4382680`「发债重启释放政策暖意 多家房企化债取得新进展」、`1956213920`「习近平将同美国总统特朗普举行会晤」→ 旧：原样再入；新：打「续报」标（`CROSS_DAY_ACTION=mark`），可选 `drop`（3→0）。
   - `stock_news` 旧直接展示 7/30 英文/附股：12-17 `sn[6]` Investing.com「MillerKnoll Q2 FY27 slides…」；12-18 `sn[6..8]` Investing.com ×3「BoE rate pause…」「Micron FQ1 2027 slides…」「Generation Income Properties…」+ `sn[1]` 东财「豆包世界模型"接棒"Astra！物理AI站上风口(附股)」；12-19 `sn[6]` CNBC「Anthropic is set to join the Nasdaq-100…」、`sn[7]` Investing.com「Playboy completes Miami Beach hotel…」→ 新：黑名单/语言判定后剔除，7/30 → 0。
 - **影响面**：sections 残缺/噪音 6 条 → 0；stock_news 7/30 → 0。
 
 ### C9 · IPO 分层 / tech 空 tab（D5）
+
+> ✅ **已交付（2026-12-19）**：落地口径卡 C16（`IPO_LAYER` / `TECH_EMPTY` / `INSIGHT_CONSIST`）；回检见 `docs/d5-tail-2026-12-19.md`。
 
 - **旧口径**：`sections.ipo` 全部 importance=2（4 期 13/9/11/16 条全 2），无状态标签；tech `alwaysShow:false`，空则 tab 消失（12-17 md 无科技前沿小节）。
 - **新口径**：IPO 按审核状态建议 importance：注册生效/过会/上市 → 3（每日 ≤1）；提交注册/问询/招股/申购 → 2；辅导备案/辅导验收/受理 → 1；条目加 `tags["状态:xx"]`，按状态分层排序。tech `alwaysShow:true` + 空态文案「今日暂无科技前沿」；连续 2 日 0 条告警。
@@ -263,3 +267,53 @@
 | ④ 前后实例（2026-12-19 真实报告 sections，39 条） | 旧（shadow，线上 12-19 旧产物）：hero 73 字「今天主要看三个方面：金融消保新规落地，投诉考核与黑灰产治理同步收紧；岁末央行周偏鹰，欧央行加息至2.75%；广州涉宅地底价成交，本地房企拿地回暖。」；core 70 字「年末零售合规压力集中：…」；priorities 4 条（消保考核 / 黑灰产，前两条同簇 / 欧央行 / REITs）；must_read 4 条（与重点同集合）；shadow 体检命中 3 条 lint（L1「大消费板块政策信号密集」越界洞察、L2 黑灰产同簇重复占槽、L3 必读≡重点）。新（enforce：**本机无 LLM 凭据**，replay 空响应下两次解析失败 → `fallbackJudge` 兜底；真实 LLM 同源产物待线上后端回检）：hero 30 字「今天主要看四个方面：合规消保；财富理财；广州本地；海外央行。」；core 265 字（覆盖 2/4 重点簇、与 hero 相似度 0.02）；priorities 4 条（①剑指代理维权征信修复黑灰产 ②37只募集折戟442款提前终止 ③广东省金融系统工作会议在广州召开 ④岁末超级央行周鹰声来袭）；must_read 4 条（与重点重合 1 条：黑灰产新规同时入 P1 与 M4，未同集合）；insights 6 条；L1~L8 通过 0 问题 |
 | ⑤ 影响面 | 12-19 真实产物回检（`judge:audit --candidate`）：旧产物 K1 1/5、K1b 1/16、K2 0/1、K3 1/1、K4 4/4、K5 同集合 1/1（重合 4）、K6 2/3、K7 0、K8 3 条 / stock 2/8、K9 0/1。enforce 兜底产物（真实 12-19 sections）：K1 0/6、K1b 0/17、K2 1/1、K3 0/1、K4 2/4、K5 非同集合（重合 1）、K6 3/4、K7 0、K8 3 条 / stock 2/8、K9 0/1。4 期夹具回检同 `docs/d3-judge-v2-2026-12-19.md`（lint 0 问题、K1 0/57 / 洞察 0/24、K2 4/4、K3 0/4、K4 8/16、K5 0/4、K6 均 ≥2/3、K7 0/4）。判断层 LLM 调用默认由旧双路径 2 次/日 → 同源 1 次/日（失败最多 2 次） |
 | ⑥ 可选项 | 已拍板默认 enforce；回退 `JUDGE_V2=off`（旧 exec + brief 双路径，零变化）或 `shadow`（只体检不改产物），独立于 D1/D2。**未验证项**：本机无 LLM 凭据（无 `.env` / 无 `claude` CLI），真实 LLM 输出尚未回检；12-20 CI 真实 run 后用 `npm run judge:audit -- --candidate <报告>` 复核 K1~K7 与 token，异常可立即 `JUDGE_V2=off` 或 `shadow` 回退 |
+
+---
+
+## 7. D4/D5 交付口径卡（2026-12-19，已实现）
+
+> 对应计划 `docs/plan-2026-12-19-judge-layer-remediation.md` §D4/§D5。回检脚本 `npm run judge:d4d5`（确定性回放 4 期夹具，零 LLM），回检明细见 `docs/d4-material-gate-2026-12-19.md`、`docs/d5-tail-2026-12-19.md`。
+
+### C15 · D4 素材门禁：非中文/残缺/截断摘要/stock_news 噪音/跨日重复
+
+| 栏 | 内容 |
+|---|---|
+| ① 口径名 | 素材门禁 `MATERIAL_GATE`（默认开）+ 跨日重复门禁 `CROSS_DAY_ACTION=mark`（默认）+ stock_news 噪音过滤 |
+| ② 旧口径 | `validator.ts` R13 外文标题仅 `warn`；无 R14/R15；`degrade()` 只有 R1/R2/R3/R7/R10 丢条与 R5 降 importance，无标题/摘要兜底；PASS2 提示词未约束截断；`side-stock-news.ts` 只做业务/市场关键词弱相关（A 股直接放行，无语言/来源黑名单）；非 IPO 跨日重复原样再入 sections |
+| ③ 新口径 | `lib/services/enrich/lang-gate.ts`：`isNonChinese`（CJK 占比 <0.15 且拉丁词 ≥4）、`isValidTitle`（≥4 码点、含字母/汉字）、`isTruncatedSummary`（空/<12 字/尾命中日期/省略号/破折号/披露日期）、`stockNoiseReason`（Investing.com/CNBC/Playboy 黑名单 / A 股「附股」/ 非中文稿）。`validator.ts`：**R13 升 block**（仅无 CJK 且拉丁词≥4）、新增 **R14 标题合法性**、**R15 摘要截断**为 block。`pipeline.ts::degrade()`：R13/R14 丢条；**R15 按拍板 D=② 保留标题、清空摘要并置 `summaryCleared=true` 留痕**；PASS2 提示词 §4 补「summary 不得以日期/破折号/省略号截断、不得空」。`side-stock-news.ts`：`stockNewsRelevant` 先过 `isStockNewsNoise`（A 股不豁免），`MATERIAL_GATE=off` 回旧过滤。`lib/services/enrich/cross-day-gate.ts`：非 IPO 条目 URL 或归一化标题（≥8 字）命中近 3 日 `history/<d>/<d>.json` sections → `mark`（强制 `delta.state="followup"`，`CROSS_DAY_ACTION=drop` 则删除并清悬空 must_read 引用，`off` 不处理）；IPO 恒 `mark` 不删（D5 联动）。`validator.ts::isAllowedTag` 放行 `状态:xx` 标签 |
+| ④ 前后实例（4 期夹具 135 条） | **12-16** `biz_insight#8`「Where Are They Now? SpaceX And Anthropic Up As 2026 Winds Down, But Other IPO Newcomers Posted Mixed Results」：旧保留为业务启示第 8 条（29 条）→ 新 R13 丢条（28 条）。**12-19** `policy_market` 第 5 条「每」（空摘要）：旧保留展示（policy_market 12 条、当日 39 条）→ 新 R14 丢条（policy_market 11 条、当日 38 条）。**12-17/18/19** `ipo` 道元工业「深圳市道元工业股份有限公司 (辅导验收) [深圳证监局]」摘要尾「…| 披露: 2026-12-」：旧展示截断句 → 新保留标题、`summary=""` 且 `summaryCleared=true`（3 条）。**stock_news**：12-17 #7 Investing.com/MillerKnoll、12-18 #2 东财「…(附股)」+#7/#8/#9 Investing.com、12-19 #7 CNBC/Anthropic + #8 Investing.com/Playboy → 旧展示 7/30 → 新剔除 7 条（余 23 条）；**跨日重复**：12-17 `policy_market` 3 条（贵州农信 `https://www.stcn.com/article/detail/4382698.html` ←12-16 biz_insight；房企发债 `https://www.stcn.com/article/detail/4382680.html` ←12-16 policy_market；习近平会晤 `https://finance.eastmoney.com/a/202612163956213920.html` ←12-16 policy_market）→ 旧原样再入 → 新打「续报」标（`delta.state="followup"`，不删）；12-18/12-19 非 IPO 0 条；IPO 每日重复 8/11/12 条只标不删 |
+| ⑤ 影响面 | `sections` 135 → 133（丢 2 条，清摘要 3 条留标题）；K8 sections 残缺 6 → 0（含 C17 留痕口径）、stock_news 噪音 7/30 → 0/23；跨日非 IPO 未标记 3 → 0；误杀审计：被处置 5 条 + stock 7 条 + 跨日 3 条逐条核对**误杀 0** |
+| ⑥ 可选项 | 截断摘要已拍板 D=**②保留标题清空摘要**（未采纳 ①整条丢）；跨日重复默认 `mark`（先观察 1 周误伤再切 `drop`；`drop` 已实现可切）；回退 `MATERIAL_GATE=off|0|false`（R13 回 warn、R14/R15 不产出、stock_news 回旧过滤）、`CROSS_DAY_ACTION=off`（不处理跨日重复） |
+
+### C16 · D5 尾部治理：IPO 状态分层 / tech 空态与告警 / 洞察-来源一致性
+
+| 栏 | 内容 |
+|---|---|
+| ① 口径名 | IPO 审核状态分层与每日 imp3≤1（`IPO_LAYER`，默认开）+ tech 空态显式展示（`TECH_EMPTY`，默认开）+ 洞察-来源矛盾 watch 与审计落盘（`INSIGHT_CONSIST`，默认开） |
+| ② 旧口径 | `sections.ipo` 全 imp=2、无状态 tags、按日期排序；`recalibrateImportance` 会按相关性重标全部板块；`full.ts:294` tech `alwaysShow:false`（空 tab 消失）、md 不输出 tech 小节；`checkSectionCoverage` 无 tech 连续 0 条专项告警；`executive-summary.ts` 只看 `isMarketViewInsight`，无矛盾检查、无 `insightFunnel.audit` |
+| ③ 新口径 | `lib/services/enrich/ipo-stage.ts`：状态词表（上市/注册生效/过会/提交注册/问询中/招股/申购/辅导验收/辅导工作完成/辅导备案/已受理/其他），`ipoStatusOf` 依次读摘要「状态: xxx」→标题括号→标题去括号→摘要；importance 建议：注册生效/上市/过会→3（**每日 ≤1 条**，多条按状态优先→日期新→原序取 1，其余降 2）、提交注册/问询中/招股/申购→2、辅导验收/辅导工作完成/辅导备案/已受理/其他→1；`applyIpoLayer` 清旧 `状态:` 后加 `tags:["状态:xx"]`（其他不加），按 imp↓→状态优先↑→日期↓→原序排并重赋 rank；`side-gd-ipo.ts` 今日/滚动存量均接入；`assemble/importance.ts::recalibrateImportance` 对已带 `状态:` 的 IPO 板块跳过重标。**tech**：`full.ts` `p-tech` `alwaysShow: techEmpty!==false`（空态「今日暂无科技前沿」）、`markdown.ts` 空 tech 输出 `## 科技前沿\n\n（今日暂无科技前沿）`；`checkSectionCoverage` 读近 2 日 history，tech 连续 ≥2 日 0 条输出 `::warning::` 并提示 `npm run tech:funnel`；`scripts/tech-funnel.ts` 输出源启停/滚动池/终稿漏斗；管线 ⑦.6 前打「科技前沿漏斗」日志。**洞察一致性**：`lib/services/assemble/insight-consistency.ts` `checkInsightContradiction`（来源称「影响有限/无影响」而洞察含「上升/增加/扩大/压力/风险…」→ 矛盾；洞察称影响有限而来源强量级「集体/全面/大幅/34家…」→ 量级冲突），`executive-summary.ts` 接入只 `console.warn` + `watch` **不丢条**；`auditInsights` 统计来源 ∈ sections 与矛盾条数，`attachInsightAudit` 落 `report.insightFunnel.audit`（管线 ⑦.9b） |
+| ④ 前后实例（4 期夹具） | **IPO 12-18（11 条）**：旧全 imp=2 → 新 3 档；「龙行天下：IPO注册生效（拟主板）」imp=3 置顶；「云洲智能：IPO问询中」「华普微：IPO提交注册」imp=2；「广东彩龙新材料（辅导备案）」等 imp=1；tags 11/11 带 `状态:xx`。四期档位分布：12-16 9 条（注册生效×2/提交注册×1/问询中×1/辅导验收×3/辅导备案×2，imp3=1）、12-17 13 条、12-18 11 条、12-19 16 条（含柳鑫 过会 imp=3、已受理×1），每日均为 1/2/3 三档且 imp3=1、状态标签覆盖 9/9、13/13、11/11、16/16。**tech**：12-17 旧 md 无科技前沿小节 → 新 md 出现 `## 科技前沿` + 「（今日暂无科技前沿）」（4/4 天）；html tab 常驻；`tech:funnel` 实测 14 个 tech 源**全部 `enabled:false`**（源里没有，非漏斗砍；滚动池 tech 0 条 / 总 165/172/189/191）。**洞察**：12-18 冠军洞察「银行板块集体回调」impact「…资产配置沟通需求上升，权益类产品的波动解释压力增加」vs 来源摘要「…对零售客户资产配置沟通影响有限」→ 新 `watch:["来源称影响有限，洞察却表述为「上升」"]` + warn，不丢条；4 期 23 条仅此 1 条命中，12-16/17/19 为 0 |
+| ⑤ 影响面 | K9 IPO 分层 0/4 → 4/4（每日 3 档、imp3=1）；tech 空 4/4 显式空态 + 连续 2 日告警；洞察矛盾 1/23（仅 12-18），洞察总数 23 不变（不丢条）；`insightFunnel.audit` 落盘（total/sourcesInSections/outOfSections/grounded/contradicted/items） |
+| ⑥ 可选项 | 三个开关独立回退：`IPO_LAYER=off|0|false`（回全 imp=2、无状态标签、旧排序）、`TECH_EMPTY=off|0|false`（空 tech tab 隐藏、md 无空态）、`INSIGHT_CONSIST=off|0|false`（不检查矛盾、不打 watch、不落盘 audit）；矛盾检查先只观察不丢条（连续一周无误报后再考虑丢弃）；未采纳「tech 无数据仍造数填充」 |
+
+### C17 · K8 回检口径细化：D4 拍板 D=② 清空摘要留痕（`summaryCleared`）
+
+| 栏 | 内容 |
+|---|---|
+| ① 口径名 | `judge:audit` K8 的 `empty-summary` 判定：带 D4 处置留痕 `summaryCleared=true` 的条目不再记「空摘要残缺」 |
+| ② 旧口径 | `scripts/lib/judge-audit-lib.ts`：`if (!summary) sectionIssues.push({ kind: "empty-summary", ... })`，不区分空摘要是原始残缺还是 D4 拍板 D=② 清空结果 |
+| ③ 新口径 | `ReportItem.summaryCleared?: boolean`（`degrade()` R15 清空 summary 时置 true，渲染忽略）；`JudgeSectionItem` 同步字段；K8：`if (!summary) { if (!it.summaryCleared) push empty-summary }`；`validator.ts` R15 跳过带留痕条目（degrade 后复验幂等）。未留痕空摘要仍记问题 |
+| ④ 前后实例 | 冠军基线（夹具无留痕）：sections 残缺仍 **6 条**不变（12-16 英文 1、12-17 截断 1、12-18 截断 1、12-19 标题「每」1 + 空摘要 1 + 截断 1）。D4 后：英文丢、标题「每」丢、3 条道元工业摘要清空且 `summaryCleared=true` → K8 sections **6 → 0**；若不加留痕口径，旧 K8 会把这 3 条已按拍板 D=② 处置的条目继续记 `empty-summary` 3 条（停 3 条） |
+| ⑤ 影响面 | `tests/judge-audit.test.ts` 冠军基线断言 6 条不变；`tests/d4d5-replay.test.ts` 锁定 D4 后 0 条；`tests/lang-gate.test.ts` 断言 `summaryCleared=true` 且复验不重复 R15 |
+| ⑥ 可选项 | 采用 `summaryCleared` 留痕（保留 D0 基线 6 不变，且 K8 仍能抓未处置空摘要）；未采纳「K8 一律不记空摘要」（基线需从 6 重算为 5）或「接受 K8 残留 3 条」（与拍板 D=② 的预期处置冲突） |
+
+### C18 · D4/D5 运行默认与独立回退（2026-12-19）
+
+| 栏 | 内容 |
+|---|---|
+| ① 口径名 | 素材门禁 / 跨日重复动作 / IPO 分层 / tech 空态 / 洞察一致性的**运行默认** |
+| ② 旧口径 | 交付前无这些开关；默认行为 = 门禁关闭、跨日重复原样、IPO 全 imp=2、tech 空 tab 隐藏、无洞察矛盾检查 |
+| ③ 新口径 | `lib/orchestrator/index.ts::defaultConfig()`：`MATERIAL_GATE` 未设/非法 → true（`off/0/false` → false）；`CROSS_DAY_ACTION` 未设/非法 → `mark`（`off/0/false` → off、`drop` → drop）；`IPO_LAYER` / `TECH_EMPTY` / `INSIGHT_CONSIST` 未设/非法 → true（`off/0/false` → false）；`renderInjectionFromEnv` 透传 `techEmpty`。契约 `PipelineConfig` 新增 5 字段并注明回退值 |
+| ④ 前后实例 | 未设 env 跑 4 期夹具：`judge:d4d5` 回放得到 C15/C16 的「新」列（sections 133、K8 0、stock 0/23、非 IPO 续报 3、IPO 三档 4/4、tech md 空态 4/4、矛盾 1/23）；显式关闭任一开关回到对应旧列（`tests/judge-defaults.test.ts` 逐开关断言）；`judge:audit --target champion` 仍复现 D0 基线（fixtures 无留痕） |
+| ⑤ 影响面 | `tests/judge-defaults.test.ts` 覆盖 8 个 env 默认值 + D4/D5 五开关各自独立回退；全量测试 1303 例：1288 过 / 15 失败（与既有基线一致：13 条 architecture-gate 元测试 + pipeline.e2e + topic 时间线）；`tsc --noEmit`、`architecture:check` 通过 |
+| ⑥ 可选项 | 按用户约定「每步独立开关、独立回检、默认开、KPI 回退即回滚」直接默认开；回退粒度：`MATERIAL_GATE` / `CROSS_DAY_ACTION` / `IPO_LAYER` / `TECH_EMPTY` / `INSIGHT_CONSIST` 互不影响，任一 KPI 回退可单独置 0/off，无需回滚代码 |

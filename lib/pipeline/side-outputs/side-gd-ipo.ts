@@ -19,6 +19,7 @@ import type { PipelineContext } from "../../contracts/pipeline";
 // 复用渲染侧广东IPO 内容判定（单一口径，避免两套正则漂移）
 import { isGdIpoCandidate, IPO_CAPITAL_ACT_RE, IPO_FLOW_RE } from "../../services/enrich/heuristics";
 import { inferStage, isGdStage, type GdStage } from "../../services/classify/gd-ipo";
+import { applyIpoLayer } from "../../services/enrich/ipo-stage";
 // P2-3 收敛（2026-09-10）：窗口常量统一来自 lib/ipo-config.ts（此前本文件与
 // memory/event-memory.ts 各定义一份 IPO_VOICE_WINDOW_DAYS，改一处不生效）。
 import { IPO_VOICE_WINDOW_DAYS, IPO_LIST_WINDOW_DAYS } from "../../ipo-config";
@@ -200,8 +201,16 @@ export function buildGdIpo(
   filteredArticles: ArticleInput[],
   ctx: PipelineContext,
 ): DailyReport {
+  // IPO_LAYER 开关（D5）：缺省开；兼容测试里的最小 ctx（无 config 字段）
+  const ipoLayerOn = ctx.config?.ipoLayer !== false;
   const today = filteredArticles.filter(isIpoArticle);
   if (today.length === 0) {
+    // D5 IPO 状态分层（IPO_LAYER 默认开）：即使今日无新增，滚动并入的存量条目也按状态分层/加标
+    const existingIpo = report.sections?.ipo ?? [];
+    if (ipoLayerOn && existingIpo.length > 0) {
+      ctx.log.info("gd-ipo", "ℹ️ 今日 filteredArticles 无 gd-ipo/ipo 命中，保留滚动并入的 IPO 板块（已按状态分层）");
+      return { ...report, sections: { ...report.sections, ipo: applyIpoLayer(existingIpo) } };
+    }
     ctx.log.info("gd-ipo", "ℹ️ 今日 filteredArticles 无 gd-ipo/ipo 命中，保留滚动并入的 IPO 板块");
     return report;
   }
@@ -239,6 +248,18 @@ export function buildGdIpo(
     const rx = stageRankOfItem(x) - stageRankOfItem(y);
     return rx !== 0 ? rx : dateValue(y) - dateValue(x);
   });
+  // D5 IPO 状态分层（IPO_LAYER 默认开）：按审核状态重赋 importance（每日 imp=3 ≤1）
+  // + tags:["状态:xx"] + 按状态分层排序；关闭时保持旧口径（全 imp=2、无状态标签）
+  const layered = ipoLayerOn ? applyIpoLayer(merged) : null;
+  if (layered) {
+    const dist = { 3: 0, 2: 0, 1: 0 } as Record<number, number>;
+    for (const it of layered) dist[it.importance] = (dist[it.importance] ?? 0) + 1;
+    ctx.log.info(
+      "gd-ipo",
+      `🏦 广东IPO板块构建：${newItems.length} 条今日(去重前${today.length}) + ${existing.length} 条滚动 = ${layered.length} 条（绕过相关性 LLM；状态分层 imp3/2/1 = ${dist[3]}/${dist[2]}/${dist[1]}）`,
+    );
+    return { ...report, sections: { ...report.sections, ipo: layered } };
+  }
   merged.forEach((it, i) => (it.rank = i + 1));
   ctx.log.info(
     "gd-ipo",

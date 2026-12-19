@@ -18,6 +18,7 @@ import { MUST_READ_CANDIDATE_POOL, INSIGHT_CANDIDATE_POOL } from "../memory/even
 // 二期：必读候选的「经营重点」加权（与 exec 池同一口径，见 focus-apply）
 import { applyFocus } from "../business-focus/focus-apply";
 import type { FocusItem } from "../business-focus/types";
+import { checkInsightContradiction } from "../assemble/insight-consistency";
 
 /**
  * 「执行摘要 / 商机提示」AI 层（用户 2026-08-19 确认实施）
@@ -59,6 +60,11 @@ export interface ExecInsight {
   group?: string;
   /** 来源链接（可选，1-3 条）：引用输入中相关源文章（title+url 原样复制），供读者溯源 */
   sources?: Array<{ title: string; url: string }>;
+  /**
+   * D5 洞察-来源矛盾「观察标」：`checkInsightContradiction` 命中时的理由列表；
+   * 仅告警不丢条（INSIGHT_CONSIST 开关，默认开）。
+   */
+  watch?: string[];
 }
 
 export interface ExecutiveSummary {
@@ -145,6 +151,11 @@ export interface ExecSummaryInput {
   memoryBrief?: string;
   /** 报告日期 YYYY-MM-DD */
   date: string;
+  /**
+   * D5 洞察-来源一致性检查（`INSIGHT_CONSIST`，默认开）：exec 洞察过滤处对
+   * 「极性/量级矛盾」只 warn + 标 `watch`（不丢条）；false 时跳过。
+   */
+  insightConsist?: boolean;
 }
 
 const SYSTEM_PROMPT =
@@ -431,8 +442,13 @@ export async function generateExecutiveSummary(
   /** id → 该条目的相对日（A3 时间表述自检用；不写回 exec，只是审计线索）。 */
   const whenById = new Map<string, string>();
   const knownUrls = new Set<string>();
+  /** url → 源摘要（D5 洞察-来源矛盾检查用；只读输入，不编造）。 */
+  const summaryByUrl = new Map<string, string>();
   for (const it of [...input.finance, ...input.gz, ...(input.ipo ?? [])]) {
-    if (it.url) knownUrls.add(it.url);
+    if (it.url) {
+      knownUrls.add(it.url);
+      if (it.summary) summaryByUrl.set(it.url, it.summary);
+    }
   }
   /** id → url（仅接受本次 payload 里真实存在过的 id）。 */
   const urlById = (id: unknown): string | undefined =>
@@ -635,6 +651,20 @@ export async function generateExecutiveSummary(
           if (!isMarketViewInsight(it.topic, it.impact, it.sources)) return true;
           console.warn(`[exec-llm] 商机剔除（市场观点，非可跟进线索）：${it.topic}`);
           return false;
+        })
+        // D5 洞察-来源一致性（INSIGHT_CONSIST 默认开）：量级/归因矛盾 → warn + watch 标，不丢条
+        .map((it) => {
+          if (input.insightConsist === false) return it;
+          const srcLikes = (it.sources ?? []).map((s) => ({
+            title: s.title,
+            summary: summaryByUrl.get(s.url) ?? "",
+          }));
+          const c = checkInsightContradiction({ topic: it.topic, impact: it.impact }, srcLikes);
+          if (!c.contradicted) return it;
+          console.warn(
+            `[exec-llm] 洞察-来源矛盾（watch，不丢条）：${it.topic} —— ${c.reasons.join("；")}`,
+          );
+          return { ...it, watch: c.reasons };
         }),
       spoken_insights: typeof parsed.spoken_insights === "string" && parsed.spoken_insights.trim() ? parsed.spoken_insights.trim() : undefined,
       risk,

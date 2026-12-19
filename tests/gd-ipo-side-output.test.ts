@@ -31,6 +31,7 @@ import type { PipelineContext } from "../lib/contracts/pipeline";
 
 const ctx = {
   date: "2026-08-30",
+  config: {}, // D5 默认 IPO_LAYER 开：当前用例锁默认分层口径；旧口径回退见 tests/ipo-stage.test.ts
   log: { info: () => {}, warn: () => {}, error: () => {} } } as unknown as PipelineContext;
 
 /**
@@ -81,9 +82,14 @@ test("buildGdIpo：gd-ipo 条目绕过 LLM 直接进入 sections.ipo", () => {
   const out = buildGdIpo(emptyReport(), arts, ctx);
   assert.equal(out.sections.ipo?.length, 2, "两条 gd-ipo 都应进入 IPO 板块");
   assert.ok(out.sections.ipo!.every((i) => i.tags?.includes("粤")), "gd-ipo 必须打「粤」标");
-  assert.equal(out.sections.ipo![0].title_cn, "尚睿科技：IPO已受理（拟北交所）", "按更新日期倒序");
+  // D5 默认 IPO_LAYER 开：状态分层优先于日期（注册生效 imp=3 置顶，已受理 imp=1 居后）
+  assert.equal(out.sections.ipo![0].title_cn, "东莞市腾信精密制造：IPO注册生效（拟北交所）", "按状态分层 imp=3 置顶");
+  assert.equal(out.sections.ipo![0].importance, 3);
   assert.equal(out.sections.ipo![0].rank, 1);
   assert.equal(out.sections.ipo![0].source_type, "official", "T1.5 → 官方徽章");
+  assert.ok(out.sections.ipo![0].tags?.includes("状态:注册生效"));
+  assert.equal(out.sections.ipo![1].importance, 1, "已受理不在 3/2 档 → imp=1");
+  assert.ok(out.sections.ipo![1].tags?.includes("状态:已受理"));
 });
 
 test("buildGdIpo：注册地含城市 → ipoCity 提取城市（替代「粤」标展示，粤标保留）", () => {

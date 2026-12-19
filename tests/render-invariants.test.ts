@@ -14,7 +14,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { renderHtml } from "../lib/services/render";
+import { renderHtml, renderMarkdown } from "../lib/services/render";
 import type { DailyReport, ReportItem } from "../lib/contracts/report";
 import { todayKey } from "../lib/utils/time";
 import { itemIdOf } from "../lib/utils/item-id";
@@ -127,23 +127,32 @@ test("①b 展示层地域标签不得露出简称「粤」——统一为「广
   assert.ok(html.includes('data-tags="粤"'), "内部 data-tags 必须保留「粤」，只改展示文案");
 });
 
-test("② 空板块不得渲染面板，但 gz_local 常驻（避免静默消失）", () => {
+test("② 空板块不渲染面板，但 gz_local 常驻；D5 tech 默认常驻空态（TECH_EMPTY=off 可回退隐藏）", () => {
   const r = report();
   r.sections.biz_insight = [item("银行理财规模回升")];
   const html = renderHtml(r);
   const ids = panelIds(html);
-  assert.deepEqual(ids.sort(), ["p-biz", "p-gz"], "只应有业务启示面板 + 常驻的广州本地");
-  for (const absent of ["p-pol", "p-tech", "p-ipo", "p-stock"]) {
+  // D5（2026-12-19）：tech 默认 alwaysShow（空态文案「今日暂无科技前沿」），不再静默消失
+  assert.deepEqual(ids.sort(), ["p-biz", "p-gz", "p-tech"], "应只有业务启示 + 常驻广州本地 + tech 空态");
+  assert.ok(html.includes("今日暂无科技前沿"), "tech 空态文案必须显式出现");
+  for (const absent of ["p-pol", "p-ipo", "p-stock"]) {
     assert.ok(!ids.includes(absent), `空板块不应出现面板：${absent}`);
   }
-  // 契约：空板块自动隐藏属设计（曾被误读为「渲染退化」，见 docs/review-2026-09-14-arch.md P0-2）
-  assert.ok(html.length > 1000, "空板块不等于空页面");
+  // 回退开关 TECH_EMPTY=off：恢复旧行为（空 tech 不渲染面板）
+  const legacy = renderHtml(r, { techEmpty: false });
+  assert.deepEqual(panelIds(legacy).sort(), ["p-biz", "p-gz"], "TECH_EMPTY=off 时不出现 tech 面板");
+  assert.ok(!legacy.includes("今日暂无科技前沿"));
+  // md 档案同步空态（默认开）；关闭后不输出科技前沿小节
+  const md = renderMarkdown(r);
+  assert.ok(md.includes("## 科技前沿") && md.includes("（今日暂无科技前沿）"), "md 应保留科技前沿空态小节");
+  const mdOff = renderMarkdown(r, { techEmpty: false });
+  assert.ok(!mdOff.includes("科技前沿"), "TECH_EMPTY=off 时 md 不出现科技前沿小节");
 });
 
 test("③ 空 sections 的退化输入不得抛错", () => {
   const html = renderHtml(report());
   assert.ok(html.includes("<!doctype html>"), "仍应产出完整文档");
-  assert.deepEqual(panelIds(html), ["p-gz"], "只剩余常驻面板");
+  assert.deepEqual(panelIds(html), ["p-gz", "p-tech"], "剩余常驻面板：广州本地 + 科技前沿空态");
 });
 
 test("④ CSS 自定义属性自洽：裸 var(--x)（无 fallback）必须已定义", () => {

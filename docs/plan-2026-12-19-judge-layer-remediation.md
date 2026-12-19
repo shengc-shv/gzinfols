@@ -457,3 +457,30 @@ npm run judge:audit -- --candidate out/report.json   # 回检新产物
 - 注记：12-19 首版必读重合 3（未同集合）→ LLM 自我修订为 3 条重合 2；12-17 K6 3/4 因回检 `THEME_RULES` 缺 bigsix 词条（lint 有），非产物缺陷。
 - 文档：`docs/d3-judge-v2-2026-12-19.md` §7；临时产物 `D:/workstation/.tmp/{llm-,d3-llm-}2026-12-*.json`（未入库）。
 - 独立提交（docs），未推送（等用户确认推送）。
+
+---
+
+## D4 已交付（2026-12-19，独立提交）
+
+- 用户指令：「D4 和 D5 都做了吧」。D4 素材门禁全部落地，默认开，独立开关回退。
+- 新增 `lib/services/enrich/lang-gate.ts`（`isNonChinese`：CJK 占比 <0.15 且拉丁词 ≥4；`isValidTitle`：≥4 码点且含字母/汉字；`isTruncatedSummary`：空/<12 字/日期/省略号/破折号/披露日期尾；`stockNoiseReason`：Investing.com/CNBC/Playboy 黑名单、A 股「附股」、非中文稿）、`lib/services/enrich/cross-day-gate.ts`（非 IPO 近 3 日 URL/归一化标题命中 → `mark|drop|off`，IPO 恒 mark；drop 清悬空 must_read 引用）、`scripts/d4d5-replay.ts`。
+- `validator.ts`：R13 升 block（仅无 CJK 且拉丁词 ≥4）、新增 R14 标题合法性 / R15 摘要截断为 block、`isAllowedTag` 放行 `状态:xx`。`pipeline.ts::degrade()`：R13/R14 丢条；**R15 按拍板 D=② 保留标题、清空摘要并置 `summaryCleared=true` 留痕**（`ReportItem` 新增 `summaryCleared?: boolean`；R15 复验跳过留痕条目）；`prompts.ts` PASS2 补「summary 不得以日期/破折号/省略号截断/留空」。`side-stock-news.ts`：`stockNewsRelevant` 先过 `isStockNewsNoise`（`MATERIAL_GATE` 开时；A 股不豁免）。`pipeline/index.ts` ⑦.7b 接线跨日门禁（读 `loadRecentReportSections(ctx.date,3)`），`render/report-item.ts` 展示续报徽章。`scripts/lib/judge-audit-lib.ts` K8 跳过 `summaryCleared` 留痕（口径卡 C17，D0 基线 6 条不变）。
+- 开关：`MATERIAL_GATE` 默认开（`off/0/false` 回退）；`CROSS_DAY_ACTION` 默认 `mark`（`off` 不处理、`drop` 删除）；配置在 `defaultConfig()`。
+- 回检（`docs/d4-material-gate-2026-12-19.md`）：4 期 sections 135→133（R13 丢 12-16 英文稿 1、R14 丢 12-19「每」1、R15 清 3 条道元工业截断摘要保留标题）；stock_news 7/30→0/23；12-17 非 IPO 跨日重复 3 条标续报（12-18/19 0 条；IPO 每日 8/11/12 条只标）；K8 sections 6→0、K8 stock 7/30→0/23；被处置 5 条 + stock 7 条 + 跨日 3 条逐条人工审**误杀 0**。
+- 测试：新增 `tests/lang-gate.test.ts`、`tests/cross-day-gate.test.ts`、`tests/d4d5-replay.test.ts`；更新 `tests/validator.test.ts`、`tests/stock-news-relevance.test.ts`、`tests/judge-defaults.test.ts`、`tests/render.test.ts`。全量 `npm test` 1303 例：1288 过 / 15 失败（与既有基线一致）；`tsc --noEmit`、`architecture:check` 通过。
+- 回退：`MATERIAL_GATE=0`、`CROSS_DAY_ACTION=off`（或切 `drop`）；独立于 D5 开关。
+- 独立提交，未推送（等用户确认推送）。
+
+---
+
+## D5 已交付（2026-12-19，独立提交）
+
+- 新增 `lib/services/enrich/ipo-stage.ts`（审核状态词表 + `ipoStatusOf` + `ipoImportanceOf`：注册生效/上市/过会→3 每日 ≤1；提交注册/问询中/招股/申购→2；辅导验收/辅导工作完成/辅导备案/已受理/其他→1；`applyIpoLayer` 加 `tags:["状态:xx"]` 并按 imp↓→状态优先↑→日期↓→原序重排）、`lib/services/assemble/insight-consistency.ts`（`checkInsightContradiction` / `auditInsights` / `attachInsightAudit`）、`scripts/tech-funnel.ts`。
+- 接线：`side-gd-ipo.ts`（今日/滚动存量均 `applyIpoLayer`，`IPO_LAYER` 开时）、`assemble/importance.ts`（已带 `状态:` 的 IPO 板块跳过重标）、`executive-summary.ts`（矛盾命中只 warn + `watch` 不丢条；`ExecInsight.watch` 序列化）、`side-exec-summary.ts`（传 `insightConsist`）、`full.ts`（tech `alwaysShow: techEmpty!==false`，空态「今日暂无科技前沿」）、`markdown.ts`/`render/index.ts`（空 tech 小节）、`pipeline/index.ts`（⑦.6 前 tech 漏斗日志；`checkSectionCoverage` tech 连续 ≥2 日 0 条 `::warning::`；⑦.9b 洞察审计落 `report.insightFunnel.audit`；render 透传 `techEmpty`）。
+- 开关：`IPO_LAYER` / `TECH_EMPTY` / `INSIGHT_CONSIST` 均默认开（`off/0/false` 各自独立回退）；`renderInjectionFromEnv` 透传 `techEmpty`。
+- 回检（`docs/d5-tail-2026-12-19.md`）：IPO 四期 9/13/11/16 条全部 [1,2,3] 三档、每日 imp3=1、状态标签 100%（9/9、13/13、11/11、16/16），K9 IPO 分层 0/4→4/4；tech 4/4 天 md/html 显式空态 + 连续 2 日告警，`tech:funnel` 实测 14 个 tech 源全部 `enabled:false`（滚动池 tech 0 / 总 165/172/189/191，根因=源里没有，非漏斗砍）；洞察四期 23 条仅 12-18「银行板块集体回调」1 条命中矛盾（watch 不丢条），12-16/17/19 0 误报。
+- 测试：新增 `tests/ipo-stage.test.ts`、`tests/insight-consistency.test.ts`、`tests/d4d5-replay.test.ts`；更新 `tests/render-invariants.test.ts`、`tests/render.test.ts`、`tests/gd-ipo-side-output.test.ts`（D5 默认分层断言）、`tests/judge-defaults.test.ts`（三开关独立回退）。全量 `npm test` 1303 例：1288 过 / 15 失败（与既有基线一致）；`tsc --noEmit`、`architecture:check` 通过。
+- 口径卡：`docs/judge-criteria-change-log.md` §7 C15/C16/C17/C18（含前后实例与可选项）。
+- 回退：`IPO_LAYER=0`、`TECH_EMPTY=0`、`INSIGHT_CONSIST=0` 各自独立。
+- 待后续：12-20 真实 run `judge:audit --candidate` 复核 K9 达标；tech 源是否启停另行拍板；洞察观察 1 周无误报后再考虑是否升级处置。
+- 独立提交，未推送（等用户确认推送）。

@@ -51,7 +51,7 @@ test("XSS 防护：标题含 <script> 时输出被转义，无可执行注入标
 
 test("五板块面板齐全（完整版渲染：panel id 与 gzinfo 同款）", () => {
   const report = baseReport();
-  // gzinfo 语义：空板块不渲染（alwaysShow 仅 gz）；各板块填 1 条以断言面板齐全
+  // gzinfo 语义：空板块不渲染（alwaysShow：gz 常驻 + D5 后 tech 空态常驻）；各板块填 1 条以断言面板齐全
   const one = (url: string, title: string): any => ({
     url, title_cn: title, title_orig: title, source: "源", source_type: "media",
     date: TODAY_MMDD, summary: "摘要。", importance: 2, rank: 1, tags: [], locale: "national",
