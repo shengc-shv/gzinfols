@@ -25,12 +25,8 @@ import {
   stalenessPenalty,
 } from "../select/filters/market-date";
 // S6 同主题终选：事件指纹 / 主体锚 / 集合相似度（与判重层同一套词表，不另起炉灶）
-import {
-  eventFingerprint,
-  jaccard,
-  sharedSubjectAnchors,
-  titleSimilarityDice,
-} from "../select/filters/dedup-similar";
+import { eventFingerprint } from "../select/filters/dedup-similar";
+import { isSameTopic } from "./same-topic";
 // 广东 IPO 内容判定（与渲染/side-output 同一口径，避免三处判定漂移）
 import { isGdIpoCandidate } from "./heuristics";
 import { isRoutineTutoringReport } from "../classify/gd-ipo";
@@ -163,19 +159,6 @@ const RELEVANT_CAT = new Set(["finance", "gz"]);
  * 取 3：少于 3 条时 LLM 无法形成有意义的定调与必读。
  */
 const MIN_STRICT_ITEMS = 3;
-
-/**
- * S6 同主题合并阈值（2026-10-06）：锚集合 Jaccard ≥ 0.8 + 共享 ≥1 个主体锚。
- * 阈值由 10-05 exec 池 30 条实测标定（0.7 / 0.8 / 0.9 结果一致，取 0.8 留余量）。
- */
-const TOPIC_MERGE_JACCARD = 0.8;
-
-/**
- * 同主题「措辞差异兜底」阈值（2026-10-29 sc 授权，方案 C）。
- * 共享 ≥1 主体锚后，标题 Dice ≥ 此值即视为同一事件（弥补数字锚不一致导致的漏并）。
- * 0.55 由 8 期 1145 条实测标定：多合并 1 对、零误并（见 `isSameTopic` 注释）。
- */
-const TOPIC_MERGE_DICE = 0.55;
 
 /** 宽松兜底池上限，控制 LLM 提示词体积（实测两天窗口内约 132 条候选）。 */
 const MAX_RELAXED_ITEMS = 24;
@@ -513,29 +496,6 @@ export function pruneHomogeneousTopics(items: ExecPoolItem[]): ExecPoolItem[] {
     }
   }
   return items.filter((_, i) => !drop.has(i));
-}
-
-/** 同主题判定：共享 ≥1 个主体锚 + 锚集合 Jaccard ≥ 0.8（见 `pruneHomogeneousTopics` 注释）。 */
-function isSameTopic(a: Set<string>, b: Set<string>, ta?: string, tb?: string): boolean {
-  if (a.size === 0 || b.size === 0) return false;
-  if (sharedSubjectAnchors([...a], [...b]) < 1) return false;
-  if (jaccard(a, b) >= TOPIC_MERGE_JACCARD) return true;
-  // 2026-10-29 sc 授权（方案 C）：**措辞差异兜底**。
-  //
-  // 为什么需要：同一事件的不同信源常常「实体锚一致、数字锚不一致」，Jaccard 被判到 0.5 以下
-  // 而合不上。实测 10-29 三条同题稿：
-  //   「8000亿元新型政策性金融工具投放完成，资金到位节奏快于预期」= {政策性金融工具, #8000亿元}
-  //   「8000亿新型政策性金融工具投放完成，基建有望加速跑」        = {政策性金融工具}（无数字锚）
-  //   「2026年8000亿元新型政策性金融工具完成投放」               = {政策性金融工具, #2026年, #8000亿元}
-  //   → 两两 Jaccard 0.33~0.67，全部漏并，在 exec 池里连占 3 个候选位。
-  //
-  // 判据：**已共享 ≥1 个主体锚**（同一主体在谈同一主题）∧ 标题 Dice ≥ 0.55。
-  // ⚠️ 阈值 0.55 是 8 期 1145 条实测标定：多合并 1 对、**零误并**。
-  // ⛔ **不可改成「只算主体锚的 Jaccard」**（试过）：实测多合并 38 条且全是误并
-  //    —— 「主动ETF发行火速定档」⇋「多只宽基ETF放量拉升」⇋「AI软件爆发涨停」会被并成一簇，
-  //    「保险业要精准对接」⇋「中国人寿」⇋「北京市副市长」同理。数字锚是唯一区分力，不能剔。
-  if (ta && tb && titleSimilarityDice(ta, tb) >= TOPIC_MERGE_DICE) return true;
-  return false;
 }
 
 /**
