@@ -192,6 +192,13 @@ export interface PipelineConfig {
    * 合成 `insightFunnel.audit` 落盘；关（off/0/false）：不检查、不落盘 audit。
    */
   insightConsist?: boolean;
+  /**
+   * 重点专题提级管理层关注（D6，2026-12-20；env `FOCUS_ATTENTION`，默认开）。
+   * 开：命中「年度/季度 + S 级 + M3 标题关键词」的条目进管理关注候选池（LLM 优先覆盖），未覆盖由规则兜底
+   * 置顶补位；页面与口播逐条展示/播报全部管理关注（最多 3 条，提级优先、原 LLM 关注顺延）。
+   * 关（off/0/false）：不塞重点候选、不补位，页面与口播只取第 1 条（旧行为）。
+   */
+  focusAttention?: boolean;
   /** 采集窗口（天）：仅取该窗口内发布的条目。 */
   windowDays: number;
   /** 单板块展示条数上限。 */

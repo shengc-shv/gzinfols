@@ -37,6 +37,7 @@
     "redchip:us": "tsx scripts/redchip-us.ts",
     "judge:audit": "tsx scripts/judge-audit.ts",
     "judge:d4d5": "tsx scripts/d4d5-replay.ts",
+    "judge:focus-replay": "tsx scripts/focus-attention-replay.ts",
     "tech:funnel": "tsx scripts/tech-funnel.ts"
   },
   "dependencies": {

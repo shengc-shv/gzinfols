@@ -107,7 +107,7 @@ async function main() {
 
   // 3) 重写口播稿（页面/口播同源；⛔ 不能只改 HTML）
   //    注意：脚本是事后补跑，已合成的 mp3 不会重录 —— 音频含 takeaway 由管线 ⑦.16 保证。
-  const script = assembleDecisionBriefingScript(report);
+  const script = assembleDecisionBriefingScript(report, { attentionMulti: injection.attentionMulti });
   if (script) await fs.writeText(`daily_reports/${date}/decision_audio_script.txt`, script.script);
 
   const restoredNote = restored.decisionAudio ? "（已接回已有音频）" : "";

@@ -190,6 +190,11 @@ export interface ReportAttention {
   source_candidate_ids?: string[];
   /** 从候选事实里摘录出的支撑事实（第二轮修订 3.5；内部字段，页面不展示）。 */
   supporting_facts?: string[];
+  /**
+   * D6 重点专题提级（2026-12-20）：命中的年度/季度 S 级重点名称（如「小微普惠」）。
+   * LLM 覆盖条与规则兜底条都会带；页面据此打「重点专题命中」标，口播照常念 topic/significance。
+   */
+  promoted_focus?: string[];
   /** 跨条线关联说明：domains ≥2 且来自 ≥2 条候选时必填，并需明确说出涉及的领域。 */
   cross_domain_link?: string;
   /** 判断置信度（内部用，不在页面展示技术分数）。 */
@@ -647,6 +652,11 @@ export interface RenderInjection {
    * 空态文案「今日暂无科技前沿」，md 同步输出空态小节；false 回退旧行为（空板块隐藏）。
    */
   techEmpty?: boolean;
+  /**
+   * D6 管理层关注多条并列展示（`FOCUS_ATTENTION`，默认开）：页面渲染 attention 全部条目
+   * （主卡 + 后续条目，最多 3 条）；false 只渲染第 1 条（旧行为）。
+   */
+  attentionMulti?: boolean;
   /** 渲染时刻（页面「数据截至 HH:mm」）。缺省 = 不显示时刻，禁止服务层回落到 `new Date()`。 */
   now?: Date;
 }

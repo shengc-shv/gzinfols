@@ -484,3 +484,19 @@ npm run judge:audit -- --candidate out/report.json   # 回检新产物
 - 回退：`IPO_LAYER=0`、`TECH_EMPTY=0`、`INSIGHT_CONSIST=0` 各自独立。
 - 待后续：12-20 真实 run `judge:audit --candidate` 复核 K9 达标；tech 源是否启停另行拍板；洞察观察 1 周无误报后再考虑是否升级处置。
 - 独立提交，未推送（等用户确认推送）。
+
+---
+
+## D6 后续反馈：重点专题提级管理层关注（2026-12-20，独立提交）
+
+- 用户指令：「我发现19号和18号，都有命中的重点经营专题的内容，但应该没有被口播，这样，后续对于年度重点，季度重点的关键词命中的，需要提级到管理层关注那个板块里面去，也需要被口播。」
+- 拍板（AskUserQuestion 三项）：① 命中口径 = **仅年度/季度 + S 级 + M3 标题关键词命中**；② 展示与口播 = **多条并列**（管理层关注最多 3 条：提级置顶、原 LLM 关注顺延，页面全部渲染、口播逐条念）；③ 生成方式 = **LLM 优先 + 规则兜底**。
+- 新增 `lib/services/assemble/focus-attention.ts`：`isPromotableHit` / `focusPromotionTargets`（年度→季度 → grade → importance↓ → 原序 → URL；每日 ≤3）/ `fallbackAttentionFor`（规则条：`重点专题·{重点名}：{标题}` + 命中理由 + 事实 + 审慎意义，`promoted_focus`、`domains`/`source_urls` 可回溯）/ `mergeFocusAttention`（LLM 覆盖条置顶并标 `promoted_focus`，未覆盖规则补位，其余 LLM 顺延，截断 3）。
+- `lib/services/assemble/attention.ts`：候选池新增 `kind:"focus"`（排最前；同 URL 必读/商机/风险候选去重；上限 14→16）；prompt 第 10 条要求为每个重点候选输出管理关注；`parseAttention` 仅对引用 focus 候选的条目豁免复述检查；`buildAttention` 支持 `focusAttention` 并在 LLM 未覆盖/异常/无端口时规则兜底。
+- 展示与口播：`decision-view.ts` 管理层关注支持主卡 `.dv-attn-top` + 后续 `.dv-attn-more > .dv-attn-item`（提级条 `dv-chip-focus`「重点专题命中 · {名}」）；`decision-briefing.ts` 多条口播「一是…；二是…。」（单条保持旧格式）；`pipeline/index.ts`、`scripts/takeaway.ts`、`scripts/tts-decision.ts` 透传 `attentionMulti`。
+- 开关：`FOCUS_ATTENTION` 默认开（`off/0/false` 回退：不塞 focus 候选、不补位、页面/口播只取第 1 条）；`ATTENTION_ENGINE=0` 仍整块关管理关注。
+- 回检（`docs/d6-focus-attention-2026-12-20.md`，`npm run judge:focus-replay`）：18/19 日真实产物各命中 1 条年度 S 级 M3（小微普惠）；提级后 12-18 `attention` 1→2 条、12-19 2→3 条，原 LLM 关注 0 丢失；页面主卡 1 + 后续 1/2、提级标 1；口播由只念第 1 条变为「一是重点专题·小微普惠…；二是…（；三是…）」；汇总 2/2 命中、2/2 提级入管理层关注、2/2 口播覆盖。
+- 测试：新增 `tests/focus-attention.test.ts`（8 例）；更新 `tests/decision-briefing.test.ts`、`tests/decision-view.test.ts`、`tests/judge-defaults.test.ts`（`ENV_KEYS` 9 个）、`tests/takeaway-script.test.ts`。全量 `npm test` 1314 例：1299 过 / 15 失败（与既有基线一致）；`tsc --noEmit`、`architecture:check` 通过。
+- 口径卡：`docs/judge-criteria-change-log.md` §8 C19/C20。
+- 回退：`FOCUS_ATTENTION=off`；独立于 D4/D5 开关。
+- 独立提交，未推送（等用户确认推送）。

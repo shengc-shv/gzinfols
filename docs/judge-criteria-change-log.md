@@ -1,4 +1,4 @@
-# 口径变更台账：判断层整改（D1–D5）
+# 口径变更台账：判断层整改（D1–D6）
 
 - **日期**：2026-12-19
 - **依据**：用户 2026-12-19 21:19 指示——「后续导致口径变化的，必须举例告诉我变化前后的内容分别是什么，辅助我判断」
@@ -317,3 +317,32 @@
 | ④ 前后实例 | 未设 env 跑 4 期夹具：`judge:d4d5` 回放得到 C15/C16 的「新」列（sections 133、K8 0、stock 0/23、非 IPO 续报 3、IPO 三档 4/4、tech md 空态 4/4、矛盾 1/23）；显式关闭任一开关回到对应旧列（`tests/judge-defaults.test.ts` 逐开关断言）；`judge:audit --target champion` 仍复现 D0 基线（fixtures 无留痕） |
 | ⑤ 影响面 | `tests/judge-defaults.test.ts` 覆盖 8 个 env 默认值 + D4/D5 五开关各自独立回退；全量测试 1303 例：1288 过 / 15 失败（与既有基线一致：13 条 architecture-gate 元测试 + pipeline.e2e + topic 时间线）；`tsc --noEmit`、`architecture:check` 通过 |
 | ⑥ 可选项 | 按用户约定「每步独立开关、独立回检、默认开、KPI 回退即回滚」直接默认开；回退粒度：`MATERIAL_GATE` / `CROSS_DAY_ACTION` / `IPO_LAYER` / `TECH_EMPTY` / `INSIGHT_CONSIST` 互不影响，任一 KPI 回退可单独置 0/off，无需回滚代码 |
+
+---
+
+## 8. D6 交付口径卡：重点专题提级管理层关注（2026-12-20，已实现）
+
+> 用户反馈：18/19 日命中重点经营专题但未进入口播；要求「年度重点、季度重点关键词命中的提级到管理层关注板块，也需要被口播」。
+> 回检：`npm run judge:focus-replay`（18/19 真实产物）；明细见 `docs/d6-focus-attention-2026-12-20.md`。
+
+### C19 · 重点专题提级管理层关注（`FOCUS_ATTENTION`）
+
+| 栏 | 内容 |
+|---|---|
+| ① 口径名 | 命中年/季 S 级重点 M3 的条目提级进入「管理层关注」并成为页面/口播内容；管理层关注改为多条并列展示与播报 |
+| ② 旧口径 | `attention.ts::collectAttentionCandidates` 只取 `must_read / insights / risk`；prompt 无重点专题要求；`parseAttention` 对所有「只引一条且标题高度相似」判复述剔除（无豁免）；`buildAttention` 异常/空 LLM 返回 `[]`、无重点补位；`decision-view.ts` 只渲染 `attnRows[0]`（`dv-attn-top`）；`decision-briefing.ts` 只念 `attention[0]`；`ReportAttention` 无提级标记 |
+| ③ 新口径 | 新增 `lib/services/assemble/focus-attention.ts`。**触发**：`focus_hits` 中 `layer ∈ {annual, quarterly}` 且 `grade === "S"` 且 `level === "M3"`（临时专项/非 S/M2 不提级；M1 不入库）；**排序**：年度→季度 → grade → `importance` 降序 → 原板块序 → URL，每日最多 3 条。**LLM 优先**：`collectAttentionCandidates(report, { focusAttention })` 将目标作为 `kind:"focus"` 候选排最前（`c1..`，同 URL 必读/商机/风险候选去重），候选行带 `重点：{name}({年度/季度}/{grade}级/M3：{reason})`；prompt 第 10 条要求为每个重点候选输出管理关注并引用 `[cN]`；`parseAttention` 仅对引用 `kind:"focus"` 候选的条目豁免「复述」检查（来源/领域/事实/命令式/主题去重校验照旧）。**规则兜底**：`fallbackAttentionFor` 生成 `id=att-focus-N`、`topic=重点专题·{重点名}：{标题≤28字}`、`rationale={命中理由}；条目事实：{summary}`、`significance=该条属于{年度/季度}经营重点「{名}」的精准命中（{命中理由}），对{领域简称}方向的经营信号值得进一步关注，建议结合重点方向留意后续变化。`、合法 `domains`、`source_urls=[url]`、`confidence:"high"`、`promoted_focus:[重点名]`。`mergeFocusAttention`：LLM 条 `source_urls` 命中目标 URL → 视为已覆盖（附加 `promoted_focus`）并置顶，未覆盖目标规则补位置顶，其余 LLM 关注顺延，截断 3 条；LLM 异常/无端口时命中目标仍规则兜底。**展示**：`decision-view.ts` 第 1 条 `.dv-attn-top` + 后续 `.dv-attn-more > .dv-attn-item`（全部条目）；提级条带 `dv-chip-focus`「重点专题命中 · {名}」。**口播**：`decision-briefing.ts` 多条时「管理层关注方面，一是…；二是…。」（≤3 条），单条保持旧格式；`parts.management_attention` 多条以「；」拼接。契约新增 `ReportAttention.promoted_focus?: string[]`、`RenderInjection.attentionMulti?: boolean` |
+| ④ 前后实例（18/19 真实产物） | **12-18** 命中「小微普惠（年度/S/M3）」条目「央行普惠金融“年终总结”来了，细节数据披露，人均持卡量7.3张继续增长，银行继续淘汰ATM」。旧：`attention` 1 条（跨境客群服务竞争格局与安全舆情风险同步变化），未覆盖命中；页面只显示跨境；口播「管理层关注方面，跨境客群服务竞争格局与安全舆情风险同步变化。…」。新：`mergeFocusAttention` 后 2 条 = ①`重点专题·小微普惠：央行普惠金融“年终总结”来了，细节数据披露…`〔提级规则〕→ ②原跨境关注顺延；页面主卡 1 + 后续 1、提级标 1；口播「管理层关注方面，一是重点专题·小微普惠：…；二是跨境…」。**12-19** 命中「小微普惠（年度/S/M3）」条目「广东省支持小微企业融资协调工作机制专题培训在广州举办」。旧：`attention` 2 条（消保投诉、投顾领罚），均未覆盖命中，但页面/口播只取第 1 条（消保投诉）；新：3 条 = ①重点专题·小微普惠（规则提级）→ ②年末投诉高发期… → ③投顾机构集中领罚…；页面主卡 1 + 后续 2；口播「一是重点专题·小微普惠…；二是…；三是…」 |
+| ⑤ 影响面 | 回放 `judge:focus-replay`：命中年度/季度 S 级 M3 天数 2/2、提级进入管理层关注 2/2、口播多条覆盖命中 2/2；原 LLM 管理关注 0 丢失（18 1→2 条、19 2→3 条）；规则条 `domains` 合法、`source_urls` 可回溯、无命令式措辞。测试：新增 `tests/focus-attention.test.ts` 8 例；更新 `tests/decision-briefing.test.ts`、`tests/decision-view.test.ts`、`tests/judge-defaults.test.ts`、`tests/takeaway-script.test.ts`；全量 1314 例：1299 过 / 15 失败（既有基线一致）；`tsc --noEmit`、`architecture:check` 通过 |
+| ⑥ 可选项 | 已拍板：命中口径=仅 M3 且 S 级（未采纳 M2+M3 / 仅 S 但含临时专项）；展示与口播=多条并列（未采纳仅置顶 1 条 / 固定 2 条）；生成方式=LLM 优先+规则兜底（未采纳纯规则 / 仅规则跳过 LLM）。回退 `FOCUS_ATTENTION=off|0|false`：不塞 focus 候选、不补位，页面/口播只取第 1 条（旧行为） |
+
+### C20 · D6 运行默认与回退（2026-12-20）
+
+| 栏 | 内容 |
+|---|---|
+| ① 口径名 | 重点专题提级管理层关注（`FOCUS_ATTENTION`）的运行默认 |
+| ② 旧口径 | 交付前无 `FOCUS_ATTENTION`；管理关注仅 LLM 从必读/商机/风险提炼、页面/口播只 1 条 |
+| ③ 新口径 | `lib/orchestrator/index.ts::defaultConfig()`：未设/非法值 → `focusAttention: true`；`off/0/false` → false；`renderInjectionFromEnv()` 透传 `attentionMulti`；`pipeline/index.ts` 将 `ctx.config.focusAttention !== false` 传 `buildAttention` / `assembleDecisionBriefingScript` / `renderHtml`；`scripts/takeaway.ts` / `scripts/tts-decision.ts` 经 `renderInjectionFromEnv().attentionMulti` 同步；契约 `PipelineConfig.focusAttention?: boolean` 注明回退值 |
+| ④ 前后实例 | 未设 env 跑 18/19 真实产物：`judge:focus-replay` 输出 C19「新」列（18：2 条含提级、口播一是/二是；19：3 条含提级、口播一是/二是/三是）；显式 `FOCUS_ATTENTION=off`：`collectAttentionCandidates` 无 `focus` 候选、`buildAttention` 不补位（LLM 空即 0 条）、页面/口播只第 1 条（`tests/judge-defaults.test.ts`、`tests/focus-attention.test.ts` ⑧、`tests/decision-view.test.ts`、`tests/decision-briefing.test.ts` 断言）；`ATTENTION_ENGINE=0` 仍整块关管理关注 |
+| ⑤ 影响面 | `tests/judge-defaults.test.ts` `ENV_KEYS` 扩至 9 个并加 D6 回退用例；管理关注候选池上限 14→16（含 ≤3 条 focus 候选）；页面新增多条样式 `.dv-attn-more/.dv-attn-item/.dv-chip-focus`；全量测试 1314 例：1299 过 / 15 失败（与既有基线一致） |
+| ⑥ 可选项 | 按「每步独立开关、默认开、KPI 回退即回滚」直接默认开；独立回退 `FOCUS_ATTENTION=off`（不影响 D4/D5 开关）；未采纳「仅改页面不改口播」或「仅 LLM 不改规则兜底」 |

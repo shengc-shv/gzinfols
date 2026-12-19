@@ -101,6 +101,12 @@ function defaultConfig(): PipelineConfig {
       if (v === "off" || v === "0" || v === "false") return false;
       return true;
     })(),
+    // D6 重点专题提级管理层关注（2026-12-20）：默认开；回退 FOCUS_ATTENTION=off/0/false。
+    focusAttention: (() => {
+      const v = (process.env.FOCUS_ATTENTION ?? "").trim().toLowerCase();
+      if (v === "off" || v === "0" || v === "false") return false;
+      return true;
+    })(),
     windowDays: Number(process.env.FETCH_WINDOW_DAYS || 2),
     maxPerSection: Number(process.env.MAX_PER_SECTION || 18),
     maxPerSourcePerSection: Number(process.env.MAX_PER_SOURCE_PER_SECTION || 4),
@@ -150,6 +156,8 @@ export function renderInjectionFromEnv(now: Date = new Date()): RenderInjection 
     hideResearchPanel: process.env.RESEARCH_PANEL === "off",
     // D5 tech 空态显式展示（默认开；TECH_EMPTY=off/0/false 回退空板块隐藏）
     techEmpty: !["off", "0", "false"].includes((process.env.TECH_EMPTY ?? "").trim().toLowerCase()),
+    // D6 管理层关注多条并列展示（默认开；FOCUS_ATTENTION=off/0/false 回退只展示/口播第 1 条）
+    attentionMulti: !["off", "0", "false"].includes((process.env.FOCUS_ATTENTION ?? "").trim().toLowerCase()),
     now,
   };
 }

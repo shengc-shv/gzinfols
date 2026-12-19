@@ -14,7 +14,10 @@ test("takeaway 脚本：写回 JSON + 重渲染 HTML/MD + 重写口播稿（三�
   assert.ok(src.includes("report.brief!.core_takeaway = takeaway"), "必须写回报告 JSON");
   assert.ok(src.includes("renderHtml(withIds"), "必须重渲染 HTML");
   assert.ok(src.includes("renderMarkdown(withIds"), "必须重渲染 MD");
-  assert.ok(src.includes("assembleDecisionBriefingScript(report)"), "必须重写口播稿");
+  assert.ok(
+    src.includes("assembleDecisionBriefingScript(report, { attentionMulti: injection.attentionMulti })"),
+    "必须重写口播稿（与渲染注入同源，支持 FOCUS_ATTENTION 回退）",
+  );
   assert.ok(src.includes("decision_audio_script.txt"), "口播稿落盘路径");
 });
 
@@ -39,7 +42,7 @@ test("takeaway 归纳纪律：与核心判断同源、不编统一主线、不�
 
 test("takeaway 生成在管线内、且早于口播/TTS（音频必须念到这句）", () => {
   const iTake = pipeline.indexOf("generateCoreTakeaway(annotated");
-  const iVoice = pipeline.indexOf("assembleDecisionBriefingScript(annotated)");
+  const iVoice = pipeline.indexOf("assembleDecisionBriefingScript(annotated");
   assert.ok(iTake > 0, "管线必须生成 core_takeaway（不再依赖事后脚本）");
   assert.ok(iVoice > iTake, `顺序错误：takeaway=${iTake} 口播=${iVoice}`);
   assert.ok(pipeline.includes("core_takeaway: takeaway"), "必须写回 brief 供渲染/口播同源读取");

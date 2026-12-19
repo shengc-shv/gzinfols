@@ -963,3 +963,34 @@ test("㊴ IPO 展示聚焦：决策页线索只留在审以外的三阶段（辅
   assert.ok(!opp.includes("飞扬骏研"), "已上市不上页面");
   assert.match(opp, /近 7 天共 1 条/, "计数只认展示内条目");
 });
+
+// —— D6（2026-12-20）：管理层关注多条并列展示 + 重点专题提级标 ——
+test("D6 管理层关注多条并列展示（主卡 + 后续条目）与重点提级标；attentionMulti=false 回退单条", () => {
+  const base: ReportAttention = { ...ATTENTION[0], promoted_focus: ["小微普惠"] };
+  const att2: ReportAttention = {
+    ...ATTENTION[0],
+    id: "att-2",
+    topic: "另一条管理议题",
+    source_urls: ["https://e.com/mr-3"],
+  };
+  const att3: ReportAttention = {
+    ...ATTENTION[0],
+    id: "att-3",
+    topic: "第三条管理议题",
+    source_urls: ["https://e.com/mr-4"],
+  };
+  const r = report({ attention: [base, att2, att3] });
+  const html = renderHtml(r);
+  const d = decisionPart(html);
+  const attn = d.slice(d.indexOf('id="dv-attention"'), d.indexOf('id="dv-priorities"'));
+  assert.equal((attn.match(/class="dv-attn-top"/g) ?? []).length, 1, "主卡 1 条");
+  assert.equal((attn.match(/class="dv-attn-item"/g) ?? []).length, 2, "后续 2 条并列展示");
+  assert.ok(attn.includes("另一条管理议题") && attn.includes("第三条管理议题"));
+  assert.ok(attn.includes("重点专题命中 · 小微普惠"), "promoted_focus 打标");
+
+  const single = decisionPart(renderHtml(r, { attentionMulti: false }));
+  const a1 = single.slice(single.indexOf('id="dv-attention"'), single.indexOf('id="dv-priorities"'));
+  assert.equal((a1.match(/class="dv-attn-item"/g) ?? []).length, 0, "回退不渲染后续条目");
+  assert.ok(!a1.includes("另一条管理议题"), "回退只展示第 1 条");
+  assert.ok(a1.includes("客户资产配置需求与产品策略同步调整"));
+});

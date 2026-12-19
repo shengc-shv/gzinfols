@@ -8,7 +8,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { assembleDecisionBriefingScript } from "../lib/services/voice/decision-briefing";
-import type { DailyReport, StockRecap } from "../lib/contracts/report";
+import type { DailyReport, ReportAttention, StockRecap } from "../lib/contracts/report";
 
 const staleStock: StockRecap = {
   aShare: { overview: "上次收盘数据。", sectors: ["旧板块"] },
@@ -270,4 +270,36 @@ test("口播与页面商机同源：selectOpportunities 是唯一真源（sc 12-
   const seg = s.slice(s.indexOf("商机线索方面"));
   for (const t of picked) assert.ok(seg.includes(t), `口播应播 ${t}`);
   assert.ok(!seg.includes("独立商机6"), "第 6 条不播");
+});
+
+// —— D6（2026-12-20）：管理层关注多条并列播报 ——
+test("D6 管理层关注多条并列播报：一是/二是…；attentionMulti=false 回退只念第 1 条", () => {
+  const att = (over: Partial<ReportAttention>): ReportAttention => ({
+    id: "att-1",
+    topic: "小微普惠重点命中",
+    rationale: "命中依据",
+    significance: "该条属于年度经营重点小微普惠的精准命中，值得关注后续变化。",
+    domains: ["customer_growth"],
+    source_urls: ["https://e.com/a"],
+    ...over,
+  });
+  const r = report();
+  r.attention = [
+    att({ promoted_focus: ["小微普惠"] }),
+    att({
+      id: "att-2",
+      topic: "跨境客群服务竞争变化",
+      significance: "值得关注跨境客群经营适配。",
+      source_urls: ["https://e.com/b"],
+    }),
+  ];
+  const out = assembleDecisionBriefingScript(r)!;
+  assert.ok(out.script.includes("管理层关注方面，一是小微普惠重点命中。"), "第一条用一是");
+  assert.ok(out.script.includes("；二是跨境客群服务竞争变化。"), "第二条用二是");
+  assert.ok(out.parts.management_attention?.includes("小微普惠重点命中"));
+  assert.ok(out.parts.management_attention?.includes("跨境客群服务竞争变化"));
+
+  const single = assembleDecisionBriefingScript(r, { attentionMulti: false })!;
+  assert.ok(single.script.includes("管理层关注方面，小微普惠重点命中。"), "回退单条不加一是");
+  assert.ok(!single.script.includes("跨境客群服务竞争变化"), "回退只念第 1 条");
 });

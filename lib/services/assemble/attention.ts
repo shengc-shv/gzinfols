@@ -19,17 +19,23 @@
  * 边界（任务书 3.5）：只基于公开信息的经营研判，不是行内管理指令 ——
  * prompt 明令禁止虚构本行数据、禁止把外部变化表述为本行已受影响、禁止命令式语言；
  * 校验层再兜一次「不确定时用审慎措辞」的措辞检查（见 ABSOLUTE_WORDING）。
+ *
+ * D6（2026-12-20 · 重点专题提级）：命中「年度/季度 + S 级 + M3 标题关键词」的条目
+ * 也进候选池（kind=focus，排最前），prompt 要求 LLM 优先为其写管理关注；
+ * LLM 未覆盖（或异常）时由 `focus-attention.ts` 规则兜底补位并置顶，保证必出；
+ * 开关 `focusAttention`（FOCUS_ATTENTION，默认开）关闭即恢复旧候选与旧行为。
  */
-import type { ReportAttention, DailyReport } from "../../contracts/report";
+import type { ReportAttention, ReportFocusHit, DailyReport } from "../../contracts/report";
 import type { LlmPort, Logger } from "../../contracts/pipeline";
 import { BUSINESS_DOMAINS, DOMAIN_IDS } from "../vocab/business-domains";
 import { normText, titleSim } from "../memory/event-text";
 import { extractJson } from "../enrich/json-util";
+import { focusPromotionTargets, mergeFocusAttention } from "./focus-attention";
 
 /** 最多展示条数（任务书 3.6）。 */
 export const MAX_ATTENTION = 3;
-/** 候选上限（必读 5 + 商机 6 + 风险 1，留点余量）。 */
-const MAX_CANDIDATES = 14;
+/** 候选上限（重点专题命中 ≤3 + 必读 5 + 商机 6 + 风险 1，留点余量）。 */
+const MAX_CANDIDATES = 16;
 /** 候选事实截断（只给 LLM 一句，避免把整份报告塞进 prompt）。 */
 const FACT_CLIP = 90;
 /**
@@ -47,21 +53,27 @@ const ABSOLUTE_WORDING = [/必须立即/, /要求各部门/, /责成/, /立刻�
 export interface AttentionCandidate {
   /** 稳定编号 c1..cN：LLM 只能引用它，用于把领域/事实归属钉回具体候选。 */
   id: string;
-  kind: "must_read" | "insight" | "risk";
+  kind: "must_read" | "insight" | "risk" | "focus";
   title: string;
   fact: string;
   urls: string[];
   domains: string[];
+  /** 重点专题命中候选（D6）：命中的年度/季度 S 级重点 M3 明细（供 prompt 与补位）。 */
+  focus?: ReportFocusHit[];
 }
 
 const KIND_LABEL: Record<AttentionCandidate["kind"], string> = {
   must_read: "今日必读",
   insight: "商机洞察",
   risk: "风险预警",
+  focus: "重点专题命中",
 };
 
 /** 从定稿报告里提取候选（零 LLM；只取已有 url 的条目）。 */
-export function collectAttentionCandidates(report: DailyReport): AttentionCandidate[] {
+export function collectAttentionCandidates(
+  report: DailyReport,
+  opts: { focusAttention?: boolean } = {},
+): AttentionCandidate[] {
   // url → 经营领域（含相关领域）：取自 ⑦.10 已打标的正文条目
   const domByUrl = new Map<string, string[]>();
   for (const it of Object.values(report.sections ?? {}).flat()) {
@@ -81,14 +93,33 @@ export function collectAttentionCandidates(report: DailyReport): AttentionCandid
   const add = (c: Omit<AttentionCandidate, "id">) => {
     if (out.length < MAX_CANDIDATES) out.push({ id: `c${out.length + 1}`, ...c });
   };
+
+  // ① 重点专题命中（D6）：排在最前，LLM 优先为它们写管理关注；同 url 的必读/商机候选不重复给
+  const focusTargets =
+    opts.focusAttention === false ? [] : focusPromotionTargets(report, MAX_ATTENTION);
+  const focusUrls = new Set(focusTargets.map((t) => t.url));
+  for (const t of focusTargets) {
+    add({
+      kind: "focus",
+      title: t.title,
+      fact: t.fact,
+      urls: [t.url],
+      domains: t.domains.length ? t.domains : domsOf([t.url]),
+      focus: t.hits,
+    });
+  }
+  const allFocusUrl = (urls: string[]): boolean =>
+    urls.length > 0 && urls.every((u) => focusUrls.has(u));
+
   for (const m of report.must_read ?? []) {
     if (!m.url) continue;
     const urls = [m.url];
+    if (allFocusUrl(urls)) continue;
     add({ kind: "must_read", title: m.title ?? "", fact: m.why ?? "", urls, domains: domsOf(urls) });
   }
   for (const it of report.insights ?? []) {
     const urls = (it.sources ?? []).map((s) => s?.url).filter((u): u is string => Boolean(u));
-    if (!urls.length) continue;
+    if (!urls.length || allFocusUrl(urls)) continue;
     add({ kind: "insight", title: it.topic ?? "", fact: it.impact ?? "", urls, domains: domsOf(urls) });
   }
   if (report.risk) {
@@ -132,6 +163,10 @@ export function buildAttentionPrompt(cands: AttentionCandidate[]): { system: str
     "8. 候选标题可能含整段正文，只作定位，不得整段复述；处罚/合规类事件优先按风险提示理解，",
     "   管理关注只写管理层需要了解的问题，不搬运原文。",
     "9. 只输出 JSON 数组，不要任何解释文字。",
+    "10. 标注「重点专题命中」的候选来自年度/季度 S 级经营重点的标题关键词精准命中：",
+    "    必须为每一个这类候选输出一条管理关注（可与其他候选合并，须在 source_candidate_ids 引用对应 [cN]），",
+    "    topic/significance 要点明对应重点方向与经营含义，不得漏项；其表述不受第4条限制，",
+    "    但同样要回答「管理层该了解什么」。",
   ].join("\n");
 
   const lines: string[] = [];
@@ -139,8 +174,17 @@ export function buildAttentionPrompt(cands: AttentionCandidate[]): { system: str
   cands.forEach((c) => {
     const doms = c.domains.length ? c.domains.join(",") : "无";
     const title = c.title.length > TITLE_CLIP ? `${c.title.slice(0, TITLE_CLIP)}…` : c.title;
+    const focusNote =
+      c.kind === "focus" && c.focus?.length
+        ? `｜重点：${c.focus
+            .map(
+              (h) =>
+                `${h.name}(${h.layer === "annual" ? "年度" : "季度"}/${h.grade}级/M3：${h.reason})`,
+            )
+            .join("；")}`
+        : "";
     lines.push(
-      `[${c.id}] (${KIND_LABEL[c.kind]}) ${title}｜事实：${c.fact.slice(0, FACT_CLIP)}｜领域：${doms}｜来源：${c.urls.join(" ")}`,
+      `[${c.id}] (${KIND_LABEL[c.kind]}) ${title}｜事实：${c.fact.slice(0, FACT_CLIP)}｜领域：${doms}${focusNote}｜来源：${c.urls.join(" ")}`,
     );
   });
   lines.push("");
@@ -276,15 +320,19 @@ export function parseAttention(raw: string, cands: AttentionCandidate[]): Report
     }
 
     // ⑥ 复述检查：只引用一条必读/商机且标题高度相似 → 是卡片摘要，不是管理议题
+    // D6 例外：引用重点专题命中候选（kind=focus）的条目不判复述 —— 提级本身要求它出现；
+    // 命令式措辞、来源支撑、领域交集等其余校验照常。
+    const citedFocus = cited.some((c) => c.kind === "focus");
     const restating =
-      (cited.length === 1 &&
+      !citedFocus &&
+      ((cited.length === 1 &&
         (mustReadCands.some((m) => m.id === cited[0].id && titleSim(topic, m.title) >= RESTATE_SIM) ||
           insightCands.some((i) => i.id === cited[0].id && titleSim(topic, i.title) >= RESTATE_SIM))) ||
-      // 风险同源且没有额外领域 → 风险模块已说过
-      (riskCand &&
-        cited.length === 1 &&
-        cited[0].id === riskCand.id &&
-        domains.every((d) => riskCand.domains.includes(d)));
+        // 风险同源且没有额外领域 → 风险模块已说过
+        (riskCand &&
+          cited.length === 1 &&
+          cited[0].id === riskCand.id &&
+          domains.every((d) => riskCand.domains.includes(d))));
     if (restating) continue;
 
     // ⑦ 自身重复：主题高度相似只留先出现的
@@ -310,14 +358,19 @@ export function parseAttention(raw: string, cands: AttentionCandidate[]): Report
 
 /**
  * 生成管理关注。**任何失败都返回空数组**（页面模块不展示），绝不抛错给上层。
+ * D6：命中年/季 S 级重点 M3 的条目由 LLM 优先覆盖；未覆盖/异常时规则兜底补位（必出）。
  */
 export async function buildAttention(
   report: DailyReport,
-  opts: { llm?: LlmPort; log?: Logger },
+  opts: { llm?: LlmPort; log?: Logger; focusAttention?: boolean },
 ): Promise<ReportAttention[]> {
-  const cands = collectAttentionCandidates(report);
+  const withFocus = opts.focusAttention !== false;
+  const targets = withFocus ? focusPromotionTargets(report) : [];
+  const cands = collectAttentionCandidates(report, { focusAttention: withFocus });
   if (!cands.length) return [];
-  if (!opts.llm) return [];
+  const fallback = (): ReportAttention[] =>
+    withFocus && targets.length ? mergeFocusAttention(report, []) : [];
+  if (!opts.llm) return fallback();
 
   const { system, prompt } = buildAttentionPrompt(cands);
   try {
@@ -330,16 +383,20 @@ export async function buildAttention(
       stage: "attention",
     });
     const items = parseAttention(raw, cands);
+    const final = withFocus ? mergeFocusAttention(report, items) : items;
+    const promoted = final.filter((a) => (a.promoted_focus?.length ?? 0) > 0).length;
     opts.log?.info(
       "attention",
-      `管理关注：候选 ${cands.length} 条 → 采用 ${items.length} 条（LLM 提炼 + 确定性校验；不做复述）`,
+      `管理关注：候选 ${cands.length} 条 → 采用 ${final.length} 条（LLM 提炼 + 确定性校验；不做复述）` +
+        (withFocus ? `｜重点专题提级 ${promoted} 条（命中 ${targets.length} 条）` : "｜重点专题提级关闭"),
     );
-    return items;
+    return final;
   } catch (e) {
     opts.log?.warn(
       "attention",
       `管理关注生成失败，本期不展示该模块（不影响发布）：${e instanceof Error ? e.message : String(e)}`,
     );
-    return [];
+    // D6 规则兜底：LLM 异常时命中重点仍按规则条提级，不因 LLM 故障丢失
+    return fallback();
   }
 }

@@ -18,6 +18,7 @@ const ENV_KEYS = [
   "IPO_LAYER",
   "TECH_EMPTY",
   "INSIGHT_CONSIST",
+  "FOCUS_ATTENTION",
 ];
 
 function withEnv(env: Record<string, string | undefined>, fn: () => void): void {
@@ -53,6 +54,7 @@ test("默认配置：未设 env 时 D1/D2/D3 均为 enforce，D4/D5 开关默认
       IPO_LAYER: undefined,
       TECH_EMPTY: undefined,
       INSIGHT_CONSIST: undefined,
+      FOCUS_ATTENTION: undefined,
     },
     () => {
       const c = cfg();
@@ -66,8 +68,19 @@ test("默认配置：未设 env 时 D1/D2/D3 均为 enforce，D4/D5 开关默认
       assert.equal(c.ipoLayer, true);
       assert.equal(c.techEmpty, true);
       assert.equal(c.insightConsist, true);
+      // D6
+      assert.equal(c.focusAttention, true);
     },
   );
+});
+
+test("D6 回退：FOCUS_ATTENTION=off/0/false 关闭重点专题提级，非法值回落默认开", () => {
+  for (const v of ["off", "0", "false", "OFF"]) {
+    withEnv({ FOCUS_ATTENTION: v }, () => assert.equal(cfg().focusAttention, false, v));
+  }
+  for (const v of ["on", "1", "true", "bogus"]) {
+    withEnv({ FOCUS_ATTENTION: v }, () => assert.equal(cfg().focusAttention, true, v));
+  }
 });
 
 test("D4 回退：MATERIAL_GATE=off/0/false 关闭；CROSS_DAY_ACTION=off/drop 生效，非法值回落 mark", () => {

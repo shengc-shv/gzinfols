@@ -421,7 +421,7 @@ ${stripCssComments(MOBILE_OPT_CSS)}
        决策情报视角保留，可一键切换。
        两视角共用同一 report JSON；切换只改 body class + localStorage，不触碰任何数据。 -->
   ${renderViewSwitch()}
-  ${renderDecisionView(report, date, nowHm, opts.decisionAudio)}
+  ${renderDecisionView(report, date, nowHm, opts.decisionAudio, { attentionMulti: opts.attentionMulti })}
   <div id="view-classic">
     ${opts.audio ? `<div class="player-card">
     <div class="player-title"><span class="ic">🎧</span> 今日语音简报 <span class="player-dur">${escapeHtml(opts.audio.duration)}</span>${renderTtsBadge(opts.audio.backend)}</div>

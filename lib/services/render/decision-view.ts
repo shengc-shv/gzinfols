@@ -17,7 +17,13 @@
  *    **不下业务指令、不生成指标目标**；
  *  - 宁缺毋滥：字段缺失给空状态，不 AI 造数补足；超长来源标题不铺正文。
  */
-import type { DailyReport, ReportInsight, ReportItem, RiskItem } from "../../contracts/report";
+import type {
+  DailyReport,
+  ReportAttention,
+  ReportInsight,
+  ReportItem,
+  RiskItem,
+} from "../../contracts/report";
 import type { DeltaMark, ReportFocusHit } from "../../contracts/report";
 import type { AudioMeta } from "../voice";
 import { escapeHtml } from "./cards";
@@ -429,6 +435,7 @@ export function renderDecisionView(
   date: string,
   nowHm: string,
   audio?: AudioMeta,
+  opts: { attentionMulti?: boolean } = {},
 ): string {
   // ---- 数据准备：全部来自既有字段 ----
   // `sec` 随条目一起带上：领域兜底（当前仅 IPO → 客户经营）需要知道条目属哪个板块。
@@ -638,16 +645,50 @@ export function renderDecisionView(
     : "";
 
   const attnTop = attnRows[0];
+  // D6：管理层关注多条并列展示（默认开，最多 3 条由数据侧上限保证）；attentionMulti=false 回退只展示第 1 条
+  const attnRest = opts.attentionMulti === false ? [] : attnRows.slice(1);
+  const attnFocusChip = (a: ReportAttention): string =>
+    (a.promoted_focus ?? []).length
+      ? `<span class="dv-chip dv-chip-focus">重点专题命中 · ${escapeHtml((a.promoted_focus ?? []).slice(0, 2).join("、"))}</span>`
+      : "";
+  const attnDomainChips = (a: ReportAttention): string =>
+    a.domains
+      .slice(0, 2)
+      .map((d) => `<span class="dv-chip dv-chip-domain">${escapeHtml(BUSINESS_DOMAINS.find((x) => x.id === d)?.short ?? d)}</span>`)
+      .join("") + (a.domains.length >= 2 ? '<span class="dv-chip">建议跨条线研究</span>' : "");
+  const attnSources = (a: ReportAttention): string =>
+    a.source_urls
+      .slice(0, 2)
+      .map(
+        (u) =>
+          `<a class="dv-src" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">${escapeHtml(bodyMap.get(u)?.source ?? "原文")}</a>`,
+      )
+      .join(" ");
   const attnTopSection = attnTop
     ? `<section class="dv-mod" id="dv-attention">
   <div class="dv-mod-head"><h2>管理层关注</h2><span class="dv-mod-sub">来自具体事件的独立研判 · 建议性质 · 非已作决定</span></div>
   <article class="dv-attn-top">
     <h3>${escapeHtml(attnTop.topic)}</h3>
     <p><b>管理意义</b> ${escapeHtml(firstSentence(humanizeAttention(attnTop.significance || attnTop.rationale), 58))}</p>
-    <div class="dv-chips">${attnTop.domains.slice(0, 2).map((d) => `<span class="dv-chip dv-chip-domain">${escapeHtml(BUSINESS_DOMAINS.find((x) => x.id === d)?.short ?? d)}</span>`).join("")}${attnTop.domains.length >= 2 ? '<span class="dv-chip">建议跨条线研究</span>' : ""}</div>
+    <div class="dv-chips">${attnFocusChip(attnTop)}${attnDomainChips(attnTop)}</div>
     <details class="dv-attn-detail"><summary>关注依据</summary><p>${escapeHtml(humanizeAttention(attnTop.rationale))}</p></details>
-    <div class="dv-card-foot">来源：${attnTop.source_urls.slice(0, 2).map((u) => `<a class="dv-src" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">${escapeHtml(bodyMap.get(u)?.source ?? "原文")}</a>`).join(" ")}</div>
+    <div class="dv-card-foot">来源：${attnSources(attnTop)}</div>
   </article>
+  ${
+    attnRest.length
+      ? `<ol class="dv-attn-more">${attnRest
+          .map(
+            (a, i) => `<li class="dv-attn-item">
+    <h3><span class="dv-attn-n">${i + 2}.</span>${escapeHtml(a.topic)}</h3>
+    <p><b>管理意义</b> ${escapeHtml(firstSentence(humanizeAttention(a.significance || a.rationale), 58))}</p>
+    <div class="dv-chips">${attnFocusChip(a)}${attnDomainChips(a)}</div>
+    <details class="dv-attn-detail"><summary>关注依据</summary><p>${escapeHtml(humanizeAttention(a.rationale))}</p></details>
+    <div class="dv-card-foot">来源：${attnSources(a)}</div>
+  </li>`,
+          )
+          .join("")}</ol>`
+      : ""
+  }
   ${backToTop()}
 </section>`
     : "";
@@ -1261,6 +1302,13 @@ export const DECISION_VIEW_CSS = `
   .dv-attn-detail { margin:0.45rem 0; font-size:0.82rem; color:var(--fg-soft); }
   .dv-attn-detail summary { color:var(--link); cursor:pointer; }
   .dv-attn-detail p { margin:0.35rem 0 0; line-height:1.7; }
+  /* D6 管理层关注多条并列（最多 3 条）：主卡 + 后续条目列表 */
+  .dv-attn-more { list-style:none; margin:0.6rem 0 0; padding:0; display:grid; gap:0.55rem; }
+  .dv-attn-item { padding:0.65rem 0.9rem; border:1px solid var(--rule); border-left:3px solid var(--c-finance);
+    border-radius:var(--r-md); background:var(--card); }
+  .dv-attn-item h3 { margin:0 0 0.3rem; font-size:0.92rem; line-height:1.55; font-weight:600; }
+  .dv-attn-item > p { margin:0 0 0.4rem; font-size:0.84rem; line-height:1.7; color:var(--fg-soft); }
+  .dv-chip-focus { background:var(--rank-mid-bg); color:var(--rank-mid-fg); font-weight:600; }
   /* ---- 第二层：3 分钟经营重点 ---- */
   .dv-priorities { display:grid; gap:0.8rem; }
   .dv-priority { position:relative; padding:0.85rem 0.95rem; border:1px solid var(--rule);

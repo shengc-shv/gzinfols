@@ -16,6 +16,7 @@ import { NodeFsAdapter, SystemClock } from "../lib/adapters";
 import { TtsAdapter } from "../lib/adapters/tts";
 import type { DailyReport } from "../lib/contracts/report";
 import { assembleDecisionBriefingScript } from "../lib/services/voice/decision-briefing";
+import { renderInjectionFromEnv } from "../lib/orchestrator";
 import { setReportLocale } from "../lib/services/render/locale";
 
 async function main() {
@@ -26,7 +27,9 @@ async function main() {
   const report = await fs.readJson<DailyReport>(`daily_reports/${date}/${date}.json`);
   if (!report) throw new Error(`未找到 daily_reports/${date}/${date}.json（先准备该期产物）`);
 
-  const briefing = assembleDecisionBriefingScript(report);
+  const briefing = assembleDecisionBriefingScript(report, {
+    attentionMulti: renderInjectionFromEnv().attentionMulti,
+  });
   if (!briefing) throw new Error(`${date} 无可用 brief 内容，无法拼口播稿`);
 
   // 稿子与音频必须同源：先落稿，再按同一份 script 合成

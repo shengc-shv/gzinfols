@@ -101,7 +101,10 @@ function sameEvent(title: string, urls: string[], other: string, otherUrls: stri
 /**
  * 生成新版语音稿。没有可用内容时返回 null（调用方据此不出播放器）。
  */
-export function assembleDecisionBriefingScript(report: DailyReport): DecisionAudioBuild | null {
+export function assembleDecisionBriefingScript(
+  report: DailyReport,
+  opts: { attentionMulti?: boolean } = {},
+): DecisionAudioBuild | null {
   const brief = report.brief;
   const priorities = (brief?.priorities ?? []).slice(0, 5);
   const parts: string[] = [];
@@ -129,11 +132,22 @@ export function assembleDecisionBriefingScript(report: DailyReport): DecisionAud
   // 🔴 反面教材（12-02 实听）：先播「今天最值得关注的是 A、B、C」，紧接着插「管理层关注…」，
   //    然后才「第一件、第二件、第三件」重新数一遍 —— 序号被板块切断，听众完全对不上。
   //    现在把「三件变化」压成**紧邻经营重点的引导语**（不提前念短标题），序号体系唯一。
-  const att = (report.attention ?? [])[0];
-  if (att?.topic) {
+  // D6（2026-12-20）：管理层关注多条并列播报（一是/二是…，与页面同源，最多 3 条）；
+  //    attentionMulti=false 回退为只念第 1 条（旧行为）。
+  const attAll = (report.attention ?? []).filter((a) => (a?.topic ?? "").trim());
+  const atts = opts.attentionMulti === false ? attAll.slice(0, 1) : attAll.slice(0, 3);
+  if (atts.length === 1) {
+    const att = atts[0];
     const sig = clip(att.significance ?? "", 72);
     parts.push(`管理层关注方面，${clip(att.topic, 40)}${sig ? `。${sig}` : ""}。`);
     partMap.management_attention = att.topic;
+  } else if (atts.length > 1) {
+    const lines = atts.map((att, i) => {
+      const sig = clip(att.significance ?? "", 72);
+      return `${CN_ORDINALS[i] ?? `其${i + 1}`}是${clip(att.topic, 40)}${sig ? `。${sig}` : ""}`;
+    });
+    parts.push(`管理层关注方面，${lines.join("；")}。`);
+    partMap.management_attention = atts.map((a) => a.topic).join("；");
   }
 
   // —— 三件重点变化 = 经营重点的第一层：只作引导语，短标题在下面逐条展开时念 ——

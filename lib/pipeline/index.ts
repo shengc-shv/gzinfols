@@ -336,7 +336,11 @@ export async function runPipeline(
   // 失败 / 无独立议题 → 空数组，页面整块不展示 —— **绝不阻断发布**。
   if (ctx.config.attentionEngine) {
     try {
-      const attention = await buildAttention(annotated, { llm: deps.llm, log: ctx.log });
+      const attention = await buildAttention(annotated, {
+        llm: deps.llm,
+        log: ctx.log,
+        focusAttention: ctx.config.focusAttention !== false,
+      });
       annotated = { ...annotated, attention };
     } catch (e) {
       // buildAttention 内部已兜底；这里是最外层保险（模块缺失好过整份日报发不出去）
@@ -590,7 +594,9 @@ export async function runPipeline(
   //    音频只走腾讯（backendChain="tencent"，不声明百炼/开源兜底），腾讯失败 → 本期不出播放器、
   //    不阻断发布；文件名独立 decision-briefing-<date>.mp3，旧版 briefing-<date>.mp3 原样保留。
   //    读 annotated（含 brief / promotedRisk）而非 capped，保证「听到的」与页面三段式同源。
-  const decisionBriefing = assembleDecisionBriefingScript(annotated);
+  const decisionBriefing = assembleDecisionBriefingScript(annotated, {
+    attentionMulti: ctx.config.focusAttention !== false,
+  });
   let decisionAudio: AudioMeta | undefined;
   if (decisionBriefing) {
     await deps.fs.writeText(
@@ -634,6 +640,7 @@ export async function runPipeline(
     baseUrl: ctx.config.reportBaseUrl,
     webMode: ctx.config.webMode,
     techEmpty: ctx.config.techEmpty,
+    attentionMulti: ctx.config.focusAttention !== false,
     now: ctx.startTime,
   });
   const markdown = renderMarkdown(annotated, { techEmpty: ctx.config.techEmpty });
