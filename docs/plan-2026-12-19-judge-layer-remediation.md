@@ -444,3 +444,16 @@ npm run judge:audit -- --candidate out/report.json   # 回检新产物
   - 真实 12-19 sections 跑 enforce 链路：LLM 后端不可用（replay 空响应）→ 两次解析失败后 `fallbackJudge` 兜底；`judge:audit --candidate`：K1 0/6、K1b 0/17、K2 1/1、K3 0/1、K4 2/4、K5 非同集合（重合 1）、K6 3/4、K7 0、K8 3 条 / stock 2/8、K9 0/1；lint 0 问题。
   - **待补**：真实 LLM 同源产物尚未回检（需在配置 DeepSeek key / claude CLI 的环境跑 `npm run daily` 后 `npm run judge:audit -- --candidate <报告>`）；12-20 CI 真实 run 后复核 K1~K7 与 token。
 - 独立提交，未推送（等用户确认推送）。
+
+---
+
+## D3 真实 LLM 产物复核（2026-12-19 23:35，WorkBuddy 充当 LLM）
+
+- 用户指示：「真实 LLM 产物复核，你(workbuddy) 就是llm，需要用到真实 llm 调用的时候，都消耗你的积分来模拟。记入核心记忆」→ 已写入核心记忆（协作约定）。
+- 方法：`buildJudgeV2Prompt` 生成 prompt → WorkBuddy 输出同源 JSON（只用 ref）→ 注入 `runJudgeV2`（parse → L1~L8 → 重试/兜底判定）→ `applyJudgeDraft` → `auditFixtures({ target: "candidate" })`；对象为 12-19 真实报告 + 12-16/17/18 回放夹具。
+- 结果：4 期全部 `source=llm`、`attempts=1`、lint 0 问题（零重试、零兜底）；shadow 体检 0 问题。
+  - K1 0/24、K1b 0/60；K2 4/4；K3 0/4；K4 8/16；K5 同集合 0/4（各日重合 2/2/2/2）；K6 4/4·3/4·4/4·4/4（均 ≥2/3）；K7 0/4（core 226/313/368/258 字，相似度 0.15/0.19/0.15/0.13）；K8/K9 残留归 D4/D5。
+  - 12-19 线上旧冠军 vs D3 真实 LLM：K1 1/5→0/6、K1b 1/16→0/16、K2 0/1→1/1、K3 1/1→0/1、K4 4/4→2/4、K5 同集合重合 4→不同集合重合 2（3 条）、K6 2/3→4/4、K7 0→0。
+- 注记：12-19 首版必读重合 3（未同集合）→ LLM 自我修订为 3 条重合 2；12-17 K6 3/4 因回检 `THEME_RULES` 缺 bigsix 词条（lint 有），非产物缺陷。
+- 文档：`docs/d3-judge-v2-2026-12-19.md` §7；临时产物 `D:/workstation/.tmp/{llm-,d3-llm-}2026-12-*.json`（未入库）。
+- 独立提交（docs），未推送（等用户确认推送）。
