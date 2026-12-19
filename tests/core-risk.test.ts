@@ -76,12 +76,14 @@ test("③ 纯续报风险关联后不升级：无极高风险徽标、无 promot
   });
   const html = renderHtml(r);
   const d = html.slice(html.indexOf('id="view-decision"'), html.indexOf('id="view-classic"'));
-  const core = d.slice(d.indexOf('id="dv-core"'), d.indexOf('id="dv-key"'));
-  assert.ok(core.includes('id="dv-core-risk"'), "第一层出现关联风险摘要");
-  assert.ok(core.includes("代理理赔"), "摘要含风险事实");
-  assert.ok(core.includes("查看完整风险"), "有完整风险查看入口");
-  assert.ok(core.includes(RISK.sources[0].url), "来源入口可点");
-  assert.ok(core.includes("续报"), "三态照常显示");
+  // 2026-12-20 去重：核心判断下只留一行引用（不再重复事实摘要与来源，风险事实全页只在风险预警出现一次）。
+  const coreStart = d.indexOf('id="dv-core"');
+  const core = d.slice(coreStart, d.indexOf("<section", coreStart) >= 0 ? d.indexOf("<section", coreStart) : d.length);
+  assert.ok(core.includes('class="dv-core-risk-line"'), "第一层只留一行关联风险引用");
+  assert.ok(core.includes('href="#dv-risk"'), "引到风险预警模块");
+  assert.ok(core.includes("关联风险：") && core.includes("代理理赔"), "引用行点出风险主题");
+  assert.ok(!core.includes(RISK.sources[0].url), "来源与事实不再在核心判断下重复");
+  assert.ok(!core.includes("监管点名医院揽客式"), "不重复讲一遍事实");
   assert.ok(!core.includes("极高风险"), "纯续报不升级为极高风险");
   assert.equal(r.promotedRisk, undefined, "不改报告原有兜底字段");
 });
@@ -108,7 +110,9 @@ test("④ 风险已进经营重点 → 摘要条只给引用，不重复事实",
   assert.equal(link?.priorityIndex, 1, "识别已进入经营重点 #1");
   const html = renderHtml(r);
   const d = html.slice(html.indexOf('id="view-decision"'), html.indexOf('id="view-classic"'));
-  const core = d.slice(d.indexOf('id="dv-core"'), d.indexOf('id="dv-key"'));
-  assert.ok(core.includes("查看经营重点 #1"), "改为引用入口");
+  const coreStart = d.indexOf('id="dv-core"');
+  const core = d.slice(coreStart, d.indexOf("<section", coreStart) >= 0 ? d.indexOf("<section", coreStart) : d.length);
+  assert.ok(core.includes('href="#dv-priority-1"'), "改为引用入口（跳到经营重点 #1 并展开）");
+  assert.ok(core.includes("关联风险已纳入经营重点 #1"), "引用文案明确指向经营重点");
   assert.ok(!core.includes("监管点名医院揽客式"), "不重复讲一遍事实");
 });

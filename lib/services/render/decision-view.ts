@@ -30,8 +30,10 @@ import { escapeHtml } from "./cards";
 import { renderStockCompact } from "./stock-block";
 import { stripHeroPrefix } from "../../utils/hero-text";
 import { MAX_TAKEAWAY } from "../assemble/takeaway";
+import { JUDGE_CORE_MAX_CHARS } from "../assemble/judge-lint";
 import { BUSINESS_DOMAINS, DOMAIN_IDS, classifyBusinessDomainWithFallback } from "../vocab/business-domains";
 import { linkCoreRisk } from "../assemble/core-risk";
+import { selectGlanceItems } from "../assemble/glance";
 import { selectOpportunities } from "../assemble/opportunity-selection";
 import { IPO_DISPLAY_STAGE_LABEL } from "../classify/gd-ipo";
 import { gdIpoDisplayStageOf, ipoCompanyShortOf, isRoutineIpoItem, isIpoDisplayFocus, topGdIpo, companyNameOf } from "../classify/gd-ipo-spoken";
@@ -49,17 +51,21 @@ import { renderRedchipPanel } from "./redchip-panel";
  */
 const MUST_READ_RENDER_CAP = 5;
 
-/** 顶部快捷跳转 · 三层锚点（id 与下方 section 一一对应，测试守护）。 */
+/**
+ * 顶部快捷跳转 · 三层锚点（id 与下方 section 一一对应，测试守护）。
+ * 2026-12-20 去重改版：三件重点变化并入经营重点（折叠展开，不再独立模块）；
+ * 风险预警前移到商机之前；新增「值得一扫」承接低一档但新鲜的当日要闻；
+ * 本期经营重点降为备查区一行 chip。
+ */
 export const DV_MODULE_NAV: ReadonlyArray<{ id: string; label: string }> = [
   { id: "dv-core", label: "核心判断" },
-  { id: "dv-key", label: "重点变化" },
-  { id: "dv-attention", label: "管理关注" },
   { id: "dv-priorities", label: "经营重点" },
-  // 2026-12-01 sc：商机与风险要先于股市 —— 行长要先知道「该盯什么」，
-  // 再看「市场怎么走」；顺序同时驱动口播（decision-briefing 同口径）。
-  { id: "dv-opportunity", label: "商机洞察" },
+  { id: "dv-attention", label: "管理关注" },
   { id: "dv-risk", label: "风险预警" },
+  { id: "dv-opportunity", label: "商机洞察" },
+  { id: "dv-glance", label: "值得一扫" },
   { id: "dv-stock", label: "股市行情" },
+  { id: "dv-ipo", label: "IPO线索" },
   { id: "dv-focus", label: "年度重点" },
   { id: "dv-domains", label: "经营领域" },
   { id: "dv-redchip", label: "红筹线索" },
@@ -555,214 +561,26 @@ export function renderDecisionView(
   const briefCore = report.brief?.core_judgment?.trim() ?? "";
   const coreRaw = briefCore || hero ||
     (priorities.length ? `今日重点关注：${priorities[0].short}` : "今日暂无足以改变经营判断的重大变化");
-  const core = coreRaw.length > 90 ? `${coreRaw.slice(0, 89)}…` : coreRaw;
+  // 2026-12-20：判断层上限已放到 120 字（judge-lint L4），页面截断与之对齐，避免 91~120 字的核心判断被腰斩。
+  const core = coreRaw.length > JUDGE_CORE_MAX_CHARS ? `${coreRaw.slice(0, JUDGE_CORE_MAX_CHARS - 1)}…` : coreRaw;
   const coreSources = [...new Map(
     (report.must_read ?? [])
       .filter((m) => m.url)
       .map((m) => [m.url, bodyMap.get(m.url)?.source || "原文"] as const),
   ).entries()].slice(0, 3);
-  const keyChanges = priorities.slice(0, 3);
+  // 2026-12-20：「三件重点变化」不再单开模块 —— 它就是 priorities 的前 3 条（同一份数据），
+  // 改为经营重点模块里的折叠态（标题 + 一句话，点开看三段式），一件事只说一次。
   const stockHtml = renderStockCompact(report);
   const hasStock = Boolean(stockHtml);
   const hasDomains = allItems.some((it) => it.primary_domain && DOMAIN_IDS.includes(it.primary_domain));
   // 红筹沉底内容（bare 模式，标题交给 dv-mod-head）。先算一次：导航过滤与模块渲染共用同源判断。
   const redchipBody = renderRedchipPanel(report.redchipPanel, { bare: true });
-  const navItems = DV_MODULE_NAV.filter(
-    (m) =>
-      (m.id !== "dv-key" || keyChanges.length > 0) &&
-      (m.id !== "dv-priorities" || priorities.length > 0) &&
-      (m.id !== "dv-stock" || hasStock) &&
-      (m.id !== "dv-focus" || focusRows.length > 0) &&
-      (m.id !== "dv-attention" || attnRows.length > 0) &&
-      (m.id !== "dv-domains" || hasDomains) &&
-      // 红筹沉底：无数据不渲染模块，导航也不能留死锚
-      (m.id !== "dv-redchip" || Boolean(redchipBody)),
-  );
 
-  // 核心判断 × 风险联动：核心判断以某条风险为主线时，紧邻其下给事实摘要 + 等级 + 来源 + 查看入口。
-  // 证据来自组装层的 coreRiskLink（确定性判定），渲染层只读不判。
-  // 已进经营重点 → 只给引用，不重复讲一遍事实；纯续报不因此升级为极高风险。
-  // 渲染层幂等兜底：管线已写则用之；历史报告 / 测试直渲染则现场判定。
-  // 判定是纯函数（零 LLM、不改报告），所以两处调用结果必然一致，不会口径漂移。
-  const riskLink = report.coreRiskLink ?? linkCoreRisk(report);
-  const linkedRisk = riskLink ? report.risk : undefined;
-  const riskSummary = linkedRisk && riskLink
-    ? (() => {
-        const src = (linkedRisk.sources ?? [])[0] ?? (linkedRisk.url ? { url: linkedRisk.url, title: linkedRisk.topic } : undefined);
-        const grade = evidenceGrade(linkedRisk.source);
-        const ref = riskLink.priorityIndex;
-        const body = ref
-          ? `<p class="dv-core-risk-fact">已纳入今日经营重点 #${ref}，完整事实与研判见该卡。</p>`
-          : `<p class="dv-core-risk-fact">${escapeHtml(firstSentence(linkedRisk.evidence || linkedRisk.topic, 72))}</p>`;
-        const jump = ref
-          ? `<a href="#dv-priority-${ref}">查看经营重点 #${ref} ↑</a>`
-          : `<a href="#dv-risk">查看完整风险 ↓</a>`;
-        const source = src
-          ? `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(riskSourceLabel(src, linkedRisk.topic))}</a>`
-          : `<span class="dv-core-risk-nosrc">来源未标注</span>`;
-        return `<aside class="dv-core-risk" id="dv-core-risk" aria-label="核心判断关联的风险事实">
-  <div class="dv-core-risk-head"><span class="dv-core-risk-label">关联风险事实</span>${
-    grade ? `<span class="dv-chip dv-chip-evidence">${grade}</span>` : ""
-  }${deltaText(linkedRisk.delta) ? `<span class="dv-chip dv-chip-delta">${escapeHtml(deltaText(linkedRisk.delta))}</span>` : ""}</div>
-  ${body}
-  <div class="dv-core-risk-foot">${jump} · 来源：${source}</div>
-</aside>`;
-      })()
-    : "";
-
-  // 业务落点判断（WorkBuddy 逐日撰写、管线只读；缺失则不输出该行）
-  const takeaway = report.brief?.core_takeaway?.trim() ?? "";
-  const coreSection = `<section class="dv-core" id="dv-core">
-  <p class="dv-core-eyebrow">核心判断</p>
-  <p class="dv-core-text">${escapeHtml(core)}</p>
-  ${takeaway ? `<p class="dv-core-takeaway">${escapeHtml(takeaway.length > MAX_TAKEAWAY ? `${takeaway.slice(0, MAX_TAKEAWAY - 1)}…` : takeaway)}</p>` : ""}
-  <p class="dv-core-meta">${nowHm ? `更新 ${escapeHtml(nowHm)}` : `生成日 ${escapeHtml(date)}`} · 关联事件 ${report.must_read?.length ?? 0} 条${
-    coreSources.length
-      ? ` · 来源 ${coreSources.map(([url, label]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`).join(" / ")}`
-      : ""
-  }</p>
-  ${riskSummary}
-</section>`;
-
-  const keySection = keyChanges.length
-    ? `<section class="dv-mod" id="dv-key">
-  <div class="dv-mod-head"><h2>三件重点变化</h2><span class="dv-mod-sub">最多 3 件 · 不足不凑数 · 同题不拆条</span></div>
-  <ol class="dv-changes">${keyChanges.map((p, i) => `<li>
-    <a class="dv-change" href="#dv-priority-${i + 1}" aria-label="查看第 ${i + 1} 条经营重点">
-      <div class="dv-change-head"><span class="dv-change-n">${i + 1}</span><h3>${escapeHtml(p.title)}</h3></div>
-      <p class="dv-change-line">${escapeHtml(p.short)}</p>
-      <div class="dv-chips">${[
-        p.riskLevel === "critical" ? '<span class="dv-chip dv-risk-critical">⚠ 极高风险</span>' : "",
-        p.domain ? `<span class="dv-chip dv-chip-domain">${escapeHtml(BUSINESS_DOMAINS.find((d) => d.id === p.domain)?.short ?? p.domain)}</span>` : "",
-        p.importance ? `<span class="dv-chip dv-chip-grade">${gradeLabel({ importance: p.importance })}</span>` : "",
-        deltaText(p.delta) ? `<span class="dv-chip dv-chip-delta">${escapeHtml(deltaText(p.delta))}</span>` : "",
-      ].filter(Boolean).join("")}</div>
-      <span class="dv-change-more">看详情 ↓</span>
-    </a>
-  </li>`).join("")}</ol>
-  ${backToTop()}
-</section>`
-    : "";
-
-  const attnTop = attnRows[0];
-  // D6：管理层关注多条并列展示（默认开，最多 3 条由数据侧上限保证）；attentionMulti=false 回退只展示第 1 条
-  const attnRest = opts.attentionMulti === false ? [] : attnRows.slice(1);
-  const attnFocusChip = (a: ReportAttention): string =>
-    (a.promoted_focus ?? []).length
-      ? `<span class="dv-chip dv-chip-focus">重点专题命中 · ${escapeHtml((a.promoted_focus ?? []).slice(0, 2).join("、"))}</span>`
-      : "";
-  const attnDomainChips = (a: ReportAttention): string =>
-    a.domains
-      .slice(0, 2)
-      .map((d) => `<span class="dv-chip dv-chip-domain">${escapeHtml(BUSINESS_DOMAINS.find((x) => x.id === d)?.short ?? d)}</span>`)
-      .join("") + (a.domains.length >= 2 ? '<span class="dv-chip">建议跨条线研究</span>' : "");
-  const attnSources = (a: ReportAttention): string =>
-    a.source_urls
-      .slice(0, 2)
-      .map(
-        (u) =>
-          `<a class="dv-src" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">${escapeHtml(bodyMap.get(u)?.source ?? "原文")}</a>`,
-      )
-      .join(" ");
-  const attnTopSection = attnTop
-    ? `<section class="dv-mod" id="dv-attention">
-  <div class="dv-mod-head"><h2>管理层关注</h2><span class="dv-mod-sub">来自具体事件的独立研判 · 建议性质 · 非已作决定</span></div>
-  <article class="dv-attn-top">
-    <h3>${escapeHtml(attnTop.topic)}</h3>
-    <p><b>管理意义</b> ${escapeHtml(firstSentence(humanizeAttention(attnTop.significance || attnTop.rationale), 58))}</p>
-    <div class="dv-chips">${attnFocusChip(attnTop)}${attnDomainChips(attnTop)}</div>
-    <details class="dv-attn-detail"><summary>关注依据</summary><p>${escapeHtml(humanizeAttention(attnTop.rationale))}</p></details>
-    <div class="dv-card-foot">来源：${attnSources(attnTop)}</div>
-  </article>
-  ${
-    attnRest.length
-      ? `<ol class="dv-attn-more">${attnRest
-          .map(
-            (a, i) => `<li class="dv-attn-item">
-    <h3><span class="dv-attn-n">${i + 2}.</span>${escapeHtml(a.topic)}</h3>
-    <p><b>管理意义</b> ${escapeHtml(firstSentence(humanizeAttention(a.significance || a.rationale), 58))}</p>
-    <div class="dv-chips">${attnFocusChip(a)}${attnDomainChips(a)}</div>
-    <details class="dv-attn-detail"><summary>关注依据</summary><p>${escapeHtml(humanizeAttention(a.rationale))}</p></details>
-    <div class="dv-card-foot">来源：${attnSources(a)}</div>
-  </li>`,
-          )
-          .join("")}</ol>`
-      : ""
-  }
-  ${backToTop()}
-</section>`
-    : "";
-
-  const prioritySection = priorities.length
-    ? `<section class="dv-mod" id="dv-priorities">
-  <div class="dv-mod-head"><h2>今日经营重点</h2><span class="dv-mod-sub">用 3 分钟读懂今天影响零售经营的关键变化</span></div>
-  <div class="dv-priorities">${priorities.map((p, i) => `<article class="dv-priority" id="dv-priority-${i + 1}">
-    <div class="dv-priority-head"><span class="dv-priority-n">${i + 1}</span><h3>${escapeHtml(p.title)}</h3></div>
-    ${p.focusHits?.length ? `<div class="dv-ftags">${focusTags(p.focusHits)}</div>` : ""}
-    <div class="dv-chips">${[
-      p.riskLevel === "critical" ? '<span class="dv-chip dv-risk-critical">⚠ 极高风险</span>' : "",
-      p.domain ? `<span class="dv-chip dv-chip-domain">${escapeHtml(BUSINESS_DOMAINS.find((d) => d.id === p.domain)?.short ?? p.domain)}</span>` : "",
-      p.importance ? `<span class="dv-chip dv-chip-grade">${gradeLabel({ importance: p.importance })}</span>` : "",
-      deltaText(p.delta) ? `<span class="dv-chip dv-chip-delta">${escapeHtml(deltaText(p.delta))}</span>` : "",
-      p.source ? `<span class="dv-chip">${escapeHtml(p.source)}${p.date ? ` · ${escapeHtml(p.date)}` : ""}</span>` : "",
-    ].filter(Boolean).join("")}</div>
-    <div class="dv-priority-body">
-      <div class="dv-priority-part"><b>发生了什么</b><p>${escapeHtml(p.what)}</p></div>
-      <div class="dv-priority-part"><b>对经营意味着什么</b><p>${escapeHtml(p.impact)}</p></div>
-      <div class="dv-priority-part"><b>接下来关注什么</b><p>${escapeHtml(p.watch)}</p></div>
-    </div>
-    ${p.url ? `<div class="dv-card-foot">来源：<a class="dv-src" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.source || "原文")}</a></div>` : ""}
-  </article>`).join("")}</div>
-  ${backToTop()}
-</section>`
-    : "";
-
-  const stockSection = stockHtml
-    ? `<section class="dv-mod" id="dv-stock">
-  <div class="dv-mod-head"><h2>股市行情</h2><span class="dv-mod-sub">A股 / 港股 / 美股 · 三地核心指数与主线板块</span></div>
-  ${stockHtml}
-  ${backToTop()}
-</section>`
-    : "";
-
-  // ---- ②.5 本期经营重点（二期）----
-  // 数据来自 `report.focus`（生成当时写入的汇总）。两条硬口径（sc 2026-11-28）：
-  // ① 只列年度三大重点（季度/临时专项只参与排序加权，不在此展示）；
-  // ② 只有当日常有实质命中（M2/M3）时才列该条，一条都没有则整块不输出 ——
-  //    「配置里没设重点」或「今天确实没事发生」都不该在首页占位提醒。
-  // 点击展开当日命中条目（本页展开、零死链）；专题页（跨期聚合）是后续 WP9。
-  const focusSection = focusRows.length
-    ? `<section class="dv-mod" id="dv-focus">
-  <div class="dv-mod-head"><h2>本期经营重点</h2><span class="dv-mod-sub">配置版本 ${escapeHtml(focusSummary?.version ?? "")} · 只列当日有实质命中的 · <a class="dv-mod-link" href="../focus.html">查看跨期追踪 →</a></span></div>
-  <ul class="dv-focus-list">${focusRows
-    .map(({ f, members }) => {
-      const meta = [
-        `<span class="dv-focus-layer">年度重点</span>`,
-        `<span class="dv-focus-grade">${escapeHtml(f.grade)} 级</span>`,
-        `当日 ${f.count} 条 · 实质 ${f.high}`,
-      ].join("");
-      const body = `<ul class="dv-focus-items">${members
-        .map((it) => {
-          const title = escapeHtml(it.title_cn || it.url);
-          const link = it.url
-            ? `<a class="dv-domain-item" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${title}</a>`
-            : `<span class="dv-domain-item dv-domain-item-plain">${title}</span>`;
-          const lv = (it.focus_hits ?? []).find((h) => h.id === f.id);
-          return `<li class="dv-domain-row">${link}<span class="dv-domain-meta">${escapeHtml(it.source)}${it.date ? ` · ${escapeHtml(it.date)}` : ""}${lv ? ` · ${lv.level === "M3" ? "精准命中" : "高度相关"}` : ""}</span></li>`;
-        })
-        .join("")}</ul>`;
-      return `<li class="dv-focus-row">
-    <button type="button" class="dv-focus-btn" data-expand-focus="${escapeHtml(f.id)}" aria-expanded="false" aria-controls="dv-focus-detail-${escapeHtml(f.id)}">
-      <span class="dv-focus-name">${escapeHtml(f.name)}</span>
-      <span class="dv-focus-meta">${meta}</span>
-    </button>
-    <div class="dv-focus-detail" id="dv-focus-detail-${escapeHtml(f.id)}" hidden>${body}</div>
-  </li>`;
-    })
-    .join("")}</ul>
-  ${backToTop()}
-</section>`
-    : "";
+  // ---- 值得一扫（2026-12-20 新增）----
+  // 删掉重复模块后腾出的位置，让给「低一档但新鲜」的当日要闻：一句话 + 来源 + 领域。
+  // 🔴 选择口径与口播共用单一真源 `selectGlanceItems`（口播会念这批标题）——
+  //    ⛔ 不再在此处自行实现筛选/去重，避免「听到的标题 ≠ 页面值得一扫」。
+  const glanceItems = selectGlanceItems(report, { resolveSources: resolveInsightSources });
 
   // ---- ③.5 广东IPO 线索（2026-11-28 sc：「IPO 至少兜底可以算经营线索」）----
   // 不新建模块：作为商机洞察的补充线索行嵌在同一模块内 —— IPO 只在有里程碑时才有意义，
@@ -800,15 +618,174 @@ export function renderDecisionView(
         : "";
     return `<li class="dv-ipo-lead${fresh ? " is-fresh" : ""}">${badge}${label}${stage ? `<span class="dv-ipo-lead-stage">${escapeHtml(stage)}</span>` : ""}</li>`;
   };
-  const ipoLeadsBlock = ipoLeadItems.length
-    ? `<div class="dv-ipo-leads">
-    <p class="dv-ipo-leads-head">🏦 广东IPO 线索<span class="dv-ipo-leads-sub">仅里程碑 · 近 2 天 ${ipoFresh.length} 条提示 · 近 ${IPO_LIST_WINDOW_DAYS} 天共 ${ipoLeadItems.length} 条</span></p>
-    ${ipoFresh.length ? `<ul class="dv-ipo-leads-list is-fresh">${ipoFresh.map((it) => ipoLeadHtml(it, true)).join("")}</ul>` : ""}
-    ${ipoArchive.length
-      ? `<details class="dv-ipo-archive"><summary>往期留档 ${ipoArchive.length} 条（近 ${IPO_LIST_WINDOW_DAYS} 天，点击展开）</summary>
-          <ul class="dv-ipo-leads-list">${ipoArchive.map((it) => ipoLeadHtml(it, false)).join("")}</ul></details>`
-      : ""}
-  </div>`
+  // 2026-12-20 sc：IPO 线索从「商机洞察内嵌」升为独立板块，放在股市行情下面
+  // （商机洞察下面紧接「值得一扫」）；无里程碑条目时整块不渲染、导航同步去掉。
+  const ipoSection = ipoLeadItems.length
+    ? `<section class="dv-mod" id="dv-ipo">
+  <div class="dv-mod-head"><h2>🏦 广东IPO 线索</h2><span class="dv-mod-sub">仅里程碑 · 近 2 天 ${ipoFresh.length} 条提示 · 近 ${IPO_LIST_WINDOW_DAYS} 天共 ${ipoLeadItems.length} 条</span></div>
+  ${ipoFresh.length ? `<ul class="dv-ipo-leads-list is-fresh">${ipoFresh.map((it) => ipoLeadHtml(it, true)).join("")}</ul>` : ""}
+  ${ipoArchive.length
+    ? `<details class="dv-ipo-archive"><summary>往期留档 ${ipoArchive.length} 条（近 ${IPO_LIST_WINDOW_DAYS} 天，点击展开）</summary>
+        <ul class="dv-ipo-leads-list">${ipoArchive.map((it) => ipoLeadHtml(it, false)).join("")}</ul></details>`
+    : ""}
+  ${backToTop()}
+</section>`
+    : "";
+
+  const navItems = DV_MODULE_NAV.filter(
+    (m) =>
+      (m.id !== "dv-priorities" || priorities.length > 0) &&
+      (m.id !== "dv-stock" || hasStock) &&
+      (m.id !== "dv-ipo" || ipoLeadItems.length > 0) &&
+      (m.id !== "dv-focus" || focusRows.length > 0) &&
+      (m.id !== "dv-attention" || attnRows.length > 0) &&
+      (m.id !== "dv-glance" || glanceItems.length > 0) &&
+      (m.id !== "dv-domains" || hasDomains) &&
+      // 红筹沉底：无数据不渲染模块，导航也不能留死锚
+      (m.id !== "dv-redchip" || Boolean(redchipBody)),
+  );
+
+  // 核心判断 × 风险联动：2026-12-20 去重 —— 核心判断下只留一行引用（不再重复事实摘要/来源，
+  // 风险事实全页只在「风险预警」出现一次）。证据来自组装层的 coreRiskLink（确定性判定）。
+  const riskLink = report.coreRiskLink ?? linkCoreRisk(report);
+  const linkedRisk = riskLink ? report.risk : undefined;
+  const riskSummary = linkedRisk && riskLink
+    ? (() => {
+        const ref = riskLink.priorityIndex;
+        return `<p class="dv-core-risk-line">${
+          ref
+            ? `<a href="#dv-priority-${ref}">关联风险已纳入经营重点 #${ref} ↑</a>`
+            : `<a href="#dv-risk">关联风险：${escapeHtml(linkedRisk.topic)} · 查看 ↓</a>`
+        }</p>`;
+      })()
+    : "";
+
+  // 业务落点判断（WorkBuddy 逐日撰写、管线只读；缺失则不输出该行）
+  const takeaway = report.brief?.core_takeaway?.trim() ?? "";
+  const coreSection = `<section class="dv-core" id="dv-core">
+  <p class="dv-core-eyebrow">核心判断</p>
+  <p class="dv-core-text">${escapeHtml(core)}</p>
+  ${takeaway ? `<p class="dv-core-takeaway">${escapeHtml(takeaway.length > MAX_TAKEAWAY ? `${takeaway.slice(0, MAX_TAKEAWAY - 1)}…` : takeaway)}</p>` : ""}
+  <p class="dv-core-meta">${nowHm ? `更新 ${escapeHtml(nowHm)}` : `生成日 ${escapeHtml(date)}`} · 关联事件 ${report.must_read?.length ?? 0} 条${
+    coreSources.length
+      ? ` · 来源 ${coreSources.map(([url, label]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`).join(" / ")}`
+      : ""
+  }</p>
+  ${riskSummary}
+</section>`;
+
+  // 2026-12-20：原「三件重点变化」独立模块已并入经营重点（折叠态 = 标题 + 一句话，点开看三段式），
+  // 不再单独渲染「同一批事实的摘要卡」。keySection 变量与 #dv-key 锚点一并移除。
+
+  const attnTop = attnRows[0];
+  // D6：管理层关注多条并列展示（默认开，最多 3 条由数据侧上限保证）；attentionMulti=false 回退只展示第 1 条
+  const attnRest = opts.attentionMulti === false ? [] : attnRows.slice(1);
+  const attnFocusChip = (a: ReportAttention): string =>
+    (a.promoted_focus ?? []).length
+      ? `<span class="dv-chip dv-chip-focus">重点专题命中 · ${escapeHtml((a.promoted_focus ?? []).slice(0, 2).join("、"))}</span>`
+      : "";
+  const attnDomainChips = (a: ReportAttention): string =>
+    a.domains
+      .slice(0, 2)
+      .map((d) => `<span class="dv-chip dv-chip-domain">${escapeHtml(BUSINESS_DOMAINS.find((x) => x.id === d)?.short ?? d)}</span>`)
+      .join("") + (a.domains.length >= 2 ? '<span class="dv-chip">建议跨条线研究</span>' : "");
+  /** 依据摘要（2026-12-20）：默认只显示「依据 N 条 · 领域A × 领域B」，点开才看逐条事实引用。 */
+  const attnBasis = (a: ReportAttention): string => {
+    const n = a.source_urls?.length ?? 0;
+    const dom = a.domains
+      .slice(0, 2)
+      .map((d) => BUSINESS_DOMAINS.find((x) => x.id === d)?.short ?? d)
+      .join(" × ");
+    return `依据 ${n} 条${dom ? ` · ${dom}` : ""}`;
+  };
+  const attnSources = (a: ReportAttention): string =>
+    a.source_urls
+      .slice(0, 2)
+      .map(
+        (u) =>
+          `<a class="dv-src" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">${escapeHtml(bodyMap.get(u)?.source ?? "原文")}</a>`,
+      )
+      .join(" ");
+  const attnTopSection = attnTop
+    ? `<section class="dv-mod" id="dv-attention">
+  <div class="dv-mod-head"><h2>管理层关注</h2><span class="dv-mod-sub">来自具体事件的独立研判 · 建议性质 · 非已作决定</span></div>
+  <article class="dv-attn-top">
+    <h3>${escapeHtml(attnTop.topic)}</h3>
+    <p><b>管理意义</b> ${escapeHtml(firstSentence(humanizeAttention(attnTop.significance || attnTop.rationale), 58))}</p>
+    <div class="dv-chips">${attnFocusChip(attnTop)}${attnDomainChips(attnTop)}</div>
+    <details class="dv-attn-detail"><summary>${escapeHtml(attnBasis(attnTop))}</summary><p>${escapeHtml(humanizeAttention(attnTop.rationale))}</p></details>
+    <div class="dv-card-foot">来源：${attnSources(attnTop)}</div>
+  </article>
+  ${
+    attnRest.length
+      ? `<ol class="dv-attn-more">${attnRest
+          .map(
+            (a, i) => `<li class="dv-attn-item">
+    <h3><span class="dv-attn-n">${i + 2}.</span>${escapeHtml(a.topic)}</h3>
+    <p><b>管理意义</b> ${escapeHtml(firstSentence(humanizeAttention(a.significance || a.rationale), 58))}</p>
+    <div class="dv-chips">${attnFocusChip(a)}${attnDomainChips(a)}</div>
+    <details class="dv-attn-detail"><summary>${escapeHtml(attnBasis(a))}</summary><p>${escapeHtml(humanizeAttention(a.rationale))}</p></details>
+    <div class="dv-card-foot">来源：${attnSources(a)}</div>
+  </li>`,
+          )
+          .join("")}</ol>`
+      : ""
+  }
+  ${backToTop()}
+</section>`
+    : "";
+
+  // 2026-12-20：经营重点 = 折叠态（序号 + 标题 + 一句话 + 标签）/ 展开态（三段式 + 来源）。
+  // 原「三件重点变化」就是这里的前 3 条，合并为同一组件：默认每条只占两行，点开才见细节。
+  const prioritySection = priorities.length
+    ? `<section class="dv-mod" id="dv-priorities">
+  <div class="dv-mod-head"><h2>今日经营重点</h2><span class="dv-mod-sub">共 ${priorities.length} 件 · 每条先看一句话，点开看「发生了什么 / 意味着什么 / 关注什么」</span></div>
+  <div class="dv-priorities">${priorities.map((p, i) => `<article class="dv-priority" id="dv-priority-${i + 1}">
+    <button type="button" class="dv-priority-toggle" data-expand-priority="${i + 1}" aria-expanded="false" aria-controls="dv-priority-body-${i + 1}">
+      <span class="dv-priority-head"><span class="dv-priority-n">${i + 1}</span><span class="dv-priority-title">${escapeHtml(p.title)}</span></span>
+      ${p.focusHits?.length ? `<span class="dv-ftags">${focusTags(p.focusHits)}</span>` : ""}
+      <span class="dv-chips">${[
+        p.riskLevel === "critical" ? '<span class="dv-chip dv-risk-critical">⚠ 极高风险</span>' : "",
+        p.domain ? `<span class="dv-chip dv-chip-domain">${escapeHtml(BUSINESS_DOMAINS.find((d) => d.id === p.domain)?.short ?? p.domain)}</span>` : "",
+        p.importance ? `<span class="dv-chip dv-chip-grade">${gradeLabel({ importance: p.importance })}</span>` : "",
+        deltaText(p.delta) ? `<span class="dv-chip dv-chip-delta">${escapeHtml(deltaText(p.delta))}</span>` : "",
+        p.source ? `<span class="dv-chip">${escapeHtml(p.source)}${p.date ? ` · ${escapeHtml(p.date)}` : ""}</span>` : "",
+      ].filter(Boolean).join("")}</span>
+      <span class="dv-priority-line">${escapeHtml(p.short)}</span>
+      <span class="dv-priority-more">展开影响与关注点 ↓</span>
+    </button>
+    <div class="dv-priority-body" id="dv-priority-body-${i + 1}" hidden>
+      <div class="dv-priority-part"><b>发生了什么</b><p>${escapeHtml(p.what)}</p></div>
+      <div class="dv-priority-part"><b>对经营意味着什么</b><p>${escapeHtml(p.impact)}</p></div>
+      <div class="dv-priority-part"><b>接下来关注什么</b><p>${escapeHtml(p.watch)}</p></div>
+      ${p.url ? `<div class="dv-card-foot">来源：<a class="dv-src" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.source || "原文")}</a></div>` : ""}
+    </div>
+  </article>`).join("")}</div>
+  ${backToTop()}
+</section>`
+    : "";
+
+  const stockSection = stockHtml
+    ? `<section class="dv-mod" id="dv-stock">
+  <div class="dv-mod-head"><h2>股市行情</h2><span class="dv-mod-sub">A股 / 港股 / 美股 · 三地核心指数与主线板块</span></div>
+  ${stockHtml}
+  ${backToTop()}
+</section>`
+    : "";
+
+  // ---- ②.5 本期经营重点（二期）----
+  // 2026-12-20：降为备查区**一行 chip**（命中哪条年度重点 + 数量 + 追踪入口）。
+  // 对管理者它不是阅读模块（与经营重点/管理层关注说的是同一批事件），
+  // 配置版本号等运维信息不再上首页；跨期详情仍在 focus.html。
+  const focusSection = focusRows.length
+    ? `<section class="dv-focus-chip" id="dv-focus">
+  <span class="dv-focus-chip-label">年度重点命中</span>${focusRows
+    .map(
+      ({ f }) =>
+        `<span class="dv-focus-chip-item">${escapeHtml(f.name)}<span class="dv-focus-chip-meta">${escapeHtml(f.grade)} 级 · 当日 ${f.count} 条 · 实质 ${f.high}</span></span>`,
+    )
+    .join("")}<a class="dv-mod-link" href="../focus.html">查看跨期追踪 →</a>
+</section>`
     : "";
 
   // ---- ④ 商机洞察 ----
@@ -824,9 +801,33 @@ export function renderDecisionView(
   const opportunity = `<section class="dv-mod" id="dv-opportunity">
   <div class="dv-mod-head"><h2>商机洞察</h2><span class="dv-mod-sub">公开变化中的业务线索 · 非已确认客户需求</span></div>
   ${oppCards.length ? `<div class="dv-scroller${oppHasRef ? " has-ref" : ""}">${oppCards.join("")}</div>${swipeHint(oppCards.length)}` : empty("今日暂无可研判的经营机会。")}
-  ${ipoLeadsBlock}
   ${backToTop()}
 </section>`;
+
+  // ---- ④.5 值得一扫（2026-12-20 新增）----
+  // 去掉重复模块后腾出的位置：低一档但新鲜的当日要闻，每条 30 字内一句话 + 领域 + 来源。
+  const clipGlance = (s: string): string => {
+    const cs = [...(s ?? "").trim()];
+    return cs.length > 30 ? `${cs.slice(0, 29).join("")}…` : cs.join("");
+  };
+  const glanceSection = glanceItems.length
+    ? `<section class="dv-mod" id="dv-glance">
+  <div class="dv-mod-head"><h2>值得一扫</h2><span class="dv-mod-sub">未进入上方模块的当日要闻 · 一句话速览 · ${glanceItems.length} 条</span></div>
+  <ul class="dv-glance">${glanceItems
+    .map((it) => {
+      const title = escapeHtml(clipGlance(it.title_cn || it.url || ""));
+      const link = it.url
+        ? `<a class="dv-glance-title" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${title}</a>`
+        : `<span class="dv-glance-title">${title}</span>`;
+      const dom = it.primary_domain
+        ? `<span class="dv-chip dv-chip-domain">${escapeHtml(BUSINESS_DOMAINS.find((d) => d.id === it.primary_domain)?.short ?? it.primary_domain)}</span>`
+        : "";
+      return `<li class="dv-glance-row">${link}<span class="dv-glance-meta">${dom}${escapeHtml(it.source ?? "")}${it.date ? ` · ${escapeHtml(it.date)}` : ""}</span></li>`;
+    })
+    .join("")}</ul>
+  ${backToTop()}
+</section>`
+    : "";
 
   // ---- ⑤ 风险预警 ----
   const riskRef = report.risk
@@ -958,12 +959,13 @@ export function renderDecisionView(
   </section>` : ""}
 
   ${coreSection}
-  ${keySection}
-  ${attnTopSection}
   ${prioritySection}
-  ${opportunity}
+  ${attnTopSection}
   ${risk}
+  ${opportunity}
+  ${glanceSection}
   ${stockSection}
+  ${ipoSection}
   ${focusSection}
   ${domainsSection}
   ${redchipSection}
@@ -1226,13 +1228,10 @@ export const DECISION_VIEW_CSS = `
     background:var(--card); color:var(--fg); font:inherit; text-align:left; cursor:pointer; }
   .dv-deep-btn span { font-size:0.9rem; font-weight:600; color:var(--accent-brand); }
   .dv-deep-btn small { font-size:0.72rem; color:var(--muted); }
-  /* 商机洞察内的 IPO 线索行（2026-11-28）：不占独立模块，只做「可跟进企业」速览 */
-  .dv-ipo-leads { margin:0.7rem 0 0; padding:0.6rem 0.7rem; border:1px solid var(--rule);
-    border-left:3px solid var(--c-ipo); border-radius:var(--r-md); background:var(--card); }
-  .dv-ipo-leads-head { margin:0 0 0.4rem; font-size:0.86rem; font-weight:600; display:flex; flex-wrap:wrap;
-    align-items:baseline; gap:0.4rem; }
-  .dv-ipo-leads-sub { font-size:0.7rem; font-weight:400; color:var(--muted); }
+  /* IPO 线索（2026-12-20 起独立成模块，排在股市行情之后）：标题交给 dv-mod-head，这里只排条目 */
   .dv-ipo-leads-list { margin:0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:0.3rem 0.9rem; }
+  .dv-ipo-leads-list.is-fresh { padding:0.55rem 0.7rem; border:1px solid var(--rule);
+    border-left:3px solid var(--c-ipo); border-radius:var(--r-md); background:var(--card); }
   .dv-ipo-lead { font-size:0.82rem; display:flex; align-items:center; gap:0.3rem; }
   .dv-ipo-lead a { color:inherit; text-decoration:none; border-bottom:1px solid var(--rule); }
   .dv-ipo-lead-stage { font-size:0.68rem; color:var(--muted);
@@ -1322,8 +1321,36 @@ export const DECISION_VIEW_CSS = `
   .dv-priority-head { display:flex; align-items:flex-start; gap:0.45rem; }
   .dv-priority-n { flex:0 0 auto; min-width:1.3rem; font-size:0.9rem; font-weight:700;
     color:var(--accent-brand); font-variant-numeric:tabular-nums; line-height:1.5; }
-  .dv-priority-head h3 { margin:0; font-size:1rem; line-height:1.55; font-weight:600; }
+  .dv-priority-title { font-size:1rem; line-height:1.55; font-weight:600; }
+  /* 2026-12-20：折叠态（标题 + 一句话）/ 展开态（三段式）——原「三件重点变化」并入同一组件 */
+  .dv-priority-toggle { display:block; width:100%; padding:0; margin:0; border:0; background:none;
+    font:inherit; color:inherit; text-align:left; cursor:pointer; -webkit-appearance:none; appearance:none; }
+  .dv-priority-toggle:active { background:var(--card-alt); }
+  .dv-priority-toggle .dv-chips, .dv-priority-toggle .dv-ftags { display:flex; flex-wrap:wrap; gap:0.3rem; margin:0.4rem 0 0; }
+  .dv-priority-line { display:block; margin:0.35rem 0 0; font-size:0.86rem; line-height:1.6; color:var(--fg-soft); }
+  .dv-priority-more { display:block; margin-top:0.35rem; font-size:0.72rem; color:var(--link); }
+  .dv-priority-toggle[aria-expanded="true"] .dv-priority-more { display:none; }
   .dv-priority-body { display:grid; gap:0.55rem; margin-top:0.55rem; }
+  .dv-priority-body[hidden] { display:none; }
+  /* 核心判断下的关联风险引用（去重后只剩一行锚点，事实在风险预警） */
+  .dv-core-risk-line { margin:0.5rem 0 0; font-size:0.78rem; line-height:1.6; }
+  .dv-core-risk-line a { color:#b42318; text-decoration:none; font-weight:600; }
+  /* 值得一扫：低一档但新鲜的当日要闻（一句话 + 领域 + 来源） */
+  .dv-glance { list-style:none; margin:0; padding:0; display:grid; gap:0; }
+  .dv-glance-row { display:flex; flex-wrap:wrap; align-items:baseline; gap:0.35rem 0.55rem;
+    padding:0.5rem 0.15rem; border-top:1px solid var(--rule); }
+  .dv-glance-row:first-child { border-top:0; }
+  .dv-glance-title { flex:1 1 100%; font-size:0.86rem; line-height:1.55; color:var(--fg); text-decoration:none; }
+  a.dv-glance-title:hover, a.dv-glance-title:active { color:var(--link); }
+  .dv-glance-meta { display:inline-flex; align-items:center; gap:0.35rem; font-size:0.72rem; color:var(--muted); }
+  /* 年度重点命中：备查区一行 chip（不再是独立阅读模块） */
+  .dv-focus-chip { display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem; margin:0.6rem 0 0;
+    padding:0.5rem 0.75rem; border:1px solid var(--rule); border-radius:var(--r-sm); background:var(--card-alt);
+    font-size:0.76rem; color:var(--fg-soft); }
+  .dv-focus-chip-label { color:var(--muted); }
+  .dv-focus-chip-item { display:inline-flex; align-items:baseline; gap:0.3rem; font-weight:600; color:var(--fg); }
+  .dv-focus-chip-meta { font-weight:400; font-size:0.7rem; color:var(--muted); }
+  .dv-focus-chip .dv-mod-link { margin-left:auto; color:var(--link); text-decoration:none; }
   .dv-priority-part { padding-top:0.5rem; border-top:1px solid var(--rule); }
   .dv-priority-part b { display:block; margin-bottom:0.18rem; font-size:0.76rem; color:var(--accent-brand); }
   .dv-priority-part p { margin:0; font-size:0.86rem; line-height:1.72; color:var(--fg-soft); }
@@ -1437,6 +1464,16 @@ export function generateDecisionViewScript(): string {
   onScroll();
   if(floatTop) floatTop.addEventListener('click',function(){smoothTo(top);});
   var root=document.getElementById('view-decision');
+  // 经营重点折叠态：展开/收起某条的三段式（链接跳到 #dv-priority-N 时自动展开）
+  function togglePriority(n, open){
+    if(!root) return;
+    var btn=root.querySelector('.dv-priority-toggle[data-expand-priority="'+n+'"]');
+    var box=document.getElementById('dv-priority-body-'+n);
+    if(!btn||!box)return;
+    var opening=(open===undefined)?box.hidden:open;
+    box.hidden=!opening;
+    btn.setAttribute('aria-expanded',opening?'true':'false');
+  }
   if(root) root.addEventListener('click',function(e){
     var a=e.target&&e.target.closest?e.target.closest('a[href^="#dv-"]'):null;
     if(!a)return;
@@ -1444,8 +1481,11 @@ export function generateDecisionViewScript(): string {
     if(!t)return;
     e.preventDefault();
     smoothTo(t);
-    // 第一层变化 / 第三层关联引用 → 目标经营重点卡 1.2s 边框高亮
-    if(a.classList.contains('dv-change')||a.closest('.dv-priority-ref')){
+    // 经营重点折叠卡 / 第三层关联引用 → 展开并 1.2s 边框高亮
+    if(t.classList.contains('dv-priority')){
+      togglePriority(t.id.replace('dv-priority-',''),true);
+    }
+    if(t.classList.contains('dv-priority')||a.closest('.dv-priority-ref')){
       t.classList.remove('is-flash');
       void t.offsetWidth;
       t.classList.add('is-flash');
@@ -1547,17 +1587,11 @@ export function generateDecisionViewScript(): string {
     selectDomain(next.getAttribute('data-domain-tab'));
     next.focus();
   });
-  // 本期经营重点：点击展开/收起当日命中条目（逐行独立展开，不做单选互斥 ——
-  // 管理者常要同时对照两三条重点；与六大领域「单一面板」不同，那里是互斥浏览）
+  // 经营重点：点击折叠态按钮展开/收起三段式（逐条独立展开，不做单选互斥）
   if(root) root.addEventListener('click',function(e){
-    var b=e.target&&e.target.closest?e.target.closest('.dv-focus-btn[data-expand-focus]'):null;
+    var b=e.target&&e.target.closest?e.target.closest('.dv-priority-toggle[data-expand-priority]'):null;
     if(!b)return;
-    var id=b.getAttribute('data-expand-focus');
-    var box=document.getElementById('dv-focus-detail-'+id);
-    if(!box)return;
-    var opening=box.hidden;
-    box.hidden=!opening;
-    b.setAttribute('aria-expanded',opening?'true':'false');
+    togglePriority(b.getAttribute('data-expand-priority'));
   });
 })();`;
 }

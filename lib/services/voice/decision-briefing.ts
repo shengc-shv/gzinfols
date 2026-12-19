@@ -8,12 +8,14 @@
  *    同一份报告每次生成同样的稿；字段缺失就跳过，不造数。
  *  - **不念导航语**：禁「先看30秒总览 / 接下来用3分钟 / 再看深度信息 / 按页面顺序」。
  *  - 股市只播 fresh 市场；三地都不新鲜则整段不出现。风险与股市缺失时不播。
+ *  - 「值得一扫」只念标题（同源选择器 `selectGlanceItems`），排在结尾前作为收尾速览。
  *
  * 本模块纯函数、零副作用；TTS 合成由 pipeline + adapter 负责。
  */
 import type { DailyReport, ReportBriefPriority } from "../../contracts/report";
 import { formatCnDateShort } from "../market/market-status";
 import { selectOpportunities } from "../assemble/opportunity-selection";
+import { selectGlanceItems } from "../assemble/glance";
 import { MAX_TAKEAWAY } from "../assemble/takeaway";
 
 const CHARS_PER_SEC = 5.2;
@@ -247,6 +249,20 @@ export function assembleDecisionBriefingScript(
     if (lines.length) {
       parts.push(`股市方面，${lines.join("；")}。`);
       partMap.stock_recap = lines.join("；");
+    }
+  }
+
+  // —— 值得一扫：低一档但新鲜的当日要闻，只念标题（2026-12-20 sc）——
+  // 🔴 与页面共用单一真源 `selectGlanceItems`（同一排重集合、同一排序、同一上限），
+  //    听众听到的标题 = 页面「值得一扫」里列出的那几条。
+  const glanceItems = selectGlanceItems(report);
+  if (glanceItems.length) {
+    const titles = glanceItems
+      .map((it) => clip(it.title_cn || "", 30))
+      .filter(Boolean);
+    if (titles.length) {
+      parts.push(`最后是几条值得一扫的今日要闻：${titles.join("；")}。`);
+      partMap.glance = titles.join("；");
     }
   }
 

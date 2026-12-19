@@ -8,7 +8,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { assembleDecisionBriefingScript } from "../lib/services/voice/decision-briefing";
-import type { DailyReport, ReportAttention, StockRecap } from "../lib/contracts/report";
+import type { DailyReport, ReportAttention, ReportItem, StockRecap } from "../lib/contracts/report";
+import { selectGlanceItems } from "../lib/services/assemble/glance";
 
 const staleStock: StockRecap = {
   aShare: { overview: "上次收盘数据。", sectors: ["旧板块"] },
@@ -302,4 +303,49 @@ test("D6 管理层关注多条并列播报：一是/二是…；attentionMulti=f
   const single = assembleDecisionBriefingScript(r, { attentionMulti: false })!;
   assert.ok(single.script.includes("管理层关注方面，小微普惠重点命中。"), "回退单条不加一是");
   assert.ok(!single.script.includes("跨境客群服务竞争变化"), "回退只念第 1 条");
+});
+
+
+// —— 2026-12-20 sc：值得一扫标题进口播 ——
+test("值得一扫标题进口播：与页面共用选择器，只念未进上方模块的当日要闻", () => {
+  const mk = (title: string, url: string, importance: ReportItem["importance"]): ReportItem => ({
+    url,
+    title_cn: title,
+    source: "测试源",
+    source_type: "media",
+    date: "11/30",
+    summary: "客观事实摘要。",
+    importance,
+    rank: 1,
+    tags: [],
+    locale: "national",
+  });
+  const r = report();
+  r.sections = {
+    gz_local: [mk("某行下调存款利率加点上限", "https://e.com/gl-a", 3)],
+    biz_insight: [mk("已进上方模块的旧闻", "https://e.com/dup", 3)],
+    policy_market: [mk("一般关注不进速览", "https://e.com/low", 1)],
+    tech: [],
+    ipo: [],
+  };
+  r.insights = [
+    { topic: "存款客户计息规则衔接空档", tags: [], impact: "储蓄型客户转存收益预期出现落差。", sources: [] },
+    {
+      topic: "贵金属持仓客户浮亏面扩大",
+      tags: [],
+      impact: "持仓客户的浮亏与回本预期分化，回访名单变长。",
+      sources: [{ title: "已进上方模块的旧闻", url: "https://e.com/dup" }],
+    },
+  ];
+  const picked = selectGlanceItems(r);
+  assert.deepEqual(picked.map((p) => p.title_cn), ["某行下调存款利率加点上限"], "只收未进上方模块且 importance≥2 的条目");
+  const out = assembleDecisionBriefingScript(r)!;
+  assert.ok(
+    out.script.includes("最后是几条值得一扫的今日要闻：某行下调存款利率加点上限。"),
+    "口播结尾前念值得一扫标题",
+  );
+  assert.equal(out.parts.glance, "某行下调存款利率加点上限");
+  assert.ok(out.script.indexOf("最后是几条值得一扫") > out.script.indexOf("贵金属持仓客户浮亏面扩大"), "排在商机等主体之后");
+  assert.ok(!out.script.includes("已进上方模块的旧闻"), "已在上方模块出现的不重复念");
+  assert.ok(!out.script.includes("一般关注不进速览"), "importance<2 不进值得一扫");
 });

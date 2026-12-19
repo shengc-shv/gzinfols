@@ -86,6 +86,15 @@ function decisionPart(html: string): string {
   return html.slice(i, j);
 }
 
+/** 取单个模块片段（从该模块 id 到下一个 section/aside 起点）；模块顺序变化后切片不再靠相邻 id。 */
+function modPart(d: string, id: string): string {
+  const i = d.indexOf(`id="${id}"`);
+  if (i < 0) return "";
+  const rest = d.slice(i + 10);
+  const j = rest.search(/<section\b|<aside\b/);
+  return d.slice(i, j >= 0 ? i + 10 + j : d.length);
+}
+
 test("① 两视角共存：默认新版经营情报视角、切换开关、旧版 DOM 全部保留", () => {
   const html = renderHtml(report());
   assert.ok(html.includes('<body class="view-decision">'), "默认进入新版经营情报视角（2026-12-03 替换）");
@@ -100,6 +109,8 @@ test("① 两视角共存：默认新版经营情报视角、切换开关、旧�
 
 test("② 八模块结构：页头状态 + 定调 + 必读 + 商机 + 风险 + 关注 + 领域 + 专业内容", () => {
   const body = item("房贷利率调整", { primary_domain: "retail_credit" });
+  // 「值得一扫」= 未进入上方任何模块、importance ≥ 2 的当日条目；给一条独立条目保证该模块有内容可渲染。
+  const extra = item("LPR 报价维持不变", { url: "https://e.com/d", importance: 2 });
   const html = renderHtml(report({
     hero_line: "今日定调测试句。",
     attention: ATTENTION,
@@ -109,18 +120,22 @@ test("② 八模块结构：页头状态 + 定调 + 必读 + 商机 + 风险 + �
       { title: "跨境结算便利化", why: "影响跨境客群", url: "https://e.com/b" },
       { title: "黄金配置区间", why: "影响财富货架", url: "https://e.com/c" },
     ],
-    sections: { gz_local: [body], biz_insight: [], policy_market: [], tech: [], ipo: [] },
+    sections: { gz_local: [body], biz_insight: [], policy_market: [extra], tech: [], ipo: [] },
   }));
   const d = decisionPart(html);
   const ids = [...d.matchAll(/class="dv-mod[^"]*" id="(dv-[a-z]+)"/g)].map((m) => m[1]);
-  // 2026-12-01 sc：商机/风险前移到股市之前 —— 先看「该盯什么」，再看「市场怎么走」
-  assert.deepEqual(ids, ["dv-key", "dv-attention", "dv-priorities", "dv-opportunity", "dv-risk", "dv-stock", "dv-domains", "dv-legacy"]);
+  // 2026-12-20 去重改版：三件重点变化并入经营重点（不再有 dv-key）；风险前移到商机前；
+  // 新增「值得一扫」；本期经营重点降为备查区一行 chip（非 dv-mod）。
+  assert.deepEqual(ids, ["dv-priorities", "dv-attention", "dv-risk", "dv-opportunity", "dv-glance", "dv-stock", "dv-domains", "dv-legacy"]);
   assert.ok(d.includes('id="dv-core"'), "核心判断不是 dv-mod，单独常驻");
   assert.ok(d.includes("生成日") && d.includes("资讯") && d.includes("重点 3"), "页头数据状态齐全且紧凑");
-  for (const title of ["核心判断", "三件重点变化", "管理层关注", "今日经营重点", "股市行情", "商机洞察", "风险预警", "六大经营领域", "专业内容与深度阅读"]) {
+  for (const title of ["核心判断", "今日经营重点", "管理层关注", "股市行情", "商机洞察", "风险预警", "值得一扫", "六大经营领域", "专业内容与深度阅读"]) {
     assert.ok(d.includes(title), `缺模块：${title}`);
   }
+  assert.ok(!d.includes('id="dv-key"') && !d.includes("三件重点变化"), "三件重点变化并入经营重点，不再单独成模块");
+  assert.ok(!d.includes("关联风险事实"), "核心判断下的风险摘要卡已删（事实只在风险预警出现一次）");
   assert.ok(!d.includes("昨日最值得关注") && !d.includes("今晨重要更新"), "早版六模块文案已推翻");
+  assert.ok(!d.includes('id="dv-ipo"') && !d.includes('href="#dv-ipo"'), "无 IPO 线索时不渲染该板块、导航也不留死锚");
 });
 
 test("③ 日期口径：按实际可拿到的数据，不搞事件日四字段", () => {
@@ -134,7 +149,7 @@ test("③ 日期口径：按实际可拿到的数据，不搞事件日四字段"
 test("④ 空字段给空状态，不 AI 造数补足", () => {
   const d = decisionPart(renderHtml(report()));
   assert.ok(d.includes("今日暂无足以改变经营判断的重大变化"), "无数据时给固定核心判断，不造事件");
-  assert.ok(!d.includes('id="dv-key"') && !d.includes('id="dv-priorities"'), "无必读则不输出重点变化/经营重点");
+  assert.ok(!d.includes('id="dv-priorities"'), "无必读则不输出经营重点");
   assert.ok((d.match(/class="dv-empty"/g) ?? []).length >= 2, "商机/风险给空状态");
   assert.ok(!d.includes('id="dv-attention"'), "无独立议题时管理关注整块不展示");
   assert.ok(!d.includes('id="dv-domains"'), "无领域内容时整块不展示");
@@ -195,7 +210,7 @@ test("⑥c 领域明细：标签切换脚本 + 原文链接 + 空状态，不跳
   assert.ok(/data-domain-tab/.test(html) && /dv-domain-panel-/.test(html), "标签切换结构存在");
   assert.ok(/selectDomain/.test(html) && /\.dv-domain-panel/.test(html), "切换脚本存在（面板显隐）");
   assert.ok(d.includes('href="https://e.com/detail" target="_blank" rel="noopener noreferrer"'), "明细条目直连原文");
-  const domSection = d.slice(d.indexOf('id="dv-domains"'), d.indexOf('id="dv-legacy"'));
+  const domSection = modPart(d, "dv-domains");
   assert.ok(!domSection.includes('href="../topics.html"'), "领域导航不再指向预览会 404 的 topics.html");
   assert.equal((domSection.match(/data-domain-tab=/g) ?? []).length, 1, "只保留有内容的领域标签");
   assert.ok(!d.includes("当日暂无该领域条目"), "空领域整块不出现");
@@ -205,7 +220,7 @@ test("⑦ 有内容的领域才出 tab；整块全空则连板块一起隐藏", 
   const body = item("房贷利率调整", { primary_domain: "retail_credit" });
   const html = renderHtml(report({ sections: { gz_local: [body], biz_insight: [], policy_market: [], tech: [], ipo: [] } }));
   const d = decisionPart(html);
-  const dom = d.slice(d.indexOf('id="dv-domains"'), d.indexOf('id="dv-legacy"'));
+  const dom = modPart(d, "dv-domains");
   assert.ok(!dom.includes('class="dv-roles"'), "过滤条已移除（不再按领域过滤上方卡片）");
   assert.ok(!/class="dv-role[\s"]/.test(dom), "不再有领域过滤按钮");
   const tabs = [...dom.matchAll(/data-domain-tab="([a-z_]+)"/g)].map((m) => m[1]);
@@ -223,7 +238,7 @@ test("⑦ 有内容的领域才出 tab；整块全空则连板块一起隐藏", 
   assert.ok(!empty.includes('href="#dv-domains"'), "快捷导航同步去掉领域锚点");
 });
 
-test("⑦b 核心阅读区纵向排列：三件变化/经营重点/股市不得横滑", () => {
+test("⑦b 核心阅读区纵向排列：经营重点/股市不得横滑", () => {
   const r = report({
     hero_line: "定调",
     must_read: [{ title: "必读", why: "理由", url: "https://e.com/a" }],
@@ -233,9 +248,8 @@ test("⑦b 核心阅读区纵向排列：三件变化/经营重点/股市不得�
   });
   const html = renderHtml(r);
   const d = decisionPart(html);
-  const key = d.slice(d.indexOf('id="dv-key"'), d.indexOf('id="dv-attention"'));
-  const pri = d.slice(d.indexOf('id="dv-priorities"'), d.indexOf('id="dv-opportunity"'));
-  assert.ok(!key.includes("dv-scroller") && !pri.includes("dv-scroller"), "第一/二层不横滑");
+  const pri = modPart(d, "dv-priorities");
+  assert.ok(!pri.includes("dv-scroller"), "经营重点不横滑");
   const scrollers = (d.match(/class="dv-scroller"/g) ?? []).length;
   assert.ok(scrollers <= 2, "横滑只可能出现在第三层商机/风险");
   assert.ok(/mask-image:linear-gradient/.test(html), "第三层横滑仍有右缘渐隐");
@@ -265,7 +279,7 @@ test("⑨ 管理关注：只读独立研判，不复述必读/风险；跨条线
       }),
     ),
   );
-  const attn = d.slice(d.indexOf('id="dv-attention"'), d.indexOf('id="dv-priorities"'));
+  const attn = modPart(d, "dv-attention");
   assert.equal((d.match(/class="dv-attn-top"/g) ?? []).length, 1, "第一层只展示 1 条管理层关注");
 
   // 旧行为是把必读前两条换个样式再放一遍：卡片数与必读条数相当、主题逐字等于必读标题。
@@ -282,7 +296,7 @@ test("⑨ 管理关注：只读独立研判，不复述必读/风险；跨条线
   }
   assert.ok(attnTopics.length < 3, "不是「必读前两条换样式」：条数不跟着必读走");
 
-  assert.ok(attn.includes("关注依据") && attn.includes("管理意义"), "每条必须有依据与管理意义");
+  assert.ok(attn.includes("依据 ") && attn.includes("管理意义"), "每条必须有依据摘要与管理意义");
   assert.ok(attn.includes("https://e.com/mr-1"), "来源可点回原文");
   assert.ok(attn.includes("建议跨条线研究"), "两个不同经营领域 → 标注跨条线");
   assert.ok(attn.includes("非已作决定"), "建议性质，非已作决定");
@@ -296,7 +310,7 @@ test("⑨ 管理关注：只读独立研判，不复述必读/风险；跨条线
       }),
     ),
   );
-  const one = single.slice(single.indexOf('id="dv-attention"'), single.indexOf('id="dv-priorities"'));
+  const one = modPart(single, "dv-attention");
   assert.ok(one.includes("dv-attn-top"), "单领域条目照常展示");
   assert.ok(!one.includes("建议跨条线研究"), "只有一个经营领域 → 不标跨条线");
 });
@@ -363,7 +377,7 @@ test("⑭ 风险来源：超长正文不铺页面，正常标题保留（11-28 �
   assert.ok(d.includes(`href="${url}"`), "链接仍可溯源");
 });
 
-test("⑮ 本期经营重点（二期）：只列年度重点且有实质命中，无命中整块不输出", () => {
+test("⑮ 本期经营重点（二期）：降为备查区一行 chip，只列年度重点且有实质命中，无命中不输出", () => {
   const hits = [
     { id: "a26_aum", name: "AUM 规模与结构优化", layer: "annual" as const, grade: "S", level: "M3" as const, bonus: 15, reason: "标题命中 AUM" },
   ];
@@ -377,20 +391,22 @@ test("⑮ 本期经营重点（二期）：只列年度重点且有实质命中�
   const d = decisionPart(
     renderHtml(report({ ...base, focus: { version: "f-21bd17f2", items: [quarterly, annual] } })),
   );
-  assert.ok(d.includes('id="dv-focus"'), "年度重点有实质命中 → 模块存在");
-  assert.ok(d.includes("配置版本 f-21bd17f2"), "显示配置版本（可追溯当时用的是哪版重点）");
-  assert.ok(d.includes("年度重点") && d.includes("AUM 规模与结构优化"), "列年度重点");
-  assert.ok(!d.includes("本季主攻") && !d.includes("中高端客户 AUM 提升"), "季度重点只参与加权，不进模块");
+  assert.ok(d.includes('id="dv-focus"'), "年度重点有实质命中 → chip 存在");
+  assert.ok(d.includes('class="dv-focus-chip"'), "本期经营重点降为一行 chip（不再是独立阅读模块）");
+  assert.ok(!d.includes("配置版本 f-21bd17f2"), "配置版本号属运维信息，不再上首页");
+  assert.ok(!/class="dv-mod[^"]*" id="dv-focus"/.test(d), "不再是 dv-mod 阅读模块");
+  assert.ok(d.includes("年度重点命中") && d.includes("AUM 规模与结构优化"), "列出命中的年度重点");
+  assert.ok(!d.includes("本季主攻") && !d.includes("中高端客户 AUM 提升"), "季度重点只参与加权，不进 chip");
   assert.ok(d.includes("当日 5 条 · 实质 3"), "命中计数（相关条数 + 实质命中数）");
-  assert.ok(d.includes('data-expand-focus="a26_aum"') && d.includes('id="dv-focus-detail-a26_aum"'));
-  assert.ok(d.includes("精准命中"), "展开条目标注匹配等级");
-  assert.ok(/href="#dv-focus"/.test(d), "快捷跳转含本期重点");
+  assert.ok(!d.includes("data-expand-focus"), "不再展开明细（明细在跨期追踪页）");
+  assert.ok(/href="#dv-focus"/.test(d), "快捷跳转含年度重点");
+  assert.ok(d.includes('href="../focus.html"'), "追踪入口指向跨期页");
 
-  // 只有季度命中、年度全为 0 → 整块不输出，快捷跳转同步去掉（不留死锚点）
+  // 只有季度命中、年度全为 0 → 不输出，快捷跳转同步去掉（不留死锚点）
   const onlyQ = decisionPart(
     renderHtml(report({ ...base, focus: { version: "f-x", items: [quarterly, { ...annual, high: 0 }] } })),
   );
-  assert.ok(!onlyQ.includes('id="dv-focus"') && !onlyQ.includes("本期经营重点"), "无年度实质命中 → 模块不出现");
+  assert.ok(!onlyQ.includes('id="dv-focus"') && !onlyQ.includes("年度重点命中"), "无年度实质命中 → chip 不出现");
   assert.ok(!/href="#dv-focus"/.test(onlyQ), "模块不存在时快捷跳转同步去掉");
 
   // 年度有弱相关（count>0）但无实质命中 → 同样不输出，也不显示「当日 N 条」占位
@@ -399,9 +415,9 @@ test("⑮ 本期经营重点（二期）：只列年度重点且有实质命中�
   );
   assert.ok(!weak.includes('id="dv-focus"') && !weak.includes("当日 4 条"), "弱相关不占位");
 
-  // 空 focus（未配置）→ 整块不输出、不留占位
+  // 空 focus（未配置）→ 不输出、不留占位
   const none = decisionPart(renderHtml(report()));
-  assert.ok(!none.includes('id="dv-focus"') && !none.includes("本期经营重点"));
+  assert.ok(!none.includes('id="dv-focus"') && !none.includes("年度重点命中"));
 });
 
 test("⑯ 卡片经营重点标签：只打年度重点，必读/商机/风险共用，与重要性标签并列不合并", () => {
@@ -505,7 +521,7 @@ test("⑱ 经营重点追踪入口：底部入口与模块内链都指向跨期�
   assert.ok(d.includes("查看跨期追踪"), "重点模块内给跨期入口（当日命中 → 跨期观察的自然路径）");
 });
 
-test("⑲ IPO 线索：判不出领域时兜底进客户经营，商机洞察内嵌速览，季度例行报送不入列", () => {
+test("⑲ IPO 线索：判不出领域时兜底进客户经营，独立成块排在股市行情之后，季度例行报送不入列", () => {
   // tags 置空：模拟「短标题+纯阶段词」的真实形态（夹具默认带「财富」，会先把领域判走）
   const milestone = item("深鹏科技：IPO注册生效（拟北交所）", { url: "https://e.com/ipo-milestone", tags: ["粤"] });
   const routine = item("盛凌电子辅导工作进展情况报告（第五期）", {
@@ -528,39 +544,48 @@ test("⑲ IPO 线索：判不出领域时兜底进客户经营，商机洞察内
   assert.ok(panel.length > 0, "客户经营面板必须存在");
   assert.ok(panel.slice(0, 4000).includes("深鹏科技"), "无领域 IPO 条目兜底进「客户经营与客群增长」");
 
-  // ② 商机洞察内嵌「广东IPO 线索」：只列里程碑，例行报送排除（三处外发同源口径）。
-  const opp = d.slice(d.indexOf('id="dv-opportunity"'), d.indexOf('id="dv-risk"'));
-  assert.ok(opp.includes("广东IPO 线索") && opp.includes("近 7 天共 1 条"), "只数里程碑，季度例行报送不计入");
-  assert.ok(opp.includes("深鹏科技"), "列出企业简称");
-  assert.ok(!opp.includes("盛凌电子"), "季度例行报送不入线索行");
-  assert.ok(opp.includes("仅里程碑"), "明确口径，避免被当成新增备案");
+  // ② 独立板块「广东IPO 线索」：只列里程碑，例行报送排除（三处外发同源口径）。
+  const opp = modPart(d, "dv-opportunity");
+  assert.ok(!opp.includes("广东IPO 线索"), "商机洞察不再内嵌 IPO 线索");
+  const ipo = modPart(d, "dv-ipo");
+  assert.ok(ipo.includes("广东IPO 线索") && ipo.includes("近 7 天共 1 条"), "只数里程碑，季度例行报送不计入");
+  assert.ok(ipo.includes("深鹏科技"), "列出企业简称");
+  assert.ok(!ipo.includes("盛凌电子"), "季度例行报送不入线索行");
+  assert.ok(ipo.includes("仅里程碑"), "明确口径，避免被当成新增备案");
+  // 位置：独立板块排在股市行情之后、年度重点之前；商机洞察下面紧接值得一扫。
+  assert.ok(d.indexOf('id="dv-opportunity"') < d.indexOf('id="dv-glance"'), "商机洞察下面紧接值得一扫");
+  assert.ok(d.indexOf('id="dv-stock"') < d.indexOf('id="dv-ipo"'), "IPO 线索排在股市行情下面");
+  assert.ok(d.indexOf('id="dv-ipo"') < d.indexOf('id="dv-domains"'), "IPO 线索在经营领域之前");
+  assert.match(d, /href="#dv-ipo"[^>]*>IPO线索|href="#dv-ipo">IPO线索/, "快捷跳转含 IPO 线索");
 
   // ③ 不进「商机 N 条」计数：IPO 线索是独立速览，不掺商机口径。
   assert.ok(!d.includes("商机 1 条"), "商机计数仍只认 insights");
 });
 
-test("⑳ 今日经营重点 3—5 条：有几条展示几条，首屏三件变化最多 3 条", () => {
+test("⑳ 今日经营重点 3—5 条：有几条展示几条；折叠态默认收起，点开看三段式", () => {
   const mk = (n: number) =>
     Array.from({ length: n }, (_, i) => ({
       title: `必读事件 ${i + 1}`,
       why: "值得关注的理由。",
       url: `https://e.com/mr-${i + 1}`,
     }));
-  const counts = (n: number): { priorities: number; changes: number } => {
+  const counts = (n: number): { priorities: number; toggles: number; hidden: number } => {
     const d = decisionPart(renderHtml(report({ must_read: mk(n) })));
-    const seg = d.slice(d.indexOf('id="dv-priorities"'), d.indexOf('id="dv-opportunity"'));
-    const key = d.slice(d.indexOf('id="dv-key"'), d.indexOf('id="dv-attention"'));
+    const seg = modPart(d, "dv-priorities");
     return {
       priorities: (seg.match(/class="dv-priority"/g) ?? []).length,
-      changes: (key.match(/class="dv-change"/g) ?? []).length,
+      toggles: (seg.match(/data-expand-priority=/g) ?? []).length,
+      hidden: (seg.match(/class="dv-priority-body" id="dv-priority-body-\d+" hidden/g) ?? []).length,
     };
   };
 
-  assert.deepEqual(counts(2), { priorities: 2, changes: 2 }, "只有 2 条就展示 2 条");
-  assert.deepEqual(counts(3), { priorities: 3, changes: 3 });
-  assert.deepEqual(counts(4), { priorities: 4, changes: 3 }, "重点 4 条，首屏变化仍最多 3 条");
-  assert.deepEqual(counts(5), { priorities: 5, changes: 3 });
-  assert.deepEqual(counts(6), { priorities: 5, changes: 3 }, "超过 5 条才截断");
+  assert.deepEqual(counts(2), { priorities: 2, toggles: 2, hidden: 2 }, "只有 2 条就展示 2 条");
+  assert.deepEqual(counts(3), { priorities: 3, toggles: 3, hidden: 3 });
+  assert.deepEqual(counts(4), { priorities: 4, toggles: 4, hidden: 4 }, "重点 4 条即 4 条（原首屏 3 条摘要已并入同一组件）");
+  assert.deepEqual(counts(5), { priorities: 5, toggles: 5, hidden: 5 });
+  assert.deepEqual(counts(6), { priorities: 5, toggles: 5, hidden: 5 }, "超过 5 条才截断");
+  const html = renderHtml(report({ must_read: mk(3) }));
+  assert.ok(html.includes("dv-priority-toggle") && html.includes("togglePriority"), "折叠展开脚本存在");
 });
 
 test("㉑ 手机横滑卡片：外框与内容都固定，标题3行/正文4行截断（招行风白卡）", () => {
@@ -632,19 +657,22 @@ test("㉓ 旧版资讯视角不得露出「经营重点」入口（新版独占�
   assert.ok(!classic.includes('module-link-title">经营重点'), "旧版不得出现经营重点入口卡");
 });
 
-test("㉙ 第一层变化可跳第二层：#N 锚点、scroll-margin、1.2s 高亮", () => {
+test("㉙ 重点变化折叠态可跳转展开：#N 锚点、scroll-margin、1.2s 高亮", () => {
   const must = Array.from({ length: 3 }, (_, i) => ({
     title: `事件 ${i + 1}`,
     why: `理由 ${i + 1}`,
     url: `https://e.com/${i + 1}`,
   }));
-  const d = decisionPart(renderHtml(report({ must_read: must })));
+  const html = renderHtml(report({ must_read: must }));
+  const d = decisionPart(html);
   for (let i = 1; i <= 3; i++) {
-    assert.ok(d.includes(`class="dv-change" href="#dv-priority-${i}"`), `第 ${i} 条变化跳到对应重点`);
     assert.ok(d.includes(`id="dv-priority-${i}"`), `目标卡 ${i} 存在`);
+    assert.ok(d.includes(`data-expand-priority="${i}"`), `第 ${i} 条经营重点带折叠开关`);
+    assert.ok(d.includes(`id="dv-priority-body-${i}" hidden`), `第 ${i} 条默认收起`);
   }
-  assert.match(renderHtml(report({ must_read: must })), /\.dv-priority[^{]*\{[^}]*scroll-margin-top:14px/, "锚点避开顶部遮挡");
-  assert.match(renderHtml(report({ must_read: must })), /is-flash|dv-priority-flash/, "1.2s 高亮反馈");
+  assert.match(html, /\.dv-priority[^{]*\{[^}]*scroll-margin-top:14px/, "锚点避开顶部遮挡");
+  assert.match(html, /is-flash|dv-priority-flash/, "1.2s 高亮反馈");
+  assert.ok(html.includes("togglePriority"), "锚点跳到经营重点时自动展开折叠态");
 });
 
 test("㉚ 第三层去重：已进第二层的事件改紧凑引用条，不整卡重复", () => {
@@ -662,7 +690,7 @@ test("㉚ 第三层去重：已进第二层的事件改紧凑引用条，不整�
   assert.ok(d.includes("已纳入今日经营重点 #1，点击查看 ↑"), "商机/风险卡底给出红色引用");
   assert.equal((d.match(/class="dv-card dv-opp"/g) ?? []).length, 1, "商机仍用同款卡片");
   assert.equal((d.match(/class="dv-card dv-risk"/g) ?? []).length, 1, "风险仍用同款卡片");
-  const opp = d.slice(d.indexOf('id="dv-opportunity"'), d.indexOf('id="dv-risk"'));
+  const opp = modPart(d, "dv-opportunity");
   assert.ok(opp.includes('class="dv-priority-ref"'), "引用写在卡底，保持同款卡片风格");
   assert.ok(!opp.includes('class="dv-refs"'), "不再使用独立矮引用条（11-29 留白回归）");
 });
@@ -698,7 +726,7 @@ test("㉛ 重大风险硬兜底：置顶第二层 + 红色警示徽标 + 风险�
 
 test("㉔ 第三层股市紧凑纵向：无横向长卡，三市场卡片纵向排布", () => {
   const d = decisionPart(renderHtml(report({ stock_recap: STOCK })));
-  const stock = d.slice(d.indexOf('id="dv-stock"'), d.indexOf('id="dv-domains"'));
+  const stock = modPart(d, "dv-stock");
   assert.ok(stock.includes("dv-stock-grid"), "股市用纵向网格");
   assert.equal((stock.match(/class="dv-stock-card/g) ?? []).length, 3, "A股/港股/美股三张卡");
   assert.ok(!stock.includes("stock-scroller"), "不得复用旧版横向长卡");
@@ -720,7 +748,7 @@ test("㉔-b 第三层股市开市折叠：只展开当日开市市场，未开�
     },
   };
   const d = decisionPart(renderHtml(report({ stock_recap: recap })));
-  const stock = d.slice(d.indexOf('id="dv-stock"'), d.indexOf('id="dv-domains"'));
+  const stock = modPart(d, "dv-stock");
   assert.equal((stock.match(/class="dv-stock-fold/g) ?? []).length, 1, "只折叠未开市的美股");
   assert.ok(stock.includes("美股今日未开市 · 点击查看上一开市日行情"), "折叠提示文案");
   assert.ok(!stock.includes("A股今日未开市") && !stock.includes("港股今日未开市"), "开市市场正常展开");
@@ -771,12 +799,11 @@ test("㉗ LLM brief 回填：核心判断 + 三件变化 + 经营重点三段式
     ),
   );
   assert.ok(d.includes("今日主要看住房金融与跨境结算两条线"), "核心判断读 brief");
-  assert.equal((d.match(/class="dv-change"/g) ?? []).length, 3, "首屏三件变化");
-  assert.equal((d.match(/class="dv-priority"/g) ?? []).length, 3, "经营重点三条");
+  assert.equal((d.match(/class="dv-priority"/g) ?? []).length, 3, "经营重点三条（不再另出一份三件变化摘要）");
   for (const label of ["发生了什么", "对经营意味着什么", "接下来关注什么"]) {
     assert.ok(d.includes(`<b>${label}</b>`), `缺三段式：${label}`);
   }
-  assert.ok(!d.slice(d.indexOf('id="dv-core"'), d.indexOf('id="dv-key"')).includes("dv-scroller"), "核心判断不横滑");
+  assert.ok(!modPart(d, "dv-core").includes("dv-scroller"), "核心判断不横滑");
 });
 
 test("㉘ brief 选 3 条时不补回未选必读；音频仍只在旧版", () => {
@@ -797,7 +824,7 @@ test("㉘ brief 选 3 条时不补回未选必读；音频仍只在旧版", () =
     })),
   };
   const d = decisionPart(renderHtml(report({ must_read: must, brief })));
-  const pri = d.slice(d.indexOf('id="dv-priorities"'), d.indexOf('id="dv-opportunity"'));
+  const pri = modPart(d, "dv-priorities");
   assert.equal((pri.match(/class="dv-priority"/g) ?? []).length, 3, "LLM 只选 3 条，不用未选必读补到 5");
 
   // 新版独立音频（仅腾讯）与旧版音频彻底隔离：不同文件名、不同 id、不同 class。
@@ -839,7 +866,7 @@ test("㉕ 商机无 sources 时按标题找回当日条目：卡片外链 + 进�
       }),
     ),
   );
-  const opp = d.slice(d.indexOf('id="dv-opportunity"'), d.indexOf('id="dv-risk"'));
+  const opp = modPart(d, "dv-opportunity");
   assert.match(opp, /class="dv-card dv-opp" data-href="https:\/\/e\.com\/bank"/, "无 sources 也要找到原文");
   assert.ok(opp.includes('href="https://e.com/bank"'), "来源标记可点原文");
   const domains = d.slice(d.indexOf('id="dv-domains"'));
@@ -852,9 +879,9 @@ test("㉖ IPO 线索与旧版同源：走 topGdIpo（广东 + 7 天窗口），�
   const d = decisionPart(
     renderHtml(report({ sections: { gz_local: [], biz_insight: [], policy_market: [], tech: [], ipo: [gd, other] } })),
   );
-  const opp = d.slice(d.indexOf('id="dv-opportunity"'), d.indexOf('id="dv-risk"'));
-  assert.ok(opp.includes("深鹏科技"), "广东 IPO 线索保留");
-  assert.ok(!opp.includes("浙江某科技"), "非广东条目不得进入新旧任一版的 IPO 集合");
+  const ipo = modPart(d, "dv-ipo");
+  assert.ok(ipo.includes("深鹏科技"), "广东 IPO 线索保留");
+  assert.ok(!ipo.includes("浙江某科技"), "非广东条目不得进入新旧任一版的 IPO 集合");
 });
 
 // —— 2026-12-01 sc：商机事实由头（basis）——
@@ -866,7 +893,7 @@ test("㉜ 商机卡的「线索」由头：有 basis 才显示，缺省保持旧
       sources: [{ title: "源", url: "https://e.com/a" }],
     }],
   })));
-  const opp = withBasis.slice(withBasis.indexOf('id="dv-opportunity"'), withBasis.indexOf('id="dv-risk"'));
+  const opp = modPart(withBasis, "dv-opportunity");
   assert.match(opp, /<b>线索<\/b> 多家银行公告提前终止产品数量同比上升。/, "由头出现在影响之前");
   assert.ok(opp.indexOf("dv-basis") < opp.indexOf("dv-infer"), "线索排在经营影响前面");
 
@@ -889,12 +916,12 @@ test("㊱ IPO 分层：今天/昨天进提示区高亮，更早的折叠留档�
     date: "2026-12-01",
     sections: { gz_local: [], biz_insight: [], policy_market: [], tech: [], ipo: [fresh, fresh2, old] },
   })));
-  const opp = d.slice(d.indexOf('id="dv-opportunity"'), d.indexOf('id="dv-risk"'));
-  assert.match(opp, /近 2 天 2 条提示 · 近 7 天共 3 条/, "标题标清两层口径");
-  assert.equal((opp.match(/今日提示/g) ?? []).length, 2, "今+昨两条高亮提示");
-  assert.ok(opp.includes("dv-ipo-archive"), "往期折叠留档存在");
-  assert.ok(opp.includes("往期留档 1 条"), "更早的一条可展开查询");
-  const freshSeg = opp.slice(opp.indexOf('is-fresh"'), opp.indexOf('dv-ipo-archive'));
+  const ipo = modPart(d, "dv-ipo");
+  assert.match(ipo, /近 2 天 2 条提示 · 近 7 天共 3 条/, "标题标清两层口径");
+  assert.equal((ipo.match(/今日提示/g) ?? []).length, 2, "今+昨两条高亮提示");
+  assert.ok(ipo.includes("dv-ipo-archive"), "往期折叠留档存在");
+  assert.ok(ipo.includes("往期留档 1 条"), "更早的一条可展开查询");
+  const freshSeg = ipo.slice(ipo.indexOf('is-fresh"'), ipo.indexOf('dv-ipo-archive'));
   assert.ok(freshSeg.includes("深鹏科技") && freshSeg.includes("深达威"), "两条近期都在提示区");
   assert.ok(!freshSeg.includes("飞扬骏研"), "往期不混进提示区");
 });
@@ -906,9 +933,9 @@ test("㊲ IPO 分层：全部在 2 天内 → 不渲染空的折叠区", () => {
     date: "2026-12-01",
     sections: { gz_local: [], biz_insight: [], policy_market: [], tech: [], ipo: [recent] },
   })));
-  const opp = d.slice(d.indexOf('id="dv-opportunity"'), d.indexOf('id="dv-risk"'));
-  assert.ok(!opp.includes("dv-ipo-archive"), "没有往期条目时不输出空折叠壳");
-  assert.match(opp, /近 2 天 1 条提示 · 近 7 天共 1 条/);
+  const ipo = modPart(d, "dv-ipo");
+  assert.ok(!ipo.includes("dv-ipo-archive"), "没有往期条目时不输出空折叠壳");
+  assert.match(ipo, /近 2 天 1 条提示 · 近 7 天共 1 条/);
 });
 
 // —— 2026-12-01 sc：红筹线索沉底模块（老版有、新版此前缺失）——
@@ -957,11 +984,11 @@ test("㊴ IPO 展示聚焦：决策页线索只留在审以外的三阶段（辅
   const d = decisionPart(renderHtml(report({
     sections: { gz_local: [], biz_insight: [], policy_market: [], tech: [], ipo: [keep, drop, drop2] },
   })));
-  const opp = d.slice(d.indexOf('id="dv-opportunity"'), d.indexOf('id="dv-risk"'));
-  assert.ok(opp.includes("深鹏科技"), "辅导备案保留");
-  assert.ok(!opp.includes("深达威"), "在审不上页面");
-  assert.ok(!opp.includes("飞扬骏研"), "已上市不上页面");
-  assert.match(opp, /近 7 天共 1 条/, "计数只认展示内条目");
+  const ipo = modPart(d, "dv-ipo");
+  assert.ok(ipo.includes("深鹏科技"), "辅导备案保留");
+  assert.ok(!ipo.includes("深达威"), "在审不上页面");
+  assert.ok(!ipo.includes("飞扬骏研"), "已上市不上页面");
+  assert.match(ipo, /近 7 天共 1 条/, "计数只认展示内条目");
 });
 
 // —— D6（2026-12-20）：管理层关注多条并列展示 + 重点专题提级标 ——
@@ -982,14 +1009,14 @@ test("D6 管理层关注多条并列展示（主卡 + 后续条目）与重点�
   const r = report({ attention: [base, att2, att3] });
   const html = renderHtml(r);
   const d = decisionPart(html);
-  const attn = d.slice(d.indexOf('id="dv-attention"'), d.indexOf('id="dv-priorities"'));
+  const attn = modPart(d, "dv-attention");
   assert.equal((attn.match(/class="dv-attn-top"/g) ?? []).length, 1, "主卡 1 条");
   assert.equal((attn.match(/class="dv-attn-item"/g) ?? []).length, 2, "后续 2 条并列展示");
   assert.ok(attn.includes("另一条管理议题") && attn.includes("第三条管理议题"));
   assert.ok(attn.includes("重点专题命中 · 小微普惠"), "promoted_focus 打标");
 
   const single = decisionPart(renderHtml(r, { attentionMulti: false }));
-  const a1 = single.slice(single.indexOf('id="dv-attention"'), single.indexOf('id="dv-priorities"'));
+  const a1 = modPart(single, "dv-attention");
   assert.equal((a1.match(/class="dv-attn-item"/g) ?? []).length, 0, "回退不渲染后续条目");
   assert.ok(!a1.includes("另一条管理议题"), "回退只展示第 1 条");
   assert.ok(a1.includes("客户资产配置需求与产品策略同步调整"));
