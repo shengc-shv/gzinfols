@@ -392,3 +392,13 @@ npm run judge:audit -- --candidate out/report.json   # 回检新产物
 - 确定性回检：见 `docs/d2-cluster-slot-simulation-2026-12-19.md`（K2 4/4、K3 0/4、K6 4/4、K5 非同集合；K4 8/16 槽且 12-16 为 3/4 未达每日 ≤2/4，已如实记录）；口径卡见 `docs/judge-criteria-change-log.md` §3。
 - 待办：12-20 真实 run 看 `JUDGE_CLUSTER=shadow` 日志 → 切 `enforce` 后用 `judge:audit --candidate` 复核 LLM 实际选槽（K2~K5）与误并。
 - 独立提交，未推送（等用户确认推送）。
+
+---
+
+## D1 默认切 enforce（2026-12-19 22:20 用户拍板）
+
+- 用户指令：「可以，默认切 enforce，推送这 3 个提交」；22:30 补：「拆成两个提交，D1 和 D2 可以分开回退」。
+- 代码：`lib/orchestrator/index.ts::defaultConfig` 未设 `JUDGE_TRACE_GATE`（或非法值）→ `enforce`；`off|0|false` → off、`shadow` → shadow。`lib/pipeline/index.ts`、`lib/pipeline/side-outputs/side-exec-summary.ts` 的缺省回退同步为 `enforce`。判定逻辑零改动。
+- 口径卡：`docs/judge-criteria-change-log.md` §4 C10（D1 12-17 剥离前后实例）。
+- 回退：`JUDGE_TRACE_GATE=shadow`（只记日志）或 `off`（不跑）；只回退 D1，D2 默认不受影响。
+- 测试：新增 `tests/judge-defaults.test.ts`（D1 部分：未设 env → enforce、off/shadow/非法值解析）；`tests/redline.test.ts` 红线① e2e、`tests/exec-fallback.test.ts` 2 例夹具 sections 为空，D1 enforce 会按 K1 剥离其 must_read 兜底，已显式固定 `judgeTraceGate: "off"` 并注明「专测红线①/兜底链路，不验 judge 层」；judge 层默认 enforce 由 `judge-defaults` + `judge-trace` + `judge-audit` 守护。

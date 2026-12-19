@@ -44,11 +44,14 @@ function envFlag(name: string): boolean {
  */
 function defaultConfig(): PipelineConfig {
   return {
-    // D1 判断层引用白名单（2026-12-19）：默认 shadow（只记日志），enforce 才真剥离；
-    // 取值非法也回落 shadow（宁可只记录，不误伤线上产物）。
+    // D1 判断层引用白名单（2026-12-19）：默认 enforce（剥离越界引用 + guard 基础位 tier 校验
+    // + LLM exec 池收窄到终稿 sections）；回退 JUDGE_TRACE_GATE=shadow（只记日志）或 off（不跑）。
+    // 取值非法按默认 enforce 处理（2026-12-19 22:20 用户拍板切默认）。
     judgeTraceGate: (() => {
       const v = (process.env.JUDGE_TRACE_GATE ?? "").trim().toLowerCase();
-      return v === "enforce" || v === "off" ? v : "shadow";
+      if (v === "off" || v === "0" || v === "false") return "off" as const;
+      if (v === "shadow") return "shadow" as const;
+      return "enforce" as const;
     })(),
     judgeCluster: (() => {
       const v = (process.env.JUDGE_CLUSTER ?? "").trim().toLowerCase();

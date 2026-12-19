@@ -220,9 +220,9 @@ export async function buildExecutiveSummary(
   // 两天（今天 + 昨天）可评分池：兜底与护栏都基于它。
   // 必要性：用户 6-8 点跑，跨天判重后「今天」常只剩十余条低信号新条目，
   // 只看今天会让兜底产出空必读；昨日白天的重要条目须从历史库捞回（2026-08-29）。
-  // D1（2026-12-19）：enforce 下判断层材料边界 = 当日终稿 sections（读者能看到的板块清单）。
+  // D1（2026-12-19）：enforce（默认）下判断层材料边界 = 当日终稿 sections（读者能看到的板块清单）。
   // shadow/off 不改变行为（仍用完整两日池），保证回检对比与可回滚。
-  const traceEnforce = (ctx.config.judgeTraceGate ?? "off") === "enforce";
+  const traceEnforce = (ctx.config.judgeTraceGate ?? "enforce") === "enforce";
   const sectionsAllowed = traceEnforce ? sectionsUrlSet(report) : null;
   const inSections = (u: unknown): boolean => !sectionsAllowed || (typeof u === "string" && sectionsAllowed.has(u));
   const twoDayPool = (() => {

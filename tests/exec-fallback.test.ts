@@ -258,6 +258,9 @@ function makeCtx(mode: "ai" | "skip-ai"): any {
       eventMemory: true,
       filters: { keyword: true, keywordFallback: true, dedupSimilar: true },
       models: {},
+      // 本文件专测「2 日池兜底」：REPORT 夹具 sections 全空，D1 默认 enforce 会把
+      // 不在 sections 的兜底必读剥离（K1 边界）；此处固定旧口径，仅验兜底链路。
+      judgeTraceGate: "off",
     },
     log: { info() {}, warn() {}, error() {} },
   };

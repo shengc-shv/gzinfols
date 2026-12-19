@@ -178,3 +178,20 @@
 - `JUDGE_CLUSTER=shadow`（默认）：多跑一次确定性聚类 + 日志 `🧩 簇候选（shadow，不改产物）：旧 N 条 must_read → 簇候选 8 个（命中旧候选 k/8；最高簇 c1「…」×n条）`，**产物零变化**。
 - `JUDGE_CLUSTER=enforce/1`：簇候选 + 簇提示词 + 簇解析（同簇唯一、固定 4 槽、K5 守卫）。
 - 成本：brief 提示词 +约 1.0~1.1k token/日（旧 938~1,182 → 新 1,976~2,197）；shadow 不增加 LLM token。
+
+---
+
+## 4. 默认开关切换：从 shadow → enforce（2026-12-19 22:20 用户拍板）
+
+> 用户指令：「可以，默认切 enforce，推送这 3 个提交」。本次**不改任何判定逻辑**，只把已实现并回检通过的 D1/D2 从「默认 shadow（只记日志、产物零变化）」改为「默认 enforce（生效）」；D1 与 D2 的默认值分属两个独立提交，可分开 revert 或 env 逐项回退。
+
+### C10 · D1 运行默认：判断层边界由 shadow → enforce
+
+| 栏 | 内容 |
+|---|---|
+| ① 口径名 | D1 判断层引用白名单的**运行默认**由 shadow 改为 enforce |
+| ② 旧口径 | `lib/orchestrator/index.ts::defaultConfig`：未设 `JUDGE_TRACE_GATE` → shadow（只记越界日志，产物=旧口径） |
+| ③ 新口径 | 未设 env（或非法值）→ **enforce**；回退 `JUDGE_TRACE_GATE=shadow`（只记日志）或 `off`（不跑；off/0/false 均可）。`lib/pipeline/index.ts`、`lib/pipeline/side-outputs/side-exec-summary.ts` 的代码缺省回退同步改为 enforce |
+| ④ 前后实例（12-17） | 旧：`priorities` 3 条 ①一线房价同比由降转涨（`cnfin…4509521`，12-16 旧稿、不在 12-17 sections）②科技企业外债额度放宽至 2000 万美元 ③新华时评｜努力稳住房地产市场（`4510109`）；`must_read` 3 条含同一篇 4509521；洞察 6 条。新：4509521 从 `priorities#1` 与 `must_read#2` 同时剥离（3→2、3→2），重点剩外债额度、新华时评 2 条；洞察 6→4（「6 亿基金资产待确权」「年末不良贷款密集挂牌」整条丢）。**12-17 单独看 D1 会出现重点只剩 2 条的中间态，D2 簇分槽后补回 4 条** |
+| ⑤ 影响面 | 4 期 57 条判断层引用剥 11 条（19.3%）；洞察 23→16（12-16 6→4、12-17 6→4、12-18 6→4、12-19 5→4）；K1 7/23=30.4% → 0；12-17/12-18 attention 各剥 1 个越界来源但条目保留 |
+| ⑥ 可选项 | 直接切默认（已拍板）；回退 `JUDGE_TRACE_GATE=shadow|off`，不影响 D2 开关 |

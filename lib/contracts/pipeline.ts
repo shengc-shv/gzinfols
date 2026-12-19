@@ -138,8 +138,8 @@ export interface PipelineConfig {
   /**
    * 判断层引用白名单闸门（整改 D1，2026-12-19；env `JUDGE_TRACE_GATE`）。
    *  - off：不跑（旧行为）；
-   *  - shadow（默认）：只记录越界明细，不改产物；
-   *  - enforce：剥离越界引用 + guard 基础必读 tier 校验 + LLM exec 池收窄到终稿 sections。
+   *  - shadow：只记录越界明细，不改产物（回退观测用）；
+   *  - enforce（默认）：剥离越界引用 + guard 基础必读 tier 校验 + LLM exec 池收窄到终稿 sections。
    */
   judgeTraceGate?: "off" | "shadow" | "enforce";
   /**
