@@ -236,7 +236,7 @@ function resolveLocalImport(fromFile: string, spec: string, rootDir: string): st
   // 不补这一条的话，`import x from "./y.js"` 会被静默忽略 —— 又一个漏检口子（变异测试抓出）。
   const noJs = base.replace(/\.js$/, "");
   for (const cand of [base + ".ts", join(base, "index.ts"), noJs + ".ts", join(noJs, "index.ts")]) {
-    if (existsSync(cand) && statSync(cand).isFile()) return relative(rootDir, cand);
+    if (existsSync(cand) && statSync(cand).isFile()) return relative(rootDir, cand).replace(/\\/g, "/");
   }
   return null;
 }
@@ -313,7 +313,9 @@ export function checkArchitectureDetailed(
     );
   }
   for (const f of files) {
-    const rel = relative(rootDir, f);
+    // Windows 上 path.relative 返回反斜杠（lib\services\...），会让下面 startsWith("lib/services/") 全落空
+    // → 门禁假绿（2026-12-20 实测：本地过、CI Linux 失败）。统一归一为正斜杠再做前缀匹配。
+    const rel = relative(rootDir, f).replace(/\\/g, "/");
     const isService = rel.startsWith("lib/services/");
     const isContract = rel.startsWith("lib/contracts/");
     // 只解析门禁**真正管辖**的两类目录：services（规则 1~3/6/7）与 contracts（规则 5）。
