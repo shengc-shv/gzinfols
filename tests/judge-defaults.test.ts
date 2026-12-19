@@ -31,9 +31,11 @@ function cfg() {
   return createContext({ date: "2026-12-19", mode: { kind: "ai" }, sources }).config;
 }
 
-test("默认配置：未设 env 时 D1 默认 enforce", () => {
-  withEnv({ JUDGE_TRACE_GATE: undefined }, () => {
-    assert.equal(cfg().judgeTraceGate, "enforce");
+test("默认配置：未设 env 时 D1/D2 均为 enforce", () => {
+  withEnv({ JUDGE_TRACE_GATE: undefined, JUDGE_CLUSTER: undefined }, () => {
+    const c = cfg();
+    assert.equal(c.judgeTraceGate, "enforce");
+    assert.equal(c.judgeCluster, "enforce");
   });
 });
 
@@ -44,5 +46,15 @@ test("D1 回退：JUDGE_TRACE_GATE=off/shadow 生效，非法值回落默认 enf
   withEnv({ JUDGE_TRACE_GATE: "shadow" }, () => assert.equal(cfg().judgeTraceGate, "shadow"));
   for (const v of ["enforce", "1", "on", "true", "bogus"]) {
     withEnv({ JUDGE_TRACE_GATE: v }, () => assert.equal(cfg().judgeTraceGate, "enforce", v));
+  }
+});
+
+test("D2 回退：JUDGE_CLUSTER=off/shadow 生效，非法值回落默认 enforce", () => {
+  for (const v of ["off", "0", "false"]) {
+    withEnv({ JUDGE_CLUSTER: v }, () => assert.equal(cfg().judgeCluster, "off", v));
+  }
+  withEnv({ JUDGE_CLUSTER: "shadow" }, () => assert.equal(cfg().judgeCluster, "shadow"));
+  for (const v of ["enforce", "1", "on", "true", "bogus"]) {
+    withEnv({ JUDGE_CLUSTER: v }, () => assert.equal(cfg().judgeCluster, "enforce", v));
   }
 });

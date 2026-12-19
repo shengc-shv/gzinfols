@@ -275,7 +275,7 @@ export async function runPipeline(
       const brief = await buildBrief(annotated, {
         llm: deps.llm,
         log: ctx.log,
-        clusterGate: ctx.config.judgeCluster ?? "shadow",
+        clusterGate: ctx.config.judgeCluster ?? "enforce",
       });
       if (brief) annotated = { ...annotated, brief };
     } catch (e) {

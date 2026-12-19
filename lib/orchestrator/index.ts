@@ -53,11 +53,13 @@ function defaultConfig(): PipelineConfig {
       if (v === "shadow") return "shadow" as const;
       return "enforce" as const;
     })(),
+    // D2 重点簇分槽（2026-12-19）：默认 enforce（簇候选 top8 + 固定 4 槽 + 每簇 ≤1 槽 + K5 守卫）；
+    // 回退 JUDGE_CLUSTER=off/0（旧 must_read 前 5 口径）或 shadow（只记日志）。
     judgeCluster: (() => {
       const v = (process.env.JUDGE_CLUSTER ?? "").trim().toLowerCase();
       if (v === "off" || v === "0" || v === "false") return "off" as const;
-      if (v === "enforce" || v === "1" || v === "on" || v === "true") return "enforce" as const;
-      return "shadow" as const;
+      if (v === "shadow") return "shadow" as const;
+      return "enforce" as const;
     })(),
     windowDays: Number(process.env.FETCH_WINDOW_DAYS || 2),
     maxPerSection: Number(process.env.MAX_PER_SECTION || 18),

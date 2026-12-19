@@ -145,8 +145,8 @@ export interface PipelineConfig {
   /**
    * 重点簇分槽（整改 D2，2026-12-19；env `JUDGE_CLUSTER`）。
    *  - off / 0：旧口径（brief 候选 = must_read 前 5，3~5 条）；
-   *  - shadow（默认）：只记簇候选差异日志，不改产物；
-   *  - enforce / 1：brief 候选 = 终稿 sections 簇代表（按簇分 top 8），重点固定 4 槽、每簇 ≤1 槽。
+   *  - shadow：只记簇候选差异日志，不改产物（回退观测用）；
+   *  - enforce / 1（默认）：brief 候选 = 终稿 sections 簇代表（按簇分 top 8），重点固定 4 槽、每簇 ≤1 槽。
    */
   judgeCluster?: "off" | "shadow" | "enforce";
   /** 采集窗口（天）：仅取该窗口内发布的条目。 */

@@ -402,3 +402,14 @@ npm run judge:audit -- --candidate out/report.json   # 回检新产物
 - 口径卡：`docs/judge-criteria-change-log.md` §4 C10（D1 12-17 剥离前后实例）。
 - 回退：`JUDGE_TRACE_GATE=shadow`（只记日志）或 `off`（不跑）；只回退 D1，D2 默认不受影响。
 - 测试：新增 `tests/judge-defaults.test.ts`（D1 部分：未设 env → enforce、off/shadow/非法值解析）；`tests/redline.test.ts` 红线① e2e、`tests/exec-fallback.test.ts` 2 例夹具 sections 为空，D1 enforce 会按 K1 剥离其 must_read 兜底，已显式固定 `judgeTraceGate: "off"` 并注明「专测红线①/兜底链路，不验 judge 层」；judge 层默认 enforce 由 `judge-defaults` + `judge-trace` + `judge-audit` 守护。
+
+---
+
+## D2 默认切 enforce（2026-12-19 22:20 用户拍板，独立提交）
+
+- 代码：`lib/orchestrator/index.ts::defaultConfig` 未设 `JUDGE_CLUSTER`（或非法值）→ `enforce`；`off|0|false` → off、`shadow` → shadow。`lib/pipeline/index.ts` 的 `clusterGate` 缺省回退同步为 `enforce`（`brief.ts` 直接调用未传 `clusterGate` 仍为旧口径，pipeline 始终显式传配置）。判定逻辑零改动。
+- 口径卡：`docs/judge-criteria-change-log.md` §4 C11（D2 12-16/12-17/12-18/12-19 前后对照 + 影响面）；模拟回检见 `docs/d2-cluster-slot-simulation-2026-12-19.md`。
+- 回退：`JUDGE_CLUSTER=shadow` 或 `off`；只回退 D2，D1 默认不受影响。
+- 测试：`tests/judge-defaults.test.ts` 补齐 D2 默认 enforce + off/shadow/非法值解析 1 例（合计 3 例）；`tests/redline.test.ts`、`tests/exec-fallback.test.ts` 的固定配置补齐 `judgeCluster: "off"`（与 D1 处同因，夹具 sections 为空）。
+- 全量测试：1259 例，1244 过，15 失败与切默认前基线一致（13 条 architecture-gate 既有失败 + `pipeline.e2e` 既有失败 + topic 时间线既有失败），无新增失败；`tsc --noEmit`、`architecture:check` 通过。
+- 12-20 真实 run 起按 enforce 产出；每日 `npm run judge:audit -- --candidate <报告>` 复核 K1~K6，关注 `判断层引用越界 …（enforce：已剥离）` / `⚠️ 重点与必读完全同集合` 告警。

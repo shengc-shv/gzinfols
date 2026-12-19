@@ -93,7 +93,7 @@ test("红线① e2e：缺失 pubDate 的条目被丢弃，不进板块/HTML/历�
     // 本用例只验时间红线①：FakeLlm 夹具下 sections 为空（无终稿板块），
     // D1 默认 enforce 会把不在 sections 的 must_read 剥离（K1 追溯边界，judge 层另测），
     // 故此处固定旧口径，专测「有效条目仍进历史/必读兜底」。
-    config: { judgeTraceGate: "off" },
+    config: { judgeTraceGate: "off", judgeCluster: "off" },
   });
 
   let out;

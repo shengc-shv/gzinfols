@@ -40,6 +40,8 @@
 
 ## 4. 待真实 run 验证项（12-20）
 
+> 注（22:20 用户拍板）：`JUDGE_TRACE_GATE` / `JUDGE_CLUSTER` 默认已切 **enforce**（原默认 shadow）；下述第 1 条 shadow 日志观察改为「enforce 产出 + 告警日志」观察，回退用 env off/shadow。
+
 1. `JUDGE_CLUSTER=shadow`：看 `🧩 簇候选（shadow，不改产物）：旧 N 条 must_read → 簇候选 8 个（命中旧候选 k/8；最高簇 c1「…」×n条）` 日志，核对簇候选与当日人工材料是否吻合、有无误并。
 2. `JUDGE_CLUSTER=enforce` 后跑 `npm run judge:audit -- --candidate`：
    - K3 是否 0/4（解析层已保证）；K6 是否 4/4（不足 4 会回退空 priorities）；K2 是否 4/4；
