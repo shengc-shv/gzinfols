@@ -50,6 +50,12 @@ function defaultConfig(): PipelineConfig {
       const v = (process.env.JUDGE_TRACE_GATE ?? "").trim().toLowerCase();
       return v === "enforce" || v === "off" ? v : "shadow";
     })(),
+    judgeCluster: (() => {
+      const v = (process.env.JUDGE_CLUSTER ?? "").trim().toLowerCase();
+      if (v === "off" || v === "0" || v === "false") return "off" as const;
+      if (v === "enforce" || v === "1" || v === "on" || v === "true") return "enforce" as const;
+      return "shadow" as const;
+    })(),
     windowDays: Number(process.env.FETCH_WINDOW_DAYS || 2),
     maxPerSection: Number(process.env.MAX_PER_SECTION || 18),
     maxPerSourcePerSection: Number(process.env.MAX_PER_SOURCE_PER_SECTION || 4),

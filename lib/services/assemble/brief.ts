@@ -22,9 +22,14 @@ import type {
 } from "../../contracts/report";
 import type { LlmPort, Logger } from "../../contracts/pipeline";
 import { extractJson } from "../enrich/json-util";
+import { clusterSections } from "./cluster";
 
 export const BRIEF_MIN_PRIORITIES = 3;
 export const BRIEF_MAX_PRIORITIES = 5;
+/** D2 簇分槽：重点固定 4 槽（候选簇 ≥4 时；不足按实际簇数）。 */
+export const BRIEF_CLUSTER_TARGET_PRIORITIES = 4;
+/** D2 簇分槽：送入 brief LLM 的候选簇上限（按簇分取前 N 簇，控制 prompt 体积）。 */
+export const BRIEF_CLUSTER_TOP_N = 8;
 const CORE_MAX = 90;
 const SHORT_MIN = 5;
 const SHORT_MAX = 50;
@@ -40,6 +45,16 @@ export interface BriefCandidate {
   why: string;
   fact: string;
   impact: string;
+  /** D2 簇分槽：所属簇 id（c1.. 按簇分降序）；旧 must_read 候选缺省 */
+  clusterId?: string;
+  /** 簇成员条数 */
+  clusterCount?: number;
+  /** 簇内最高 importance */
+  clusterMaxImp?: number;
+  /** 簇覆盖板块 */
+  clusterTabs?: string[];
+  /** 同簇其余材料标题（≤4 条，辅助 LLM 理解簇事实） */
+  clusterMembers?: string[];
 }
 
 function clip(s: string, n: number): string {
@@ -77,10 +92,62 @@ export function collectBriefCandidates(report: DailyReport): BriefCandidate[] {
   return out;
 }
 
+/**
+ * D2 簇分槽候选：终稿 sections 全量聚类 → 按簇分取前 N 簇，每簇 1 个代表。
+ * 与 `collectBriefCandidates`（must_read 前 5）不同：候选来自读者能看到的全部板块，
+ * priorities 不再等价于 must_read（K5 解耦）；同簇只留 1 个候选（K3 不重复占槽）。
+ */
+export function collectClusterBriefCandidates(
+  report: Pick<DailyReport, "sections" | "must_read" | "insights">,
+  opts?: { topN?: number },
+): BriefCandidate[] {
+  const topN = opts?.topN ?? BRIEF_CLUSTER_TOP_N;
+  const clusters = clusterSections(report).slice(0, Math.max(1, topN));
+  const whyMap = new Map<string, string>();
+  for (const m of report.must_read ?? []) if (m?.url && m.why) whyMap.set(m.url, m.why);
+  const impactMap = new Map<string, string>();
+  for (const ins of report.insights ?? []) {
+    for (const s of ins.sources ?? []) {
+      if (s?.url && ins.impact && !impactMap.has(s.url)) impactMap.set(s.url, ins.impact);
+    }
+  }
+  const out: BriefCandidate[] = [];
+  for (const c of clusters) {
+    const rep = c.rep;
+    const title = (rep.title_cn || rep.title_orig || "").trim();
+    if (!title) continue;
+    const why = clip((c.urls.map((u) => whyMap.get(u)).find(Boolean) ?? "").trim(), 120);
+    const impact = clip((c.urls.map((u) => impactMap.get(u)).find(Boolean) ?? "").trim(), 160);
+    const fact = clip((rep.summary ?? "").trim(), 180);
+    const clusterMembers = c.members
+      .filter((m) => m.url !== rep.url)
+      .slice(0, 4)
+      .map((m) => (m.title_cn || m.title_orig || "").trim())
+      .filter(Boolean);
+    out.push({
+      ref: `m${out.length + 1}`,
+      title,
+      url: rep.url,
+      why,
+      fact,
+      impact,
+      clusterId: c.id,
+      clusterCount: c.count,
+      clusterMaxImp: c.maxImp,
+      clusterTabs: c.tabs,
+      ...(clusterMembers.length ? { clusterMembers } : {}),
+    });
+  }
+  return out;
+}
+
 export function buildBriefPrompt(
   cands: BriefCandidate[],
   risk?: { topic: string; evidence: string; impact: string },
+  opts?: { clusterMode?: boolean; mustRead?: ReadonlyArray<{ title?: string; url?: string }> },
 ): { system: string; prompt: string } {
+  const clusterMode = !!opts?.clusterMode;
+  const mustRead = opts?.mustRead ?? [];
   const system = [
     "你是股份制银行分行零售业务的情报编辑，服务对象是分行经营管理者。",
     "你要把当天已定稿的必读素材，压缩成「30 秒总览 + 3 分钟重点阅读」两段文字。",
@@ -92,16 +159,34 @@ export function buildBriefPrompt(
     "4. 不写「值得关注」「详见报告」「持续跟踪」这类空转句；每句必须有信息量。",
     "5. 三段式分工：what = 发生了什么（主体/事件/关键数字）；impact = 对广州分行零售经营意味着什么；watch = 接下来值得观察的变量（不是动作）。",
     "6. impact 尽量落到六个方向之一：财富管理与AUM、客户经营与客群增长、零售信贷与住房金融、渠道经营/数字化/AI、风险管理与消费者保护、区域经济与同业竞争。",
-    "7. priorities 按真实重要度排序，3~5 条；不足 3 条不要凑；同一事件不得拆成多条。",
+    clusterMode
+      ? "7. priorities 固定 4 条（候选簇 ≥4 时；不足按实际簇数，不许凑）；按簇分从高到低排序（候选已按簇分排序）；**每簇最多 1 槽**（同一 clusterId 不得出现两条）；同簇材料只作事实参考，不得另占一槽。"
+      : "7. priorities 按真实重要度排序，3~5 条；不足 3 条不要凑；同一事件不得拆成多条。",
+    ...(clusterMode && mustRead.length
+      ? [
+          "7b. 【今日必读】已定稿；priorities 不得与必读完全同集合：若你选出的 4 条与必读恰好完全相同，保留其中 3 条，第 4 条改选簇分最高、且不在必读清单中的候选簇。",
+        ]
+      : []),
     "8. core_judgment 只做今日主判断，不超过 90 字；不要复述某一条候选，不要写成分点清单。",
     "9. ref 只能填候选的 mN 编号，不得自造；只输出 JSON，不要解释文字。",
     "10. 若【风险候选】比必读更重大，core_judgment 可以直接点出该风险；但 priorities 仍只能从 mN 选，不得把风险编号写进 ref。",
   ].join("\n");
 
-  const lines: string[] = ["【今日候选】"];
+  const lines: string[] = [];
+  if (clusterMode && mustRead.length) {
+    lines.push("【今日必读（已定稿，不占重点槽，仅供参考避免同集合）】");
+    for (const m of mustRead.slice(0, 6)) lines.push(`- ${(m.title ?? "").trim()}`);
+    lines.push("");
+  }
+  lines.push(clusterMode ? "【今日候选（按簇分降序，一簇一条）】" : "【今日候选】");
   for (const c of cands) {
+    const clusterMeta =
+      clusterMode && c.clusterId
+        ? `｜簇:${c.clusterId}（${c.clusterCount ?? 1}条材料·最高重要度${c.clusterMaxImp ?? "?"}·${(c.clusterTabs ?? []).join("/") || "?"}）` +
+          (c.clusterMembers?.length ? `｜同簇材料：${c.clusterMembers.join("；")}` : "")
+        : "";
     lines.push(
-      `[${c.ref}] 标题：${c.title}｜必读理由：${c.why || "无"}｜正文事实：${c.fact || "无"}｜商机影响：${c.impact || "无"}`,
+      `[${c.ref}] 标题：${c.title}${clusterMeta}｜必读理由：${c.why || "无"}｜正文事实：${c.fact || "无"}｜商机影响：${c.impact || "无"}`,
     );
   }
   if (risk) {
@@ -120,11 +205,21 @@ export function buildBriefPrompt(
 }
 
 /** 解析 + 确定性校验（纯函数，不信任 LLM）。 */
+export interface ParseBriefOpts {
+  /** D2 簇分槽：同簇只取首条、上限 4 条、不足 4 簇所需条数视为不合格 */
+  clusterMode?: boolean;
+  /** 目标条数（缺省 clusterMode=4 / 旧口径 BRIEF_MAX_PRIORITIES） */
+  target?: number;
+}
+
 export function parseBrief(
   raw: string,
   cands: BriefCandidate[],
   log?: Logger,
+  opts?: ParseBriefOpts,
 ): ReportBrief | undefined {
+  const clusterMode = !!opts?.clusterMode;
+  const target = opts?.target ?? (clusterMode ? BRIEF_CLUSTER_TARGET_PRIORITIES : BRIEF_MAX_PRIORITIES);
   let parsed: unknown;
   try {
     parsed = JSON.parse(extractJson(raw));
@@ -149,6 +244,8 @@ export function parseBrief(
   const arr = Array.isArray(o.priorities) ? o.priorities : [];
   const byRef = new Map(cands.map((c) => [c.ref, c]));
   const seen = new Set<string>();
+  const seenCluster = new Set<string>();
+  const seenUrl = new Set<string>();
   const priorities: ReportBriefPriority[] = [];
 
   for (const x of arr) {
@@ -157,6 +254,11 @@ export function parseBrief(
     const ref = str(p.ref);
     const c = byRef.get(ref);
     if (!c || seen.has(ref)) continue;
+    if (clusterMode && c.clusterId && seenCluster.has(c.clusterId)) {
+      log?.warn("brief", `重点同簇重复：${ref}（簇 ${c.clusterId}）已占槽，本条丢弃`);
+      continue;
+    }
+    if (c.url && seenUrl.has(c.url)) continue;
     const short = str(p.short);
     const what = str(p.what);
     const impact = str(p.impact);
@@ -166,6 +268,8 @@ export function parseBrief(
     if (impact.length < PART_MIN || impact.length > PART_MAX) continue;
     if (watch.length < WATCH_MIN || watch.length > WATCH_MAX) continue;
     seen.add(ref);
+    if (c.url) seenUrl.add(c.url);
+    if (c.clusterId) seenCluster.add(c.clusterId);
     priorities.push({
       title: c.title,
       url: c.url,
@@ -173,13 +277,20 @@ export function parseBrief(
       what,
       impact,
       watch,
+      ...(c.clusterId ? { clusterId: c.clusterId } : {}),
     });
-    if (priorities.length >= BRIEF_MAX_PRIORITIES) break;
+    if (priorities.length >= target) break;
   }
 
-  // 3 条以上候选却只选出 1~2 条 → 视为不合格，只保留核心判断，重点交渲染层回退 must_read。
-  const min = Math.min(BRIEF_MIN_PRIORITIES, cands.length);
+  // 簇分槽：候选簇 ≥4 时必须凑满 4 槽（不足视为不合格）；旧口径保持「3 条以上候选至少 3 条」。
+  const clusterCount = clusterMode ? new Set(cands.map((c) => c.clusterId ?? c.ref)).size : cands.length;
+  const min = clusterMode
+    ? Math.min(target, clusterCount)
+    : Math.min(BRIEF_MIN_PRIORITIES, cands.length);
   if (priorities.length < min) {
+    if (clusterMode) {
+      log?.warn("brief", `重点不足：${priorities.length}/${min} 槽（簇 ${clusterCount} 个），本期只保留核心判断`);
+    }
     return { core_judgment: core, priorities: [] };
   }
   return { core_judgment: core, priorities };
@@ -260,38 +371,114 @@ export function promoteCriticalRisk(report: DailyReport): DailyReport {
   return { ...report, promotedRisk: criticalRiskPriority(risk) };
 }
 
+/** 确定性兜底重点条（仅在「重点与必读完全同集合」触发时使用；事实取自候选本身）。 */
+export function fallbackPriorityFromCandidate(c: BriefCandidate): ReportBriefPriority {
+  const short = clip((c.title || "").trim(), 40);
+  const what = clip((c.fact || c.why || c.title || "").trim(), 90);
+  const impact = clip((c.impact || c.why || "对相关客群与业务条线的影响需结合该簇材料研判。").trim(), 90);
+  return {
+    title: c.title,
+    url: c.url,
+    short,
+    what,
+    impact,
+    watch: "关注后续政策落地、同业动作与客户反馈变化。",
+    ...(c.clusterId ? { clusterId: c.clusterId } : {}),
+  };
+}
+
+/**
+ * K5 守卫（C5 / 拍板 B=①）：重点与必读**不得完全同集合**。
+ * 命中时把最后一条（最低簇分槽）换成簇分最高的「非必读且未入选」候选簇（确定性兜底）；
+ * 无可用候选时保持原样并记告警（留给 D3 同源生成解决）。
+ */
+export function divergePriorityFromMustRead(
+  brief: ReportBrief,
+  cands: BriefCandidate[],
+  mustRead: ReadonlyArray<{ url?: string }> | undefined,
+  log?: Logger,
+): ReportBrief {
+  const mr = new Set((mustRead ?? []).map((m) => m.url).filter((u): u is string => !!u));
+  if (!mr.size || !brief.priorities.length) return brief;
+  const pr = brief.priorities.map((p) => p.url).filter((u): u is string => !!u);
+  if (pr.length !== brief.priorities.length) return brief;
+  if (pr.length !== mr.size || !pr.every((u) => mr.has(u))) return brief;
+  const selected = new Set(pr);
+  const alt = cands.find((c) => c.url && !mr.has(c.url) && !selected.has(c.url));
+  if (!alt) {
+    log?.warn("brief", "⚠️ 重点与必读完全同集合，且无可用非必读候选簇（保持原样，待 D3 同源重生成）");
+    return brief;
+  }
+  const next = [...brief.priorities.slice(0, -1), fallbackPriorityFromCandidate(alt)];
+  log?.warn(
+    "brief",
+    `⚠️ 重点与必读完全同集合（${pr.length} 条完全相同）→ 第 ${pr.length} 槽确定性替换为簇分最高的非必读候选 ${alt.clusterId ?? alt.ref}「${alt.title.slice(0, 26)}」`,
+  );
+  return { ...brief, priorities: next };
+}
+
 /**
  * 生成新版首页 brief。任何失败返回 undefined；调用方不得因它阻断发布。
  */
 export async function buildBrief(
   report: DailyReport,
-  opts: { llm?: LlmPort; log?: Logger },
+  opts: {
+    llm?: LlmPort;
+    log?: Logger;
+    /** D2 开关：off 旧口径 / shadow 只记簇候选差异 / enforce 走簇分槽候选 */
+    clusterGate?: "off" | "shadow" | "enforce";
+  },
 ): Promise<ReportBrief | undefined> {
-  const cands = collectBriefCandidates(report);
+  const gate = opts.clusterGate ?? "off";
+  let cands = collectBriefCandidates(report);
+  let clusterMode = false;
+  if (gate === "shadow" || gate === "enforce") {
+    const cc = collectClusterBriefCandidates(report);
+    if (gate === "enforce") {
+      cands = cc;
+      clusterMode = true;
+    } else {
+      // shadow：只记录簇候选与旧候选的差异，产物零变化
+      const oldUrls = new Set(collectBriefCandidates(report).map((c) => c.url));
+      const inOld = cc.filter((c) => c.url && oldUrls.has(c.url)).length;
+      opts.log?.info(
+        "brief",
+        `🧩 簇候选（shadow，不改产物）：旧 ${oldUrls.size} 条 must_read → 簇候选 ${cc.length} 个（命中旧候选 ${inOld}/${cc.length}；` +
+          `最高簇 ${cc[0]?.clusterId ?? "-"}「${(cc[0]?.title ?? "").slice(0, 26)}」×${cc[0]?.clusterCount ?? 0}条）`,
+      );
+    }
+  }
   if (cands.length < 1 || !opts.llm) return undefined;
   // 🔴 续报风险不进核心判断的材料（2026-12-15 事故）：事件记忆已标 followup 的旧事件
   // 只能影响风险置顶显示，不得主导「今日主判断」。判定与 isCriticalRisk 共用 isFreshRisk。
   const riskForCore = isFreshRisk(report.risk) ? report.risk : undefined;
-  const { system, prompt } = buildBriefPrompt(cands, riskForCore);
+  const { system, prompt } = buildBriefPrompt(
+    cands,
+    riskForCore,
+    clusterMode ? { clusterMode: true, mustRead: report.must_read ?? [] } : undefined,
+  );
   try {
     const raw = await opts.llm.complete({
       system,
       prompt,
       expectJson: true,
       temperature: 0.25,
-      maxTokens: 1200,
+      maxTokens: clusterMode ? 1600 : 1200,
       stage: "brief",
     });
-    const brief = parseBrief(raw, cands, opts.log);
+    const brief = parseBrief(raw, cands, opts.log, clusterMode ? { clusterMode: true } : undefined);
     if (!brief) {
       opts.log?.warn("brief", "新版首页 brief 校验未通过，渲染层回退 must_read");
       return undefined;
     }
+    const finalBrief = clusterMode
+      ? divergePriorityFromMustRead(brief, cands, report.must_read, opts.log)
+      : brief;
     opts.log?.info(
       "brief",
-      `新版首页 brief：候选 ${cands.length} 条 → 核心判断 ${brief.core_judgment ? "有" : "无"} / 重点 ${brief.priorities.length} 条`,
+      `新版首页 brief：候选 ${cands.length} ${clusterMode ? "簇" : "条"} → 核心判断 ${finalBrief.core_judgment ? "有" : "无"} / 重点 ${finalBrief.priorities.length} 条${clusterMode ? "（簇分槽）" : ""}`,
     );
-    return brief;
+    return finalBrief;
   } catch (e) {
     opts.log?.warn(
       "brief",

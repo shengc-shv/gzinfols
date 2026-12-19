@@ -265,6 +265,8 @@ export interface ReportBriefPriority {
   watch: string;
   /** 重大风险硬兜底 / LLM 已纳入时标记，用于红色警示徽标 */
   riskLevel?: "critical";
+  /** D2 簇分槽（2026-12-19）：所属簇 id（c1.. 按簇分降序）；渲染层可忽略，回检/分配用 */
+  clusterId?: string;
 }
 
 export interface ReportBrief {

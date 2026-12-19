@@ -272,7 +272,11 @@ export async function runPipeline(
   // 必须在 attention 之后：候选只读定稿 must_read，不再二次筛选。
   if (ctx.config.briefEngine) {
     try {
-      const brief = await buildBrief(annotated, { llm: deps.llm, log: ctx.log });
+      const brief = await buildBrief(annotated, {
+        llm: deps.llm,
+        log: ctx.log,
+        clusterGate: ctx.config.judgeCluster ?? "shadow",
+      });
       if (brief) annotated = { ...annotated, brief };
     } catch (e) {
       ctx.log.warn(
