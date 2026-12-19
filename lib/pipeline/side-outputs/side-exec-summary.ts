@@ -12,6 +12,7 @@
 import type { ArticleInput } from "../../contracts/article";
 import type { DailyReport, InsightFunnel, MustReadFunnel, ReportItem } from "../../contracts/report";
 import { applyDisplayCaps } from "../../services/assemble/display-cap";
+import { sectionsUrlSet } from "../../services/assemble/judge-trace";
 import {
   buildExecutiveFromScores,
   applyRelevanceGuardrail,
@@ -219,7 +220,15 @@ export async function buildExecutiveSummary(
   // 两天（今天 + 昨天）可评分池：兜底与护栏都基于它。
   // 必要性：用户 6-8 点跑，跨天判重后「今天」常只剩十余条低信号新条目，
   // 只看今天会让兜底产出空必读；昨日白天的重要条目须从历史库捞回（2026-08-29）。
-  const twoDayPool = collectTwoDayArticles({ history, articles, today: date });
+  // D1（2026-12-19）：enforce 下判断层材料边界 = 当日终稿 sections（读者能看到的板块清单）。
+  // shadow/off 不改变行为（仍用完整两日池），保证回检对比与可回滚。
+  const traceEnforce = (ctx.config.judgeTraceGate ?? "off") === "enforce";
+  const sectionsAllowed = traceEnforce ? sectionsUrlSet(report) : null;
+  const inSections = (u: unknown): boolean => !sectionsAllowed || (typeof u === "string" && sectionsAllowed.has(u));
+  const twoDayPool = (() => {
+    const raw = collectTwoDayArticles({ history, articles, today: date });
+    return sectionsAllowed ? raw.filter((a) => inSections(a.url)) : raw;
+  })();
 
   /**
    * 二期：本期生效的经营重点（动态加权）。
@@ -293,6 +302,8 @@ export async function buildExecutiveSummary(
         pool: twoDayPool,
         // 定调审计素材面 = 展示清单（更严；缺省时 exec-guard 退回两天池口径）
         displayTexts,
+        // D1 方案 2：基础 3 条必读收可读档位（enforce 时生效）
+        requireReadableTier: traceEnforce,
         // 2026-09-14（C-3）：播报时刻由组合根注入的时刻显式换算（服务层不隐式读时钟）
         now: ctx.startTime,
       });
@@ -378,7 +389,7 @@ export async function buildExecutiveSummary(
 
   // 生成新执行摘要
   try {
-    const pool = buildTwoDayExecPool({
+    const rawPool = buildTwoDayExecPool({
       history,
       articles,
       report,
@@ -387,10 +398,29 @@ export async function buildExecutiveSummary(
       // 空数组（引擎关闭/无配置/异常降级）→ 池内排序 = 一期口径
       ...(focusItems.length ? { focus: focusItems } : {}),
     });
+    // D1（enforce）：LLM 只看到终稿 sections 里的条目（旧口径下 2 日池/kept 兜底里的
+    // 昨日旧稿也会被喂进去 → 12-17 把 12-16 的房价稿挑成重點第 1）。
+    const pool = sectionsAllowed
+      ? {
+          ...rawPool,
+          finance: rawPool.finance.filter((x) => inSections(x.url)),
+          gz: rawPool.gz.filter((x) => inSections(x.url)),
+          ipo: rawPool.ipo.filter((x) => inSections(x.url)),
+        }
+      : rawPool;
+    if (sectionsAllowed) {
+      ctx.log.info(
+        "exec",
+        `🔒 判断层白名单（enforce）：LLM 材料池收窄到终稿 sections —— finance ${rawPool.finance.length}→${pool.finance.length} / gz ${rawPool.gz.length}→${pool.gz.length} / ipo ${rawPool.ipo.length}→${pool.ipo.length}`,
+      );
+    }
     // B-1：从 filterResults 提取 risk_tracker 候选，喂给 LLM 作为 risk 段输入
-    const riskCandidates = filterResults
+    const riskAll = filterResults
       ? extractRiskCandidates(filterResults, articles, report)
       : [];
+    const riskCandidates = sectionsAllowed
+      ? riskAll.filter((c) => inSections(c.url))
+      : riskAll;
     if (riskCandidates.length > 0) {
       ctx.log.info("exec", `🎯 关键词层风险候选 ${riskCandidates.length} 条（喂给 LLM）`);
     }

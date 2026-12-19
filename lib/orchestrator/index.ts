@@ -44,6 +44,12 @@ function envFlag(name: string): boolean {
  */
 function defaultConfig(): PipelineConfig {
   return {
+    // D1 判断层引用白名单（2026-12-19）：默认 shadow（只记日志），enforce 才真剥离；
+    // 取值非法也回落 shadow（宁可只记录，不误伤线上产物）。
+    judgeTraceGate: (() => {
+      const v = (process.env.JUDGE_TRACE_GATE ?? "").trim().toLowerCase();
+      return v === "enforce" || v === "off" ? v : "shadow";
+    })(),
     windowDays: Number(process.env.FETCH_WINDOW_DAYS || 2),
     maxPerSection: Number(process.env.MAX_PER_SECTION || 18),
     maxPerSourcePerSection: Number(process.env.MAX_PER_SOURCE_PER_SECTION || 4),

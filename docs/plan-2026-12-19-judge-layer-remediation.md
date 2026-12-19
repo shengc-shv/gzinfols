@@ -370,10 +370,10 @@ npm run judge:audit -- --candidate out/report.json   # 回检新产物
 
 - 新增 `lib/services/assemble/judge-trace.ts`：`sectionsUrlSet` / `filterJudgeRefs` / `assertJudgeTrace`（C1 白名单 + C2 越界洞察整条丢 + risk 保留正文剥引用 + attention 全越界丢弃）。
 - `lib/services/assemble/display-cap.ts`：拆 `applySectionCaps`（可前移）与 `applyStockNewsCaps`（留末尾）；`applyDisplayCaps` 保留为薄壳（既有调用方/测试零改动）。
-- `lib/pipeline/index.ts`：板块 caps 前移到 `buildSideOutputs` 之前；⑦.13.5 新增判断层白名单闸门（`JUDGE_TRACE_GATE=off|shadow|enforce`，默认 shadow 只记日志；enforce 才剥离）。
+- `lib/pipeline/index.ts`：板块 caps 前移**仅在 enforce 时生效**（shadow 仍走旧路径，用 `applySectionCaps` 只读模拟算白名单集，默认零行为变化）；⑦.13.5 新增判断层白名单闸门（`JUDGE_TRACE_GATE=off|shadow|enforce`，默认 shadow 只记日志；enforce 才剥离）。
 - `lib/pipeline/side-outputs/side-exec-summary.ts`：enforce 时 exec LLM 材料池（finance/gz/ipo/riskCandidates/guard pool）收窄到终稿 sections，并把 `requireReadableTier` 传给 guard。
 - `lib/services/memory/exec-guard.ts`：`pickUntilTarget` 新增 `baseGate`；`GuardInput.requireReadableTier`（方案 2）= 必读基础位只收 `tier ∈ {must_read, insight}`，其余顺延下一候补。
 - `lib/contracts/pipeline.ts` + `lib/orchestrator/index.ts`：`judgeTraceGate` 配置项（env `JUDGE_TRACE_GATE`，非法值回落 shadow）。
 - 测试：`tests/judge-trace.test.ts` 5 例全过（11/57 剥离、洞察 23→16、12-17 4509521 从 priority+must_read 剥离、attention 保留、方案 2 baseGate 顺延）；`tests/display-cap.test.ts`、`judge-audit.test.ts`、`must-read-target.test.ts`、`global-macro-downgrade.test.ts`、`exec-insight-refill.test.ts` 36 例 + 旁路/执行摘要 41 例 + `pipeline-replay` 3 例全过；`tsc --noEmit` 与 `architecture:check` 通过。
 - 回检（4 期冠军快照 deterministic）：总剥离 11/57 引用；洞察 7 条整条丢弃（23→16）；12-17 must_read 3→2、priorities 3→2；12-17/12-18 attention 各剥 1 个越界来源但条目保留。
-- 上线节奏：12-20 真实 run 先看 shadow 日志（`判断层引用越界 N 条`），无异常再设 `JUDGE_TRACE_GATE=enforce`；回滚 `=off`。未 commit。
+- 上线节奏：12-20 真实 run 先看 shadow 日志（`判断层引用越界 N 条`），无异常再设 `JUDGE_TRACE_GATE=enforce`；回滚 `=off`（off 或 shadow 均为旧行为零变化）。

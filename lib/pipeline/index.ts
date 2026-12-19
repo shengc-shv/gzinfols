@@ -14,7 +14,8 @@ import { normalize } from "../services/normalize";
 import { select } from "../services/select";
 import { enrich } from "../services/enrich";
 import { assembleReport } from "../services/assemble";
-import { applyDisplayCaps } from "../services/assemble/display-cap";
+import { applySectionCaps, applyStockNewsCaps } from "../services/assemble/display-cap";
+import { filterJudgeRefs, sectionsUrlSet } from "../services/assemble/judge-trace";
 import { annotateDeltas } from "../services/assemble/delta";
 import { buildAttention } from "../services/assemble/attention";
 import { buildBrief, promoteCriticalRisk } from "../services/assemble/brief";
@@ -94,8 +95,15 @@ export async function runPipeline(
 
   // —— gzinfo side-outputs：必读/商机/风险旁路（2 日窗口）+ 广东IPO 板块（绕过相关性 LLM）——
   // 股市复盘三卡 / 股市消息清单随 B4 接入。
+  // —— ⑦ 展示限额（gzinfo daily.ts 第⑦步）：每源≤4 按价值排序、板块上限、gz 保底 ——
+  // D1（2026-12-19）**enforce** 时板块限额前移到判断层之前：`buildSideOutputs` 里的 exec /
+  // guard / 必读只看「读者最终能看到的板块清单」，被展示限额砍掉的条目不再进判断层候选。
+  // shadow/off 仍走旧路径（先旁路、后限额），保证默认 shadow 零行为变化、可随时回退。
+  // 股市面板限额始终留在末尾（`applyStockNewsCaps`），不影响判断层。
+  const traceGate = ctx.config.judgeTraceGate ?? "off";
+  const sectionCapped = traceGate === "enforce" ? applySectionCaps(histStep.report, ctx) : histStep.report;
   const withSides = await buildSideOutputs(
-    histStep.report,
+    sectionCapped,
     histStep.history,
     selected.articles,
     articles,
@@ -104,10 +112,7 @@ export async function runPipeline(
     selected.filterResults,
     { llm: deps.llm, http: deps.http },
   );
-
-  // —— ⑦ 展示限额（gzinfo daily.ts 第⑦步）：每源≤4 按价值排序、板块上限、gz 保底 ——
-  // 位置与 gzinfo 一致：side outputs 之后（exec 池不受影响）、语音/渲染之前。
-  const capped = applyDisplayCaps(withSides, ctx);
+  const capped = applyStockNewsCaps(withSides, ctx);
   // A5（2026-09-16 数据戳颗粒度）：把 select 算出的「每源 抓取 → 收录」带进报告，
   // 供渲染层透明展示覆盖度（复用同一次漏斗统计，口径一致，不额外计算）。
   if (selected.sourceStats?.length) capped.sourceStats = selected.sourceStats;
@@ -277,6 +282,40 @@ export async function runPipeline(
     }
   } else {
     ctx.log.info("brief", "新版首页 brief：BRIEF_ENGINE=0，本期不生成（渲染层回退 must_read）");
+  }
+
+  // —— ⑦.13.5 判断层引用白名单（整改 D1，2026-12-19）——
+  // 硬边界：priorities / must_read / insights.sources / risk / attention / promotedRisk
+  // 的每个 URL 必须 ∈ 当日终稿 sections；越界即剥离（洞察整条丢 / 风险保留正文剥引用）。
+  // 开关 JUDGE_TRACE_GATE：off（不跑）/ shadow（只记日志，默认）/ enforce（真的剥离）。
+  // shadow 时产物仍走旧路径（sections 未前移限额），白名单集用「enforce 将看到的终稿
+  // sections」只读模拟（同一 applySectionCaps，静音日志），保证日志与 enforce 一致。
+  // 注：「先过滤候选再选」的下游闸门（guard 的 tier 校验、LLM 输入池收窄）在 D1 的
+  //     side-exec-summary 里同步落地（enforce 时生效），这里是最外层的确定性硬边界。
+  {
+    const gate = ctx.config.judgeTraceGate ?? "off";
+    if (gate === "shadow" || gate === "enforce") {
+      let allowed: ReadonlySet<string> | undefined;
+      if (gate === "shadow") {
+        const quietCtx = {
+          ...ctx,
+          log: { ...ctx.log, info() {}, warn() {} },
+        } as PipelineContext;
+        allowed = sectionsUrlSet(applySectionCaps(annotated, quietCtx));
+      }
+      const { report: gated, dropped } = filterJudgeRefs(annotated, allowed);
+      if (dropped.length) {
+        const detail = dropped
+          .map((d) => `${d.kind}:${(d.title || d.url).slice(0, 20)}`)
+          .join(" / ");
+        if (gate === "enforce") {
+          annotated = gated;
+          ctx.log.warn("judge", `判断层引用越界 ${dropped.length} 条（enforce：已剥离）：${detail}`);
+        } else {
+          ctx.log.warn("judge", `判断层引用越界 ${dropped.length} 条（shadow：仅记录，未改动）：${detail}`);
+        }
+      }
+    }
   }
 
   // —— ⑦.14 重大风险硬兜底：确定性前置校验，不受 LLM 是否选中影响 ——

@@ -90,6 +90,12 @@ export interface GuardInput {
    */
   displayTexts?: readonly string[];
   /**
+   * 必读基础 3 条的 tier 门槛（整改 D1 方案 2，2026-12-19）：
+   * true 时基础位只收 tier ∈ {must_read, insight}（挡住 context/drop 档的宏观稿），
+   * 其余候选顺延到下一条；扩展位门槛不变。缺省 false = 旧行为。
+   */
+  requireReadableTier?: boolean;
+  /**
    * 参照时刻（**必填**，2026-09-14 C-3）。由编排层注入 `ctx.startTime`：
    * 用于计算记忆库的播报时刻 `broadcastAt`（服务层不隐式读系统时钟）。
    */
@@ -151,6 +157,12 @@ export function pickUntilTarget<T>(opts: {
    * 不传时行为与旧版完全一致（商机路径）。
    */
   baseTarget?: number;
+  /**
+   * 基础位门槛（整改 D1 方案 2，2026-12-19）：前 `baseTarget` 条除判重外还须过它，
+   * 不过则跳过顺延下一条候补（与扩展门槛同结构；不传 = 旧行为）。
+   * 用途：必读基础 3 条只收 tier ∈ {must_read, insight}，挡住已降档的宏观稿（12-19 欧央行）。
+   */
+  baseGate?: (item: T, decision: MemoryDecision) => boolean;
   extensionGate?: (item: T, decision: MemoryDecision) => boolean;
   store: EventMemoryStore;
 }): {
@@ -169,9 +181,14 @@ export function pickUntilTarget<T>(opts: {
     if (chosen.length >= opts.target) break; // 选满即停，其后候选留作备用候补
     const cand = opts.toCandidate(item);
     const d = evaluateCandidate({ cand, section: opts.section, today: opts.today, store });
-    if (!d.allow) {
+    if (d && !d.allow) {
       skipped.push(d); // 命中重复 → 跳过，继续顺延下一条候补
       continue;
+    }
+    if (chosen.length < base && opts.baseGate && !opts.baseGate(item, d)) {
+      skipped.push(d);
+      gateRejected++;
+      continue; // 基础位不合格 → 顺延下一条候补（不降标准）
     }
     if (chosen.length >= base && opts.extensionGate && !opts.extensionGate(item, d)) {
       skipped.push(d);
@@ -375,6 +392,13 @@ export function applyMemoryGuard(input: GuardInput): GuardOutput {
       broadcastAt,
       baseTarget: mrBase,
       target: mrTarget,
+      // D1 方案 2：基础 3 条要求可读档位（must_read / insight），降档稿不进基础位
+      ...(input.requireReadableTier
+        ? {
+            baseGate: (c: (typeof cands)[number]) =>
+              c.cand.tier === "must_read" || c.cand.tier === "insight",
+          }
+        : {}),
       extensionGate: (c) =>
         c.cand.tier === "must_read" && c.macro >= DUAL_THRESHOLD && Boolean(c.m.url),
       store,
