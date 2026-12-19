@@ -91,6 +91,7 @@
   - ② 上限放宽到 150 字（12-19 133 字可原样过；12-16 189、12-17 181、12-18 187 仍需压 30~40 字）；
   - ③ 不设硬上限，只做「≥60 字 + 非空 + 与 hero 相似度 <0.6 + 覆盖 ≥2 个重点簇」（推荐：匹配挑战者实际形态，防复读已有 L4）。
 - **影响面**：K6 4/4 天一致；K7 core 空/复读 0/4。
+- **拍板落地（2026-12-19）**：用户选 **③ 不设上限**；实现与前后实例见 §5 C13（L4 改为 ≥60 字 + 非空 + 相似度 <0.6 + 覆盖 ≥2 个重点簇；K7 回检由 `>90 字` 改为 `<60 字`）。
 
 ### C8 · 素材门禁：非中文 / 残缺 / 跨日旧稿 / stock_news（D4）
 
@@ -217,3 +218,31 @@
 | 12-19 | 4 条：①金融消保新规落地，投诉考核趋严（`626bddb`）②监管剑指代理维权与征信修复黑灰产（`4d0b863`，与①同簇占 2 槽）③欧央行年内三度加息至2.75%（`912961`）④沪市REITs迎统一标尺（`103497594`） | 4 条：①合规簇「剑指代理维权征信修复黑灰产」（4 条材料 maxImp=3）②理财簇「37只募集折戟442款提前终止」（5 条）③本地簇「广东省金融系统工作会议在广州召开」（4 条）④海外簇「岁末超级央行周鹰声来袭」（2 条） |
 
 - 说明：12-16 金标簇为理财/楼市/跨境/流动性，本实现第 4 槽为消费簇（流动性簇在 m5，命中 3/4）；全量数字：K2 4/4、K3 0/4、K5 0/4（非同集合）、K6 4/4、K4 8/16。
+
+---
+
+## 5. D3 交付口径卡（2026-12-19 23:30，已实现；开关 `JUDGE_V2` 默认 shadow，只体检不改产物）
+
+> 对应计划 D3「同源一次 LLM 生成 + 一致性 lint L1~L8 + 重试 1 次 + 确定性兜底」。开关 `JUDGE_V2=off|0|false` 回旧双路径；`enforce|1|on|true` 生效；未设或非法值 → `shadow`（只对成品跑 `auditJudgeReport` 记日志、零 LLM、零产物变化）。回检明细见 `docs/d3-judge-v2-2026-12-19.md`。
+
+### C12 · 判断层五字段：exec + brief 两次独立 LLM 分头生成 → 同源一次 LLM + lint L1~L8 + 重试/兜底
+
+| 栏 | 内容 |
+|---|---|
+| ① 口径名 | 判断层五字段（`hero_line` / `core_judgment` / `priorities` / `must_read` / `insights`）由「exec 与 brief 两次独立 LLM 分头写」改为「同一次 LLM 从同一簇候选表同源生成 + 确定性 lint + 失败带问题重试 1 次 + 确定性兜底」 |
+| ② 旧口径 | `lib/services/assemble/executive-summary.ts`（exec LLM）写 `hero_line` 与 `insights`；`lib/services/assemble/brief.ts`（brief LLM）写 `core_judgment` / `core_takeaway` / `priorities`（3~5 条自由选）/ `must_read` 校验；两条链路输入事实底稿不同（exec = 2 日池/终稿池，brief = must_read 前 5），互相不知道对方写了什么，失败时 core 空 → 整块 brief 丢弃、页面回退 hero 原文 |
+| ③ 新口径 | 新增 `lib/services/assemble/judge-lint.ts` + `judge-v2.ts`。候选 = 终稿 `sections` 聚类 top8 簇代表（`[m1]…[m8]`，附同簇材料标题）；一次 LLM 输出 `{hero_line, core_judgment, core_takeaway?, priorities[{ref,short,what,impact,watch}], must_read[{ref}], insights[{topic,basis,impact,tag,segments,group,refs}]}`。**LLM 只允许返回 ref**：title/url/why 由系统按候选回填，未知 ref 与外部 URL 一律丢弃（`parseJudgeV2`）。<br>确定性 lint `validateJudge`：**L1** 所有判断层 URL ∈ 当日 sections；**L2** 重点固定 4 槽（簇 <4 取实际数）且每簇 ≤1 槽；**L3** 必读 1~4 条且不得与重点完全同集合（拍板 B=①）；**L4** hero 15~90 字、按「；」分 ≥2 方面且方面覆盖 ≥2/3（方面 ≤2 时全覆盖）、core 非空 ≥60 字（拍板 C=③ 不设上限）、与 hero 字符 bigram Dice <0.6、覆盖 ≥2 个重点簇；**L5** 洞察 4~6 条且每条 ≥1 个来源 ∈ sections；**L6** 洞察不得为纯市场观点（`isMarketViewInsight`）；**L7** 判断层文案（hero/core/priority 四段/insight 三段）不得含「建议/应当/应该/尽快/务必/抓紧/需尽快/需要尽快/重点推进/应立即/值得关注/值得重视/详见报告/持续跟踪」；**L8** 标题 ≥4 码点、必填字段非空、疑似截断拒绝。<br>失败把 `formatJudgeFeedback` 问题清单拼进 prompt 重试 1 次（`maxAttempts=2`，解析失败/LLM 抛错同样计一次）；两轮仍失败或 LLM 异常 → `fallbackJudge` 确定性兜底（簇分 top 取 4 槽、每簇 1 槽；必读从非重点簇补齐 4 条；hero 用主题标签「今天主要看N个方面：…」；core 由前 2 簇事实拼装；洞察取候选前 6 条），**永不为空、永不复读 hero**。enforce 时 `applyJudgeDraft` 写回并跳过 ⑦.13 旧 `buildBrief`；`shadow` 在 ⑦.16b 对成品只跑 `auditJudgeReport` 记日志；`off` 不跑 |
+| ④ 前后实例（12-16～12-19；「新」为确定性兜底 `fallbackJudge` 在同一批夹具上的实跑产物，真实 LLM 产物待 12-20 真实 run 回检） | **12-16** 旧：hero 53 字「今天主要看三个方面：年末流动性，五千亿逆回购护航；理财货架，规模回撤约一万亿；跨境窗口，外汇新政下月生效。」；core 76 字「11月社零仅增0.5%…」；priorities 3 条（社零 0.5% / 外汇新政 / 11月跨境资金净流入，后两条同簇占 2 槽）；must_read 3 条（与重点完全同集合）。新：hero 30 字「今天主要看四个方面：财富理财；楼市住房；跨境外汇；社会消费。」；core 263 字（覆盖 3/4 重点簇，与 hero 相似度 0.01）；priorities 4 条（①11月理财规模回撤约1万亿元 ②一线二手房「八连涨」止步 ③外汇新政下月生效 ④11月社零+0.5%）；must_read 4 条（M2余额超360万亿元 / SpaceX IPO 追踪 / 监管总局明年重点工作 / 普惠金融指标报告，与重点重合 0）；insights 6 条。<br>**12-17** 旧：core_judgment 为空（brief 未生成）；hero 84 字；priorities 3 条（含 D1 应剥离的 4509521）；must_read 3 条；insights 6 条。新：hero 29 字「今天主要看四个方面：财富理财；跨境外汇；六大行；楼市住房。」；core 259 字（覆盖 QDII 限购与外汇局外债 2 簇，相似度 0.02）；priorities 4 条（①年末QDII申购调整潮 ②外汇局放宽科技企业外债额度至2000万美元 ③六大行圈定2027年重点投向 ④新华时评｜努力稳住房地产市场）；must_read 4 条（与重点重合 0）；insights 6 条。<br>**12-18** 旧：hero 73 字；core 76 字；priorities 3 条（券商跨境试点 / 欧央行第三次加息 / 人均持卡量7.3张）；must_read 3 条（同集合）；insights 6 条（D1 后 4 条）。新：hero 30 字「今天主要看四个方面：养老金融；财富理财；广州本地；楼市住房。」；core 238 字（覆盖 2/4，相似度 0.02）；priorities 4 条（①个人养老金年度缴存倒计时 ②债基半个月收复失地 ③广州民政事业发展十五五规划 ④三大交易所打开房企发债增量通道）；must_read 4 条（与重点重合 0）；insights 6 条。<br>**12-19** 旧：hero 73 字；core 70 字；priorities 4 条（消保考核 / 黑灰产，前两条同簇 / 欧央行 / REITs）；must_read 4 条（同集合）；insights 5 条。新：hero 30 字「今天主要看四个方面：合规消保；财富理财；广州本地；海外央行。」；core 265 字（覆盖 2/4，相似度 0.02）；priorities 4 条（①黑灰产新规 ②理财瘦身潮 ③广东省金融系统工作会议 ④岁末超级央行周）；must_read 4 条（与重点重合 1 条：黑灰产新规同时入 P1 与 M4，未同集合）；insights 6 条 |
+| ⑤ 影响面 | 确定性回检（4 期 × lint L1~L8）：**4 期 lint 全部 0 问题**；K1 洞察越界 0/24、全引用越界 0/57；K2 4/4；K3 0/4；K4 policy 8/16；K5 同集合 0/4（各日重合 0/0/0/1）；K6 方面覆盖 4/4、3/4、4/4、3/4（均 ≥2/3，低于 2/3 为 0 天，全方面覆盖 2/4）；K7 core 空 0 天、问题 0 天、takeaway 空 0 天；兜底 core 238~265 字、与 hero 相似度 0.01~0.02。shadow 对冠军成品体检命中 7/7/5/3 条（共 22 条：L1 为 D1 已剥离范围、L2/L3 为旧 brief 条数/同集合结构问题、L4 为 hero 方面覆盖不足或 core 空、12-16 另有 1 条 L7 旧洞察空转句）。K8 残缺 6 条、K9 IPO 分层 0/4 与 D3 前一致（属 D4/D5）。判断层 LLM 调用 2 次/日 → 1 次/日，按计划估算判断层 token −8%~−10%，实测待 12-20 |
+| ⑥ 可选项 | 已实现默认 `shadow`（只体检）：12-20 真实 run 先看 `judge-v2 shadow 体检…` 日志 → 确认无异常后设 `JUDGE_V2=enforce` 生效；回退 `JUDGE_V2=off` 直接回旧 exec+brief 双路径，`shadow` 保留体检；非法值回落 `shadow`。未采纳：直接默认 enforce（无真实 LLM 产物回检，风险大）；不做兜底（LLM 挂时判断层为空） |
+
+### C13 · K7 回检口径：core_judgment 超 90 字记问题 → 不足 60 字记问题（拍板 C=③，不设上限）
+
+| 栏 | 内容 |
+|---|---|
+| ① 口径名 | `judge:audit` K7 的 `core_judgment` 长度判定由「>90 字记问题」改为「<60 字记问题（不设上限）」 |
+| ② 旧口径 | `scripts/lib/judge-audit-lib.ts`：`if (codePointLen(core.trim()) > 90) coreIssues.push(\`core_judgment 超 90 字（…）\`)`；计划稿 L4 写「core ≤90 字」 |
+| ③ 新口径 | `scripts/lib/judge-audit-lib.ts`：`if (codePointLen(core.trim()) < 60) coreIssues.push(\`core_judgment 不足 60 字（…）\`)`；`judge-lint.ts` L4 = 非空 + ≥60 字（不设上限）+ 与 hero 相似度 <0.6 + 覆盖 ≥2 个重点簇 |
+| ④ 前后实例 | 挑战者金标 4 期 `core_judgment` 实测 133 / 181 / 187 / 189 字：旧 → 4/4 天均命中「超 90 字」，`coreIssueDays=4`；新 → `coreIssueDays=0`（且 4 期与 hero 相似度均 <0.6）。冠军 12-17 `core_judgment` 为空：旧/新均命中 1 天。兜底产物 4 期 238~265 字：新口径全部通过 |
+| ⑤ 影响面 | `tests/judge-audit.test.ts` 挑战者断言改为 `coreIssueDays=0`、各日 `coreLen ≥60`、`heroCoreSim <0.6`；`scripts/lib/judge-audit-lib.ts` 注释同步；D3 兜底 4 期 K7=0 |
+| ⑥ 可选项 | 拍板 ③（不设上限）；未采纳 ①≤90 字（会拦掉挑战者 4/4 天，需大改主判断）、②≤150 字（仍拦 12-16/12-17/12-18 三天） |

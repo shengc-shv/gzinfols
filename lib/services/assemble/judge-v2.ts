@@ -1,0 +1,540 @@
+/**
+ * 判断层 v2：同源一次 LLM 生成 hero / core / priorities / must_read / insights（整改 D3，2026-12-19）。
+ *
+ * 目标（计划 §2.2 / C7）：
+ *  - 输入 = 终稿 sections 聚类后的候选簇（与 D2 同源，top8 簇代表 + 簇元信息）；
+ *  - **一次调用**产出全部判断层字段，全部用候选 ref（mN）引用，不吐 URL；
+ *  - 解析后走 `judge-lint.ts` L1~L8 确定性校验；失败把问题清单回填 prompt 重试 1 次；
+ *  - 再失败 → `fallbackJudge` 按簇确定性兜底（永不为空、永不复读 hero）。
+ *
+ * 开关（`JUDGE_V2`，默认 shadow）：
+ *  - off / 0：不跑；
+ *  - shadow：只对现有报告判断层跑确定性 lint 并记日志（零 LLM、不改产物）；
+ *  - enforce / 1：走本模块生成并替换 hero_line / brief / must_read / insights。
+ */
+import type { DailyReport, ReportBriefPriority, ReportInsight, ReportMustRead } from "../../contracts/report";
+import type { LlmPort, Logger } from "../../contracts/pipeline";
+import { extractJson } from "../enrich/json-util";
+import { clusterSections, type ReportCluster } from "./cluster";
+import { collectClusterBriefCandidates, type BriefCandidate } from "./brief";
+import { sectionsUrlSet } from "./judge-trace";
+import {
+  formatJudgeFeedback,
+  JUDGE_CORE_MIN_CHARS,
+  JUDGE_HERO_MAX_CHARS,
+  JUDGE_HERO_MIN_CHARS,
+  JUDGE_MUST_READ_MAX,
+  JUDGE_INSIGHTS_MAX,
+  targetPrioritySlots,
+  validateJudge,
+  type JudgeDraft,
+  type JudgeLintContext,
+  type JudgeLintIssue,
+} from "./judge-lint";
+
+export const JUDGE_V2_TOP_N = 8;
+const CN_NUM = ["", "一", "两", "三", "四", "五", "六"] as const;
+
+function clip(s: string, n: number): string {
+  const t = (s ?? "").trim();
+  return t.length > n ? `${t.slice(0, n - 1)}…` : t;
+}
+
+function str(v: unknown): string {
+  return typeof v === "string" ? v.trim() : "";
+}
+
+export interface JudgeV2Candidate extends BriefCandidate {
+  /** 同簇成员标题（≤4 条，供 LLM 理解簇事实；不参与引用） */
+  clusterMembers?: string[];
+}
+
+/** 收集判断层候选（终稿 sections 聚类 top8 簇代表）。 */
+export function collectJudgeV2Candidates(report: DailyReport): JudgeV2Candidate[] {
+  return collectClusterBriefCandidates(report, { topN: JUDGE_V2_TOP_N });
+}
+
+/** 构造 lint 上下文（sections URL 集 + url→簇 id + 簇数）。 */
+export function judgeLintContext(report: DailyReport, clusters?: ReportCluster[]): JudgeLintContext {
+  const cs = clusters ?? clusterSections(report);
+  const clusterByUrl = new Map<string, string>();
+  for (const c of cs) for (const u of c.urls) clusterByUrl.set(u, c.id);
+  return {
+    sectionsUrls: sectionsUrlSet(report),
+    clusterByUrl,
+    clusterCount: cs.length,
+    targetPriorities: targetPrioritySlots(cs.length),
+  };
+}
+
+/** 现有报告判断层 → draft（shadow 体检用）。 */
+export function draftFromReport(report: DailyReport): JudgeDraft {
+  const brief = report.brief;
+  return {
+    hero_line: report.hero_line ?? "",
+    core_judgment: brief?.core_judgment ?? "",
+    ...(brief?.core_takeaway ? { core_takeaway: brief.core_takeaway } : {}),
+    priorities: brief?.priorities ?? [],
+    must_read: report.must_read ?? [],
+    insights: report.insights ?? [],
+  };
+}
+
+/** shadow 体检：只读校验现有判断层，返回问题清单（零 LLM、零副作用）。 */
+export function auditJudgeReport(report: DailyReport): JudgeLintIssue[] {
+  return validateJudge(draftFromReport(report), judgeLintContext(report));
+}
+
+export interface BuildJudgePromptOpts {
+  date?: string;
+  risk?: { topic: string; evidence?: string; impact?: string };
+  /** 上一轮 lint 失败回填（格式见 formatJudgeFeedback） */
+  feedback?: string;
+  targetPriorities?: number;
+}
+
+/** 同源生成提示词：一次输出 hero + core + priorities + must_read + insights。 */
+export function buildJudgeV2Prompt(
+  cands: JudgeV2Candidate[],
+  opts: BuildJudgePromptOpts = {},
+): { system: string; prompt: string } {
+  const target = opts.targetPriorities ?? Math.min(4, Math.max(1, cands.length));
+  const system = [
+    "你是股份制银行分行零售业务的情报总编辑，服务对象是分行经营管理者。",
+    "你要把当天已定稿的候选簇，一次写成「30 秒总览 + 核心判断 + 经营重点 + 今日必读 + 商机洞察」同源稿件。",
+    "",
+    "硬性要求：",
+    "1. 只能使用给定候选里的事实，不得引入外部信息，不得编造数字、机构或政策条款；不得虚构本行经营数据。",
+    "2. 全篇只写事实、判断与影响，**不写操作建议/行动指令**（禁止「建议」「应当」「应该」「尽快」「务必」「抓紧」「重点推进」等），不得出现「值得关注」「详见报告」「持续跟踪」这类空转句。",
+    "3. 所有引用只能用候选的 ref（mN），不得输出 URL，不得自造 ref。",
+    `4. priorities（今日经营重点）：固定 ${target} 条（候选簇少于 4 时按实际簇数）；按簇分从高到低排序；**每簇最多 1 槽**（同一候选 ref/clusterId 不得出现两条）；三段式：what = 发生了什么（主体/事件/关键数字），impact = 对广州分行零售经营意味着什么，watch = 接下来值得观察的变量；short 是一条≤40字的一句话变化。`,
+    "5. 每簇同簇材料只作事实参考，不得另占一槽。",
+    "6. must_read（今日必读）：选 1~4 条（优先 4 条），只能从候选 ref 选；**不得与 priorities 完全同集合**（至少 1 条来自不同候选）；只输出 ref，why 由系统回填。",
+    `7. hero_line（今日定调）：${JUDGE_HERO_MIN_CHARS}~${JUDGE_HERO_MAX_CHARS} 字，用「今天主要看N个方面：方面1；方面2；…」句式，用「；」分 2~4 个方面，**每个方面必须对应一个重点候选的主题**（至少覆盖 2 个重点簇）；不复述 core_judgment，不写建议。`,
+    `8. core_judgment（核心判断）：只做今日主判断，**至少 ${JUDGE_CORE_MIN_CHARS} 字（不设字数上限）**；必须覆盖至少 2 个重点簇的主题；不得与 hero_line 雷同（相似度须 <0.6，禁止把 hero 改几个字重复）；不要写成分点清单。`,
+    "9. core_takeaway：一句话业务落点（≤50 字），只归纳重点里的真实关联，不编造统一主线；可留空。",
+    `10. insights（商机洞察）：4~${JUDGE_INSIGHTS_MAX} 条；每条 {topic, basis, impact, tag, segments, group, refs}；topic 一句话主题（≥4字），basis 交代事实由头（20~30字），impact 说明对客群/业务的影响；refs 至少 1 个候选 ref（来源链接由系统回填）；不得是纯市场观点（券商研判/估值/配置建议类）。`,
+    "11. 只输出严格 JSON，不要解释文字；字段缺失或长度不符会被校验拒绝。",
+  ].join("\n");
+
+  const lines: string[] = [];
+  if (opts.date) lines.push(`【报告日期】${opts.date}`);
+  lines.push("【今日候选（按簇分降序，一簇一条；引用写 mN）】");
+  for (const c of cands) {
+    const meta = c.clusterId
+      ? `｜簇:${c.clusterId}（${c.clusterCount ?? 1}条材料·最高重要度${c.clusterMaxImp ?? "?"}·${(c.clusterTabs ?? []).join("/") || "?"}）` +
+        (c.clusterMembers?.length ? `｜同簇材料：${c.clusterMembers.join("；")}` : "")
+      : "";
+    lines.push(
+      `[${c.ref}] 标题：${c.title}${meta}｜必读理由：${c.why || "无"}｜正文事实：${c.fact || "无"}｜商机影响：${c.impact || "无"}`,
+    );
+  }
+  if (opts.risk) {
+    lines.push("");
+    lines.push(
+      `【风险候选（仅用于 core_judgment 判断主线，不得写入 priorities/must_read/insights 的 ref）】${opts.risk.topic}｜事实：${clip(opts.risk.evidence ?? "", 160)}｜影响：${clip(opts.risk.impact ?? "", 140)}`,
+    );
+  }
+  lines.push("");
+  lines.push("【输出格式】严格 JSON：");
+  lines.push(
+    JSON.stringify({
+      hero_line: "今天主要看N个方面：方面1；方面2；方面3。",
+      core_judgment: `核心判断，≥${JUDGE_CORE_MIN_CHARS}字且不设上限，覆盖至少2个重点簇，不得与hero雷同`,
+      core_takeaway: "可选的一句话业务落点",
+      priorities: [
+        {
+          ref: "m1",
+          short: "一句话变化，≤40字",
+          what: "发生了什么，30~90字",
+          impact: "对经营意味着什么，30~90字",
+          watch: "接下来观察什么，15~60字",
+        },
+      ],
+      must_read: [{ ref: "m5" }],
+      insights: [
+        {
+          topic: "洞察主题（≥4字）",
+          basis: "事实由头，20~30字",
+          impact: "对客群/业务的影响，30~90字",
+          tag: ["财富"],
+          segments: ["零售AUM"],
+          group: "财富管理",
+          refs: ["m2"],
+        },
+      ],
+    }),
+  );
+  lines.push(
+    `【字数】hero_line ${JUDGE_HERO_MIN_CHARS}~${JUDGE_HERO_MAX_CHARS} 字；core_judgment ≥${JUDGE_CORE_MIN_CHARS} 字（无上限）；short 5~40 字；what/impact 30~90 字；watch 15~60 字；must_read 1~${JUDGE_MUST_READ_MAX} 条；insights 4~${JUDGE_INSIGHTS_MAX} 条。`,
+  );
+  if (opts.feedback) {
+    lines.push("");
+    lines.push(opts.feedback);
+  }
+  return { system, prompt: lines.join("\n") };
+}
+
+/** 解析 LLM 输出 → draft（宽松解析；合法性由 validateJudge 判定）。 */
+export function parseJudgeV2(raw: string, cands: JudgeV2Candidate[]): JudgeDraft | undefined {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(extractJson(raw));
+  } catch {
+    return undefined;
+  }
+  if (!parsed || typeof parsed !== "object") return undefined;
+  const o = parsed as Record<string, unknown>;
+  const byRef = new Map(cands.map((c) => [c.ref, c]));
+
+  const priorities: ReportBriefPriority[] = [];
+  const seenUrl = new Set<string>();
+  for (const x of Array.isArray(o.priorities) ? o.priorities : []) {
+    if (!x || typeof x !== "object") continue;
+    const p = x as Record<string, unknown>;
+    const c = byRef.get(str(p.ref));
+    if (!c) continue;
+    const short = clip(str(p.short), 50);
+    const what = clip(str(p.what), 110);
+    const impact = clip(str(p.impact), 110);
+    const watch = clip(str(p.watch), 80);
+    if (!short || !what || !impact || !watch) continue;
+    if (c.url && seenUrl.has(c.url)) continue;
+    if (c.url) seenUrl.add(c.url);
+    priorities.push({
+      title: c.title,
+      ...(c.url ? { url: c.url } : {}),
+      short,
+      what,
+      impact,
+      watch,
+      ...(c.clusterId ? { clusterId: c.clusterId } : {}),
+    });
+  }
+
+  const must_read: ReportMustRead[] = [];
+  const seenMr = new Set<string>();
+  for (const x of Array.isArray(o.must_read) ? o.must_read : []) {
+    if (!x || typeof x !== "object") continue;
+    const c = byRef.get(str((x as Record<string, unknown>).ref));
+    if (!c || !c.url || seenMr.has(c.url)) continue;
+    seenMr.add(c.url);
+    const why = clip(
+      (c.why || `簇内 ${c.clusterCount ?? 1} 条材料指向「${clip(c.title, 26)}」；关注其后续落地与影响面。`).trim(),
+      120,
+    );
+    must_read.push({ title: c.title, url: c.url, why });
+  }
+
+  const insights: ReportInsight[] = [];
+  for (const x of Array.isArray(o.insights) ? o.insights : []) {
+    if (!x || typeof x !== "object") continue;
+    const it = x as Record<string, unknown>;
+    const topic = str(it.topic);
+    const impact = str(it.impact);
+    if (!topic || !impact) continue;
+    const refs = Array.isArray(it.refs) ? it.refs : [];
+    const sources: Array<{ title: string; url: string }> = [];
+    for (const r of refs) {
+      const c = byRef.get(str(r));
+      if (!c?.url) continue;
+      if (sources.some((s) => s.url === c.url)) continue;
+      sources.push({ title: c.title, url: c.url });
+    }
+    if (!sources.length) continue;
+    const tags = Array.isArray(it.tag) ? it.tag.map(str).filter(Boolean).slice(0, 2) : [];
+    const segments = Array.isArray(it.segments) ? it.segments.map(str).filter(Boolean) : [];
+    insights.push({
+      topic,
+      tags,
+      impact,
+      ...(str(it.basis) ? { basis: clip(str(it.basis), 60) } : {}),
+      ...(segments.length ? { segments } : {}),
+      ...(str(it.group) ? { group: str(it.group) } : {}),
+      sources,
+    });
+  }
+
+  return {
+    hero_line: str(o.hero_line),
+    core_judgment: str(o.core_judgment),
+    ...(str(o.core_takeaway) ? { core_takeaway: str(o.core_takeaway) } : {}),
+    priorities,
+    must_read,
+    insights,
+  };
+}
+
+/** 兜底文案清洗：源摘要/旧洞察可能带建议词或空转句，兜底稿不得继承（否则 L7 不过）。 */
+function scrub(s: string): string {
+  return (s ?? "")
+    .replace(/值得关注/g, "受关注")
+    .replace(/值得重视/g, "受重视")
+    .replace(/详见报告/g, "见正文")
+    .replace(/持续跟踪/g, "后续观察")
+    .replace(/建议/g, "可参考")
+    .replace(/应当|应该/g, "或将")
+    .replace(/需尽快|需要尽快|尽快/g, "及时")
+    .replace(/务必|抓紧/g, "及时")
+    .replace(/重点推进/g, "推进")
+    .replace(/应立即/g, "或");
+}
+
+/** 簇主题标签（供兜底导语方面词与回检 K6 的主题词对齐）。 */
+const FALLBACK_THEME_LABELS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/消保|投诉|黑灰产|代理维权|征信修复|整改不到位/, "合规消保"],
+  [/欧央行|欧洲央行|美联储|英国央行|日本央行|加息|央行周/, "海外央行"],
+  [/楼市|房价|住房|房地产|涉宅|拿地|房企|按揭|商品住宅|地产|土地市场/, "楼市住房"],
+  [/养老金|缴存|养老/, "养老金融"],
+  [/理财|净值|破净|募集|固收|债基|债市|国债|收益率|存款|QDII|黄金|分红险|银保|货基|基金|AUM|货架/, "财富理财"],
+  [/跨境|外汇|外债|汇率|结售汇|出海|横琴|涉外交易/, "跨境外汇"],
+  [/逆回购|M2|流动性|买断式|货币政策|降准|降息/, "流动性与货币"],
+  [/支付牌照|牌照|收单|支付机构/, "支付牌照"],
+  [/信用卡|持卡量|ATM/, "信用卡"],
+  [/REITs/i, "REITs"],
+  [/社零|消费|零售|以旧换新|服务消费/, "社会消费"],
+  [/广州|本地|广东省|省金融系统|小微融资机制/, "广州本地"],
+  [/六大行|国有大行|六张网/, "六大行"],
+];
+
+function themeLabelOf(title: string): string {
+  for (const [re, label] of FALLBACK_THEME_LABELS) if (re.test(title)) return label;
+  return clip(title, 8);
+}
+
+function fallbackPriority(c: JudgeV2Candidate): ReportBriefPriority {
+  const short = clip(scrub(c.title), 40);
+  const what = clip(scrub((c.fact || c.title).trim()), 90);
+  const tabs = (c.clusterTabs ?? []).join("、");
+  const impact = clip(
+    scrub(
+      c.impact && !/值得关注|值得重视|详见报告|持续跟踪/.test(c.impact)
+        ? c.impact
+        : `该簇涉及${tabs || "相关"}方向，可能影响对应客群的需求结构与渠道服务体验。`,
+    ).trim(),
+    90,
+  );
+  return {
+    title: c.title,
+    ...(c.url ? { url: c.url } : {}),
+    short,
+    what,
+    impact,
+    watch: "后续观察政策落地、同业动作与客户反馈变化。",
+    ...(c.clusterId ? { clusterId: c.clusterId } : {}),
+  };
+}
+
+function fallbackHero(priorities: ReportBriefPriority[]): string {
+  if (!priorities.length) return "";
+  const labels = priorities.map((p) => themeLabelOf(p.title));
+  const text = `今天主要看${CN_NUM[priorities.length] ?? priorities.length}个方面：${labels.join("；")}。`;
+  if (text.length >= JUDGE_HERO_MIN_CHARS && text.length <= JUDGE_HERO_MAX_CHARS) return text;
+  // 过短（如单簇标签仅 2 字）或过长：补/裁标题片段
+  if (text.length < JUDGE_HERO_MIN_CHARS) {
+    const withTitles = `今天主要看${CN_NUM[priorities.length] ?? priorities.length}个方面：${priorities
+      .map((p) => `${themeLabelOf(p.title)}（${clip(p.title, 8)}）`)
+      .join("；")}。`;
+    return clip(withTitles, JUDGE_HERO_MAX_CHARS);
+  }
+  return clip(
+    `今天主要看${CN_NUM[priorities.length] ?? priorities.length}个方面：${labels.join("；")}。`,
+    JUDGE_HERO_MAX_CHARS,
+  );
+}
+
+/**
+ * 确定性兜底：按簇分选 4 槽 + 必读（不与重点同集合）+ 模板 hero/core + 簇来源洞察。
+ * 永不为空、永不复读 hero（core 由重点事实另行拼装，相似度 <0.6）。
+ */
+export function fallbackJudge(report: DailyReport, cands?: JudgeV2Candidate[]): JudgeDraft {
+  // 过滤残缺候选（标题 <4 码点/无 url 的条目由 D4 素材门禁最终拦截；兜底先保证不选它）
+  const rawPool = cands ?? collectJudgeV2Candidates(report);
+  const pool = rawPool.filter((c) => !!c.url && [...(c.title ?? "").trim()].length >= 4);
+  const clusters = clusterSections(report);
+  const target = targetPrioritySlots(clusters.length, 4);
+  const pCands = pool.slice(0, Math.min(target, pool.length));
+  const priorities = pCands.map(fallbackPriority);
+  const hero_line = fallbackHero(priorities);
+
+  const top = priorities.slice(0, Math.min(2, priorities.length));
+  const core_judgment = top.length
+    ? scrub(
+        `今日判断：${top.map((p) => `${p.title}${p.what ? `（${clip(p.what, 48)}）` : ""}`).join("与")}是当前零售经营环境中值得优先跟踪的${top.length === 1 ? "一条主线" : "两条主线"}，二者分别落在不同板块，共同指向客群需求、产品供给与渠道服务的变化；其余事项可围绕上述主线作参照，后续以官方口径与数据更新为准，不宜仅凭单日信息判断趋势。`,
+      )
+    : "";
+  const core_takeaway = top.length
+    ? clip(scrub(`业务落点集中在${top.map((p) => clip(p.short, 18)).join("与")}相关方向，后续以官方数据与业务反馈验证。`), 50)
+    : undefined;
+
+  const rest = pool.slice(pCands.length);
+  const mrPool = rest.length ? [...rest, ...pCands] : pool.slice(0, Math.max(1, pool.length - 1));
+  const must_read: ReportMustRead[] = [];
+  const seenMr = new Set<string>();
+  for (const c of mrPool) {
+    if (must_read.length >= JUDGE_MUST_READ_MAX) break;
+    if (!c.url || seenMr.has(c.url)) continue;
+    seenMr.add(c.url);
+    must_read.push({
+      title: c.title,
+      url: c.url,
+      why: clip(
+        scrub(
+          (c.why || `簇内 ${c.clusterCount ?? 1} 条材料指向「${clip(c.title, 26)}」；后续观察其落地节奏与影响面。`).trim(),
+        ),
+        120,
+      ),
+    });
+  }
+  // K5 守卫：若恰好同集合，去掉最低簇分一条（保持非空由 L3 校验；候选≥2 时不会同集合）
+  {
+    const pr = new Set(priorities.map((p) => p.url).filter(Boolean));
+    if (must_read.length && must_read.length === pr.size && must_read.every((m) => pr.has(m.url))) {
+      must_read.pop();
+    }
+  }
+
+  const insights: ReportInsight[] = [];
+  for (const c of pool) {
+    if (insights.length >= JUDGE_INSIGHTS_MAX) break;
+    if (!c.url) continue;
+    const topic = clip(c.title.trim(), 40);
+    if (topic.length < 4) continue;
+    const tabs = (c.clusterTabs ?? []).join("、");
+    insights.push({
+      topic: scrub(topic),
+      tags: (c.clusterTabs ?? []).slice(0, 2),
+      impact: clip(
+        scrub(
+          (c.impact || `该事项涉及${tabs || "相关"}方向，可能影响对应客群的需求与渠道服务体验。`).trim(),
+        ),
+        90,
+      ),
+      basis: clip(scrub((c.fact || c.title).trim()), 60),
+      sources: [{ title: c.title, url: c.url }],
+    });
+  }
+
+  return {
+    hero_line,
+    core_judgment,
+    ...(core_takeaway ? { core_takeaway } : {}),
+    priorities,
+    must_read,
+    insights,
+  };
+}
+
+export interface JudgeV2Result {
+  draft: JudgeDraft;
+  source: "llm" | "fallback";
+  attempts: number;
+  /** 最后一轮 LLM 产物的 lint 问题（成功则为空；兜底时为触发兜底的问题） */
+  issues: JudgeLintIssue[];
+}
+
+/** 执行判断层 v2：LLM 生成 → lint → 带问题重试 1 次 → 仍失败走兜底。 */
+export async function runJudgeV2(
+  report: DailyReport,
+  opts: {
+    llm?: LlmPort;
+    log?: Logger;
+    date?: string;
+    maxAttempts?: number;
+  },
+): Promise<JudgeV2Result> {
+  const clusters = clusterSections(report);
+  const cands = collectJudgeV2Candidates(report);
+  const ctx = judgeLintContext(report, clusters);
+  const maxAttempts = Math.min(2, Math.max(1, opts.maxAttempts ?? 2));
+
+  if (opts.llm && cands.length > 0) {
+    let lastIssues: JudgeLintIssue[] = [];
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const freshRisk =
+        report.risk && (!report.risk.delta || report.risk.delta.state !== "followup") ? report.risk : undefined;
+      const { system, prompt } = buildJudgeV2Prompt(cands, {
+        date: opts.date ?? report.date,
+        ...(freshRisk ? { risk: { topic: freshRisk.topic, evidence: freshRisk.evidence, impact: freshRisk.impact } } : {}),
+        ...(attempt > 1 && lastIssues.length ? { feedback: formatJudgeFeedback(lastIssues) } : {}),
+        targetPriorities: targetPrioritySlots(clusters.length, 4),
+      });
+      let raw = "";
+      try {
+        raw = await opts.llm.complete({
+          system,
+          prompt,
+          expectJson: true,
+          temperature: 0.25,
+          maxTokens: 2200,
+          stage: "brief",
+        });
+      } catch (e) {
+        lastIssues = [
+          { rule: "PARSE", where: "llm", reason: `LLM 调用失败：${e instanceof Error ? e.message : String(e)}` },
+        ];
+        opts.log?.warn("judge-v2", `第 ${attempt}/${maxAttempts} 次生成失败：${lastIssues[0].reason}`);
+        continue;
+      }
+      const draft = parseJudgeV2(raw, cands);
+      if (!draft) {
+        lastIssues = [{ rule: "PARSE", where: "json", reason: "输出不是可解析的 JSON（或结构不符）" }];
+        opts.log?.warn("judge-v2", `第 ${attempt}/${maxAttempts} 次输出解析失败`);
+        continue;
+      }
+      const issues = validateJudge(draft, ctx);
+      if (!issues.length) {
+        opts.log?.info(
+          "judge-v2",
+          `判断层 v2 生成通过（第 ${attempt} 次）：hero ${draft.hero_line.length} 字 / core ${draft.core_judgment.length} 字 / 重点 ${draft.priorities.length} 条 / 必读 ${draft.must_read.length} 条 / 洞察 ${draft.insights.length} 条`,
+        );
+        return { draft, source: "llm", attempts: attempt, issues: [] };
+      }
+      lastIssues = issues;
+      opts.log?.warn(
+        "judge-v2",
+        `第 ${attempt}/${maxAttempts} 次未通过 lint（${issues.length} 条）：` +
+          issues
+            .slice(0, 6)
+            .map((x) => `${x.rule}:${x.where}`)
+            .join(" / "),
+      );
+    }
+    const fb = fallbackJudge(report, cands);
+    const fbIssues = validateJudge(fb, ctx);
+    opts.log?.warn(
+      "judge-v2",
+      `判断层 v2 两轮未通过，走确定性兜底（fallbackJudge，重点 ${fb.priorities.length} / 必读 ${fb.must_read.length} / 洞察 ${fb.insights.length}` +
+        `${fbIssues.length ? `；兜底残留 lint ${fbIssues.length} 条` : ""}）`,
+    );
+    return { draft: fb, source: "fallback", attempts: maxAttempts, issues: lastIssues };
+  }
+
+  const fb = fallbackJudge(report, cands);
+  const fbIssues = validateJudge(fb, ctx);
+  opts.log?.warn(
+    "judge-v2",
+    `无可用 LLM 或候选，直接走兜底（fallbackJudge${fbIssues.length ? `；残留 lint ${fbIssues.length} 条` : ""}）`,
+  );
+  return {
+    draft: fb,
+    source: "fallback",
+    attempts: 0,
+    issues: [{ rule: "PARSE", where: "llm", reason: "无可用 LLM 或候选" }],
+  };
+}
+
+/** 把判断层 v2 产物写回 report（纯函数，返回新对象；保留 risk/attention/stock 等其它字段）。 */
+export function applyJudgeDraft(report: DailyReport, draft: JudgeDraft): DailyReport {
+  return {
+    ...report,
+    hero_line: draft.hero_line,
+    brief: {
+      core_judgment: draft.core_judgment,
+      ...(draft.core_takeaway ? { core_takeaway: draft.core_takeaway } : {}),
+      priorities: draft.priorities,
+    },
+    must_read: draft.must_read,
+    insights: draft.insights,
+  };
+}

@@ -1,0 +1,276 @@
+/**
+ * D3 · 判断层 v2（同源一次 LLM + lint L1~L8 + 重试 1 次 + 确定性兜底）守护。
+ * 口径：docs/judge-criteria-change-log.md C7（拍板 C=③ 不设 core 字数上限）。
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import type { DailyReport } from "../lib/contracts/report";
+import {
+  applyJudgeDraft,
+  auditJudgeReport,
+  buildJudgeV2Prompt,
+  collectJudgeV2Candidates,
+  fallbackJudge,
+  judgeLintContext,
+  parseJudgeV2,
+  runJudgeV2,
+} from "../lib/services/assemble/judge-v2";
+import {
+  bigramDice,
+  formatJudgeFeedback,
+  validateJudge,
+  type JudgeDraft,
+} from "../lib/services/assemble/judge-lint";
+import { auditFixtures, loadFixtures, type JudgeReportLike } from "../scripts/lib/judge-audit-lib";
+
+const fixtures = loadFixtures();
+
+function fixtureReport(date: string): DailyReport {
+  const f = fixtures.find((x) => x.date === date);
+  assert.ok(f, `缺少夹具 ${date}`);
+  const c = f.champion;
+  return {
+    date,
+    hero_line: c.hero_line ?? "",
+    must_read: c.must_read ?? [],
+    insights: c.insights ?? [],
+    risk: c.risk ?? undefined,
+    sections: f.sections,
+  } as unknown as DailyReport;
+}
+
+/** 把 draft 转回 LLM JSON（ref 形式），用于重试/解析测试。 */
+function draftToRaw(draft: JudgeDraft, cands: ReturnType<typeof collectJudgeV2Candidates>): string {
+  const refOfUrl = new Map(cands.map((c) => [c.url, c.ref]));
+  return JSON.stringify({
+    hero_line: draft.hero_line,
+    core_judgment: draft.core_judgment,
+    ...(draft.core_takeaway ? { core_takeaway: draft.core_takeaway } : {}),
+    priorities: draft.priorities.map((p) => ({
+      ref: refOfUrl.get(p.url) ?? "m1",
+      short: p.short,
+      what: p.what,
+      impact: p.impact,
+      watch: p.watch,
+    })),
+    must_read: draft.must_read.map((m) => ({ ref: refOfUrl.get(m.url) ?? "m5" })),
+    insights: draft.insights.map((i) => ({
+      topic: i.topic,
+      basis: i.basis ?? "",
+      impact: i.impact,
+      tag: i.tags,
+      segments: i.segments ?? [],
+      group: i.group ?? "",
+      refs: (i.sources ?? []).map((s) => refOfUrl.get(s.url) ?? "m1"),
+    })),
+  });
+}
+
+test("fallbackJudge：4 期夹具均通过 L1~L8 且 KPI 达标（K1=0/K2 4/4/K3 0/4/K5 0/K6≥2/3/K7=0）", () => {
+  const reports: Record<string, JudgeReportLike> = {};
+  for (const f of fixtures) {
+    const report = fixtureReport(f.date);
+    const draft = fallbackJudge(report);
+    const issues = validateJudge(draft, judgeLintContext(report));
+    assert.deepEqual(issues, [], `${f.date} fallback 未通过 lint：${issues.map((x) => x.rule + ":" + x.reason).join(" / ")}`);
+    assert.equal(draft.priorities.length, 4, `${f.date} 重点应 4 条`);
+    assert.equal(draft.must_read.length, 4, `${f.date} 必读应 4 条`);
+    assert.ok(draft.insights.length >= 4 && draft.insights.length <= 6, `${f.date} 洞察 4~6 条`);
+    assert.ok(draft.core_judgment.length >= 60, `${f.date} core ≥60 字`);
+    assert.ok(bigramDice(draft.hero_line, draft.core_judgment) < 0.6, `${f.date} core 不得复读 hero`);
+    reports[f.date] = ({
+      date: f.date,
+      hero_line: draft.hero_line,
+      brief: {
+        core_judgment: draft.core_judgment,
+        ...(draft.core_takeaway ? { core_takeaway: draft.core_takeaway } : {}),
+        priorities: draft.priorities,
+      },
+      must_read: draft.must_read,
+      insights: draft.insights,
+      sections: f.sections,
+    }) as unknown as JudgeReportLike;
+  }
+  const summary = auditFixtures(fixtures, { target: "candidate", reports });
+  assert.equal(summary.kpi.k1.insightOut, 0, "洞察不可回溯应为 0");
+  assert.equal(summary.kpi.k1.refOut, 0, "判断层引用越界应为 0");
+  assert.equal(summary.kpi.k2.coveredDays, 4, "最大簇进重点 4/4");
+  assert.equal(summary.kpi.k3.duplicateDays, 0, "同簇重复占槽 0/4");
+  assert.equal(summary.kpi.k5.sameSetDays, 0, "必读与重点同集合 0 天");
+  assert.equal(summary.kpi.k6.belowTwoThirdsDays, 0, "导语方面覆盖均应 ≥2/3");
+  assert.equal(summary.kpi.k7.coreIssueDays, 0, "核心判断健康问题 0 天");
+  assert.equal(summary.kpi.k7.takeawayEmptyDays, 0, "core_takeaway 不空");
+});
+
+test("parseJudgeV2：ref 解析回填真实 title/url/why，越界与未知 ref 不落地", () => {
+  const report = fixtureReport("2026-12-16");
+  const cands = collectJudgeV2Candidates(report);
+  const raw = JSON.stringify({
+    hero_line: "今天主要看四个方面：财富理财；楼市住房；跨境外汇；社会消费。",
+    core_judgment:
+      "今日需要同时观察理财回撤、楼市成交、外汇新政与消费社零四条线索的相互影响，判断零售业务节奏与客户风险偏好的真实变化。",
+    priorities: [
+      { ref: "m1", short: "理财规模回撤", what: "11月理财规模回撤约1万亿元，固收+失血较重。", impact: "财富条线客户安抚与产品结构面临调整。", watch: "年末赎回与净值波动变化。" },
+      { ref: "m2", short: "楼市成交企稳", what: "一线二手房成交量环比回升，价格止跌。", impact: "按揭受理与住房金融需求随之变化。", watch: "后续成交与按揭投放节奏。" },
+      { ref: "m3", short: "外汇新政落地", what: "外汇新政下月生效，出海企业结算更便利。", impact: "跨境客群结算与汇率避险需求提升。", watch: "试点企业名单与落地节奏。" },
+      { ref: "m999", short: "未知引用", what: "未知引用不得被解析成任何真实条目。", impact: "未知引用不得被解析成任何真实条目。", watch: "未知引用不得被解析。" },
+      { ref: "https://evil.example/x", short: "外部链接", what: "不得接受 LLM 直接输出的外部 URL。", impact: "不得接受 LLM 直接输出的外部 URL。", watch: "不得接受外部 URL。" },
+    ],
+    must_read: [{ ref: "m5" }, { ref: "m6" }, { ref: "https://evil.example/y" }],
+    insights: [
+      {
+        topic: "理财回撤压力向年末延续",
+        basis: "11月理财规模回撤约1万亿元，固收+产品失血明显。",
+        impact: "财富客群的净值体验与赎回节奏将影响年末AUM稳定。",
+        tag: ["财富"],
+        segments: ["零售AUM"],
+        group: "财富管理",
+        refs: ["m1", "https://evil.example/z"],
+      },
+    ],
+  });
+  const draft = parseJudgeV2(raw, cands);
+  assert.ok(draft);
+  assert.equal(draft.priorities.length, 3, "未知 ref 应被丢弃（m999 / 外部链接）");
+  assert.ok(draft.priorities.every((p) => p.url && !p.url.includes("evil.example")));
+  assert.equal(draft.must_read.length, 2, "未知 ref 应被丢弃");
+  assert.equal(draft.insights.length, 1);
+  assert.deepEqual(draft.insights[0].sources?.map((s) => s.url), [cands[0].url]);
+  assert.ok(draft.must_read[0].why.length > 0, "why 由系统回填");
+});
+
+test("validateJudge：L1~L8 逐条命中（同一份合法 draft 上做单点破坏）", () => {
+  const report = fixtureReport("2026-12-16");
+  const base = fallbackJudge(report);
+  const ctx = judgeLintContext(report);
+  assert.deepEqual(validateJudge(base, ctx), []);
+  const clone = (): JudgeDraft => JSON.parse(JSON.stringify(base));
+  const rulesOf = (d: JudgeDraft) => validateJudge(d, ctx).map((x) => x.rule);
+
+  // L1：URL 越界
+  const l1 = clone();
+  l1.priorities[0].url = "https://evil.example/out";
+  assert.ok(rulesOf(l1).includes("L1"));
+
+  // L2：同簇重复占槽
+  const l2 = clone();
+  l2.priorities[1].clusterId = l2.priorities[0].clusterId;
+  assert.ok(rulesOf(l2).includes("L2"));
+
+  // L3：必读与重点完全同集合
+  const l3 = clone();
+  l3.must_read = l3.priorities.map((p) => ({ title: p.title, url: p.url as string, why: "理由" }));
+  assert.ok(rulesOf(l3).includes("L3"));
+
+  // L4：core 空 / 不足 60 / 复读 hero / hero 方面不覆盖重点
+  const l4a = clone();
+  l4a.core_judgment = "";
+  assert.ok(rulesOf(l4a).includes("L4"));
+  const l4b = clone();
+  l4b.core_judgment = "核心判断太短。";
+  assert.ok(rulesOf(l4b).includes("L4"));
+  const l4c = clone();
+  l4c.core_judgment = l4c.hero_line;
+  assert.ok(rulesOf(l4c).includes("L4"));
+  const l4d = clone();
+  l4d.hero_line = "今天主要看四个方面：天气晴朗；交通顺畅；餐饮活跃；旅游复苏。";
+  assert.ok(rulesOf(l4d).includes("L4"));
+
+  // L5：洞察无来源
+  const l5 = clone();
+  delete l5.insights[0].sources;
+  assert.ok(rulesOf(l5).includes("L5"));
+
+  // L6：市场观点洞察
+  const l6 = clone();
+  l6.insights[0].topic = "机构建议均衡配置红利资产";
+  l6.insights[0].impact = "券商最新研判认为估值已具备吸引力，建议均衡配置。";
+  assert.ok(rulesOf(l6).includes("L6"));
+
+  // L7：禁建议词
+  const l7 = clone();
+  l7.priorities[0].what = "建议尽快梳理客户名单并重点推进产品对接安排。";
+  assert.ok(rulesOf(l7).includes("L7"));
+
+  // L8：残缺标题 / 截断
+  const l8 = clone();
+  l8.priorities[0].title = "每";
+  assert.ok(rulesOf(l8).includes("L8"));
+  const l8b = clone();
+  l8b.insights[0].impact = "披露: 2026-12-";
+  assert.ok(rulesOf(l8b).includes("L8"));
+});
+
+test("runJudgeV2：首轮 lint 失败 → 带问题清单重试 1 次 → 通过（source=llm）", async () => {
+  const report = fixtureReport("2026-12-16");
+  const cands = collectJudgeV2Candidates(report);
+  const goodRaw = draftToRaw(fallbackJudge(report), cands);
+  const bad = JSON.parse(goodRaw);
+  bad.core_judgment = "";
+  const prompts: string[] = [];
+  let calls = 0;
+  const res = await runJudgeV2(report, {
+    llm: {
+      async complete(req) {
+        calls++;
+        prompts.push(req.prompt);
+        return calls === 1 ? JSON.stringify(bad) : goodRaw;
+      },
+    },
+    log: { info() {}, warn() {}, error() {} } as never,
+  });
+  assert.equal(res.source, "llm");
+  assert.equal(res.attempts, 2);
+  assert.equal(calls, 2);
+  assert.match(prompts[0], /今日候选/);
+  assert.ok(prompts[0].includes("m1"));
+  assert.match(prompts[1], /上一版未通过校验/);
+  assert.match(prompts[1], /\[L4\] core_judgment/);
+  assert.deepEqual(validateJudge(res.draft, judgeLintContext(report)), []);
+});
+
+test("runJudgeV2：两轮均失败 / LLM 抛错 → fallbackJudge 兜底（source=fallback，产物仍过 lint）", async () => {
+  const report = fixtureReport("2026-12-17");
+  let calls = 0;
+  const res = await runJudgeV2(report, {
+    llm: {
+      async complete() {
+        calls++;
+        if (calls === 1) return "not json";
+        throw new Error("boom");
+      },
+    },
+    log: { info() {}, warn() {}, error() {} } as never,
+  });
+  assert.equal(res.source, "fallback");
+  assert.equal(calls, 2);
+  assert.ok(res.issues.length > 0);
+  assert.deepEqual(validateJudge(res.draft, judgeLintContext(report)), []);
+  assert.ok(res.draft.core_judgment.length >= 60);
+  assert.equal(res.draft.priorities.length, 4);
+});
+
+test("shadow 体检（auditJudgeReport）：冠军 12-17 core 空/重点缺失命中 L4；兜底产物通过", () => {
+  const bad = fixtureReport("2026-12-17");
+  const badIssues = auditJudgeReport(bad);
+  assert.ok(badIssues.some((x) => x.rule === "L4" && x.where === "core_judgment"));
+  const good = applyJudgeDraft(bad, fallbackJudge(bad));
+  assert.deepEqual(auditJudgeReport(good), []);
+});
+
+test("prompt：含候选项/固定 4 槽/每簇 ≤1 槽/必读不得同集合/hero-core 约束；反馈段可拼接", () => {
+  const report = fixtureReport("2026-12-19");
+  const cands = collectJudgeV2Candidates(report);
+  const { system, prompt } = buildJudgeV2Prompt(cands, { date: "2026-12-19" });
+  assert.match(system, /固定 4 条/);
+  assert.match(system, /每簇最多 1 槽/);
+  assert.match(system, /不得与 priorities 完全同集合/);
+  assert.match(system, /至少 60 字/);
+  assert.match(system, /相似度须 <0\.6/);
+  assert.match(prompt, /\[m1\] 标题：/);
+  assert.match(prompt, /"hero_line"/);
+  const fb = formatJudgeFeedback([{ rule: "L2", where: "priorities", reason: "应为 4 条" }]);
+  const withFb = buildJudgeV2Prompt(cands, { date: "2026-12-19", feedback: fb });
+  assert.match(withFb.prompt, /上一版未通过校验/);
+  assert.match(withFb.prompt, /\[L2\] priorities/);
+});

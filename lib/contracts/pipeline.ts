@@ -149,6 +149,13 @@ export interface PipelineConfig {
    *  - enforce / 1（默认）：brief 候选 = 终稿 sections 簇代表（按簇分 top 8），重点固定 4 槽、每簇 ≤1 槽。
    */
   judgeCluster?: "off" | "shadow" | "enforce";
+  /**
+   * 判断层 v2：同源一次 LLM 生成 hero / core / priorities / must_read / insights（整改 D3，2026-12-19；env `JUDGE_V2`）。
+   *  - off / 0：不跑（旧 exec + brief 双路径）；
+   *  - shadow（默认）：只对现有判断层跑确定性 lint 体检并记日志，零 LLM、不改产物；
+   *  - enforce / 1：同源生成 + lint（失败带问题重试 1 次）+ 确定性兜底，替换判断层五字段。
+   */
+  judgeV2?: "off" | "shadow" | "enforce";
   /** 采集窗口（天）：仅取该窗口内发布的条目。 */
   windowDays: number;
   /** 单板块展示条数上限。 */

@@ -1,0 +1,323 @@
+/**
+ * 判断层 v2 确定性 lint（整改 D3，2026-12-19）。
+ *
+ * 对应计划 §2.3 L1~L8 与口径台账 C7：
+ *  - L1 所有判断层 URL ∈ 当日终稿 sections（硬边界，与 D1 白名单一致）
+ *  - L2 重点固定 4 槽（簇数 <4 取实际数），每簇 ≤1 槽
+ *  - L3 必读与重点不得完全同集合（2026-12-19 拍板 B=①；不强制重合 ≤2）
+ *  - L4 hero 方面 ∩ 重点 ≥2（N≥3 时 ≥2/3）；core 非空、≥60 字（拍板 C=③ 不设上限）、
+ *       与 hero 相似度 <0.6、覆盖 ≥2 个重点簇
+ *  - L5 每条洞察 ≥1 个来源且 ∈ sections
+ *  - L6 洞察不得为纯市场观点（沿用 `isMarketViewInsight`）
+ *  - L7 禁建议词 / 空转句（沿用既有禁建议口径）
+ *  - L8 标题/摘要不得为空、单字、截断（D4 素材门禁前的兜底）
+ *
+ * 纯函数、零 LLM、零 IO：输入解析后的 draft + 当日 sections，输出问题清单（空 = 通过）。
+ */
+import type { ReportBriefPriority, ReportInsight, ReportMustRead } from "../../contracts/report";
+import { isMarketViewInsight } from "../enrich/executive-summary";
+
+export type JudgeLintRule = "L1" | "L2" | "L3" | "L4" | "L5" | "L6" | "L7" | "L8" | "PARSE";
+
+export interface JudgeLintIssue {
+  rule: JudgeLintRule;
+  where: string;
+  reason: string;
+}
+
+export interface JudgeDraft {
+  hero_line: string;
+  core_judgment: string;
+  core_takeaway?: string;
+  priorities: ReportBriefPriority[];
+  must_read: ReportMustRead[];
+  insights: ReportInsight[];
+}
+
+export interface JudgeLintContext {
+  /** 终稿 sections URL 全集。 */
+  sectionsUrls: ReadonlySet<string>;
+  /** url → 簇 id（用于重点槽同簇判定；缺省时用 priority.clusterId / url）。 */
+  clusterByUrl?: ReadonlyMap<string, string>;
+  /** 终稿簇数（决定固定槽位 target = min(4, 簇数)）；缺省按 4。 */
+  clusterCount?: number;
+  targetPriorities?: number;
+}
+
+export const JUDGE_CORE_MIN_CHARS = 60;
+export const JUDGE_CORE_MAX_SIMILARITY = 0.6;
+export const JUDGE_HERO_MIN_CHARS = 15;
+export const JUDGE_HERO_MAX_CHARS = 90;
+export const JUDGE_MUST_READ_MAX = 4;
+export const JUDGE_INSIGHTS_MAX = 6;
+
+const THEME_RULES: ReadonlyArray<readonly [string, RegExp]> = [
+  ["compliance", /消保|投诉|黑灰产|代理维权|征信修复|消费投诉|互金协会|整改不到位/],
+  ["overseas", /欧央行|欧洲央行|美联储|英国央行|日本央行|加息|央行周/],
+  ["property", /楼市|房价|住房|房地产|涉宅|拿地|房企|按揭|商品住宅|地产|土地市场/],
+  ["pension", /养老金|缴存|养老/],
+  ["wealth", /理财|净值|破净|募集|固收|债基|债市|国债|收益率|存款|QDII|黄金|分红险|银保|货基|基金|纪念金币|AUM|货架/],
+  ["crossborder", /跨境|外汇|外债|汇率|结售汇|出海|横琴|涉外交易/],
+  ["liquidity", /逆回购|M2|流动性|买断式|货币政策|降准|降息/],
+  ["payment", /支付牌照|牌照|收单|支付机构/],
+  ["card", /信用卡|持卡量|ATM/],
+  ["reits", /REITs/i],
+  ["consumer", /社零|消费|零售|以旧换新|服务消费/],
+  ["local", /广州|本地|广东省|省金融系统|小微融资机制/],
+  ["bigsix", /六大行|国有大行|六张网/],
+];
+
+const ADVICE_RE = /(?:建议|应当|应该|尽快|务必|抓紧|需尽快|需要尽快|重点推进|应立即|值得关注|值得重视|详见报告|持续跟踪)/;
+const TRUNCATED_RE = /(?:[-—…]|\.{3}|（?\d{4}[-/]\d{1,2}[-/]?|[：:]\s*\d{4}-)$/;
+
+function textOf(v: unknown): string {
+  return typeof v === "string" ? v.trim() : "";
+}
+
+function codePointLen(s: string): number {
+  return [...s].length;
+}
+
+function clean(s: string): string {
+  return (s ?? "").toLowerCase().replace(/[\s，。！？、；：“”‘’（）()《》\-—·.,:;!?%]/g, "");
+}
+
+function bigrams(s: string): string[] {
+  const c = clean(s);
+  const out: string[] = [];
+  for (let i = 0; i + 1 < c.length; i++) out.push(c.slice(i, i + 2));
+  return out;
+}
+
+/** 字符 bigram Dice 相似度（防复读口径与回检 K7 一致）。 */
+export function bigramDice(a: string, b: string): number {
+  const ba = bigrams(a);
+  const bb = bigrams(b);
+  if (!ba.length || !bb.length) return 0;
+  const pool = new Map<string, number>();
+  for (const g of ba) pool.set(g, (pool.get(g) ?? 0) + 1);
+  let hit = 0;
+  for (const g of bb) {
+    const n = pool.get(g) ?? 0;
+    if (n > 0) {
+      hit++;
+      pool.set(g, n - 1);
+    }
+  }
+  return (2 * hit) / (ba.length + bb.length);
+}
+
+function themesOf(text: string): string[] {
+  if (!text) return [];
+  const out: string[] = [];
+  for (const [id, re] of THEME_RULES) if (re.test(text)) out.push(id);
+  return out;
+}
+
+function mentionsPriority(text: string, p: ReportBriefPriority): boolean {
+  if (!text) return false;
+  const tt = new Set(themesOf(text));
+  const pt = themesOf(`${p.title ?? ""} ${p.short ?? ""}`);
+  if (pt.some((t) => tt.has(t))) return true;
+  const tb = new Set(bigrams(text));
+  let hit = 0;
+  for (const g of new Set(bigrams(p.title ?? ""))) if (tb.has(g)) hit++;
+  return hit >= 2;
+}
+
+/** hero_line 按「；」拆方面（去掉前缀说明）。 */
+export function heroAspects(hero: string): string[] {
+  if (!hero) return [];
+  const idx = Math.max(hero.indexOf("："), hero.indexOf(":"));
+  const body = idx >= 0 ? hero.slice(idx + 1) : hero;
+  return body
+    .split(/[；;]+/)
+    .map((s) => s.replace(/[。.\s]+$/, "").trim())
+    .filter(Boolean);
+}
+
+/** 导语方面覆盖：返回被至少一个重点槽命中的方面数。 */
+export function heroCoveredAspects(
+  hero: string,
+  priorities: ReadonlyArray<ReportBriefPriority>,
+): { aspects: string[]; covered: number } {
+  const aspects = heroAspects(hero);
+  const covered = aspects.filter((a) => priorities.some((p) => mentionsPriority(a, p))).length;
+  return { aspects, covered };
+}
+
+/** core_judgment 覆盖的重点簇数（按标题/主题词命中）。 */
+export function coreCoveredPriorities(
+  core: string,
+  priorities: ReadonlyArray<ReportBriefPriority>,
+): number {
+  return priorities.filter((p) => mentionsPriority(core, p)).length;
+}
+
+/** 重点槽目标数：簇数 < 4 取实际簇数；否则 4。 */
+export function targetPrioritySlots(clusterCount?: number, configured = 4): number {
+  if (typeof clusterCount === "number" && clusterCount > 0 && clusterCount < configured) return clusterCount;
+  return configured;
+}
+
+/**
+ * 判断层 v2 确定性校验：返回问题清单（空 = 通过）。
+ */
+export function validateJudge(draft: JudgeDraft, ctx: JudgeLintContext): JudgeLintIssue[] {
+  const issues: JudgeLintIssue[] = [];
+  const push = (rule: JudgeLintRule, where: string, reason: string): void => {
+    issues.push({ rule, where, reason });
+  };
+  const inSections = (u: unknown): boolean => typeof u === "string" && u.length > 0 && ctx.sectionsUrls.has(u);
+
+  const priorities = draft.priorities ?? [];
+  const mustRead = draft.must_read ?? [];
+  const insights = draft.insights ?? [];
+  const hero = textOf(draft.hero_line);
+  const core = textOf(draft.core_judgment);
+
+  // ── L1 URL 白名单 ──
+  for (const p of priorities) {
+    if (!inSections(p.url)) push("L1", `priorities:${p.title ?? ""}`, `URL 不在当日终稿 sections：${p.url || "（空）"}`);
+  }
+  for (const m of mustRead) {
+    if (!inSections(m.url)) push("L1", `must_read:${m.title ?? ""}`, `URL 不在当日终稿 sections：${m.url || "（空）"}`);
+  }
+  for (const ins of insights) {
+    const srcs = ins.sources ?? [];
+    if (srcs.length === 0) continue; // L5 报
+    for (const s of srcs) {
+      if (!inSections(s?.url)) push("L1", `insights:${ins.topic ?? ""}`, `来源 URL 不在当日终稿 sections：${s?.url || "（空）"}`);
+    }
+  }
+
+  // ── L2 重点槽：固定 target 条 + 每簇 ≤1 槽 ──
+  const target = targetPrioritySlots(ctx.clusterCount, ctx.targetPriorities ?? 4);
+  if (priorities.length !== target) {
+    push("L2", "priorities", `重点槽应为 ${target} 条（簇数 ${ctx.clusterCount ?? "?"}），实际 ${priorities.length} 条`);
+  }
+  const seenCluster = new Map<string, string>();
+  for (const p of priorities) {
+    const cid = p.clusterId ?? (p.url ? ctx.clusterByUrl?.get(p.url) : undefined) ?? p.url ?? "";
+    if (!cid) continue;
+    const prev = seenCluster.get(cid);
+    if (prev) push("L2", `priorities:${p.title ?? ""}`, `同簇重复占槽（簇 ${cid}：「${prev}」与「${p.title ?? ""}」）`);
+    else seenCluster.set(cid, p.title ?? "");
+  }
+
+  // ── L3 必读条数与「不得与重点完全同集合」 ──
+  if (mustRead.length < 1 || mustRead.length > JUDGE_MUST_READ_MAX) {
+    push("L3", "must_read", `必读应为 1~${JUDGE_MUST_READ_MAX} 条，实际 ${mustRead.length} 条`);
+  }
+  {
+    const pr = priorities.map((p) => p.url).filter((u): u is string => !!u);
+    const mr = mustRead.map((m) => m.url).filter((u): u is string => !!u);
+    const sameSet =
+      pr.length > 0 && mr.length > 0 && pr.length === mr.length && pr.every((u) => mr.includes(u));
+    if (sameSet) push("L3", "must_read", `必读与重点完全同集合（${pr.length} 条完全相同）`);
+  }
+
+  // ── L4 导语/核心判断同源 ──
+  if (hero.length < JUDGE_HERO_MIN_CHARS || hero.length > JUDGE_HERO_MAX_CHARS) {
+    push("L4", "hero_line", `导语长度 ${hero.length}，要求 ${JUDGE_HERO_MIN_CHARS}~${JUDGE_HERO_MAX_CHARS} 字`);
+  }
+  {
+    const { aspects, covered } = heroCoveredAspects(hero, priorities);
+    if (aspects.length < 2) {
+      push("L4", "hero_line", `导语方面数 ${aspects.length}（要求 ≥2，用「；」分方面）`);
+    } else {
+      const need =
+        aspects.length >= 3 ? Math.max(2, Math.ceil((aspects.length * 2) / 3)) : Math.min(2, aspects.length);
+      if (covered < need) {
+        push("L4", "hero_line", `导语方面 ∩ 重点簇仅 ${covered}/${aspects.length}（要求 ≥${need}）`);
+      }
+    }
+  }
+  if (!core) {
+    push("L4", "core_judgment", "核心判断为空");
+  } else {
+    if (codePointLen(core) < JUDGE_CORE_MIN_CHARS) {
+      push("L4", "core_judgment", `核心判断长度 ${codePointLen(core)}，要求 ≥${JUDGE_CORE_MIN_CHARS} 字（不设上限）`);
+    }
+    const sim = bigramDice(hero, core);
+    if (sim >= JUDGE_CORE_MAX_SIMILARITY) {
+      push("L4", "core_judgment", `核心判断与导语相似度 ${sim.toFixed(2)}（要求 <${JUDGE_CORE_MAX_SIMILARITY}，防复读）`);
+    }
+    const cover = coreCoveredPriorities(core, priorities);
+    const need = Math.min(2, priorities.length);
+    if (priorities.length > 0 && cover < need) {
+      push("L4", "core_judgment", `核心判断仅覆盖 ${cover} 个重点簇（要求 ≥${need}）`);
+    }
+  }
+
+  // ── L5 洞察来源 ──
+  if (insights.length > JUDGE_INSIGHTS_MAX) {
+    push("L5", "insights", `洞察条数 ${insights.length} 超过上限 ${JUDGE_INSIGHTS_MAX}`);
+  }
+  if (insights.length === 0) push("L5", "insights", "洞察不得为空");
+  insights.forEach((ins, i) => {
+    const srcs = ins.sources ?? [];
+    if (srcs.length < 1) push("L5", `insights[${i}]:${ins.topic ?? ""}`, "洞察缺少来源（至少 1 条且 ∈ sections）");
+  });
+
+  // ── L6 非市场观点 ──
+  insights.forEach((ins, i) => {
+    if (isMarketViewInsight(ins.topic ?? "", ins.impact ?? "", ins.sources)) {
+      push("L6", `insights[${i}]:${ins.topic ?? ""}`, "纯市场观点（机构研判/配置建议类），不得进入洞察");
+    }
+  });
+
+  // ── L7 禁建议词 / 空转句（只查 LLM 撰写的文案字段，不查源标题）──
+  const adviceFields: Array<[string, string]> = [
+    ["hero_line", hero],
+    ["core_judgment", core],
+  ];
+  priorities.forEach((p, i) => {
+    adviceFields.push([`priorities[${i}].short`, p.short ?? ""]);
+    adviceFields.push([`priorities[${i}].what`, p.what ?? ""]);
+    adviceFields.push([`priorities[${i}].impact`, p.impact ?? ""]);
+    adviceFields.push([`priorities[${i}].watch`, p.watch ?? ""]);
+  });
+  insights.forEach((ins, i) => {
+    adviceFields.push([`insights[${i}].topic`, ins.topic ?? ""]);
+    adviceFields.push([`insights[${i}].impact`, ins.impact ?? ""]);
+    adviceFields.push([`insights[${i}].basis`, ins.basis ?? ""]);
+  });
+  for (const [where, text] of adviceFields) {
+    const m = ADVICE_RE.exec(text);
+    if (m) push("L7", where, `出现禁止表述「${m[0]}」（全篇不给操作建议 / 空转句）`);
+  }
+
+  // ── L8 残缺（空/单字/截断） ──
+  priorities.forEach((p, i) => {
+    const t = textOf(p.title);
+    if (codePointLen(t) < 4) push("L8", `priorities[${i}].title`, `标题残缺：「${t}」`);
+    for (const [k, v] of [
+      ["short", p.short],
+      ["what", p.what],
+      ["impact", p.impact],
+      ["watch", p.watch],
+    ] as const) {
+      if (!textOf(v)) push("L8", `priorities[${i}].${k}`, "重点字段为空");
+      else if (k !== "short" && TRUNCATED_RE.test(textOf(v))) push("L8", `priorities[${i}].${k}`, "字段疑似截断");
+    }
+  });
+  mustRead.forEach((m, i) => {
+    if (codePointLen(textOf(m.title)) < 4) push("L8", `must_read[${i}].title`, `标题残缺：「${m.title ?? ""}」`);
+    if (!textOf(m.why)) push("L8", `must_read[${i}].why`, "必读理由为空");
+  });
+  insights.forEach((ins, i) => {
+    if (codePointLen(textOf(ins.topic)) < 4) push("L8", `insights[${i}].topic`, `主题残缺：「${ins.topic ?? ""}」`);
+    if (!textOf(ins.impact)) push("L8", `insights[${i}].impact`, "影响为空");
+    if (TRUNCATED_RE.test(textOf(ins.impact))) push("L8", `insights[${i}].impact`, "影响疑似截断");
+  });
+
+  return issues;
+}
+
+/** 把 lint 问题格式化为重试提示（附在 prompt 末尾）。 */
+export function formatJudgeFeedback(issues: readonly JudgeLintIssue[]): string {
+  if (!issues.length) return "";
+  const lines = issues.slice(0, 20).map((x) => `- [${x.rule}] ${x.where}：${x.reason}`);
+  return ['【上一版未通过校验，必须逐条修正后重新输出完整 JSON】', ...lines].join("\n");
+}

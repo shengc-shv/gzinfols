@@ -169,14 +169,16 @@ test("挑战者金标自检：可追溯 0 越界、按簇分槽全覆盖、K6 �
   assert.equal(challenger.kpi.k4.byTab.biz_insight, 5);
 });
 
-test("D0 发现：金标自身未满足拟定的 K5（同集合 2/4、重合 3~4）与 ≤90 字 core", () => {
+test("D0 发现：金标自身未满足拟定的 K5（同集合 2/4、重合 3~4）；K7 按拍板 C=③（不设上限）复核通过", () => {
   // 这是计划阈值与挑战者金标之间的真实张力，锁定为 D2/D3 设计输入：
   // - 挑战者必读 4 条几乎就是 4 条重点的主 URL（12-16、12-18 同集合；另两日重合 3）
-  // - 挑战者核心判断 133~189 字，全部超过 §2.3 L4 的 90 字上限
+  // - 挑战者核心判断 133~189 字：2026-12-19 拍板 C=③（≥60 字、不设上限、与 hero 相似度<0.6）后
+  //   K7 不再把「>90 字」判为问题 → 挑战者 4/4 天通过；冠军 12-17 core 为空仍计 1 天。
   assert.equal(challenger.kpi.k5.sameSetDays, 2);
   assert.deepEqual(challenger.kpi.k5.overlaps, [4, 3, 4, 3]);
-  assert.equal(challenger.kpi.k7.coreIssueDays, 4);
-  assert.ok(challenger.perDay.every((d) => d.k7.coreLen > 90));
+  assert.equal(challenger.kpi.k7.coreIssueDays, 0);
+  assert.ok(challenger.perDay.every((d) => d.k7.coreLen >= 60));
+  assert.ok(challenger.perDay.every((d) => d.k7.heroCoreSim < 0.6));
 });
 
 test("challengerAsReport：重点/必读/洞察均映射为同一套报告形状", () => {

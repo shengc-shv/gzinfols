@@ -21,8 +21,8 @@
  *  - K5 必读≡重点：must_read URL 集 vs priorities 主 URL 集；同集合 / 重合条数。
  *  - K6 导语∩重点：hero 按「；」拆方面，方面主题词 ∩ 重点（标题+short）主题词 ≥1 记为覆盖；
  *    全方面覆盖才算一致。
- *  - K7 核心判断健康：core_judgment 空 / 与 hero 复读（bigram dice ≥0.6）/ >90 字 /
- *    core_takeaway 空。
+ *  - K7 核心判断健康（2026-12-19 拍板 C=③ 后口径）：core_judgment 空 / 与 hero 复读
+ *    （bigram dice ≥0.6）/ 不足 60 字（不设上限）/ core_takeaway 空。
  *  - K8 残缺/噪音：非中文标题、标题 <4 字、空摘要、摘要截断、stock_news 英文源/外语稿/「附股」。
  *  - K9 IPO/tech：IPO importance 不同档数 ≥2 记为分层；tech 条数 = 0 记空 tab。
  */
@@ -518,7 +518,7 @@ export function auditDay(fixture: JudgeReplayFixture, report: JudgeReportLike, o
   if (!core.trim()) coreIssues.push("core_judgment 为空");
   else {
     if (core.trim() === hero.trim() || heroCoreSim >= 0.6) coreIssues.push(`core_judgment 复读导语（dice=${heroCoreSim}）`);
-    if (codePointLen(core.trim()) > 90) coreIssues.push(`core_judgment 超 90 字（${codePointLen(core.trim())}）`);
+    if (codePointLen(core.trim()) < 60) coreIssues.push(`core_judgment 不足 60 字（${codePointLen(core.trim())}）`);
   }
   if (!(report.brief?.core_takeaway || "").trim()) coreIssues.push("core_takeaway 为空");
   const k7 = { coreLen: codePointLen(core), heroCoreSim, issues: coreIssues };

@@ -19,6 +19,7 @@ import { filterJudgeRefs, sectionsUrlSet } from "../services/assemble/judge-trac
 import { annotateDeltas } from "../services/assemble/delta";
 import { buildAttention } from "../services/assemble/attention";
 import { buildBrief, promoteCriticalRisk } from "../services/assemble/brief";
+import { applyJudgeDraft, auditJudgeReport, runJudgeV2 } from "../services/assemble/judge-v2";
 import { generateCoreTakeaway } from "../services/assemble/takeaway";
 import { linkCoreRisk } from "../services/assemble/core-risk";
 import { annotateMaturity } from "../services/assemble/maturity";
@@ -112,7 +113,35 @@ export async function runPipeline(
     selected.filterResults,
     { llm: deps.llm, http: deps.http },
   );
-  const capped = applyStockNewsCaps(withSides, ctx);
+  let capped = applyStockNewsCaps(withSides, ctx);
+  // —— ⑦.4b 判断层 v2（整改 D3，2026-12-19）——
+  // 开关 JUDGE_V2（默认 shadow）：shadow 只做确定性 lint 体检（见 ⑦.16 后），不改产物；
+  // enforce 走同源生成（一次 LLM 产出 hero / core / priorities / must_read / insights，
+  // 校验失败重试 1 次，再失败走 fallbackJudge 确定性兜底），并跳过 ⑦.13 旧 brief 调用。
+  const judgeV2Gate = ctx.config.judgeV2 ?? "shadow";
+  let judgeV2Applied = false;
+  if (judgeV2Gate === "enforce") {
+    try {
+      const res = await runJudgeV2(capped, { llm: deps.llm, log: ctx.log, date: ctx.date });
+      if (res.draft.core_judgment || res.draft.priorities.length) {
+        capped = applyJudgeDraft(capped, res.draft);
+        judgeV2Applied = true;
+        ctx.log.info(
+          "judge-v2",
+          `判断层 v2 已写入（${res.source === "llm" ? "LLM 同源" : "确定性兜底"}，尝试 ${res.attempts} 次）：` +
+            `hero ${res.draft.hero_line.length} 字 / core ${res.draft.core_judgment.length} 字 / 重点 ${res.draft.priorities.length} 条 / ` +
+            `必读 ${res.draft.must_read.length} 条 / 洞察 ${res.draft.insights.length} 条`,
+        );
+      } else {
+        ctx.log.warn("judge-v2", "判断层 v2 无可用候选（sections 为空），保持旧判断层");
+      }
+    } catch (e) {
+      ctx.log.warn(
+        "judge-v2",
+        `判断层 v2 接线异常（保持旧判断层，不影响发布）：${e instanceof Error ? e.message : String(e)}`,
+      );
+    }
+  }
   // A5（2026-09-16 数据戳颗粒度）：把 select 算出的「每源 抓取 → 收录」带进报告，
   // 供渲染层透明展示覆盖度（复用同一次漏斗统计，口径一致，不额外计算）。
   if (selected.sourceStats?.length) capped.sourceStats = selected.sourceStats;
@@ -270,7 +299,7 @@ export async function runPipeline(
   // —— ⑦.13 新版首页 brief（2026-11-28）：核心判断 + 今日经营重点三段式 ——
   // 1 次批量 LLM；失败/关闭 → undefined，渲染层回退 hero_line + must_read。
   // 必须在 attention 之后：候选只读定稿 must_read，不再二次筛选。
-  if (ctx.config.briefEngine) {
+  if (ctx.config.briefEngine && !judgeV2Applied) {
     try {
       const brief = await buildBrief(annotated, {
         llm: deps.llm,
@@ -369,6 +398,30 @@ export async function runPipeline(
     const takeaway = await generateCoreTakeaway(annotated, { llm: deps.llm, log: ctx.log });
     if (takeaway && annotated.brief) {
       annotated = { ...annotated, brief: { ...annotated.brief, core_takeaway: takeaway } };
+    }
+  }
+
+  // —— ⑦.16b 判断层 v2 shadow 体检（默认；零 LLM、只记日志、不改产物）——
+  if (judgeV2Gate === "shadow") {
+    try {
+      const issues = auditJudgeReport(annotated);
+      if (issues.length) {
+        ctx.log.info(
+          "judge-v2",
+          `shadow 体检：现有判断层命中 ${issues.length} 条 lint（不改产物）：` +
+            issues
+              .slice(0, 8)
+              .map((x) => `${x.rule}:${x.where}`)
+              .join(" / "),
+        );
+      } else {
+        ctx.log.info("judge-v2", "shadow 体检：现有判断层通过 L1~L8");
+      }
+    } catch (e) {
+      ctx.log.warn(
+        "judge-v2",
+        `shadow 体检异常（不影响产物）：${e instanceof Error ? e.message : String(e)}`,
+      );
     }
   }
 

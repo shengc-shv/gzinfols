@@ -413,3 +413,19 @@ npm run judge:audit -- --candidate out/report.json   # 回检新产物
 - 测试：`tests/judge-defaults.test.ts` 补齐 D2 默认 enforce + off/shadow/非法值解析 1 例（合计 3 例）；`tests/redline.test.ts`、`tests/exec-fallback.test.ts` 的固定配置补齐 `judgeCluster: "off"`（与 D1 处同因，夹具 sections 为空）。
 - 全量测试：1259 例，1244 过，15 失败与切默认前基线一致（13 条 architecture-gate 既有失败 + `pipeline.e2e` 既有失败 + topic 时间线既有失败），无新增失败；`tsc --noEmit`、`architecture:check` 通过。
 - 12-20 真实 run 起按 enforce 产出；每日 `npm run judge:audit -- --candidate <报告>` 复核 K1~K6，关注 `判断层引用越界 …（enforce：已剥离）` / `⚠️ 重点与必读完全同集合` 告警。
+
+---
+
+## D3 已交付（2026-12-19 23:30；默认 `JUDGE_V2=shadow`，只体检不改产物）
+
+- 新增 `lib/services/assemble/judge-lint.ts`：`validateJudge` 实现 L1~L8（L1 URL ∈ sections、L2 固定 4 槽且每簇 ≤1 槽、L3 必读 1~4 条且不得与重点同集合、L4 hero 15~90 字/方面覆盖 ≥2/3/core ≥60 字不设上限/与 hero bigram Dice <0.6/覆盖 ≥2 重点簇、L5 洞察 4~6 条且每条 ≥1 来源、L6 非市场观点、L7 禁建议词/空转句、L8 残缺/截断），导出 `formatJudgeFeedback`、`bigramDice`、`heroAspects`、`heroCoveredAspects`、`coreCoveredPriorities`、`targetPrioritySlots`；常量 `JUDGE_CORE_MIN_CHARS=60`、`JUDGE_CORE_MAX_SIMILARITY=0.6`、`JUDGE_HERO_MIN_CHARS=15`、`JUDGE_HERO_MAX_CHARS=90`、`JUDGE_MUST_READ_MAX=4`、`JUDGE_INSIGHTS_MAX=6`。
+- 新增 `lib/services/assemble/judge-v2.ts`：`collectJudgeV2Candidates`（终稿 sections top8 簇代表 + 同簇材料）、`judgeLintContext`、`buildJudgeV2Prompt`（一次输出五字段、只允许 ref、固定 4 槽/每簇 1 槽/必读不得同集合/字数与禁建议约束）、`parseJudgeV2`（ref 回填 title/url/why，未知 ref 与外部 URL 丢弃）、`fallbackJudge`（按簇确定性兜底：4 槽 + 非重点簇补必读 + 主题标签 hero + 事实拼装 core + 簇来源洞察，永不为空、永不复读 hero）、`runJudgeV2`（LLM → lint → 带问题重试 1 次 → 兜底，`maxTokens:2200`）、`auditJudgeReport`（shadow 只读体检）、`applyJudgeDraft`。
+- `lib/contracts/pipeline.ts` + `lib/orchestrator/index.ts`：新增 `judgeV2` 配置（env `JUDGE_V2`：`off/0/false` → off、`enforce/1/on/true` → enforce、未设/非法值 → shadow）。
+- `lib/pipeline/index.ts`：⑦.4b `JUDGE_V2=enforce` 时在 `applyStockNewsCaps` 后调 `runJudgeV2`，有可用产出（`core_judgment || priorities.length`）才 `applyJudgeDraft` 并置 `judgeV2Applied`，⑦.13 用 `if (ctx.config.briefEngine && !judgeV2Applied)` 跳过旧 `buildBrief`；无候选/异常告警并保留旧判断层，不影响发布。⑦.16b `JUDGE_V2=shadow` 时对成品调 `auditJudgeReport` 只记日志（零 LLM、不改产物）。
+- `scripts/lib/judge-audit-lib.ts`：K7 按拍板 C=③ 改为「core_judgment 不足 60 字」记问题（去掉 >90 字上限）；`tests/judge-audit.test.ts` 挑战者金标断言同步（`coreIssueDays 4→0`、`coreLen ≥60`、`heroCoreSim <0.6`）。
+- 口径卡：`docs/judge-criteria-change-log.md` §5 C12（同源生成五字段，含 12-16~12-19 前后实例）与 C13（K7 回检口径）。
+- 测试：新增 `tests/judge-v2.test.ts` 7 例（兜底 4 期 lint 全过且 KPI 达标、parse 丢弃未知 ref/外部 URL、L1~L8 逐条命中、首轮失败带反馈重试成功、两轮失败/抛错走兜底、shadow 体检、prompt 约束与反馈段）；`tests/judge-defaults.test.ts` 增 D3 开关 1 例（未设 → shadow、off/shadow/enforce/非法值解析）；D3 相关 44 例全过；全量测试结果见交付回复。
+- 确定性回检：`docs/d3-judge-v2-2026-12-19.md`（4 期兜底 lint 0 问题；K1 0/57、洞察 0/24；K2 4/4；K3 0/4；K4 8/16；K5 同集合 0/4、重合 0/0/0/1；K6 4/4·3/4·4/4·3/4 均 ≥2/3；K7 0/4）。shadow 体检冠军成品命中 7/7/5/3 条 lint。
+- 已知残留（不在 D3 范围）：sections 残缺 6 条 / stock_news 噪音 → D4；IPO 分层 0/4、tech 空 4/4 → D5；12-19 K5 重合 1 条（未同集合，符合拍板 B=①）。
+- 上线节奏：12-20 真实 run 先用默认 `JUDGE_V2=shadow` 看体检日志 → 无异常切 `JUDGE_V2=enforce` → `npm run judge:audit -- --candidate <报告>` 复核 LLM 真实产物 K1~K7 与 token 实测。回退 `JUDGE_V2=off`（回旧 exec+brief 双路径），独立于 D1/D2。
+- 独立提交，未推送（等用户确认推送）。

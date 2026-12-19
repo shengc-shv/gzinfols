@@ -10,7 +10,7 @@ import type { SourceDef } from "../lib/contracts/source";
 const sources: SourceDef[] = [];
 
 function withEnv(env: Record<string, string | undefined>, fn: () => void): void {
-  const keys = ["JUDGE_TRACE_GATE", "JUDGE_CLUSTER"];
+  const keys = ["JUDGE_TRACE_GATE", "JUDGE_CLUSTER", "JUDGE_V2"];
   const saved: Record<string, string | undefined> = {};
   for (const k of keys) {
     saved[k] = process.env[k];
@@ -57,4 +57,15 @@ test("D2 回退：JUDGE_CLUSTER=off/shadow 生效，非法值回落默认 enforc
   for (const v of ["enforce", "1", "on", "true", "bogus"]) {
     withEnv({ JUDGE_CLUSTER: v }, () => assert.equal(cfg().judgeCluster, "enforce", v));
   }
+});
+
+test("D3 开关：JUDGE_V2 未设默认 shadow（只体检不改产物）；off/0 关闭，enforce/1 生效", () => {
+  withEnv({ JUDGE_V2: undefined }, () => assert.equal(cfg().judgeV2, "shadow"));
+  for (const v of ["off", "0", "false"]) {
+    withEnv({ JUDGE_V2: v }, () => assert.equal(cfg().judgeV2, "off", v));
+  }
+  for (const v of ["enforce", "1", "on", "true"]) {
+    withEnv({ JUDGE_V2: v }, () => assert.equal(cfg().judgeV2, "enforce", v));
+  }
+  withEnv({ JUDGE_V2: "bogus" }, () => assert.equal(cfg().judgeV2, "shadow"));
 });
