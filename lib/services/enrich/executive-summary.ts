@@ -18,7 +18,7 @@ import { MUST_READ_CANDIDATE_POOL, INSIGHT_CANDIDATE_POOL } from "../memory/even
 // 二期：必读候选的「经营重点」加权（与 exec 池同一口径，见 focus-apply）
 import { applyFocus } from "../business-focus/focus-apply";
 import type { FocusItem } from "../business-focus/types";
-import { checkInsightContradiction } from "../assemble/insight-consistency";
+import { checkInsightContradiction } from "../classify/insight-consistency";
 
 /**
  * 「执行摘要 / 商机提示」AI 层（用户 2026-08-19 确认实施）

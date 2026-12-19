@@ -12,63 +12,12 @@
  */
 
 import type { DailyReport, InsightAudit, InsightAuditItem, ReportInsight } from "../../contracts/report";
+import { checkInsightContradiction, type ContradictionSource } from "../classify/insight-consistency";
 
-export interface ContradictionInsight {
-  topic?: string;
-  impact?: string;
-}
-
-export interface ContradictionSource {
-  title?: string;
-  summary?: string;
-}
-
-export interface InsightContradiction {
-  contradicted: boolean;
-  reasons: string[];
-}
-
-/** 弱化/淡化表述（来源称影响有限或无影响）。 */
-const WEAK_RE = /影响有限|影响不大|无实质影响|无影响|冲击有限|扰动有限/;
-/** 强量级词（来源本身具备显著量级）。 */
-const STRONG_RE = /集体|全面|大幅|显著|普遍|密集|超\s*\d+|\d+\s*家|重仓|暴跌|大跌/;
-/** 升级/承压表述（洞察把影响放大为上升、压力、风险等）。 */
-const ESCALATE_RE = /上升|增加|提高|扩大|加剧|压力|敏感|需求|关注度|风险|承压|冲击/;
-
-/**
- * 检查单条洞察与其来源是否「极性/量级矛盾」。
- *
- * 规则（确定性、可解释）：
- *  1. 洞察称「影响有限/无影响」但来源量级强（集体/全面/大幅/34家/超X…）→ 量级冲突；
- *  2. 来源称「影响有限/无影响」但洞察称「上升/增加/扩大/压力/风险…」→ 量级/归因冲突。
- * 无来源或无摘要 → 无从核对，不判矛盾（宁漏勿误）。
- */
-export function checkInsightContradiction(
-  insight: ContradictionInsight,
-  sources: ContradictionSource[],
-): InsightContradiction {
-  const reasons: string[] = [];
-  const srcText = (sources ?? [])
-    .map((s) => `${s?.title ?? ""} ${s?.summary ?? ""}`.trim())
-    .filter(Boolean)
-    .join(" ");
-  if (!srcText) return { contradicted: false, reasons };
-  const insightText = `${insight.topic ?? ""} ${insight.impact ?? ""}`;
-
-  if (WEAK_RE.test(insight.impact ?? "")) {
-    const strong = srcText.match(STRONG_RE);
-    if (strong) {
-      reasons.push(`洞察称影响有限，但来源量级强（命中「${strong[0]}」）`);
-    }
-  }
-  if (WEAK_RE.test(srcText)) {
-    const esc = insightText.match(ESCALATE_RE);
-    if (esc) {
-      reasons.push(`来源称影响有限，洞察却表述为「${esc[0]}」`);
-    }
-  }
-  return { contradicted: reasons.length > 0, reasons };
-}
+// 纯判定已下沉至 classify（层 0）：enrich 生成洞察时也要调用，避免 enrich(2) → assemble(4) 反向依赖。
+// 这里原样 re-export，保持既有调用方/单测的 import 路径不变。
+export { checkInsightContradiction } from "../classify/insight-consistency";
+export type { ContradictionInsight, ContradictionSource, InsightContradiction } from "../classify/insight-consistency";
 
 /** 从报告计算洞察审计（来源是否 ∈ sections + 矛盾检查）。 */
 export function auditInsights(
