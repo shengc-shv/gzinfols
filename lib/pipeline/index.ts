@@ -24,6 +24,7 @@ import { buildBrief, promoteCriticalRisk } from "../services/assemble/brief";
 import { applyJudgeDraft, auditJudgeReport, runJudgeV2 } from "../services/assemble/judge-v2";
 import { generateCoreTakeaway } from "../services/assemble/takeaway";
 import { recalibrateImportance } from "../services/assemble/importance";
+import { stripSelfOrgRefsInReport } from "../services/assemble/self-ref";
 import { linkCoreRisk } from "../services/assemble/core-risk";
 import { annotateMaturity } from "../services/assemble/maturity";
 import { annotateItemMetadata } from "../services/assemble/item-metadata";
@@ -519,6 +520,10 @@ export async function runPipeline(
       annotated = { ...annotated, brief: { ...annotated.brief, core_takeaway: takeaway } };
     }
   }
+
+  // —— ⑦.16d 自指称谓清理（2026-12-20 sc）：建议/影响里的「广州分行」「广州分行零售条线」等
+  // 是零信息量废话（耗生成 token、占口播时长）；装配完成后确定性清一遍，页面/口播/存档/库存同源。
+  annotated = stripSelfOrgRefsInReport(annotated);
 
   // —— ⑦.16c 展示口径统一：重要度重标定前移到口播之前（2026-12-20）——
   // 此前只有 renderHtml 内部重标定（Top3=3 / 中段30%=2 / 末段70%=1），口播与存档 JSON

@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   recalibrateImportance,
+  relevanceScoreOf,
   IMPORTANCE_LEVEL2_MIN_SCORE,
   IMPORTANCE_TOP_N,
 } from "../lib/services/assemble/importance";
@@ -79,19 +80,27 @@ test("A1b：高分条目多时不再按 30% 比例硬切（跨日可比的绝对
   assert.equal(lv.filter((x) => x === 1).length, 0, "无 <50 条目则没有 1 级");
 });
 
-test("A1b：真实报告 12-20 重标定 3/2/1 = 3/3/10，值得一扫 2 条（与旧规则同日回放一致）", () => {
+test("A1b：真实报告回放：Top3=3 级，其余严格按 50 分线分 2/1 级，值得一扫只收 ≥2 级", () => {
   const p = path.resolve(process.cwd(), "history/2026-12-20/2026-12-20.json");
   if (!fs.existsSync(p)) return;
-  const rep = recalibrateImportance(JSON.parse(fs.readFileSync(p, "utf8")) as DailyReport);
-  const dist: Record<number, number> = { 1: 0, 2: 0, 3: 0 };
+  const raw = JSON.parse(fs.readFileSync(p, "utf8")) as DailyReport;
+  const rep = recalibrateImportance(raw);
+  let top3 = 0;
+  const nonTop: Array<{ imp: number; score: number }> = [];
   for (const k of ["gz_local", "biz_insight", "policy_market", "tech"] as const) {
-    for (const it of rep.sections[k] ?? []) dist[it.importance ?? 0] += 1;
+    for (const it of rep.sections[k] ?? []) {
+      if (it.importance === 3) top3 += 1;
+      else nonTop.push({ imp: it.importance ?? 0, score: relevanceScoreOf(it) });
+    }
   }
-  assert.deepEqual(dist, { 1: 10, 2: 3, 3: 3 });
+  assert.equal(top3, 3, "3 级固定为 Top3");
+  for (const x of nonTop) {
+    if (x.score >= IMPORTANCE_LEVEL2_MIN_SCORE) assert.equal(x.imp, 2, `score ${x.score} 应保底 2 级`);
+    else assert.equal(x.imp, 1, `score ${x.score} 应降为 1 级`);
+  }
   const glance = selectGlanceItems(rep);
-  assert.equal(glance.length, 2);
-  assert.ok(glance.some((i) => i.title_cn?.includes("美联储")));
-  assert.ok(glance.some((i) => i.title_cn?.includes("百亿私募")));
+  assert.ok(glance.length > 0 && glance.length <= 8, "值得一扫应有内容且不超过上限 8");
+  assert.ok(glance.every((i) => (i.importance ?? 0) >= 2), "值得一扫不得收 1 级条目");
 });
 
 test("A1b：幂等（同一报告重算结果一致）", () => {

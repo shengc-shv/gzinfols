@@ -25,6 +25,8 @@ import { stripSystemGradeLabels } from "../assemble/attention";
 import { ipoSectionUrls } from "../assemble/ipo-isolation";
 import { carryRelativeDay } from "../select/insight-stock";
 import { MAX_TAKEAWAY } from "../assemble/takeaway";
+import { JUDGE_CORE_MAX_CHARS } from "../assemble/judge-lint";
+import { stripSelfOrgRefs } from "../assemble/self-ref";
 import { buildGdIpoSpoken, isIpoDisplayFocus } from "../classify/gd-ipo-spoken";
 
 const CHARS_PER_SEC = 5.2;
@@ -68,7 +70,8 @@ function clip(s: string, n: number): string {
 
 /** 经营应对建议：新数据 impact 已是合并后的两段式；旧归档仍带 watch 时合并为一句（与页面同口径）。 */
 function adviceOf(p: ReportBriefPriority): string {
-  const impact = clean(p.impact ?? "");
+  // 2026-12-20 sc：建议里不带「广州分行 / 广州分行零售条线」等自指称谓（省口播字数，直接念动作）
+  const impact = stripSelfOrgRefs(clean(p.impact ?? ""));
   const legacyWatch = clean(p.watch ?? "").replace(/^后续/, "接下来");
   const merged =
     impact && legacyWatch
@@ -84,12 +87,12 @@ function adviceOf(p: ReportBriefPriority): string {
 
 /** 发生了什么：直接取 what（两段式的事实段）；缺省退回 short/title。 */
 function whatOf(p: ReportBriefPriority): string {
-  return clip(p.what || p.short || p.title || "", 90);
+  return clip(stripSelfOrgRefs(p.what || p.short || p.title || ""), 90);
 }
 
 /** 管理关注口播行（2026-12-20）：去掉系统分级标签；命中重点专题只以「{专题名}方面」带出。 */
 function attentionLine(att: ReportAttention): string {
-  let topic = stripSystemGradeLabels(clean(att.topic ?? ""));
+  let topic = stripSelfOrgRefs(stripSystemGradeLabels(clean(att.topic ?? "")));
   const focusNames = [...new Set((att.promoted_focus ?? []).filter(Boolean))];
   let lead = "";
   if (focusNames.length) {
@@ -104,7 +107,7 @@ function attentionLine(att: ReportAttention): string {
     }
   }
   topic = clip(topic, 40);
-  const sig = clip(stripSystemGradeLabels(clean(att.significance ?? "")), 72);
+  const sig = clip(stripSelfOrgRefs(stripSystemGradeLabels(clean(att.significance ?? ""))), 72);
   const head = lead ? `${lead}${topic ? `，${topic}` : ""}` : topic;
   return `${head}${sig ? `。${sig}` : ""}`;
 }
@@ -149,8 +152,16 @@ export function assembleDecisionBriefingScript(
   if (core) {
     // 30 秒核心（2026-12-03）：核心判断 + 业务落点判断（takeaway 由 WorkBuddy 逐日写，管线只读）
     const takeaway = clean(brief?.core_takeaway || "");
+    // 2026-12-20 修复：核心判断上限已放宽到 JUDGE_CORE_MAX_CHARS=120（判断层契约），
+    // 口播仍按旧 96 字截 → 12-20 实测 119 字的判断被腰斩在「同时，」并粘上 takeaway
+    // （念成「…更趋稳健。同时。区域信用排查…」）。与契约同口径，不再提前截断。
+    // 历史/超限长文截断后若停在悬空连词（同时/此外/但…）上，去掉该半句，避免念出残句。
+    const coreClipped = clip(core, JUDGE_CORE_MAX_CHARS).replace(
+      /[，,、；;。]\s*(?:同时|此外|另外|以及|并且|而且|但是|然而|不过|因此|所以|其中|进而|从而|但|而|且|并|或)$/,
+      "",
+    );
     // hero_line 兜底时常常没有句尾标点 → 先补句号再接 takeaway，避免粘成一句
-    const coreClause = clip(core, 96).replace(/[。！？；;]+$/, "") + "。";
+    const coreClause = coreClipped.replace(/[。！？；;]+$/, "") + "。";
     const spokenCore = takeaway ? `${coreClause}${clip(takeaway, MAX_TAKEAWAY)}。` : coreClause;
     parts.push(spokenCore);
     partMap.core_judgment = spokenCore;

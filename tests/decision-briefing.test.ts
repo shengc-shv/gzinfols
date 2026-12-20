@@ -638,3 +638,36 @@ test("值得一扫口径一致：重标定后的报告，页面选择器与口�
     "recalibrateImportance 应幂等",
   );
 });
+
+// —— 2026-12-20 实测：核心判断 119 字（契约上限 120）被口播旧 96 字上限腰斩，念成「…更趋稳健。同时。区域信用排查…」——
+test("核心判断 ≤120 字时口播不截断：12-20 实测全文念完再接 takeaway", () => {
+  const p = path.resolve(process.cwd(), "history/2026-12-20/2026-12-20.json");
+  if (!fs.existsSync(p)) return;
+  const rep = JSON.parse(fs.readFileSync(p, "utf8")) as DailyReport;
+  const core = rep.brief?.core_judgment ?? "";
+  if (core.length <= 96) return; // 仅在真实数据触发旧 bug 时断言
+  const out = assembleDecisionBriefingScript(rep)!;
+  const line = (out.parts.core_judgment ?? "").trim();
+  assert.ok(
+    line.includes("使客户预期与合规沟通压力上升"),
+    `核心判断结尾不得被截掉，实际：${line}`,
+  );
+  assert.ok(!line.includes("同时。区域信用排查"), "不得出现悬空「同时。」再接 takeaway 的残句");
+  assert.ok(line.includes(rep.brief?.core_takeaway ?? ""), "takeaway 仍接在完整核心判断之后");
+  assert.ok(line.startsWith(core.slice(0, 30)), "核心判断开头原样保留");
+  // 完整核心 + takeaway + 两个句号
+  assert.ok(line.length >= core.length + (rep.brief?.core_takeaway?.length ?? 0), "不得丢字");
+});
+
+test("核心判断超过 120 字历史长文：截断收口不得悬停在「同时/此外/但」等连词上", () => {
+  const r = report();
+  r.brief = {
+    core_judgment: `${"前".repeat(70)}，同时，${"后".repeat(60)}`,
+    priorities: r.brief?.priorities ?? [],
+  };
+  delete (r.brief as { core_takeaway?: string }).core_takeaway;
+  const line = assembleDecisionBriefingScript(r)!.parts.core_judgment ?? "";
+  assert.ok(!line.includes("同时"), `不得留下悬空连词，实际：${line.slice(-20)}`);
+  assert.ok(line.startsWith("前前前"), "保留正文");
+  assert.ok(line.endsWith("。"), "以句号收口");
+});

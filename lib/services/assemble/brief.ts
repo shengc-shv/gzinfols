@@ -178,6 +178,7 @@ export function buildBriefPrompt(
     "8. core_judgment 只做今日主判断，不超过 90 字；不要复述某一条候选，不要写成分点清单。",
     "9. ref 只能填候选的 mN 编号，不得自造；只输出 JSON，不要解释文字。",
     "10. 若【风险候选】比必读更重大，core_judgment 可以直接点出该风险；但 priorities 仍只能从 mN 选，不得把风险编号写进 ref。",
+    "11. 自指称谓零废话：impact / what / core_judgment 不得出现「广州分行」「广州分行零售条线」「分行零售条线」「我行」「本行」这类自指称谓（读者就是本行零售条线，写了耗字数又占口播时长）；直接写动作，如「建议梳理…」。外部同业仍须点名。",
   ].join("\n");
 
   const lines: string[] = [];
