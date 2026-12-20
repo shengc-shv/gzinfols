@@ -2,12 +2,12 @@
   "date": "2026-12-20",
   "report": {
     "date": "2026-12-20",
-    "hero_line": "今天主要看4个方面：华发债处置动向；12月LPR报价落地；中小银行合并重组；数字人民币代发场景。",
+    "hero_line": "今天主要看4个方面：广东省委金融办就华发债发声；数字人民币代发场景受限；中央经济工作会议强调统筹近中远期；信托存量旧账被逐笔翻查。",
     "must_read": [
       {
-        "title": "统筹近中远期，积小胜为大胜——论学习贯彻中央经济工作会议精神",
-        "url": "https://finance.eastmoney.com/a/202612203959794338.html",
-        "why": "簇内 1 条材料指向「统筹近中远期，积小胜为大胜——论学习贯彻中央经济工…」；关注其后续落地与影响面。",
+        "title": "国常会重磅部署专家：健全预算制度改革能够实现多重目标",
+        "url": "https://finance.eastmoney.com/a/202612203959805659.html",
+        "why": "簇内 1 条材料指向「国常会重磅部署专家：健全预算制度改革能够实现多重目标」；关注其后续落地与影响面。",
         "delta": {
           "state": "new",
           "confidence": "high"
@@ -23,15 +23,11 @@
         }
       },
       {
-        "title": "信托旧账正在被一笔笔翻出来！！！",
-        "url": "https://finance.sina.com.cn/trust/roll/2026-12-19/doc-inkerwev8905187.shtml",
-        "why": "簇内 1 条材料指向「信托旧账正在被一笔笔翻出来！！！」；关注其后续落地与影响面。",
+        "title": "植物医生终止深市主板IPO 原拟募资9.98亿元中",
+        "url": "https://finance.sina.com.cn/jjxw/2026-12-20/doc-inketuvx8310377.shtml",
+        "why": "簇内 1 条材料指向「植物医生终止深市主板IPO 原拟募资9.98亿元中」；关注其后续落地与影响面。",
         "delta": {
-          "state": "changed",
-          "issueNo": 2,
-          "highlights": [
-            "落地"
-          ],
+          "state": "new",
           "confidence": "high"
         }
       },
@@ -47,25 +43,30 @@
     ],
     "insights": [
       {
-        "topic": "中央经济工作会议定调稳健节奏",
+        "topic": "预算制度改革影响政信与基建客户融资",
         "tags": [
-          "政策"
+          "对公联动"
         ],
-        "impact": "零售信贷投放与客户经营节奏可据此把握，中长期客户经营与短期冲量的平衡成为投放安排的重要考量。",
-        "basis": "中央经济工作会议精神强调统筹近中远期，政策节奏趋于稳健。",
+        "impact": "财政投向与节奏调整可能影响政信与基建类客户的融资需求，零售端相关企业主与高管客群的授信与财富配置需求或随之变化。",
+        "basis": "国常会部署健全预算制度改革，专家称可实现多重目标",
         "segments": [
-          "零售信贷"
+          "企业主客群",
+          "高管客群"
         ],
-        "group": "政策研究",
+        "group": "机构与政信",
         "sources": [
           {
-            "title": "统筹近中远期，积小胜为大胜——论学习贯彻中央经济工作会议精神",
-            "url": "https://finance.eastmoney.com/a/202612203959794338.html"
+            "title": "国常会重磅部署专家：健全预算制度改革能够实现多重目标",
+            "url": "https://finance.eastmoney.com/a/202612203959805659.html"
+          },
+          {
+            "title": "国务院研究预算管理制度改革，有何看点？",
+            "url": "https://www.yicai.com/news/103497926.html"
           }
         ],
         "delta": {
           "state": "followup",
-          "issueNo": 7,
+          "issueNo": 4,
           "confidence": "medium"
         },
         "maturity": {
@@ -73,14 +74,14 @@
         }
       },
       {
-        "topic": "券业评价指标修订影响代销合作",
+        "topic": "券业评价指标修订影响代销与机构合作",
         "tags": [
-          "同业"
+          "财富"
         ],
-        "impact": "代销与机构合作业务的准入与考核口径面临调整，代销产品筛选与机构合作谈判的评估标准需同步更新。",
-        "basis": "券业重要评价指标最新修订，同业评价导向发生变化。",
+        "impact": "同业评价导向变化可能传导至代销与机构合作业务，零售端代销产品货架与机构合作节奏或需重新评估。",
+        "basis": "券业重要评价指标最新修订，同业评价导向变化",
         "segments": [
-          "财富代销"
+          "零售AUM"
         ],
         "group": "财富管理",
         "sources": [
@@ -98,52 +99,26 @@
         }
       },
       {
-        "topic": "信托旧账翻查推高财富合规压力",
+        "topic": "消费类拟上市企业融资节奏放缓",
         "tags": [
-          "合规"
+          "对公联动"
         ],
-        "impact": "理财经理面对存量客户的解释成本上升，代销产品风险排查与客户沟通口径的一致性成为财富条线的现实压力。",
-        "basis": "信托存量旧账被逐笔翻查，财富管理合规压力上升。",
+        "impact": "消费类拟上市企业融资节奏放缓，同类客户的替代融资需求可能上升，零售端企业主客群的授信与综合金融服务机会随之变化。",
+        "basis": "植物医生终止深市主板IPO，原拟募资9.98亿元",
         "segments": [
-          "零售AUM"
+          "企业主客群"
         ],
-        "group": "财富管理",
+        "group": "机构与政信",
         "sources": [
           {
-            "title": "信托旧账正在被一笔笔翻出来！！！",
-            "url": "https://finance.sina.com.cn/trust/roll/2026-12-19/doc-inkerwev8905187.shtml"
+            "title": "植物医生终止深市主板IPO 原拟募资9.98亿元中",
+            "url": "https://finance.sina.com.cn/jjxw/2026-12-20/doc-inketuvx8310377.shtml"
           }
         ],
         "delta": {
           "state": "followup",
-          "issueNo": 4,
+          "issueNo": 12,
           "confidence": "medium"
-        },
-        "maturity": {
-          "stage": "clue"
-        }
-      },
-      {
-        "topic": "预算管理制度改革牵动政银合作",
-        "tags": [
-          "机构"
-        ],
-        "impact": "政银合作与机构业务客户的资金安排出现变化，相关客户的存款留存与结算需求节奏可能随之波动。",
-        "basis": "国务院研究预算管理制度改革，财政资金投向与节奏或调整。",
-        "segments": [
-          "机构业务"
-        ],
-        "group": "机构业务",
-        "sources": [
-          {
-            "title": "国务院研究预算管理制度改革，有何看点？",
-            "url": "https://www.yicai.com/news/103497926.html"
-          }
-        ],
-        "delta": {
-          "state": "followup",
-          "issueNo": 5,
-          "confidence": "low"
         },
         "maturity": {
           "stage": "clue"
@@ -160,7 +135,7 @@
           "tier": "T2",
           "date": "12/19",
           "summary": "广州外商投资企业商会完成换届，可考虑借新一届班子对接外资客群，跟进跨境结算与授信需求。",
-          "importance": 2,
+          "importance": 1,
           "rank": 1,
           "tags": [],
           "locale": "gz",
@@ -168,28 +143,6 @@
         }
       ],
       "biz_insight": [
-        {
-          "url": "https://m.21jingji.com/article/20261220/herald/149bed2aeab67815afecf6252d994f55.html",
-          "title_cn": "银行合并重组！青海，新消息！",
-          "title_orig": "银行合并重组！青海，新消息！",
-          "source": "21世纪经济报道·金融",
-          "source_type": "media",
-          "date": "12/20",
-          "summary": "青海银行合并重组有新进展，中小银行整合节奏值得关注，可留意同业竞争格局变化对零售获客的影响。",
-          "importance": 2,
-          "rank": 1,
-          "tags": [
-            "竞对动态",
-            "监管合规"
-          ],
-          "locale": "national",
-          "published_at": "2026-12-20T00:00:00.000Z",
-          "primary_domain": "regional_peer",
-          "related_domains": [
-            "customer_growth",
-            "risk_consumer"
-          ]
-        },
         {
           "url": "https://finance.eastmoney.com/a/202612203959795266.html",
           "title_cn": "数字人民币既能计息又能发工资，为何想用时却常常付不了？",
@@ -199,7 +152,7 @@
           "date": "12/20",
           "summary": "数字人民币可计息、可代发工资但受理场景仍受限，代发客群推广需同步做好使用场景与客户预期管理。",
           "importance": 2,
-          "rank": 2,
+          "rank": 1,
           "tags": [],
           "locale": "national",
           "primary_domain": "customer_growth"
@@ -212,8 +165,34 @@
           "tier": "T2",
           "date": "12/20",
           "summary": "中央经济工作会议精神强调统筹近中远期，政策节奏趋于稳健，可据此把握零售信贷投放与客户经营节奏。",
+          "importance": 1,
+          "rank": 2,
+          "tags": [],
+          "locale": "national"
+        },
+        {
+          "url": "https://finance.sina.com.cn/jjxw/2026-12-20/doc-inketuvx8310377.shtml",
+          "title_cn": "植物医生终止深市主板IPO 原拟募资9.98亿元中",
+          "source": "新浪财经·A股频道",
+          "source_type": "media",
+          "tier": "T2",
+          "date": "12/20",
+          "summary": "植物医生终止深市主板IPO，原拟募资9.98亿元，消费类拟上市企业融资节奏放缓，可关注同类客户替代融资需求。",
           "importance": 2,
           "rank": 3,
+          "tags": [],
+          "locale": "national"
+        },
+        {
+          "url": "https://finance.eastmoney.com/a/202612203959805659.html",
+          "title_cn": "国常会重磅部署专家：健全预算制度改革能够实现多重目标",
+          "source": "东方财富·A股股市新闻",
+          "source_type": "media",
+          "tier": "T2",
+          "date": "12/20",
+          "summary": "国常会部署健全预算制度改革，专家称可实现多重目标，财政投向变化可能影响政信与基建类客户融资需求。",
+          "importance": 1,
+          "rank": 4,
           "tags": [],
           "locale": "national"
         },
@@ -225,8 +204,8 @@
           "tier": "T2",
           "date": "12/19",
           "summary": "券业重要评价指标最新修订，同业评价导向变化，提示关注对代销与机构合作业务的影响。",
-          "importance": 2,
-          "rank": 4,
+          "importance": 1,
+          "rank": 5,
           "tags": [],
           "locale": "national",
           "primary_domain": "wealth_aum",
@@ -243,7 +222,7 @@
           "date": "12/19",
           "summary": "信托存量旧账被逐笔翻查，财富管理合规压力上升，提示理财经理排查代销产品风险与客户沟通口径。",
           "importance": 2,
-          "rank": 5,
+          "rank": 6,
           "tags": [
             "财富"
           ],
@@ -261,8 +240,8 @@
           "tier": "T1.5",
           "date": "12/19",
           "summary": "国务院研究预算管理制度改革，财政资金投向与节奏或调整，可关注对政银合作与机构业务的影响。",
-          "importance": 2,
-          "rank": 6,
+          "importance": 1,
+          "rank": 7,
           "tags": [],
           "locale": "national"
         },
@@ -274,8 +253,8 @@
           "tier": "T2",
           "date": "12/19",
           "summary": "扩大内需强调稳住居民“钱袋子”，居民收入与消费预期受关注，可关注消费信贷与财富管理客群需求变化。",
-          "importance": 2,
-          "rank": 7,
+          "importance": 1,
+          "rank": 8,
           "tags": [],
           "locale": "national",
           "primary_domain": "customer_growth",
@@ -286,98 +265,95 @@
       ],
       "policy_market": [
         {
-          "url": "https://www.yicai.com/news/103498173.html",
-          "title_cn": "下周关注丨12月LPR报价将出炉，这些投资机会最靠谱",
-          "title_orig": "下周关注丨12月LPR报价将出炉，这些投资机会最靠谱",
-          "source": "第一财经·新闻",
+          "url": "https://www.investing.com/news/stock-market-news/wall-street-bets-on-chinese-stock-market-recovery-after-bruising-2026-selloff-5096706",
+          "title_cn": "华尔街押注中国股市在2026年大跌后复苏",
+          "title_orig": "Wall Street bets on Chinese stock market recovery after bruising 2026 selloff",
+          "source": "Investing.com News",
           "source_type": "media",
           "date": "12/20",
-          "summary": "12月LPR报价下周出炉，是房贷与经营贷定价的关键观察点，可提前梳理存量客户重定价沟通口径。",
-          "importance": 3,
+          "summary": "外资机构押注中国股市在2026年大跌后复苏，可关注其对高净值客户资产配置沟通的影响。",
+          "importance": 2,
           "rank": 1,
           "tags": [
             "市场",
             "客群"
           ],
           "locale": "national",
-          "published_at": "2026-12-20T00:00:00.000Z",
-          "primary_domain": "retail_credit",
+          "published_at": "2026-12-20T01:45:52.000Z",
+          "primary_domain": "wealth_aum",
           "related_domains": [
             "customer_growth"
           ]
         },
         {
-          "url": "https://finance.eastmoney.com/a/202612203959805659.html",
-          "title_cn": "国常会重磅部署 专家：健全预算制度改革能够实现多重目标",
-          "title_orig": "国常会重磅部署 专家：健全预算制度改革能够实现多重目标",
-          "source": "东方财富·A股股市新闻",
-          "source_type": "media",
-          "date": "12/20",
-          "summary": "国常会部署健全预算制度改革，专家称可实现多重目标，财政投向变化可能影响政信与基建类客户融资需求。",
-          "importance": 2,
-          "rank": 2,
-          "tags": [
-            "市场",
-            "客群"
-          ],
-          "locale": "national",
-          "published_at": "2026-12-20T00:00:00.000Z",
-          "primary_domain": "customer_growth"
-        },
-        {
           "url": "https://www.stcn.com/article/detail/4388359.html",
-          "title_cn": "大宗商品贸易迎来新规！两部门联手纠治“开票经济”",
-          "title_orig": "大宗商品贸易迎来新规！两部门联手纠治“开票经济”",
+          "title_cn": "【大宗周刊】大宗商品贸易迎来新规！两部门联手纠治“开票经济”",
           "source": "证券时报",
           "source_type": "media",
+          "tier": "T2",
           "date": "12/20",
           "summary": "两部门联手纠治大宗商品贸易“开票经济”，贸易融资背景真实性审查趋严，提示排查相关授信客户。",
-          "importance": 2,
+          "importance": 1,
+          "rank": 2,
+          "tags": [],
+          "locale": "national"
+        },
+        {
+          "url": "https://www.yicai.com/news/103498173.html",
+          "title_cn": "下周关注丨12月LPR报价将出炉，这些投资机会最靠谱",
+          "source": "第一财经·新闻",
+          "source_type": "official",
+          "tier": "T1.5",
+          "date": "12/20",
+          "summary": "12月LPR报价下周出炉，是房贷与经营贷定价的关键观察点，可提前梳理存量客户重定价沟通口径。",
+          "importance": 3,
           "rank": 3,
-          "tags": [
-            "监管合规",
-            "信贷"
-          ],
+          "tags": [],
           "locale": "national",
-          "published_at": "2026-12-20T00:30:00.000Z",
-          "primary_domain": "risk_consumer"
+          "primary_domain": "retail_credit"
         },
         {
           "url": "https://finance.sina.com.cn/roll/2026-12-20/doc-inketuvx8330744.shtml",
           "title_cn": "美联储Williams释放鹰派信号：利率或进一步走高",
-          "title_orig": "美联储Williams释放鹰派信号：利率或进一步走高",
           "source": "新浪财经·理财保险",
           "source_type": "media",
+          "tier": "T2",
           "date": "12/20",
           "summary": "美联储Williams释放鹰派信号称利率或进一步走高，美元与美债波动可能加大，结售汇窗口值得提示客户。",
           "importance": 2,
           "rank": 4,
           "tags": [
-            "市场",
-            "客群"
+            "信贷"
           ],
-          "locale": "national",
-          "published_at": "2026-12-20T00:00:00.000Z",
-          "primary_domain": "customer_growth"
+          "locale": "national"
         },
         {
-          "url": "https://finance.eastmoney.com/a/202612193959718471.html",
-          "title_cn": "百亿私募展望2027年A股投资机会在哪里？",
-          "title_orig": "百亿私募展望2027年A股投资机会在哪里？",
-          "source": "东方财富·A股股市新闻",
+          "url": "https://finance.sina.com.cn/jjxw/2026-12-20/doc-inketqqe9260327.shtml",
+          "title_cn": "年内94家企业终止IPO：北交所占比近六成，有企业主动撤回后仍被监管追责",
+          "source": "新浪财经·A股频道",
           "source_type": "media",
-          "date": "12/19",
-          "summary": "百亿私募展望2027年A股机会，可作为高净值客户资产配置沟通素材，关注其对权益仓位的表述。",
-          "importance": 1,
+          "tier": "T2",
+          "date": "12/20",
+          "summary": "年内94家企业终止IPO、北交所占比近六成，撤回后仍被追责，提示对拟上市客户尽调与合规辅导需前置。",
+          "importance": 3,
           "rank": 5,
-          "tags": [
-            "市场",
-            "财富",
-            "客群"
-          ],
+          "tags": [],
           "locale": "national",
-          "published_at": "2026-12-19T00:00:00.000Z",
-          "primary_domain": "wealth_aum",
+          "primary_domain": "risk_consumer"
+        },
+        {
+          "url": "https://m.21jingji.com/article/20261220/herald/149bed2aeab67815afecf6252d994f55.html",
+          "title_cn": "银行合并重组！青海，新消息！",
+          "source": "21世纪经济报道·金融",
+          "source_type": "media",
+          "tier": "T2",
+          "date": "12/20",
+          "summary": "青海银行合并重组有新进展，中小银行整合节奏值得关注，可留意同业竞争格局变化对零售获客的影响。",
+          "importance": 1,
+          "rank": 6,
+          "tags": [],
+          "locale": "national",
+          "primary_domain": "regional_peer",
           "related_domains": [
             "customer_growth"
           ]
@@ -390,8 +366,8 @@
           "tier": "T2",
           "date": "12/19",
           "summary": "广东省委金融办就华发债最新发声，区域信用事件处置动向值得关注，可能影响相关客户风险排查节奏。",
-          "importance": 2,
-          "rank": 6,
+          "importance": 1,
+          "rank": 7,
           "tags": [],
           "locale": "national"
         },
@@ -403,8 +379,8 @@
           "tier": "T1.5",
           "date": "12/19",
           "summary": "中行广东分行以创新模式破题小微融资，同业普惠打法升级，可评估其对本地小微客群的竞争影响。",
-          "importance": 2,
-          "rank": 7,
+          "importance": 3,
+          "rank": 8,
           "tags": [
             "信贷"
           ],
@@ -433,8 +409,8 @@
           "tier": "T2",
           "date": "12/19",
           "summary": "广州国际商业港亮相中东，跨境贸易与结算场景扩容，值得关注中东方向客户的跨境金融需求。",
-          "importance": 2,
-          "rank": 8,
+          "importance": 1,
+          "rank": 9,
           "tags": [],
           "locale": "national"
         }
@@ -442,13 +418,13 @@
       "tech": [],
       "ipo": [
         {
-          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37665_Q/F25C71AE6C8440F7BFBCC654500AE701/关于深圳市合川智能股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
-          "title_cn": "深圳市合川智能股份有限公司北交所上市辅导备案",
-          "title_orig": "深圳市合川智能股份有限公司 (辅导备案) [深圳证监局]",
+          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37660_Q/EBD616387D084493AA3475A261114EC9/关于广东彩龙新材料股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
+          "title_cn": "广东彩龙新材料：北交所上市辅导备案",
+          "title_orig": "广东彩龙新材料股份有限公司 (辅导备案) [广东证监局]",
           "source": "证监会辅导备案(官方csrcfd)",
           "source_type": "official",
           "date": "12/17",
-          "summary": "深圳市合川智能北交所上市辅导备案，辅导机构国信证券，备案时间2026-12-16，北交所客群可纳入储备。",
+          "summary": "广东彩龙新材料北交所辅导备案，辅导机构东莞证券，可关注其辅导期资金与结算需求。",
           "importance": 3,
           "rank": 1,
           "tags": [
@@ -456,12 +432,16 @@
             "状态:上市"
           ],
           "locale": "national",
+          "locale_evidence": "广东彩龙新材料股份有限公司",
           "delta": {
             "state": "followup",
             "confidence": "high"
           },
           "published_at": "2026-12-17T00:00:00.000Z",
-          "primary_domain": "customer_growth"
+          "primary_domain": "customer_growth",
+          "related_domains": [
+            "wealth_aum"
+          ]
         },
         {
           "url": "https://www.sse.com.cn/listing/renewal/ipo/#2193@5",
@@ -470,7 +450,7 @@
           "source": "上交所审核项目动态(官方)",
           "source_type": "official",
           "date": "12/15",
-          "summary": "龙行天下主板IPO注册生效，保荐招商证券，注册地广东东莞市，属制鞋业，注册生效后可跟进募资落地。",
+          "summary": "龙行天下主板IPO注册生效，保荐招商证券，可关注其发行上市后的综合金融需求。",
           "importance": 2,
           "rank": 2,
           "tags": [
@@ -478,6 +458,7 @@
             "状态:注册生效"
           ],
           "locale": "national",
+          "locale_evidence": "注册地：广东东莞市",
           "delta": {
             "state": "followup",
             "confidence": "high"
@@ -491,14 +472,11 @@
         {
           "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004431",
           "title_cn": "柳鑫股份：IPO过会（拟创业板）",
+          "title_orig": "柳鑫股份：IPO过会（拟创业板）",
           "source": "深交所审核项目动态(官方)",
           "source_type": "official",
-          "tier": "T1",
           "date": "12/18",
-          "summary": "注册地：广东｜保荐：中信建投｜受理：2026-06-12｜状态：上市委会议通过｜更新：2026-12-18",
-          "ipoStage": "stage-registered",
-          "ipoMeta": "保荐 中信建投 ｜ 拟上市创业板 ｜ 受理 2026-06-12",
-          "ipoCity": "广东",
+          "summary": "柳鑫股份创业板IPO过会，保荐中信建投，可关注其上市后募资与结算等综合金融需求。",
           "importance": 2,
           "rank": 3,
           "tags": [
@@ -506,6 +484,7 @@
             "状态:过会"
           ],
           "locale": "national",
+          "locale_evidence": "注册地：广东",
           "delta": {
             "state": "followup",
             "confidence": "high"
@@ -519,11 +498,14 @@
         {
           "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1003912",
           "title_cn": "艾为电气：IPO问询中（拟创业板）",
-          "title_orig": "艾为电气：IPO问询中（拟创业板）",
           "source": "深交所审核项目动态(官方)",
           "source_type": "official",
+          "tier": "T1",
           "date": "12/18",
-          "summary": "艾为电气创业板IPO已问询，保荐中金公司，注册地广东，处于问询阶段，可纳入拟上市客群跟踪名单。",
+          "summary": "注册地：广东｜保荐：中金公司｜受理：2025-06-20｜状态：已问询｜更新：2026-12-18",
+          "ipoStage": "stage-reviewing",
+          "ipoMeta": "保荐 中金公司 ｜ 拟上市创业板 ｜ 受理 2025-06-20",
+          "ipoCity": "广东",
           "importance": 2,
           "rank": 4,
           "tags": [
@@ -536,7 +518,10 @@
             "confidence": "high"
           },
           "published_at": "2026-12-18T00:00:00.000Z",
-          "primary_domain": "customer_growth"
+          "primary_domain": "customer_growth",
+          "related_domains": [
+            "wealth_aum"
+          ]
         },
         {
           "url": "https://www.sse.com.cn/listing/renewal/ipo/#2208@2",
@@ -545,7 +530,7 @@
           "source": "上交所审核项目动态(官方)",
           "source_type": "official",
           "date": "12/16",
-          "summary": "云洲智能科创板IPO问询中，保荐中信证券，注册地广东珠海市，属通用设备制造业，可纳入科创客群跟踪。",
+          "summary": "云洲智能科创板IPO问询中，保荐中信证券，属通用设备制造业，可关注其问询阶段需求。",
           "importance": 2,
           "rank": 5,
           "tags": [
@@ -553,21 +538,25 @@
             "状态:问询中"
           ],
           "locale": "national",
+          "locale_evidence": "注册地：广东珠海市",
           "delta": {
             "state": "followup",
             "confidence": "high"
           },
           "published_at": "2026-12-16T00:00:00.000Z",
-          "primary_domain": "customer_growth"
+          "primary_domain": "customer_growth",
+          "related_domains": [
+            "wealth_aum"
+          ]
         },
         {
           "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37661_Q/649131F7316246F2824BB7D96419D3F1/关于深圳硕日新能科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
-          "title_cn": "深圳硕日新能科技股份有限公司辅导验收",
+          "title_cn": "深圳硕日新能科技：IPO辅导验收",
           "title_orig": "深圳硕日新能科技股份有限公司 (辅导验收) [深圳证监局]",
           "source": "证监会辅导备案(官方csrcfd)",
           "source_type": "official",
           "date": "12/17",
-          "summary": "深圳硕日新能科技辅导验收，辅导机构国泰海通证券，备案时间2026-01-23，验收后申报临近，可提前对接。",
+          "summary": "深圳硕日新能科技IPO辅导验收，辅导机构国泰海通证券，可关注其验收后申报上市需求。",
           "importance": 1,
           "rank": 6,
           "tags": [
@@ -575,6 +564,7 @@
             "状态:辅导验收"
           ],
           "locale": "national",
+          "locale_evidence": "深圳硕日新能科技股份有限公司",
           "delta": {
             "state": "followup",
             "confidence": "high"
@@ -643,15 +633,12 @@
         },
         {
           "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/15/PREIPO_F0101_V01_20261215_37645_Q/10F0A225A8B74D379225D6ED91D83D27/关于广东高斯宝电气股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
-          "title_cn": "广东高斯宝电气股份有限公司 (辅导验收) [广东证监局]",
+          "title_cn": "广东高斯宝电气：IPO辅导验收",
+          "title_orig": "广东高斯宝电气股份有限公司 (辅导验收) [广东证监局]",
           "source": "证监会辅导备案(官方csrcfd)",
           "source_type": "official",
-          "tier": "T1",
           "date": "12/15",
-          "summary": "IPO辅导备案 | 辅导机构: 招商证券股份有限公司 | 备案时间: 2026-07-22 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-15",
-          "ipoStage": "stage-coach-done",
-          "ipoMeta": "",
-          "ipoCity": "广东",
+          "summary": "广东高斯宝电气IPO辅导验收，辅导机构招商证券，可关注其验收后申报上市需求。",
           "importance": 1,
           "rank": 9,
           "tags": [
@@ -659,6 +646,7 @@
             "状态:辅导验收"
           ],
           "locale": "national",
+          "locale_evidence": "广东高斯宝电气股份有限公司",
           "delta": {
             "state": "followup",
             "confidence": "high"
@@ -698,13 +686,13 @@
           ]
         },
         {
-          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37676_Q/4BBEB9E72A334D629DC4FB74254EC830/关于深圳市航嘉驰源电气股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
-          "title_cn": "深圳市航嘉驰源电气股份有限公司辅导备案",
-          "title_orig": "深圳市航嘉驰源电气股份有限公司 (辅导备案) [深圳证监局]",
+          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37675_Q/77D8CCAC198B4002802D3521EC15B593/关于深圳技威时代科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
+          "title_cn": "深圳技威时代科技：IPO辅导备案",
+          "title_orig": "深圳技威时代科技股份有限公司 (辅导备案) [深圳证监局]",
           "source": "证监会辅导备案(官方csrcfd)",
           "source_type": "official",
           "date": "12/19",
-          "summary": "深圳市航嘉驰源电气辅导备案，辅导机构国泰海通证券，备案时间2026-12-18，深圳电气类项目可纳入储备。",
+          "summary": "深圳技威时代科技IPO辅导备案，辅导机构浙商证券，可关注其辅导期资金与结算需求。",
           "importance": 1,
           "rank": 11,
           "tags": [
@@ -712,6 +700,7 @@
             "状态:辅导备案"
           ],
           "locale": "national",
+          "locale_evidence": "深圳技威时代科技股份有限公司",
           "delta": {
             "state": "followup",
             "confidence": "high"
@@ -723,13 +712,13 @@
           ]
         },
         {
-          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37675_Q/77D8CCAC198B4002802D3521EC15B593/关于深圳技威时代科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
-          "title_cn": "深圳技威时代科技股份有限公司 (辅导备案) [深圳证监局]",
+          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37676_Q/4BBEB9E72A334D629DC4FB74254EC830/关于深圳市航嘉驰源电气股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
+          "title_cn": "深圳市航嘉驰源电气股份有限公司 (辅导备案) [深圳证监局]",
           "source": "证监会辅导备案(官方csrcfd)",
           "source_type": "official",
           "tier": "T1",
           "date": "12/19",
-          "summary": "IPO辅导备案 | 辅导机构: 浙商证券股份有限公司 | 备案时间: 2026-12-18 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-19",
+          "summary": "深圳市航嘉驰源电气辅导备案，辅导机构国泰海通证券，备案时间2026-12-18，深圳电气类项目可纳入储备。",
           "importance": 1,
           "rank": 12,
           "tags": [
@@ -747,13 +736,16 @@
           ]
         },
         {
-          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37660_Q/EBD616387D084493AA3475A261114EC9/关于广东彩龙新材料股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
-          "title_cn": "广东彩龙新材料：IPO辅导备案",
-          "title_orig": "广东彩龙新材料：IPO辅导备案",
+          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37665_Q/F25C71AE6C8440F7BFBCC654500AE701/关于深圳市合川智能股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
+          "title_cn": "深圳市合川智能股份有限公司 (辅导备案) [深圳证监局]",
           "source": "证监会辅导备案(官方csrcfd)",
           "source_type": "official",
+          "tier": "T1",
           "date": "12/17",
-          "summary": "广东彩龙新材料IPO辅导备案，辅导机构东莞证券，备案时间2026-12-16，属早期项目，可纳入储备名单。",
+          "summary": "IPO辅导备案 | 辅导机构: 国信证券股份有限公司 | 备案时间: 2026-12-16 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-17",
+          "ipoStage": "stage-tutoring",
+          "ipoMeta": "",
+          "ipoCity": "广东",
           "importance": 1,
           "rank": 13,
           "tags": [
@@ -802,14 +794,11 @@
         {
           "url": "https://www.bse.cn/audit/project_news_select.html#875218@P01",
           "title_cn": "盛凌电子：IPO已受理（拟北交所）",
+          "title_orig": "盛凌电子：IPO已受理（拟北交所）",
           "source": "北交所审核项目动态(官方)",
           "source_type": "official",
-          "tier": "T1",
           "date": "12/17",
-          "summary": "注册地：广东省深圳市｜保荐：兴业证券股份有限公司｜代码：875218｜状态：IPO已受理｜更新：2026-12-17",
-          "ipoStage": "stage-reviewing",
-          "ipoMeta": "保荐 兴业证券股份有限公司 ｜ 拟上市北交所",
-          "ipoCity": "深圳市",
+          "summary": "盛凌电子北交所IPO已受理，代码875218，保荐兴业证券，可关注其受理后资金需求。",
           "importance": 1,
           "rank": 15,
           "tags": [
@@ -817,6 +806,7 @@
             "状态:已受理"
           ],
           "locale": "national",
+          "locale_evidence": "注册地：广东省深圳市",
           "delta": {
             "state": "followup",
             "confidence": "high"
@@ -826,91 +816,72 @@
           "related_domains": [
             "wealth_aum"
           ]
-        },
-        {
-          "url": "https://finance.sina.com.cn/jjxw/2026-12-20/doc-inketqqe9260327.shtml",
-          "title_cn": "年内94家企业终止IPO：北交所占比近六成，有企业主动撤回后仍被监管追责",
-          "title_orig": "年内94家企业终止IPO：北交所占比近六成，有企业主动撤回后仍被监管追责",
-          "source": "新浪财经·A股频道",
-          "source_type": "media",
-          "date": "12/20",
-          "summary": "年内94家企业终止IPO、北交所占比近六成，撤回后仍被追责，提示对拟上市客户尽调与合规辅导需前置。",
-          "importance": 1,
-          "rank": 16,
-          "tags": [
-            "市场",
-            "客群"
-          ],
-          "locale": "national",
-          "published_at": "2026-12-20T00:00:00.000Z",
-          "primary_domain": "customer_growth",
-          "related_domains": [
-            "risk_consumer"
-          ]
-        },
-        {
-          "url": "https://finance.sina.com.cn/jjxw/2026-12-20/doc-inketuvx8310377.shtml",
-          "title_cn": "植物医生终止深市主板IPO 原拟募资9.98亿元",
-          "title_orig": "植物医生终止深市主板IPO 原拟募资9.98亿元",
-          "source": "新浪财经·A股频道",
-          "source_type": "media",
-          "date": "12/20",
-          "summary": "植物医生终止深市主板IPO，原拟募资9.98亿元，消费类拟上市企业融资节奏放缓，可关注同类客户替代融资需求。",
-          "importance": 1,
-          "rank": 17,
-          "tags": [
-            "市场",
-            "客群"
-          ],
-          "locale": "national",
-          "published_at": "2026-12-20T00:00:00.000Z",
-          "primary_domain": "customer_growth"
         }
       ]
     },
+    "risk": {
+      "topic": "IPO撤回后仍被追责",
+      "evidence": "年内94家企业终止IPO，北交所占比近六成，有企业主动撤回后仍被监管追责。",
+      "impact": "拟上市客户的尽调与合规辅导需前置，投行与对公条线的项目储备节奏受影响，零售端股权质押与高管客群服务面临合规复核。",
+      "source": "T2",
+      "sources": [
+        {
+          "title": "年内94家企业终止IPO：北交所占比近六成，有企业主动撤回后仍被监管追责",
+          "url": "https://finance.sina.com.cn/jjxw/2026-12-20/doc-inketqqe9260327.shtml"
+        }
+      ],
+      "delta": {
+        "state": "changed",
+        "issueNo": 4,
+        "highlights": [
+          "94家"
+        ],
+        "confidence": "high"
+      }
+    },
     "insightFunnel": {
-      "candidates": 11,
+      "candidates": 12,
       "played": 5,
-      "skippedByMemory": 6,
+      "skippedByMemory": 2,
       "dualCandidates": 0,
       "sameAsMustRead": 0,
       "target": 5,
       "carry": {
-        "inStock": 0,
+        "inStock": 1,
         "candidates": 0,
         "prompted": 0,
         "quota": 2,
         "selected": 0
       },
       "audit": {
-        "total": 4,
+        "total": 3,
         "sourcesTotal": 4,
         "sourcesInSections": 4,
-        "grounded": 4,
+        "grounded": 3,
         "outOfSections": 0,
         "contradicted": 0,
         "items": []
       }
     },
     "mustReadFunnel": {
-      "candidates": 9,
-      "played": 1,
-      "skippedByMemory": 4,
-      "gateRejected": 4,
+      "candidates": 10,
+      "played": 3,
+      "skippedByMemory": 2,
+      "gateRejected": 5,
       "baseTarget": 3,
       "extended": 0,
       "target": 5
     },
     "stock_recap": {
       "us": {
-        "overview": "三大指数集体收涨，纳指涨1.92%领跑，科技股走强。",
+        "overview": "道指涨1.23%、纳指涨1.92%、标普涨1.46%，科技股领涨。",
         "sectors": [
-          "纳指涨1.92%、标普涨1.46%，科技板块领涨大盘。",
-          "Anthropic将纳入纳斯达克100，市场预期其获资金追捧。",
-          "期权市场押注科技回调，QQQ看跌价差对冲需求升温。",
-          "Alphabet获增持、L3Harris遭减持，机构调仓动向受关注。"
+          "Anthropic将纳入纳斯达克100，市场预期需求升温，尽管解禁与对冲基金抛售压力并存。",
+          "AMD董事长兼CEO苏姿丰卖出1640万美元股票，高管减持引关注。",
+          "华尔街押注中国股市在2026年重挫后复苏，资金关注度回升。",
+          "圣诞行情存疑，有机构建议用QQQ看跌价差对冲科技股进一步回调。"
         ],
-        "spoken": "美股三大指数集体收涨，纳指涨1.92%领跑，标普涨1.46%，道指涨1.23%。科技股走强，Anthropic将纳入纳斯达克100，市场预期获资金追捧；期权市场则出现对冲科技回调的看跌价差需求。Alphabet获增持、L3Harris遭减持，机构调仓动向受关注。",
+        "spoken": "美股三大指数集体收涨，道指涨1.23%，纳指涨1.92%，标普涨1.46%，科技股领涨。板块上，Anthropic将纳入纳斯达克100，市场预期需求升温；AMD董事长兼CEO苏姿丰卖出1640万美元股票；华尔街押注中国股市在2026年重挫后复苏；圣诞行情存疑，有机构建议用QQQ看跌价差对冲科技股回调。",
         "meta": {
           "source": "CNBC Investing",
           "quoteSource": "新浪行情",
@@ -935,10 +906,14 @@
         ]
       },
       "aShare": {
-        "overview": "创业板指跌超1%。",
+        "overview": "上证微涨0.10%，深成指跌0.84%、创业板跌1.19%，成长股承压。",
         "sectors": [
-          "海南自贸区板块集体爆发"
+          "证监会重罚荐股反向收割案，一人罚没超2亿元，监管高压延续。",
+          "天普股份及中昊芯英被查，拟罚没3.9亿元，16倍牛股或超万户股民踩雷。",
+          "江淮汽车就尊界事件致歉并发布召回补偿方案，汽车板块舆情发酵。",
+          "国常会部署健全预算制度改革，专家称可实现多重目标，政策面偏暖。"
         ],
+        "spoken": "A股今日分化，上证微涨0.10%，深成指跌0.84%，创业板跌1.19%，成长股承压。板块上，证监会重罚荐股反向收割案，一人罚没超2亿元；天普股份及中昊芯英拟被罚没3.9亿元，16倍牛股或超万户股民踩雷；江淮汽车就尊界事件致歉并发布召回补偿方案；国常会部署健全预算制度改革。",
         "meta": {
           "source": "东方财富",
           "quoteSource": "新浪行情",
@@ -1023,8 +998,8 @@
         "source": "东方财富",
         "source_type": "media",
         "date": "12/19",
-        "summary": "人民日报发表评论，称尊界事件应成为中国汽车产业向上的一个“支点”。",
-        "importance": 2,
+        "summary": "人民日报刊文，称应让尊界事件成为中国汽车向上发展的一个“支点”。",
+        "importance": 1,
         "rank": 0,
         "tags": [
           "汽车",
@@ -1040,8 +1015,8 @@
         "source": "东方财富",
         "source_type": "media",
         "date": "12/19",
-        "summary": "证监会查处“先荐股再反向收割”的操纵市场行为，其中一人被罚没超2亿元。",
-        "importance": 3,
+        "summary": "证监会查处一起“先荐股再反向收割”的操纵市场案件，一人被罚没超2亿元。",
+        "importance": 2,
         "rank": 0,
         "tags": [
           "监管",
@@ -1057,12 +1032,11 @@
         "source": "东方财富",
         "source_type": "media",
         "date": "12/19",
-        "summary": "江淮汽车就尊界事件致歉，并发布召回及补偿方案。",
+        "summary": "江淮汽车就尊界相关事件致歉，并发布召回及补偿方案。",
         "importance": 2,
         "rank": 0,
         "tags": [
           "汽车",
-          "召回",
           "公司公告"
         ],
         "locale": "national",
@@ -1074,13 +1048,13 @@
         "source": "新浪财经·港股",
         "source_type": "media",
         "date": "12/18",
-        "summary": "港股收盘恒指涨0.61%，科指跌0.03%，应用软件板块强势，晶存科技上市首日涨超43%。",
+        "summary": "港股收评：恒指涨0.61%，科指跌0.03%，应用软件板块强势，晶存科技上市首日涨超43%。",
         "importance": 2,
         "rank": 0,
         "tags": [
           "港股",
-          "指数",
-          "IPO"
+          "半导体",
+          "市场行情"
         ],
         "locale": "national",
         "market": "hk"
@@ -1096,8 +1070,7 @@
         "rank": 0,
         "tags": [
           "港股",
-          "衍生品",
-          "市场数据"
+          "衍生品"
         ],
         "locale": "national",
         "market": "hk"
@@ -1114,7 +1087,7 @@
         "tags": [
           "港股",
           "美妆",
-          "投行观点"
+          "机构观点"
         ],
         "locale": "national",
         "market": "hk"
@@ -1262,43 +1235,43 @@
       ],
       "scanned": 20,
       "windowDays": 3,
-      "capturedAt": "2026-12-20T01:43:11.256Z"
+      "capturedAt": "2026-12-20T02:21:49.015Z"
     },
     "brief": {
-      "core_judgment": "今日主线是定价与信用两条线同时收紧：LPR报价落地将直接改变存量房贷与经营贷的重定价预期，而华发债处置动向牵动区域信用排查节奏；叠加中小银行整合与数字人民币场景受限，零售获客与代发客群的经营环境正在被重新定价。",
-      "core_takeaway": "定价预期与区域信用排查同步升温，代发与获客环境生变。",
+      "core_judgment": "今日主线是区域信用事件处置与政策节奏趋稳并行：广东省委金融办就华发债发声，相关客户风险排查节奏可能变化；中央经济工作会议强调统筹近中远期，零售信贷投放节奏更趋稳健。同时，数字人民币代发场景受限、信托旧账翻查，使客户预期与合规沟通压力上升。",
+      "core_takeaway": "区域信用排查、代发场景预期与代销合规沟通，是今日零售经营的三处落点。",
       "priorities": [
         {
           "title": "事关华发债！广东省委金融办，最新发声",
           "url": "https://www.stcn.com/article/detail/4388262.html",
-          "short": "华发债处置动向牵动区域信用排查节奏",
-          "what": "广东省委金融办就华发债最新发声，区域信用事件处置动向明确，相关客户的信用风险排查节奏可能随之调整。",
-          "impact": "建议广州分行零售条线按客户持仓与关联度梳理涉债客户名单，提前准备沟通口径与风险预案；接下来重点看处置方案落地节奏及对区域信用环境的外溢影响。",
+          "short": "广东省委金融办就华发债发声，区域信用处置动向变化",
+          "what": "广东省委金融办就华发债最新发声，区域信用事件处置动向出现新表述，可能影响相关客户风险排查节奏；同簇材料还涉及广州外商投资企业商会换届、中行广东分行小微融资创新及广州国际商业港亮相中东。",
+          "impact": "建议广州分行零售条线梳理与华发体系及关联客户的存量授信、代销与财富客户敞口，提前准备客户问询口径；同时留意外资客群组织纽带更新带来的跨境结算与授信对接窗口，接下来重点看区域信用事件处置进展与客户风险排查节奏变化。",
           "clusterId": "c1"
-        },
-        {
-          "title": "下周关注丨12月LPR报价将出炉，这些投资机会最靠谱",
-          "url": "https://www.yicai.com/news/103498173.html",
-          "short": "12月LPR报价下周出炉，重定价预期分化",
-          "what": "12月LPR报价下周出炉，作为房贷与经营贷定价的关键观察点，存量客户的重定价预期将随报价落地而分化。",
-          "impact": "建议提前梳理存量房贷与经营贷客户的重定价沟通口径，按客户类型分层准备解释话术；接下来重点看报价结果及客户提前还款、转贷咨询量的变化。",
-          "clusterId": "c2"
-        },
-        {
-          "title": "银行合并重组！青海，新消息！",
-          "url": "https://m.21jingji.com/article/20261220/herald/149bed2aeab67815afecf6252d994f55.html",
-          "short": "青海银行合并重组推进，同业格局生变",
-          "what": "青海银行合并重组有新进展，中小银行整合节奏加快，区域同业竞争格局与零售获客环境可能发生变化。",
-          "impact": "建议留意整合后同业在零售端的定价与获客策略变化，评估对本地客群的分流压力；接下来重点看整合落地后的网点布局与产品策略调整。",
-          "clusterId": "c5"
         },
         {
           "title": "数字人民币既能计息又能发工资，为何想用时却常常付不了？",
           "url": "https://finance.eastmoney.com/a/202612203959795266.html",
-          "short": "数字人民币可计息代发但受理场景受限",
-          "what": "数字人民币已支持计息与代发工资，但受理场景仍受限，代发客群推广中客户使用预期与实际体验存在落差。",
-          "impact": "建议在代发客群推广中同步做好使用场景说明与客户预期管理，避免体验落差影响客户留存；接下来重点看受理场景扩容进度与代发客户活跃度。",
+          "short": "数字人民币可计息可代发，但受理场景仍受限",
+          "what": "数字人民币已支持计息与代发工资，但实际受理场景仍受限，代发客群推广中客户对使用场景的预期与实际受理能力存在落差，体验管理压力上升。",
+          "impact": "建议广州分行在代发客群推广中同步说明可用场景与受理边界，避免客户预期落差转化为投诉；可将数字人民币代发作为代发工资客户的差异化服务点，接下来重点看受理场景扩容节奏与代发客户使用反馈。",
+          "clusterId": "c5"
+        },
+        {
+          "title": "统筹近中远期，积小胜为大胜——论学习贯彻中央经济工作会议精神",
+          "url": "https://finance.eastmoney.com/a/202612203959794338.html",
+          "short": "中央经济工作会议强调统筹近中远期，政策节奏趋稳",
+          "what": "学习贯彻中央经济工作会议精神的相关论述强调统筹近中远期、积小胜为大胜，政策节奏趋于稳健，零售信贷投放与客户经营节奏可据此把握。",
+          "impact": "建议广州分行零售条线按稳健节奏安排信贷投放与客户经营，避免短期冲量透支客户需求；可结合近中远期统筹思路，平衡存量客户维护与新客拓展，接下来重点看政策落地节奏与零售信贷需求变化。",
           "clusterId": "c6"
+        },
+        {
+          "title": "信托旧账正在被一笔笔翻出来！！！",
+          "url": "https://finance.sina.com.cn/trust/roll/2026-12-19/doc-inkerwev8905187.shtml",
+          "short": "信托存量旧账被逐笔翻查，代销合规压力上升",
+          "what": "信托存量旧账被逐笔翻查，财富管理合规压力上升，理财经理面对的存量客户问询会增多，代销产品风险排查与客户沟通口径压力同步上升。",
+          "impact": "建议广州分行财富条线提前梳理代销信托产品的存量客户名单与风险等级，统一理财经理沟通口径，减少客户问询中的口径不一致；接下来重点看存量客户问询量与代销产品风险排查进展。",
+          "clusterId": "c10"
         }
       ]
     },
@@ -1306,8 +1279,8 @@
       {
         "sourceId": "cnr-gd",
         "inflow": 58,
-        "kept": 2,
-        "avgScore": 21
+        "kept": 0,
+        "avgScore": null
       },
       {
         "sourceId": "guancha",
@@ -1318,8 +1291,8 @@
       {
         "sourceId": "cnfin",
         "inflow": 46,
-        "kept": 4,
-        "avgScore": 21
+        "kept": 3,
+        "avgScore": 23
       },
       {
         "sourceId": "sina-bank",
@@ -1336,20 +1309,20 @@
       {
         "sourceId": "yicai-news",
         "inflow": 30,
-        "kept": 5,
-        "avgScore": 34
+        "kept": 0,
+        "avgScore": null
       },
       {
         "sourceId": "dayoo-gz",
         "inflow": 30,
-        "kept": 7,
-        "avgScore": 28
+        "kept": 0,
+        "avgScore": null
       },
       {
         "sourceId": "stcn",
         "inflow": 29,
         "kept": 3,
-        "avgScore": 24
+        "avgScore": 36
       },
       {
         "sourceId": "cctv-finance",
@@ -1378,26 +1351,20 @@
       {
         "sourceId": "sina-money",
         "inflow": 18,
-        "kept": 1,
-        "avgScore": 70
-      },
-      {
-        "sourceId": "eastmoney-stock",
-        "inflow": 18,
-        "kept": 6,
-        "avgScore": 29
-      },
-      {
-        "sourceId": "pbc-news",
-        "inflow": 15,
         "kept": 0,
         "avgScore": null
       },
       {
+        "sourceId": "eastmoney-stock",
+        "inflow": 16,
+        "kept": 2,
+        "avgScore": 40
+      },
+      {
         "sourceId": "sina-a-stock",
-        "inflow": 15,
-        "kept": 4,
-        "avgScore": 45
+        "inflow": 14,
+        "kept": 1,
+        "avgScore": 61
       },
       {
         "sourceId": "investing-news",
@@ -1408,8 +1375,8 @@
       {
         "sourceId": "21jingji-finance",
         "inflow": 10,
-        "kept": 1,
-        "avgScore": 25
+        "kept": 0,
+        "avgScore": null
       },
       {
         "sourceId": "crunchbase-news",
@@ -1446,6 +1413,12 @@
         "inflow": 1,
         "kept": 1,
         "avgScore": 61
+      },
+      {
+        "sourceId": "pbc-news",
+        "inflow": 0,
+        "kept": 0,
+        "avgScore": null
       }
     ],
     "heroDelta": {
@@ -1515,9 +1488,9 @@
     "attention": [
       {
         "id": "att-1",
-        "topic": "小微普惠方面：同业普惠打法升级对本地客群的竞争影响",
-        "rationale": "引用[c1]中行广东分行以创新模式破题小微融资、同业普惠打法升级的事实，提示需评估其对本地小微客群的竞争影响。",
-        "significance": "小微普惠是年度经营重点方向，同业创新模式可能改变本地小微客群的获客与定价格局，建议进一步了解同业具体打法及对本行小微客群经营节奏的潜在影响。",
+        "topic": "小微普惠方面：中行广东分行创新模式破题小微融资，需评估本地客群竞争影响",
+        "rationale": "引用[c1]：中行广东分行以创新模式破题小微融资，同业普惠打法升级，可评估其对本地小微客群的竞争影响。",
+        "significance": "管理层可进一步了解中行广东分行普惠创新模式的具体做法与落地节奏，评估其对本地小微客群获客与定价的潜在影响，并留意后续同业跟进情况。",
         "domains": [
           "customer_growth"
         ],
