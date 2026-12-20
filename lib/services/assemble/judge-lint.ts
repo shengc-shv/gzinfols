@@ -278,10 +278,11 @@ export function validateJudge(draft: JudgeDraft, ctx: JudgeLintContext): JudgeLi
     ["core_judgment", core],
   ];
   priorities.forEach((p, i) => {
+    // priorities[].impact 自 2026-12-20 起是「经营应对建议」：允许建议类措辞，不纳入禁建议词检查；
+    // 其余字段（短摘要/事实/旧 watch）仍不得写操作建议或空转句。
     adviceFields.push([`priorities[${i}].short`, p.short ?? ""]);
     adviceFields.push([`priorities[${i}].what`, p.what ?? ""]);
-    adviceFields.push([`priorities[${i}].impact`, p.impact ?? ""]);
-    adviceFields.push([`priorities[${i}].watch`, p.watch ?? ""]);
+    if (p.watch) adviceFields.push([`priorities[${i}].watch`, p.watch]);
   });
   insights.forEach((ins, i) => {
     adviceFields.push([`insights[${i}].topic`, ins.topic ?? ""]);
@@ -290,7 +291,7 @@ export function validateJudge(draft: JudgeDraft, ctx: JudgeLintContext): JudgeLi
   });
   for (const [where, text] of adviceFields) {
     const m = ADVICE_RE.exec(text);
-    if (m) push("L7", where, `出现禁止表述「${m[0]}」（全篇不给操作建议 / 空转句）`);
+    if (m) push("L7", where, `出现禁止表述「${m[0]}」（经营应对建议字段以外不给操作建议 / 空转句）`);
   }
 
   // ── L8 残缺（空/单字/截断） ──
@@ -301,7 +302,6 @@ export function validateJudge(draft: JudgeDraft, ctx: JudgeLintContext): JudgeLi
       ["short", p.short],
       ["what", p.what],
       ["impact", p.impact],
-      ["watch", p.watch],
     ] as const) {
       if (!textOf(v)) push("L8", `priorities[${i}].${k}`, "重点字段为空");
       else if (k !== "short" && TRUNCATED_RE.test(textOf(v))) push("L8", `priorities[${i}].${k}`, "字段疑似截断");

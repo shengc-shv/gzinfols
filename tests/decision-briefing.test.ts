@@ -1,9 +1,11 @@
 /**
- * 新版「重点经营情报」语音稿守护：
- *  - 只读 brief/priorities，不读旧版 hero_line / spoken_*；
- *  - 不念页面导航语；
- *  - 股市全 stale 整段消失，风险缺失不播；
- *  - 同一报告两次生成完全一致。
+ * 新版「重点经营情报」语音稿守护（2026-12-20 修订）：
+ *  - 顺序 = 页面顺序：核心 → 经营重点 → 管理层关注 → 风险 → 商机 → 值得一扫 → 股市 → IPO；
+ *  - 经营重点两段式：发生了什么 + 经营应对建议（旧 watch 并入建议，short 不重复念）；
+ *  - IPO 只属于 IPO 板块：2 天口播窗（7 天仅展示），不泄漏到经营重点/商机/关注/风险/值得一扫；
+ *  - 管理层关注不念「S级 / 重点专题」等系统分级标签，命中专题只以「{专题名}方面」带出；
+ *  - 只读 brief/priorities 等页面同源字段，不读旧版 hero_line（无 brief 时才兜底）；
+ *  - 不念页面导航语；股市全 stale 整段消失，风险缺失不播；同一报告两次生成完全一致。
  */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -25,6 +27,53 @@ const staleStock: StockRecap = {
     },
   },
 };
+
+const freshStock: StockRecap = {
+  ...staleStock,
+  marketStatus: {
+    reportDate: "2026-11-30",
+    allStale: false,
+    markets: {
+      aShare: { fresh: true, dataDate: "2026-11-30" },
+      hk: { fresh: true, dataDate: "2026-11-30" },
+      us: { fresh: true, dataDate: "2026-11-30" },
+    },
+  },
+  aShare: { overview: "沪指放量上行。", sectors: [] },
+};
+
+function makeItem(over: Partial<ReportItem> & Pick<ReportItem, "url" | "title_cn">): ReportItem {
+  return {
+    source: "测试源",
+    source_type: "media",
+    date: "11/30",
+    summary: "客观事实摘要。",
+    importance: 3,
+    rank: 1,
+    tags: [],
+    locale: "national",
+    ...over,
+  };
+}
+
+function ipoItem(
+  title: string,
+  date: string,
+  url: string,
+  ipoStage: string,
+  progress = "辅导备案",
+): ReportItem {
+  return makeItem({
+    url,
+    title_cn: title,
+    source: "交易所",
+    source_type: "official",
+    date,
+    summary: `注册地：广东。状态：${progress}。`,
+    tags: ["粤", `状态:${progress}`],
+    ipoStage,
+  });
+}
 
 function report(): DailyReport {
   return {
@@ -89,7 +138,7 @@ test("新版语音稿：来自 brief/priorities，不念导航语，不选旧版
   const s = out.script;
   assert.ok(s.startsWith("早上好，这是11月30日的重点经营情报。"));
   assert.ok(s.includes("今天的主线在风险侧"));
-  assert.ok(s.includes("个人存款计息与服务规则口径调整"));
+  assert.ok(s.includes("个人存款计息与服务规则口径发生调整"));
   assert.ok(s.includes("储蓄型客户转存收益预期出现落差"));
   assert.ok(s.includes("风险方面，代理理赔陷阱引发销售适当性风险"));
   assert.ok(s.includes("贵金属持仓客户浮亏面扩大"));
@@ -100,6 +149,8 @@ test("新版语音稿：来自 brief/priorities，不念导航语，不选旧版
     "再看深度信息",
     "按页面顺序",
     "今天有 1 个需要警惕",
+    "对经营意味着什么",
+    "接下来关注什么",
   ]) {
     assert.ok(!s.includes(bad), `不得出现：${bad}`);
   }
@@ -141,26 +192,186 @@ test("风险缺失不播；无 brief 时用 hero_line 兜底；同输入同输�
   assert.deepEqual(a, b, "确定性改写必须可复现");
 });
 
-// —— 2026-12-01 sc：页面把商机/风险前移到股市之前，口播必须同序 ——
-test("口播顺序对齐页面：商机 → 风险 → 股市（页面同序，不把股市提前）", () => {
-  const fresh: StockRecap = {
-    ...staleStock,
-    marketStatus: {
-      reportDate: "2026-11-30",
-      allStale: false,
-      markets: {
-        aShare: { fresh: true, dataDate: "2026-11-30" },
-        hk: { fresh: true, dataDate: "2026-11-30" },
-        us: { fresh: true, dataDate: "2026-11-30" },
-      },
+// —— 2026-12-20 sc：口播顺序 = 页面顺序（核心 → 重点 → 管理关注 → 风险 → 商机 → 值得一扫 → 股市 → IPO）——
+test("口播顺序对齐页面：核心→重点→管理关注→风险→商机→值得一扫→股市→IPO", () => {
+  const r = report();
+  r.date = "2026-12-20";
+  r.attention = [
+    {
+      id: "att-1",
+      topic: "同业打法升级，需评估本地客群竞争影响",
+      rationale: "命中依据",
+      significance: "小微普惠为年度S级经营重点方向，建议进一步了解其落地节奏。",
+      domains: ["customer_growth"],
+      source_urls: ["https://e.com/a"],
+      promoted_focus: ["小微普惠"],
     },
-    aShare: { overview: "沪指放量上行。", sectors: [] },
+  ];
+  r.stock_recap = {
+    ...freshStock,
+    marketStatus: { ...freshStock.marketStatus!, reportDate: "2026-12-20" },
   };
-  const s = assembleDecisionBriefingScript({ ...report(), stock_recap: fresh })!.script;
-  const iOpp = s.indexOf("商机线索方面");
-  const iRisk = s.indexOf("风险方面");
-  const iStock = s.indexOf("股市方面");
-  assert.ok(iOpp > 0 && iRisk > iOpp && iStock > iRisk, `顺序错误：商机${iOpp} / 风险${iRisk} / 股市${iStock}`);
+  r.sections = {
+    gz_local: [makeItem({ url: "https://e.com/gl-a", title_cn: "某行下调存款利率加点上限", date: "12/20" })],
+    biz_insight: [],
+    policy_market: [],
+    tech: [],
+    ipo: [ipoItem("深圳技威时代科技股份有限公司 (辅导备案)", "12/19", "https://e.com/ipo-wei", "stage-tutoring")],
+  };
+  const s = assembleDecisionBriefingScript(r)!.script;
+  const order = [
+    "今天的主线在风险侧",
+    "下面说今天的3件经营重点。",
+    "第一件",
+    "管理层关注方面",
+    "风险方面",
+    "商机线索方面",
+    "值得一扫方面",
+    "股市方面",
+    "IPO线索方面",
+  ];
+  let prev = -1;
+  for (const key of order) {
+    const idx = s.indexOf(key);
+    assert.ok(idx > prev, `顺序错误：${key} 应在上一板块之后（位置 ${idx} ≤ ${prev}）\n${s}`);
+    prev = idx;
+  }
+  assert.ok(!/S\s*级|重点专题命中|重点专题[·：:]/.test(s), "口播不得念系统分级标签");
+});
+
+test("经营重点两段式：what 发生了什么 + impact 经营应对建议；旧 watch 并入建议不单列", () => {
+  const r = report();
+  r.brief = {
+    core_judgment: "今日主线在负债成本。",
+    priorities: [
+      {
+        title: "央行就个人存款发布重要内容",
+        short: "个人存款计息规则调整",
+        what: "央行就个人存款发布重要内容，个人存款计息与服务规则口径发生调整。",
+        impact: "落到财富管理：储蓄型客户转存收益预期出现落差。",
+        watch: "后续计息口径落地时点。",
+      },
+    ],
+  };
+  const s = assembleDecisionBriefingScript(r)!.script;
+  const seg = s.split("\n").find((l) => l.startsWith("第一件"))!;
+  assert.ok(seg.startsWith("第一件，央行就个人存款发布重要内容"), "先念发生了什么");
+  assert.ok(!seg.includes("个人存款计息规则调整"), "short 折叠一句话不重复念");
+  assert.ok(seg.includes("储蓄型客户转存收益预期出现落差"), "影响去掉「落到…：」模板前缀");
+  assert.ok(seg.includes("；接下来计息口径落地时点"), "旧 watch 并入建议并口语化为「接下来」");
+  assert.ok(
+    seg.indexOf("计息与服务规则口径发生调整") < seg.indexOf("储蓄型客户"),
+    "事实在前、经营应对建议在后",
+  );
+  assert.ok(!s.includes("后续计息口径落地时点"), "旧 watch 不得再以「后续」原样单列");
+});
+
+// —— 2026-12-20 sc：IPO 只属于 IPO 板块；口播 2 天窗、展示 7 天 ——
+test("IPO 只播 2 天窗：12/15 龙行天下不在 12/20 口播，近两日线索只在 IPO 段", () => {
+  const r = report();
+  r.date = "2026-12-20";
+  r.brief = { core_judgment: "今日主线在零售负债成本。", priorities: [] };
+  r.insights = [];
+  r.risk = undefined;
+  r.attention = [];
+  r.sections = {
+    gz_local: [],
+    biz_insight: [],
+    policy_market: [],
+    tech: [],
+    ipo: [
+      ipoItem("龙行天下：IPO注册生效（拟主板）", "12/15", "https://e.com/ipo-long", "stage-registered", "注册生效"),
+      ipoItem(
+        "深圳技威时代科技股份有限公司 (辅导备案)",
+        "12/19",
+        "https://e.com/ipo-wei",
+        "stage-tutoring",
+      ),
+    ],
+  };
+  const out = assembleDecisionBriefingScript(r)!;
+  assert.ok(!out.script.includes("龙行天下"), "12/15 超出 2 天口播窗，不得口播");
+  assert.ok(out.script.includes("IPO线索方面，近两日有IPO动态的广东企业："), "有窗口内线索才出 IPO 段");
+  assert.ok(out.parts.ipo?.includes("技威"), "12/19 在 2 天窗内");
+  assert.ok(out.script.includes("昨天的深圳技威时代"), "口播带相对日，与页面同口径");
+});
+
+test("IPO 不泄漏到其他板块：经营重点/商机/管理层关注/风险/值得一扫均隔离 IPO 条目", () => {
+  const r = report();
+  r.date = "2026-12-20";
+  const ipoUrl = "https://e.com/ipo-wei";
+  r.sections = {
+    gz_local: [makeItem({ url: "https://e.com/gl-a", title_cn: "某行下调存款利率加点上限", date: "12/20" })],
+    biz_insight: [],
+    policy_market: [],
+    tech: [],
+    ipo: [
+      ipoItem("深圳技威时代科技股份有限公司 (辅导备案)", "12/19", ipoUrl, "stage-tutoring"),
+    ],
+  };
+  r.brief = {
+    core_judgment: "今日主线在零售负债成本。",
+    priorities: [
+      {
+        title: "技威时代IPO辅导备案",
+        url: ipoUrl,
+        short: "技威时代进入辅导备案",
+        what: "技威时代进入辅导备案，拟登陆创业板。",
+        impact: "股东财富需求进入可对接阶段。",
+      },
+      {
+        title: "央行就个人存款发布重要内容",
+        url: "https://e.com/p1",
+        short: "个人存款计息规则调整",
+        what: "央行就个人存款发布重要内容，个人存款计息与服务规则口径发生调整。",
+        impact: "储蓄型客户转存收益预期出现落差。",
+      },
+    ],
+  };
+  r.insights = [
+    {
+      topic: "技威时代IPO带来的股东财富机会",
+      tags: [],
+      impact: "股东财富需求可对接。",
+      sources: [{ title: "技威时代", url: ipoUrl }],
+    },
+    {
+      topic: "存款客户计息规则衔接空档",
+      tags: [],
+      impact: "储蓄型客户转存收益预期出现落差。",
+      sources: [],
+    },
+  ];
+  r.attention = [
+    {
+      id: "att-ipo",
+      topic: "技威时代IPO辅导备案",
+      rationale: "来自 IPO 板块",
+      significance: "仅与 IPO 板块相关。",
+      domains: ["customer_growth"],
+      source_urls: [ipoUrl],
+    },
+  ];
+  r.risk = {
+    topic: "技威时代IPO审核风险",
+    evidence: "来自 IPO 板块。",
+    impact: "仅与 IPO 板块相关。",
+    url: ipoUrl,
+    source: "T1",
+  };
+
+  const picked = selectGlanceItems(r).map((x) => x.url);
+  assert.ok(!picked.includes(ipoUrl), "值得一扫不收 IPO 板块条目");
+
+  const out = assembleDecisionBriefingScript(r)!;
+  const beforeIpo = out.script.split("IPO线索方面")[0];
+  assert.ok(!beforeIpo.includes("技威"), "IPO 线索只能在 IPO 段出现");
+  assert.ok(out.script.includes("IPO线索方面") && out.parts.ipo?.includes("技威"), "IPO 段照常播");
+  assert.ok(beforeIpo.includes("央行就个人存款发布重要内容"), "非 IPO 经营重点照常口播");
+  assert.ok(beforeIpo.includes("存款客户计息规则衔接空档"), "非 IPO 商机照常口播");
+  assert.ok(!out.script.includes("管理层关注方面"), "仅引 IPO 的管理层关注不播");
+  assert.ok(!out.script.includes("风险方面"), "仅引 IPO 的风险不播");
+  assert.ok(beforeIpo.includes("值得一扫方面") && beforeIpo.includes("某行下调存款利率加点上限"));
 });
 
 // —— 2026-12-01 sc：商机口播补事实由头 ——
@@ -170,7 +381,12 @@ test("商机口播含事实由头：先讲发生了什么，再讲影响；无 b
     risk: undefined,
     stock_recap: staleStock,
     insights: [
-      { topic: "理财提前终止增多", tags: [], basis: "多家银行公告提前终止产品数量同比上升。", impact: "客户资金到账时点需要衔接。" },
+      {
+        topic: "理财提前终止增多",
+        tags: [],
+        basis: "多家银行公告提前终止产品数量同比上升。",
+        impact: "客户资金到账时点需要衔接。",
+      },
     ],
   };
   const s = assembleDecisionBriefingScript(withBasis)!.script;
@@ -179,26 +395,38 @@ test("商机口播含事实由头：先讲发生了什么，再讲影响；无 b
   const iImpact = s.indexOf("客户资金到账时点");
   assert.ok(iBasis > 0 && iImpact > iBasis, "由头在影响之前");
 
-  const old = assembleDecisionBriefingScript({ ...withBasis, insights: [{ topic: "理财提前终止增多", tags: [], impact: "客户资金到账时点需要衔接。" }] })!.script;
+  const old = assembleDecisionBriefingScript({
+    ...withBasis,
+    insights: [{ topic: "理财提前终止增多", tags: [], impact: "客户资金到账时点需要衔接。" }],
+  })!.script;
   assert.ok(!old.includes("多家银行公告"), "旧报告无 basis 时不造数");
 });
 
-// —— 2026-12-02 sc：口播稿「大板块对不上」修复 ——
-test("板块衔接：序号体系唯一，管理关注与短标题都不打断「第一件」序列", () => {
+// —— 2026-12-02 sc：板块衔接（2026-12-20 顺序修订：管理关注移到经营重点之后）——
+test("板块衔接：引导语紧邻第一件，管理层关注在全部经营重点之后", () => {
   const r = report();
   r.attention = [
-    { topic: "负债成本传导", significance: "同业资金再配置与定价规则修订叠加形成压力。" } as never,
+    {
+      id: "att-1",
+      topic: "负债成本传导",
+      rationale: "x",
+      significance: "同业资金再配置与定价规则修订叠加形成压力。",
+      domains: ["wealth_aum"],
+      source_urls: ["https://e.com/a"],
+    },
   ];
   const s = assembleDecisionBriefingScript(r)!.script;
 
   // ① 短标题不得提前串一遍（旧稿「今天最值得关注的是 A、B、C」+「第一件 A」= 念两遍）
   assert.ok(!s.includes("今天最值得关注的是"), "不得提前串短标题列表");
-  // ② 序号引导与「第一件」紧邻：中间不得插管理关注等其他板块
+  // ② 引导语紧邻第一件，中间不插其他板块
   const iLead = Math.max(s.indexOf("下面说今天"), s.indexOf("具体来看"));
   const iP1 = s.indexOf("第一件");
+  const iP3 = s.indexOf("第三件");
   const iAtt = s.indexOf("管理层关注方面");
   assert.ok(iLead > 0 && iP1 > iLead, "引导语必须在第一件之前");
-  assert.ok(iAtt < iLead || iAtt < 0, "管理关注必须在序号序列之前，不能插在引导与第一件之间");
+  assert.ok(iP3 > iP1 && iAtt > iP3, "管理关注应在经营重点之后（顺序对齐页面）");
+  assert.ok(s.includes("下面说今天的3件经营重点。"));
   // ③ 商机多条用「一是/二是」分条，不挤成一句
   if (s.includes("商机线索方面")) {
     const seg = s.slice(s.indexOf("商机线索方面"), s.indexOf("商机线索方面") + 400);
@@ -243,8 +471,10 @@ test("商机从 3 条放宽到 5 条（sc 2026-12-03）", () => {
     sources: [],
   })) as never;
   const s = assembleDecisionBriefingScript(r)!.script;
-  const seg = s.slice(s.indexOf("商机线索方面"), s.indexOf("风险方面") > 0 ? s.indexOf("风险方面") : s.indexOf("股市方面"));
-  assert.ok(seg.includes("五"), "应播到第 5 条");
+  const start = s.indexOf("商机线索方面");
+  assert.ok(start > 0, "应有商机段");
+  const seg = s.slice(start);
+  assert.ok(seg.includes("五是"), "应播到第 5 条");
   assert.ok(!seg.includes("独立商机6"), "第 6 条不播（上限 5）");
 });
 
@@ -254,7 +484,11 @@ test("口播与页面商机同源：selectOpportunities 是唯一真源（sc 12-
   // 构造：1 条与 priority 同事件（应被剔除）+ 6 条独立（取前 5）
   const first = r.brief?.priorities?.[0];
   r.insights = [
-    { topic: first?.title ?? "重复重点", impact: "重复", sources: first?.url ? [{ title: "x", url: first.url }] : [] },
+    {
+      topic: first?.title ?? "重复重点",
+      impact: "重复",
+      sources: first?.url ? [{ title: "x", url: first.url }] : [],
+    },
     ...Array.from({ length: 6 }, (_, i) => ({
       topic: `独立商机${i + 1}`,
       impact: `影响${i + 1}`,
@@ -273,13 +507,13 @@ test("口播与页面商机同源：selectOpportunities 是唯一真源（sc 12-
   assert.ok(!seg.includes("独立商机6"), "第 6 条不播");
 });
 
-// —— D6（2026-12-20）：管理层关注多条并列播报 ——
-test("D6 管理层关注多条并列播报：一是/二是…；attentionMulti=false 回退只念第 1 条", () => {
+// —— D6（2026-12-20）：管理层关注多条并列播报 + 去系统分级标签 ——
+test("D6 管理层关注：命中专题只以「专题名方面」带出，不念 S级/重点专题标签；attentionMulti=false 回退只念第一条", () => {
   const att = (over: Partial<ReportAttention>): ReportAttention => ({
     id: "att-1",
-    topic: "小微普惠重点命中",
+    topic: "同业打法升级，需评估本地客群竞争影响",
     rationale: "命中依据",
-    significance: "该条属于年度经营重点小微普惠的精准命中，值得关注后续变化。",
+    significance: "小微普惠为年度S级经营重点方向，建议进一步了解其落地节奏。",
     domains: ["customer_growth"],
     source_urls: ["https://e.com/a"],
     ...over,
@@ -289,47 +523,46 @@ test("D6 管理层关注多条并列播报：一是/二是…；attentionMulti=f
     att({ promoted_focus: ["小微普惠"] }),
     att({
       id: "att-2",
-      topic: "跨境客群服务竞争变化",
-      significance: "值得关注跨境客群经营适配。",
+      topic: "券业评价指标修订影响代销合作",
+      significance: "季度重点专题命中后需关注合作条件变化。",
       source_urls: ["https://e.com/b"],
     }),
   ];
   const out = assembleDecisionBriefingScript(r)!;
-  assert.ok(out.script.includes("管理层关注方面，一是小微普惠重点命中。"), "第一条用一是");
-  assert.ok(out.script.includes("；二是跨境客群服务竞争变化。"), "第二条用二是");
-  assert.ok(out.parts.management_attention?.includes("小微普惠重点命中"));
-  assert.ok(out.parts.management_attention?.includes("跨境客群服务竞争变化"));
+  const line = out.script.split("\n").find((l) => l.startsWith("管理层关注方面"))!;
+  assert.ok(line.includes("一是小微普惠方面，同业打法升级"), "命中专题以「专题名方面」引导");
+  assert.ok(line.includes("二是券业评价指标修订影响代销合作"), "多条并列用一是/二是");
+  assert.ok(!/S\s*级|重点专题命中|重点专题[·：:]/.test(out.script), "不口播系统分级标签");
+  assert.ok(!out.script.includes("年度S级经营重点方向"), "含 S 级的定级句被剥离");
+  assert.ok(!out.script.includes("重点专题命中后"), "含「重点专题命中」的句子被剥离");
+  assert.ok(out.parts.management_attention?.includes("同业打法升级"));
 
   const single = assembleDecisionBriefingScript(r, { attentionMulti: false })!;
-  assert.ok(single.script.includes("管理层关注方面，小微普惠重点命中。"), "回退单条不加一是");
-  assert.ok(!single.script.includes("跨境客群服务竞争变化"), "回退只念第 1 条");
+  const singleLine = single.script.split("\n").find((l) => l.startsWith("管理层关注方面"))!;
+  assert.ok(singleLine.includes("小微普惠方面"), "回退仍带专题名");
+  assert.ok(!singleLine.includes("一是") && !single.script.includes("跨境客群") && !single.script.includes("券业评价指标修订影响代销合作"), "回退只念第 1 条");
 });
 
+// —— 2026-12-20 sc：值得一扫标题进口播（位置在商机之后、股市之前）——
+test("值得一扫标题进口播：与页面共用选择器，只念未进上方模块的当日要闻，且不含 IPO", () => {
+  const mk = (title: string, url: string, importance: ReportItem["importance"], date = "11/30"): ReportItem =>
+    makeItem({ url, title_cn: title, date, importance });
 
-// —— 2026-12-20 sc：值得一扫标题进口播 ——
-test("值得一扫标题进口播：与页面共用选择器，只念未进上方模块的当日要闻", () => {
-  const mk = (title: string, url: string, importance: ReportItem["importance"]): ReportItem => ({
-    url,
-    title_cn: title,
-    source: "测试源",
-    source_type: "media",
-    date: "11/30",
-    summary: "客观事实摘要。",
-    importance,
-    rank: 1,
-    tags: [],
-    locale: "national",
-  });
   const r = report();
   r.sections = {
     gz_local: [mk("某行下调存款利率加点上限", "https://e.com/gl-a", 3)],
     biz_insight: [mk("已进上方模块的旧闻", "https://e.com/dup", 3)],
     policy_market: [mk("一般关注不进速览", "https://e.com/low", 1)],
     tech: [],
-    ipo: [],
+    ipo: [ipoItem("深圳技威时代科技股份有限公司 (辅导备案)", "11/29", "https://e.com/ipo-wei", "stage-tutoring")],
   };
   r.insights = [
-    { topic: "存款客户计息规则衔接空档", tags: [], impact: "储蓄型客户转存收益预期出现落差。", sources: [] },
+    {
+      topic: "存款客户计息规则衔接空档",
+      tags: [],
+      impact: "储蓄型客户转存收益预期出现落差。",
+      sources: [],
+    },
     {
       topic: "贵金属持仓客户浮亏面扩大",
       tags: [],
@@ -338,14 +571,24 @@ test("值得一扫标题进口播：与页面共用选择器，只念未进上�
     },
   ];
   const picked = selectGlanceItems(r);
-  assert.deepEqual(picked.map((p) => p.title_cn), ["某行下调存款利率加点上限"], "只收未进上方模块且 importance≥2 的条目");
+  assert.deepEqual(
+    picked.map((p) => p.title_cn),
+    ["某行下调存款利率加点上限"],
+    "只收未进上方模块且 importance≥2 的非 IPO 条目",
+  );
   const out = assembleDecisionBriefingScript(r)!;
   assert.ok(
-    out.script.includes("最后是几条值得一扫的今日要闻：某行下调存款利率加点上限。"),
-    "口播结尾前念值得一扫标题",
+    out.script.includes("值得一扫方面，某行下调存款利率加点上限。"),
+    "口播念值得一扫标题",
   );
   assert.equal(out.parts.glance, "某行下调存款利率加点上限");
-  assert.ok(out.script.indexOf("最后是几条值得一扫") > out.script.indexOf("贵金属持仓客户浮亏面扩大"), "排在商机等主体之后");
+  assert.ok(
+    out.script.indexOf("值得一扫方面") > out.script.indexOf("贵金属持仓客户浮亏面扩大"),
+    "排在商机主体之后",
+  );
+  assert.ok(out.script.indexOf("值得一扫方面") < out.script.indexOf("IPO线索方面"), "排在 IPO 线索之前（页面顺序）");
   assert.ok(!out.script.includes("已进上方模块的旧闻"), "已在上方模块出现的不重复念");
   assert.ok(!out.script.includes("一般关注不进速览"), "importance<2 不进值得一扫");
+  const glanceLine = out.script.split("\n").find((l) => l.startsWith("值得一扫方面"))!;
+  assert.ok(!glanceLine.includes("技威"), "IPO 板块条目不进值得一扫");
 });

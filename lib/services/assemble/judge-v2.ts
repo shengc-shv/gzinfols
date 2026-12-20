@@ -57,7 +57,8 @@ export function collectJudgeV2Candidates(report: DailyReport): JudgeV2Candidate[
 
 /** 构造 lint 上下文（sections URL 集 + url→簇 id + 簇数）。 */
 export function judgeLintContext(report: DailyReport, clusters?: ReportCluster[]): JudgeLintContext {
-  const cs = clusters ?? clusterSections(report);
+  // IPO 只属于 IPO 板块：判断层只认非 IPO 簇（与 collectClusterBriefCandidates 同口径）
+  const cs = (clusters ?? clusterSections(report)).filter((c) => !c.tabs.includes("ipo"));
   const clusterByUrl = new Map<string, string>();
   for (const c of cs) for (const u of c.urls) clusterByUrl.set(u, c.id);
   return {
@@ -106,9 +107,9 @@ export function buildJudgeV2Prompt(
     "",
     "硬性要求：",
     "1. 只能使用给定候选里的事实，不得引入外部信息，不得编造数字、机构或政策条款；不得虚构本行经营数据。",
-    "2. 全篇只写事实、判断与影响，**不写操作建议/行动指令**（禁止「建议」「应当」「应该」「尽快」「务必」「抓紧」「重点推进」等），不得出现「值得关注」「详见报告」「持续跟踪」这类空转句。",
+    "2. 除 priorities[].impact（「经营应对建议」，可写「建议…」「接下来可…」等应对措辞）外，全篇只写事实、判断与影响，**不写操作建议/行动指令**（禁止「应当」「应该」「尽快」「务必」「抓紧」「重点推进」等），不得出现「值得关注」「详见报告」「持续跟踪」这类空转句。",
     "3. 所有引用只能用候选的 ref（mN），不得输出 URL，不得自造 ref。",
-    `4. priorities（今日经营重点）：固定 ${target} 条（候选簇少于 4 时按实际簇数）；按簇分从高到低排序；**每簇最多 1 槽**（同一候选 ref/clusterId 不得出现两条）；三段式：what = 发生了什么（主体/事件/关键数字），impact = 对广州分行零售经营意味着什么，watch = 接下来值得观察的变量；short 是一条≤40字的一句话变化。`,
+    `4. priorities（今日经营重点）：固定 ${target} 条（候选簇少于 4 时按实际簇数）；按簇分从高到低排序；**每簇最多 1 槽**（同一候选 ref/clusterId 不得出现两条）；**两段式**：what = 发生了什么（主体/事件/关键数字，不复述 short），impact = 经营应对建议（对广州分行零售经营意味着什么 + 建议如何应对、接下来重点看什么；合并原「影响」与「关注点」，不再单独输出 watch）；short 是折叠态一句话变化（≤40字，不展开）。`,
     "5. 每簇同簇材料只作事实参考，不得另占一槽。",
     "6. must_read（今日必读）：选 1~4 条（优先 4 条），只能从候选 ref 选；**不得与 priorities 完全同集合**（至少 1 条来自不同候选）；只输出 ref，why 由系统回填。",
     `7. hero_line（今日定调）：${JUDGE_HERO_MIN_CHARS}~${JUDGE_HERO_MAX_CHARS} 字，用「今天主要看N个方面：方面1；方面2；…」句式，用「；」分 2~4 个方面，**每个方面必须对应一个重点候选的主题**（至少覆盖 2 个重点簇）；不复述 core_judgment，不写建议。`,
@@ -146,10 +147,9 @@ export function buildJudgeV2Prompt(
       priorities: [
         {
           ref: "m1",
-          short: "一句话变化，≤40字",
-          what: "发生了什么，30~90字",
-          impact: "对经营意味着什么，30~90字",
-          watch: "接下来观察什么，15~60字",
+          short: "折叠态一句话变化，≤40字",
+          what: "发生了什么，40~100字",
+          impact: "经营应对建议，50~120字",
         },
       ],
       must_read: [{ ref: "m5" }],
@@ -167,7 +167,7 @@ export function buildJudgeV2Prompt(
     }),
   );
   lines.push(
-    `【字数】hero_line ${JUDGE_HERO_MIN_CHARS}~${JUDGE_HERO_MAX_CHARS} 字；core_judgment ${JUDGE_CORE_MIN_CHARS}~${JUDGE_CORE_MAX_CHARS} 字；short 5~40 字；what/impact 30~90 字；watch 15~60 字；must_read 1~${JUDGE_MUST_READ_MAX} 条；insights 4~${JUDGE_INSIGHTS_MAX} 条。`,
+    `【字数】hero_line ${JUDGE_HERO_MIN_CHARS}~${JUDGE_HERO_MAX_CHARS} 字；core_judgment ${JUDGE_CORE_MIN_CHARS}~${JUDGE_CORE_MAX_CHARS} 字；short 5~40 字；what 40~100 字；impact（经营应对建议）50~120 字；must_read 1~${JUDGE_MUST_READ_MAX} 条；insights 4~${JUDGE_INSIGHTS_MAX} 条。`,
   );
   if (opts.feedback) {
     lines.push("");
@@ -197,9 +197,10 @@ export function parseJudgeV2(raw: string, cands: JudgeV2Candidate[]): JudgeDraft
     if (!c) continue;
     const short = clip(str(p.short), 50);
     const what = clip(str(p.what), 110);
-    const impact = clip(str(p.impact), 110);
+    const impact = clip(str(p.impact), 130);
+    // watch 已合并进 impact（2026-12-20 两段式）；旧模型若仍输出则保留在字段里兼容，不参与校验必填
     const watch = clip(str(p.watch), 80);
-    if (!short || !what || !impact || !watch) continue;
+    if (!short || !what || !impact) continue;
     if (c.url && seenUrl.has(c.url)) continue;
     if (c.url) seenUrl.add(c.url);
     priorities.push({
@@ -208,7 +209,7 @@ export function parseJudgeV2(raw: string, cands: JudgeV2Candidate[]): JudgeDraft
       short,
       what,
       impact,
-      watch,
+      ...(watch ? { watch } : {}),
       ...(c.clusterId ? { clusterId: c.clusterId } : {}),
     });
   }
@@ -309,7 +310,7 @@ function themeLabelOf(title: string): string {
 
 function fallbackPriority(c: JudgeV2Candidate): ReportBriefPriority {
   const short = clip(scrub(c.title), 40);
-  const what = clip(scrub((c.fact || c.title).trim()), 90);
+  const what = clip(scrub((c.fact || c.title).trim()), 100);
   const tabs = (c.clusterTabs ?? []).join("、");
   const impact = clip(
     scrub(
@@ -317,7 +318,7 @@ function fallbackPriority(c: JudgeV2Candidate): ReportBriefPriority {
         ? c.impact
         : `该簇涉及${tabs || "相关"}方向，可能影响对应客群的需求结构与渠道服务体验。`,
     ).trim(),
-    90,
+    120,
   );
   return {
     title: c.title,
@@ -325,7 +326,6 @@ function fallbackPriority(c: JudgeV2Candidate): ReportBriefPriority {
     short,
     what,
     impact,
-    watch: "后续观察政策落地、同业动作与客户反馈变化。",
     ...(c.clusterId ? { clusterId: c.clusterId } : {}),
   };
 }
@@ -356,7 +356,7 @@ export function fallbackJudge(report: DailyReport, cands?: JudgeV2Candidate[]): 
   // 过滤残缺候选（标题 <4 码点/无 url 的条目由 D4 素材门禁最终拦截；兜底先保证不选它）
   const rawPool = cands ?? collectJudgeV2Candidates(report);
   const pool = rawPool.filter((c) => !!c.url && [...(c.title ?? "").trim()].length >= 4);
-  const clusters = clusterSections(report);
+  const clusters = clusterSections(report).filter((c) => !c.tabs.includes("ipo"));
   const target = targetPrioritySlots(clusters.length, 4);
   const pCands = pool.slice(0, Math.min(target, pool.length));
   const priorities = pCands.map(fallbackPriority);

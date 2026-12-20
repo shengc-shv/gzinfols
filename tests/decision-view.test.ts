@@ -168,7 +168,8 @@ test("⑤ 事实与研判分栏 + 证据等级 + 来源可追溯", () => {
     risk: { topic: "风险", evidence: "依据", impact: "影响", source: "T2" },
   });
   const d = decisionPart(renderHtml(r));
-  assert.ok(d.includes("<b>发生了什么</b>") && d.includes("<b>对经营意味着什么</b>") && d.includes("<b>接下来关注什么</b>"), "经营重点三段式齐全");
+  assert.ok(d.includes("<b>发生了什么</b>") && d.includes("<b>经营应对建议</b>"), "经营重点两段式齐全（2026-12-20 合并三段）");
+  assert.ok(!d.includes("<b>对经营意味着什么</b>") && !d.includes("<b>接下来关注什么</b>"), "旧三段式标题不再渲染");
   assert.ok(d.includes("可能带动住房金融咨询量上升"), "同 URL 商机 impact 回填为经营影响");
   assert.ok(d.includes('class="dv-src"'), "来源可追溯");
   assert.ok(d.includes("S 重大变化") || d.includes("A 重要变化"), "经营重点带 S/A/B 分级");
@@ -521,7 +522,7 @@ test("⑱ 经营重点追踪入口：底部入口与模块内链都指向跨期�
   assert.ok(d.includes("查看跨期追踪"), "重点模块内给跨期入口（当日命中 → 跨期观察的自然路径）");
 });
 
-test("⑲ IPO 线索：判不出领域时兜底进客户经营，独立成块排在股市行情之后，季度例行报送不入列", () => {
+test("⑲ IPO 线索：独立成块排在股市行情之后，不混入六大经营领域/值得一扫，季度例行报送不入列", () => {
   // tags 置空：模拟「短标题+纯阶段词」的真实形态（夹具默认带「财富」，会先把领域判走）
   const milestone = item("深鹏科技：IPO注册生效（拟北交所）", { url: "https://e.com/ipo-milestone", tags: ["粤"] });
   const routine = item("盛凌电子辅导工作进展情况报告（第五期）", {
@@ -530,23 +531,30 @@ test("⑲ IPO 线索：判不出领域时兜底进客户经营，独立成块排
     ipoStage: "stage-tutoring",
     summary: "报告: 辅导工作进展情况报告（第五期）",
   });
+  // 非 IPO 的领域条目：保证领域板块仍有内容可渲染，用于验证 IPO 不被混入
+  const biz = item("某行下调存款利率加点上限", {
+    url: "https://e.com/gl-biz",
+    tags: [],
+    primary_domain: "customer_growth",
+    importance: 2,
+  });
   const d = decisionPart(
     renderHtml(
       report({
-        sections: { gz_local: [], biz_insight: [], policy_market: [], tech: [], ipo: [milestone, routine] },
+        sections: { gz_local: [biz], biz_insight: [], policy_market: [], tech: [], ipo: [milestone, routine] },
       }),
     ),
   );
 
-  // ① 领域兜底（sc 2026-11-28：「IPO 至少兜底可以算经营线索」）：
-  //    词表判不出领域的 IPO 条目不得被领域模块静默丢弃。
-  const panel = d.slice(d.indexOf('id="dv-domain-panel-customer_growth"'));
-  assert.ok(panel.length > 0, "客户经营面板必须存在");
-  assert.ok(panel.slice(0, 4000).includes("深鹏科技"), "无领域 IPO 条目兜底进「客户经营与客群增长」");
+  // ① IPO 隔离（sc 2026-12-20）：IPO 条目只属于 IPO 板块，不得兜底/混入六大经营领域与值得一扫。
+  assert.ok(!d.includes('id="dv-domain-panel-customer_growth"') || !modPart(d, "dv-domains").includes("深鹏科技"), "IPO 条目不得进六大经营领域");
+  const glance = modPart(d, "dv-glance");
+  assert.ok(!glance.includes("深鹏科技"), "IPO 条目不得进值得一扫");
 
   // ② 独立板块「广东IPO 线索」：只列里程碑，例行报送排除（三处外发同源口径）。
   const opp = modPart(d, "dv-opportunity");
   assert.ok(!opp.includes("广东IPO 线索"), "商机洞察不再内嵌 IPO 线索");
+  assert.ok(!opp.includes("深鹏科技"), "IPO 条目不进商机洞察");
   const ipo = modPart(d, "dv-ipo");
   assert.ok(ipo.includes("广东IPO 线索") && ipo.includes("近 7 天共 1 条"), "只数里程碑，季度例行报送不计入");
   assert.ok(ipo.includes("深鹏科技"), "列出企业简称");
@@ -773,7 +781,7 @@ test("㉔-b 第三层股市开市折叠：只展开当日开市市场，未开�
   assert.ok(stock2.includes("dv-stock-grid"), "整块股市模块仍在，不静默消失");
 });
 
-test("㉗ LLM brief 回填：核心判断 + 三件变化 + 经营重点三段式", () => {
+test("㉗ LLM brief 回填：核心判断 + 三件变化 + 经营重点两段式（旧 watch 并入建议）", () => {
   const bodies = [
     item("房贷利率下调", { url: "https://e.com/1", summary: "首套房贷利率下调。" }),
     item("跨境结算便利化", { url: "https://e.com/2", summary: "跨境试点扩容。" }),
@@ -800,9 +808,11 @@ test("㉗ LLM brief 回填：核心判断 + 三件变化 + 经营重点三段式
   );
   assert.ok(d.includes("今日主要看住房金融与跨境结算两条线"), "核心判断读 brief");
   assert.equal((d.match(/class="dv-priority"/g) ?? []).length, 3, "经营重点三条（不再另出一份三件变化摘要）");
-  for (const label of ["发生了什么", "对经营意味着什么", "接下来关注什么"]) {
-    assert.ok(d.includes(`<b>${label}</b>`), `缺三段式：${label}`);
+  for (const label of ["发生了什么", "经营应对建议"]) {
+    assert.ok(d.includes(`<b>${label}</b>`), `缺两段式：${label}`);
   }
+  assert.ok(!d.includes("<b>对经营意味着什么</b>") && !d.includes("<b>接下来关注什么</b>"), "旧三段式标题不再渲染");
+  assert.ok(d.includes("对经营意味着什么 1") && d.includes("接下来关注什么 1"), "旧 impact/watch 文本并入经营应对建议，不丢内容");
   assert.ok(!modPart(d, "dv-core").includes("dv-scroller"), "核心判断不横滑");
 });
 

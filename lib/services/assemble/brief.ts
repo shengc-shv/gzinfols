@@ -23,6 +23,7 @@ import type {
 import type { LlmPort, Logger } from "../../contracts/pipeline";
 import { extractJson } from "../enrich/json-util";
 import { clusterSections } from "./cluster";
+import { ipoSectionUrls } from "./ipo-isolation";
 
 export const BRIEF_MIN_PRIORITIES = 3;
 export const BRIEF_MAX_PRIORITIES = 5;
@@ -76,7 +77,10 @@ export function collectBriefCandidates(report: DailyReport): BriefCandidate[] {
     for (const s of ins.sources ?? []) if (s?.url) impactMap.set(s.url, ins);
   }
   const out: BriefCandidate[] = [];
+  const ipoUrls = ipoSectionUrls(report);
   for (const m of (report.must_read ?? []).slice(0, 5)) {
+    // IPO 只属于 IPO 板块：不进入判断层候选（必读/重点/洞察）
+    if (m.url && ipoUrls.has(m.url)) continue;
     const body = m.url ? bodyMap.get(m.url) : undefined;
     const title = (m.title || body?.title_cn || "").trim();
     if (!title) continue;
@@ -102,7 +106,11 @@ export function collectClusterBriefCandidates(
   opts?: { topN?: number },
 ): BriefCandidate[] {
   const topN = opts?.topN ?? BRIEF_CLUSTER_TOP_N;
-  const clusters = clusterSections(report).slice(0, Math.max(1, topN));
+  // 🔴 IPO 只属于 IPO 板块（2026-12-20）：sections.ipo 的簇不进入判断层候选 —
+  //    否则 7 天内留档的 IPO 会以「经营重点 / 商机洞察」身份被播报（龙行天下 12/15 事故）。
+  const clusters = clusterSections(report)
+    .filter((c) => !c.tabs.includes("ipo"))
+    .slice(0, Math.max(1, topN));
   const whyMap = new Map<string, string>();
   for (const m of report.must_read ?? []) if (m?.url && m.why) whyMap.set(m.url, m.why);
   const impactMap = new Map<string, string>();

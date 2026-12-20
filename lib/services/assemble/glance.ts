@@ -15,7 +15,8 @@
 import type { DailyReport, ReportInsight, ReportItem, ReportSectionKey } from "../../contracts/report";
 import { selectOpportunities } from "./opportunity-selection";
 
-const SECTION_KEYS: ReportSectionKey[] = ["gz_local", "biz_insight", "policy_market", "tech", "ipo"];
+// 2026-12-20：IPO 只属于 IPO 板块（展示/播报都在那里），值得一扫不收 IPO 条目
+const SECTION_KEYS: ReportSectionKey[] = ["gz_local", "biz_insight", "policy_market", "tech"];
 
 /** 页面展示上限（8 条）。 */
 export const GLANCE_LIMIT = 8;

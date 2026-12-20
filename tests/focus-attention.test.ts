@@ -130,7 +130,8 @@ test("② 18/19 日真实产物：各命中 1 条年度 S 级 M3（小微普惠�
     assert.ok(t.url.includes(part), `${date} url=${t.url}`);
     assert.ok(t.domains.length > 0 && t.domains.every((d) => DOMAIN_IDS.includes(d)));
     const fb = fallbackAttentionFor(t);
-    assert.ok(fb.topic.includes("小微普惠") && fb.topic.includes("重点专题"));
+    assert.ok(fb.topic.includes("小微普惠") && fb.topic.includes("方面"), "命中专题以「{专题名}方面」带出");
+    assert.ok(!/S\s*级|重点专题/.test(`${fb.topic}${fb.significance}`), "规则兜底条不带系统分级标签");
     assert.deepEqual(fb.source_urls, [t.url]);
     assert.deepEqual(fb.promoted_focus, ["小微普惠"]);
     assert.equal(fb.confidence, "high");

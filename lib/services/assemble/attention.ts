@@ -31,6 +31,7 @@ import { BUSINESS_DOMAINS, DOMAIN_IDS } from "../vocab/business-domains";
 import { normText, titleSim } from "../memory/event-text";
 import { extractJson } from "../enrich/json-util";
 import { focusPromotionTargets, mergeFocusAttention } from "./focus-attention";
+import { ipoSectionUrls } from "./ipo-isolation";
 
 /** 最多展示条数（2026-12-20：3 → 2；管理关注只留真正的跨条线议题，避免与经营重点重复占屏）。 */
 export const MAX_ATTENTION = 2;
@@ -88,6 +89,9 @@ export function collectAttentionCandidates(
     for (const u of urls) for (const d of domByUrl.get(u) ?? []) out.add(d);
     return [...out];
   };
+  // IPO 只属于 IPO 板块：管理关注候选池剔除 IPO 条目（不让 7 天留档 IPO 变成管理议题）
+  const ipoUrls = ipoSectionUrls(report);
+  const isIpoHit = (urls: string[]): boolean => urls.some((u) => ipoUrls.has(u));
 
   const out: AttentionCandidate[] = [];
   const add = (c: Omit<AttentionCandidate, "id">) => {
@@ -105,7 +109,9 @@ export function collectAttentionCandidates(
 
   // ① 重点专题命中（D6）：排在最前，LLM 优先为它们写管理关注；同 url 的必读/商机候选不重复给
   const focusTargets =
-    opts.focusAttention === false ? [] : focusPromotionTargets(report, MAX_ATTENTION);
+    opts.focusAttention === false
+      ? []
+      : focusPromotionTargets(report, MAX_ATTENTION).filter((t) => !ipoUrls.has(t.url));
   const focusUrls = new Set(focusTargets.map((t) => t.url));
   for (const t of focusTargets) {
     add({
@@ -123,12 +129,12 @@ export function collectAttentionCandidates(
   for (const m of report.must_read ?? []) {
     if (!m.url) continue;
     const urls = [m.url];
-    if (allFocusUrl(urls) || overlapsPriority(urls)) continue;
+    if (isIpoHit(urls) || allFocusUrl(urls) || overlapsPriority(urls)) continue;
     add({ kind: "must_read", title: m.title ?? "", fact: m.why ?? "", urls, domains: domsOf(urls) });
   }
   for (const it of report.insights ?? []) {
     const urls = (it.sources ?? []).map((s) => s?.url).filter((u): u is string => Boolean(u));
-    if (!urls.length || allFocusUrl(urls) || overlapsPriority(urls)) continue;
+    if (!urls.length || isIpoHit(urls) || allFocusUrl(urls) || overlapsPriority(urls)) continue;
     add({ kind: "insight", title: it.topic ?? "", fact: it.impact ?? "", urls, domains: domsOf(urls) });
   }
   if (report.risk) {
@@ -136,7 +142,7 @@ export function collectAttentionCandidates(
       ...(report.risk.sources ?? []).map((s) => s?.url),
       report.risk.url,
     ].filter((u): u is string => Boolean(u));
-    if (urls.length) {
+    if (urls.length && !isIpoHit(urls)) {
       add({
         kind: "risk",
         title: report.risk.topic ?? "",
@@ -172,13 +178,15 @@ export function buildAttentionPrompt(cands: AttentionCandidate[]): { system: str
     "8. 候选标题可能含整段正文，只作定位，不得整段复述；处罚/合规类事件优先按风险提示理解，",
     "   管理关注只写管理层需要了解的问题，不搬运原文。",
     "9. 只输出 JSON 数组，不要任何解释文字。",
-    "10. 标注「重点专题命中」的候选来自年度/季度 S 级经营重点的标题关键词精准命中：",
+    "10. 标注「重点专题命中」的候选来自年度/季度经营重点的标题关键词精准命中：",
     "    必须为每一个这类候选输出一条管理关注（可与其他候选合并，须在 source_candidate_ids 引用对应 [cN]），",
-    "    topic/significance 要点明对应重点方向与经营含义，不得漏项；其表述不受第4条限制，",
+    "    topic/significance 直接以「{专题名}方面」点明（如「小微普惠方面」），不得漏项；其表述不受第4条限制，",
     "    但同样要回答「管理层该了解什么」。",
     "11. 只收三类管理议题：① 跨 ≥2 个经营领域的议题（须有 ≥2 条不同候选分别支撑，并写 cross_domain_link）；",
     "    ② 标注「重点专题命中」的候选（必须覆盖）；③ 风险类新增议题。与经营重点同题的单条事件已从候选中剔除，不得凭记忆写回。",
     "12. topic ≤40 字；rationale 只点出引用了哪几条候选的什么关键事实，不要整段复述原文；significance 写管理层要了解或协调什么，不重复事实。",
+    "13. **不得输出系统分级标签**：全文不得出现「S级」「S 级」「A级」「重大变化」「年度S级经营重点方向」「重点专题命中/重点专题·」等字样；",
+    "    命中年度/季度重点时只用具体专题名 +「方面」（如「小微普惠方面」）带出，不要解释它属于几级重点。",
   ].join("\n");
 
   const lines: string[] = [];
@@ -228,6 +236,24 @@ function domainNameSet(domains: readonly string[]): string[] {
   });
 }
 
+/**
+ * 去掉系统分级标签（2026-12-20 sc）：S级/重点专题命中 等是内部管理等级，不是业务语言，
+ * 不得出现在页面/口播。按分句剔除含标签的整句（如「小微普惠为年度S级经营重点方向，」），
+ * 剩余业务判断保留；仅用于展示文本，不影响引用与校验。
+ */
+export function stripSystemGradeLabels(text: string): string {
+  const s = (text ?? "").trim();
+  if (!s) return "";
+  if (!/S\s*级|重点专题命中|重点专题[·：:]/.test(s)) return s;
+  const clauses = s.split(/(?<=[，。；])/);
+  return clauses
+    .filter((c) => !/S\s*级|重点专题命中|重点专题[·：:]/.test(c))
+    .join("")
+    .replace(/^[，。；、：:\s]+/, "")
+    .replace(/[，。；、：:\s]+$/, "")
+    .trim();
+}
+
 /** 解析 + 确定性校验（纯函数，可单测；不信任 LLM 输出）。 */
 export function parseAttention(raw: string, cands: AttentionCandidate[]): ReportAttention[] {
   let parsed: unknown;
@@ -253,9 +279,9 @@ export function parseAttention(raw: string, cands: AttentionCandidate[]): Report
   for (const x of arr) {
     if (!x || typeof x !== "object") continue;
     const o = x as Record<string, unknown>;
-    const topic = String(o.topic ?? "").trim();
-    const rationale = String(o.rationale ?? "").trim();
-    const significance = String(o.significance ?? "").trim();
+    const topic = stripSystemGradeLabels(String(o.topic ?? ""));
+    const rationale = stripSystemGradeLabels(String(o.rationale ?? ""));
+    const significance = stripSystemGradeLabels(String(o.significance ?? ""));
     if (!topic || !rationale || !significance) continue;
 
     // ① 引用必须落到当日候选：优先 source_candidate_ids，缺失时按 url 反查（兼容旧产物）

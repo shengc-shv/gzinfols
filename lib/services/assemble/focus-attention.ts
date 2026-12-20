@@ -126,13 +126,13 @@ function domainShortNames(domains: readonly string[]): string {
 export function fallbackAttentionFor(target: FocusPromotionTarget, index = 0): ReportAttention {
   const hit = target.hits[0];
   const names = [...new Set(target.hits.map((h) => h.name))];
-  const layer = LAYER_LABEL[hit.layer] ?? "";
   const shortTitle = clipText(target.title, 28);
-  const topic = clipText(`重点专题·${names.join("、")}：${shortTitle}`, 46);
+  // 2026-12-20 sc：不写「重点专题·」「年度S级」等系统分级标签，直接用「专题名 + 方面」
+  const topic = clipText(`${names.join("、")}方面：${shortTitle}`, 46);
   const rationale = `${hit.reason}；条目事实：${clipText(target.fact, 80)}`;
   const significance =
-    `该条属于${layer}经营重点「${names.join("、")}」的精准命中（${hit.reason}），` +
-    `对${domainShortNames(target.domains)}方向的经营信号值得进一步关注，建议结合重点方向留意后续变化。`;
+    `该条命中${names.join("、")}方面（${hit.reason}），` +
+    `对${domainShortNames(target.domains)}方向的经营信号有参考意义，建议结合重点方向留意后续变化。`;
   return {
     id: `att-focus-${index + 1}`,
     topic,

@@ -35,6 +35,8 @@ import { BUSINESS_DOMAINS, DOMAIN_IDS, classifyBusinessDomainWithFallback } from
 import { linkCoreRisk } from "../assemble/core-risk";
 import { selectGlanceItems } from "../assemble/glance";
 import { selectOpportunities } from "../assemble/opportunity-selection";
+import { ipoSectionUrls } from "../assemble/ipo-isolation";
+import { stripSystemGradeLabels } from "../assemble/attention";
 import { IPO_DISPLAY_STAGE_LABEL } from "../classify/gd-ipo";
 import { gdIpoDisplayStageOf, ipoCompanyShortOf, isRoutineIpoItem, isIpoDisplayFocus, topGdIpo, companyNameOf } from "../classify/gd-ipo-spoken";
 import { IPO_LIST_WINDOW_DAYS, IPO_VOICE_WINDOW_DAYS } from "../../ipo-config";
@@ -100,7 +102,9 @@ function hostOfUrl(url: string): string {
 
 /** 管理关注文案兜底：模型若把内部候选 ID 写进正文，展示前替换成人话。 */
 function humanizeAttention(s: string): string {
-  return s.replace(/候选\s*c\d+/gi, "相关条目").replace(/\bc\d+\b/gi, "相关条目");
+  return stripSystemGradeLabels(
+    s.replace(/候选\s*c\d+/gi, "相关条目").replace(/\bc\d+\b/gi, "相关条目"),
+  );
 }
 
 /** 标题匹配用：去掉空白/标点，只留中英文数字。 */
@@ -161,8 +165,8 @@ interface PriorityView {
   url: string;
   short: string;
   what: string;
+  /** 经营应对建议（2026-12-20 起合并旧 impact + watch） */
   impact: string;
-  watch: string;
   delta?: DeltaMark;
   importance?: 1 | 2 | 3;
   domain?: string;
@@ -228,13 +232,18 @@ function resolvePriorities(
     const title = (bp?.title || m?.title || body?.title_cn || "").trim();
     if (!title) return undefined;
     const url = m?.url || bp?.url || body?.url || "";
+    const impactRaw = (bp?.impact || (url ? insightMap.get(url)?.impact ?? "" : "") || m?.why || "").trim();
+    // 旧归档（judge-v2 两段式前）仍带 watch：并入「经营应对建议」，页面不再单列第三块
+    const watchRaw = (bp?.watch ?? "").trim().replace(/^后续/, "接下来");
+    const mergedImpact =
+      [impactRaw.replace(/[。；;]+$/, ""), watchRaw].filter(Boolean).join("；") ||
+      watchFallback(body?.primary_domain);
     return {
       title,
       url,
       short: bp?.short || (m ? firstSentence(m.why) : "") || title,
       what: bp?.what || body?.summary || m?.why || "",
-      impact: bp?.impact || (url ? insightMap.get(url)?.impact ?? "" : "") || m?.why || "",
-      watch: bp?.watch || watchFallback(body?.primary_domain),
+      impact: mergedImpact,
       delta: m?.delta,
       importance: body?.importance,
       domain: body?.primary_domain,
@@ -445,7 +454,10 @@ export function renderDecisionView(
 ): string {
   // ---- 数据准备：全部来自既有字段 ----
   // `sec` 随条目一起带上：领域兜底（当前仅 IPO → 客户经营）需要知道条目属哪个板块。
-  const SECTION_KEYS = ["gz_local", "biz_insight", "policy_market", "tech", "ipo"] as const;
+  // 🔴 2026-12-20：IPO 只属于 IPO 板块（独立渲染 + 独立 2 天口播），不进通用池 ——
+  //    allItems 不带 ipo，避免出现在六大经营领域 / 年度重点命中 / 值得一扫 / 商机回填里。
+  const SECTION_KEYS = ["gz_local", "biz_insight", "policy_market", "tech"] as const;
+  const ipoUrlSet = ipoSectionUrls(report);
   const rows: Array<{ it: ReportItem; sec: string }> = [];
   for (const s of SECTION_KEYS) for (const it of report.sections?.[s] ?? []) rows.push({ it: { ...it }, sec: s });
   // 浅拷贝：历史报告降级打标只作用于本次渲染，绝不 mutate 入参报告。
@@ -468,7 +480,7 @@ export function renderDecisionView(
   // 新版自己的落点：卡片来源若不在 sections 里，补一条最小 ReportItem 进领域池，
   // 保证「新版认为重要的信息」同样出现在六大领域清单，而不是只能跳旧版隐藏锚点。
   const addSourceItem = (url?: string, title?: string): void => {
-    if (!url || bodyMap.has(url)) return;
+    if (!url || bodyMap.has(url) || ipoUrlSet.has(url)) return;
     const it: ReportItem = {
       url,
       // 来源标题可能是整篇正文（证监会处罚稿实测 238 字）→ 领域清单只留短标题，
@@ -500,10 +512,13 @@ export function renderDecisionView(
     if (given.length) return given;
     return matchItemsByTopic(ins.topic, allItems).map((it) => ({ title: it.title_cn, url: it.url }));
   };
-  const resolvedInsights = (report.insights ?? []).map((ins) => ({
-    ...ins,
-    sources: resolveInsightSources(ins),
-  }));
+  const resolvedInsights = (report.insights ?? [])
+    .map((ins) => ({
+      ...ins,
+      sources: resolveInsightSources(ins),
+    }))
+    // 防御：引用 IPO 板块条目的洞察不进商机洞察（IPO 只属于 IPO 板块）
+    .filter((ins) => !(ins.sources ?? []).some((s) => s?.url && ipoUrlSet.has(s.url)));
 
   for (const m of report.must_read ?? []) addSourceItem(m.url, m.title);
   for (const ins of resolvedInsights) for (const s of ins.sources ?? []) addSourceItem(s.url, s.title);
@@ -547,7 +562,9 @@ export function renderDecisionView(
   );
 
   // ---- ① 页头数据状态 + 三层视图模型 ----
-  const priorities = resolvePriorities(report, bodyMap, insightMap);
+  const priorities = resolvePriorities(report, bodyMap, insightMap).filter(
+    (p) => !p.url || !ipoUrlSet.has(p.url),
+  );
   const stats = [
     `生成日 ${escapeHtml(date)}`,
     nowHm ? `更新 ${escapeHtml(nowHm)}` : "",
@@ -710,7 +727,7 @@ export function renderDecisionView(
     ? `<section class="dv-mod" id="dv-attention">
   <div class="dv-mod-head"><h2>管理层关注</h2><span class="dv-mod-sub">来自具体事件的独立研判 · 建议性质 · 非已作决定</span></div>
   <article class="dv-attn-top">
-    <h3>${escapeHtml(attnTop.topic)}</h3>
+    <h3>${escapeHtml(humanizeAttention(attnTop.topic))}</h3>
     <p><b>管理意义</b> ${escapeHtml(firstSentence(humanizeAttention(attnTop.significance || attnTop.rationale), 58))}</p>
     <div class="dv-chips">${attnFocusChip(attnTop)}${attnDomainChips(attnTop)}</div>
     <details class="dv-attn-detail"><summary>${escapeHtml(attnBasis(attnTop))}</summary><p>${escapeHtml(humanizeAttention(attnTop.rationale))}</p></details>
@@ -721,7 +738,7 @@ export function renderDecisionView(
       ? `<ol class="dv-attn-more">${attnRest
           .map(
             (a, i) => `<li class="dv-attn-item">
-    <h3><span class="dv-attn-n">${i + 2}.</span>${escapeHtml(a.topic)}</h3>
+    <h3><span class="dv-attn-n">${i + 2}.</span>${escapeHtml(humanizeAttention(a.topic))}</h3>
     <p><b>管理意义</b> ${escapeHtml(firstSentence(humanizeAttention(a.significance || a.rationale), 58))}</p>
     <div class="dv-chips">${attnFocusChip(a)}${attnDomainChips(a)}</div>
     <details class="dv-attn-detail"><summary>${escapeHtml(attnBasis(a))}</summary><p>${escapeHtml(humanizeAttention(a.rationale))}</p></details>
@@ -739,7 +756,7 @@ export function renderDecisionView(
   // 原「三件重点变化」就是这里的前 3 条，合并为同一组件：默认每条只占两行，点开才见细节。
   const prioritySection = priorities.length
     ? `<section class="dv-mod" id="dv-priorities">
-  <div class="dv-mod-head"><h2>今日经营重点</h2><span class="dv-mod-sub">共 ${priorities.length} 件 · 每条先看一句话，点开看「发生了什么 / 意味着什么 / 关注什么」</span></div>
+  <div class="dv-mod-head"><h2>今日经营重点</h2><span class="dv-mod-sub">共 ${priorities.length} 件 · 每条先看一句话，点开看「发生了什么 / 经营应对建议」</span></div>
   <div class="dv-priorities">${priorities.map((p, i) => `<article class="dv-priority" id="dv-priority-${i + 1}">
     <button type="button" class="dv-priority-toggle" data-expand-priority="${i + 1}" aria-expanded="false" aria-controls="dv-priority-body-${i + 1}">
       <span class="dv-priority-head"><span class="dv-priority-n">${i + 1}</span><span class="dv-priority-title">${escapeHtml(p.title)}</span></span>
@@ -752,12 +769,11 @@ export function renderDecisionView(
         p.source ? `<span class="dv-chip">${escapeHtml(p.source)}${p.date ? ` · ${escapeHtml(p.date)}` : ""}</span>` : "",
       ].filter(Boolean).join("")}</span>
       <span class="dv-priority-line">${escapeHtml(p.short)}</span>
-      <span class="dv-priority-more">展开影响与关注点 ↓</span>
+      <span class="dv-priority-more">展开看发生了什么与应对建议 ↓</span>
     </button>
     <div class="dv-priority-body" id="dv-priority-body-${i + 1}" hidden>
       <div class="dv-priority-part"><b>发生了什么</b><p>${escapeHtml(p.what)}</p></div>
-      <div class="dv-priority-part"><b>对经营意味着什么</b><p>${escapeHtml(p.impact)}</p></div>
-      <div class="dv-priority-part"><b>接下来关注什么</b><p>${escapeHtml(p.watch)}</p></div>
+      <div class="dv-priority-part"><b>经营应对建议</b><p>${escapeHtml(p.impact)}</p></div>
       ${p.url ? `<div class="dv-card-foot">来源：<a class="dv-src" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.source || "原文")}</a></div>` : ""}
     </div>
   </article>`).join("")}</div>
@@ -1330,6 +1346,7 @@ export const DECISION_VIEW_CSS = `
   .dv-priority-line { display:block; margin:0.35rem 0 0; font-size:0.86rem; line-height:1.6; color:var(--fg-soft); }
   .dv-priority-more { display:block; margin-top:0.35rem; font-size:0.72rem; color:var(--link); }
   .dv-priority-toggle[aria-expanded="true"] .dv-priority-more { display:none; }
+  .dv-priority-toggle[aria-expanded="true"] .dv-priority-line { display:none; }
   .dv-priority-body { display:grid; gap:0.55rem; margin-top:0.55rem; }
   .dv-priority-body[hidden] { display:none; }
   /* 核心判断下的关联风险引用（去重后只剩一行锚点，事实在风险预警） */

@@ -552,8 +552,8 @@ export async function runPipeline(
 
   // —— 企微推送「广东IPO」行（2026-12-07 起归新版，与 LEGACY_BRIEFING 无关）——
   // 旧版关掉后推送不能断行：这里独立按新版口径生成。
-  // 企业集/顺序/候选总数来自 pickSpokenItems（与展示横滑同源）；不传 spokenText ——
-  // 新版口播不念 IPO 段，故只列候选，不声称「口播念过」。
+  // 企业集/顺序/候选总数来自 pickSpokenItems（与展示横滑同源）；新版口播已有 IPO 段
+  // （2 天窗，见下方 decisionBriefing 的 opts.ipo），推送行仍按 7 天去重单独收敛。
   // 旧版开启时优先沿用旧版 briefing 的 ipoPushLine，保证回退行为逐字一致。
   // ⚠️ 仍需 store.json 存在才写（与旧版同口径：exec 缺失时本就没有可写回的 store）。
   // 旧版关闭时 loadExecStore 被跳过，这里单独读一次仅作存在性守卫（不参与任何业务逻辑）。
@@ -596,6 +596,8 @@ export async function runPipeline(
   //    读 annotated（含 brief / promotedRisk）而非 capped，保证「听到的」与页面三段式同源。
   const decisionBriefing = assembleDecisionBriefingScript(annotated, {
     attentionMulti: ctx.config.focusAttention !== false,
+    // IPO 只属于 IPO 板块：口播段按 2 天窗口 + 跨天去重，与页面 7 天留档分开
+    ipo: { skipCompanies: ipoSkip },
   });
   let decisionAudio: AudioMeta | undefined;
   if (decisionBriefing) {

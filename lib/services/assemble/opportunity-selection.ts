@@ -18,6 +18,7 @@
  *    本层只决定「选哪几条、什么顺序」。
  */
 import type { DailyReport, ReportInsight } from "../../contracts/report";
+import { ipoSectionUrls } from "./ipo-isolation";
 
 /** 标题扁平化：只保留字母/数字/汉字与百分号，去掉标点空白。 */
 function flatTitle(s: string): string {
@@ -52,6 +53,7 @@ export function selectOpportunities(
   opts: OpportunitySelectionOptions = {},
 ): ReportInsight[] {
   const limit = opts.limit ?? 5;
+  const ipoUrls = ipoSectionUrls(report);
   const priorities = report.brief?.priorities ?? [];
   const seen = priorities.map((p) => ({
     title: p.title,
@@ -66,6 +68,8 @@ export function selectOpportunities(
       : raw;
     const urls = (ins.sources ?? []).map((s) => s?.url ?? "").filter(Boolean);
     if (!ins.topic?.trim()) continue;
+    // IPO 只属于 IPO 板块：引用 IPO 来源的商机不进商机洞察（页面/口播共用此选择器）
+    if (urls.some((u) => ipoUrls.has(u))) continue;
     if (seen.some((s) => sameEvent(ins.topic, urls, s.title, s.urls))) continue;
     seen.push({ title: ins.topic, urls });
     out.push(ins);

@@ -281,10 +281,10 @@ export interface ReportBriefPriority {
   short: string;
   /** 发生了什么 */
   what: string;
-  /** 对经营意味着什么 */
+  /** 经营应对建议（2026-12-20 起合并原「对经营意味着什么」与「接下来关注什么」两段） */
   impact: string;
-  /** 接下来关注什么 */
-  watch: string;
+  /** @deprecated 2026-12-20 合并入 impact；仅历史归档/旧版 brief 链路仍可能带值，展示时并入建议 */
+  watch?: string;
   /** 重大风险硬兜底 / LLM 已纳入时标记，用于红色警示徽标 */
   riskLevel?: "critical";
   /** D2 簇分槽（2026-12-19）：所属簇 id（c1.. 按簇分降序）；渲染层可忽略，回检/分配用 */
