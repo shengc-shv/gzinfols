@@ -12,6 +12,8 @@ import {
   redchipBriefOf,
   buildWecomMarkdown,
   buildWecomText,
+  attentionLinesOf,
+  ATTENTION_BRIEF_MAX,
   marketLinesOf,
   pushWecomWebhook,
   riskBriefOf,
@@ -189,7 +191,7 @@ test("股市行：无 indices 退到 overview（50 字截断）；完全没有�
   assert.deepEqual(marketLinesOf(undefined), []);
 });
 
-test("组装顺序：今日核心 → 股市 → 风险 → 广东IPO → 红筹 → 链接；缺省时自动收缩", () => {
+test("组装顺序（无关注段时）：今日核心 → 股市 → 风险 → 广东IPO → 红筹 → 链接；缺省时自动收缩", () => {
   const full = buildWecomText("定调A", "2026-10-07", "https://x", "广东IPO一行", {
     riskTopic: "某风险主题",
     stockRecap: { aShare: { indices: [{ name: "上证指数", changePct: "+0.31%" }] } },
@@ -217,6 +219,63 @@ test("组装顺序：今日核心 → 股市 → 风险 → 广东IPO → 红筹
   });
   assert.ok(md.includes('📈 港股｜恒生科技 ▼<font color="info">0.94%</font>'));
   assert.ok(md.includes("🚨 风险提示｜某风险主题"));
+});
+
+// ---------------------------------------------------------------------------
+// 2026-12-20 sc：管理层关注放回通知（六段：核心 → 关注 → 股市 → 风险 → IPO → 红筹）
+// ---------------------------------------------------------------------------
+
+test("管理层关注行：单条单行、多条编号逐行、空/缺省整段不出现、超长按句界收口", () => {
+  assert.deepEqual(attentionLinesOf([]), []);
+  assert.deepEqual(attentionLinesOf(null), []);
+  assert.deepEqual(attentionLinesOf(undefined), []);
+  assert.deepEqual(attentionLinesOf([{ topic: "   " }]), []);
+
+  const one = attentionLinesOf([{ topic: "小微普惠方面：中行广东分行创新模式破题小微融资，需评估本地客群竞争影响" }]);
+  assert.deepEqual(one, ["🎯 管理层关注｜小微普惠方面：中行广东分行创新模式破题小微融资，需评估本地客群竞争影响"]);
+
+  const many = attentionLinesOf([
+    { topic: "第一条关注" },
+    { topic: "第二条关注" },
+    { topic: "第三条关注" },
+    { topic: "第四条应被截掉" },
+  ]);
+  assert.equal(many.length, 4, "标题行 + 最多 3 条");
+  assert.equal(many[0], "🎯 管理层关注");
+  assert.ok(many[1].startsWith("① 第一条关注") && many[2].startsWith("② 第二条关注") && many[3].startsWith("③ 第三条关注"));
+  assert.ok(!many.some((l) => l.includes("第四条")), "超过 3 条丢弃");
+
+  const long = attentionLinesOf([{ topic: "这是一条很长的管理层关注主题，".repeat(12) }]);
+  const text = long[0].replace(/^🎯 管理层关注｜/, "");
+  assert.ok(text.length <= ATTENTION_BRIEF_MAX + 1, `单条应截到 ${ATTENTION_BRIEF_MAX} 字内：${text.length}`);
+  assert.ok(text.endsWith("…"), "超长以省略号收口");
+});
+
+test("组装顺序（含管理层关注）：今日核心 → 管理层关注 → 股市 → 风险 → 广东IPO → 红筹 → 链接", () => {
+  const extra = {
+    coreLine: "今日核心一句。",
+    attention: [{ topic: "小微普惠方面：中行广东分行创新模式破题小微融资" }],
+    riskTopic: "某风险主题",
+    stockRecap: { aShare: { indices: [{ name: "上证指数", changePct: "+0.31%" }] } },
+    redchipLine: "🚩 红筹简讯｜今日动向 1 家（某公司）",
+  };
+  for (const build of [buildWecomText, buildWecomMarkdown]) {
+    const full = build("定调A", "2026-12-20", "https://x/2026-12-20/2026-12-20.html", "广东IPO一行", extra);
+    const iCore = full.indexOf("【今日核心】今日核心一句。");
+    const iAttn = full.indexOf("🎯 管理层关注｜小微普惠方面");
+    const iMarket = full.indexOf("📈 A股");
+    const iRisk = full.indexOf("🚨 风险提示");
+    const iIpo = full.indexOf("🏦 广东IPO");
+    const iRedchip = full.indexOf("🚩 红筹简讯");
+    assert.ok(
+      iCore >= 0 && iCore < iAttn && iAttn < iMarket && iMarket < iRisk && iRisk < iIpo && iIpo < iRedchip,
+      `顺序应为 核心 → 关注 → 股市 → 风险 → IPO → 红筹：\n${full}`,
+    );
+    assert.ok(!full.includes("【管理层关注】"), "文本版不得出现 markdown 标记");
+  }
+  // 关注为空 → 整段不出现（老报告兼容）
+  const noAttn = buildWecomText("定调A", "2026-12-20", "https://x", undefined, { attention: [] });
+  assert.ok(!noAttn.includes("管理层关注"));
 });
 
 // ---------------------------------------------------------------------------

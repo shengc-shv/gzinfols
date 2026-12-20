@@ -18,12 +18,12 @@
  *     REPORT_BASE_URL        可选 报告根 URL，默认 https://shengc-shv.github.io/gzinfols
  *     REPORT_TZ              可选 报告时区，默认 Asia/Shanghai
  *
- * 数据源（2026-12-01 sc 五段口径）：
+ * 数据源（2026-12-01 sc 五段口径；2026-12-20 加回管理层关注）：
  *   history/<date>/store.json       → executive.hero_line（核心缺省时的回退）/ risk / guangdong_ipo.push_line
- *   history/<date>/<date>.json      → brief.core_judgment（今日核心，优先）/ redchipPanel（红筹简讯）
- *   推送五段：今日核心 → 股市讯息 → 风险简讯 → 广东IPO 简讯 → 红筹简讯 → 链接。
- *   各段缺失自动收缩：风险/红筹为空整段不出现，核心缺失回退定调。
- *   ⚠️ 企业微信 text 上限 2048 字节：当前五段实测约 800 字节，余量充足（别再加长段）。
+ *   history/<date>/<date>.json      → brief.core_judgment（今日核心，优先）/ attention（管理层关注）/ redchipPanel（红筹简讯）
+ *   推送六段：今日核心 → 管理层关注 → 股市讯息 → 风险简讯 → 广东IPO 简讯 → 红筹简讯 → 链接。
+ *   各段缺失自动收缩：关注/风险/红筹为空整段不出现、股市无数据则各市场一行「暂无数据」、核心缺失回退定调。
+ *   ⚠️ 企业微信 text 上限 2048 字节：当前六段实测约 1.1KB，余量仍足（关注最多 3 条，每条截 72 字）。
  *
  * ⚠️ guangdong_ipo.push_line 于 2026-11-10 起由组合根在口播拼装后写回：与口播同一批企业，
  *    但已压成「简称+阶段标签」的精简行（不带「今天的」/工商全称）。老 store 无该字段时
@@ -34,6 +34,7 @@
 import "./_env";
 import fs from "node:fs";
 import path from "node:path";
+import type { WecomAttentionItem } from "../lib/adapters/notify/wecom";
 import {
   buildWecomMarkdown,
   buildWecomText,
@@ -99,25 +100,34 @@ function loadStoreDigest(storePath: string): {
 }
 
 /**
- * 补新版字段（2026-12-01 五段口径）：`history/<date>/<date>.json` 的
+ * 补新版字段（2026-12-01 五段口径；2026-12-20 加回管理层关注）：`history/<date>/<date>.json` 的
  * - `brief.core_judgment` → 今日核心（优先于 store 的 hero_line）
  * - `brief.priorities`    → 经营重点（本期推送暂不展开，留作后续）
+ * - `attention`           → 管理层关注（与页面/口播同源；最多 3 条，只取 topic 一句话）
  * - `redchipPanel`        → 红筹简讯
  * 文件缺失/解析失败一律静默降级（推送不能因新字段挂掉）。
  */
-function loadReportDigest(reportPath: string, dateStr: string): { coreLine: string; redchipLine: string } {
-  const empty = { coreLine: "", redchipLine: "" };
+function loadReportDigest(
+  reportPath: string,
+  dateStr: string,
+): { coreLine: string; attention: WecomAttentionItem[]; redchipLine: string } {
+  const empty = { coreLine: "", attention: [] as WecomAttentionItem[], redchipLine: "" };
   if (!fs.existsSync(reportPath)) {
-    log(`未找到 ${reportPath}（新版字段降级：核心回退定调、红筹段不出）`);
+    log(`未找到 ${reportPath}（新版字段降级：核心回退定调、关注/红筹段不出）`);
     return empty;
   }
   try {
     const r = JSON.parse(fs.readFileSync(reportPath, "utf8")) as {
       brief?: { core_judgment?: string };
+      attention?: WecomAttentionItem[];
       redchipPanel?: Parameters<typeof redchipBriefOf>[0];
     };
+    const attention = (Array.isArray(r.attention) ? r.attention : [])
+      .filter((a) => (a?.topic ?? "").trim().length > 0)
+      .slice(0, 3);
     return {
       coreLine: (r.brief?.core_judgment ?? "").trim(),
+      attention,
       // 报告日从 store 顶层取（北京时间），⛔ 不用系统时钟 —— 快照/变更的「今天」判定要可复现
       redchipLine: redchipBriefOf({ ...(r.redchipPanel ?? {}), today: dateStr }),
     };
@@ -132,6 +142,7 @@ async function pushWecomViaWebhook(cfg: {
   heroLine: string;
   ipoLine?: string;
   coreLine?: string;
+  attention?: WecomAttentionItem[];
   riskTopic?: string;
   stockRecap?: unknown;
   redchipLine?: string;
@@ -143,6 +154,7 @@ async function pushWecomViaWebhook(cfg: {
   const msgtype = (process.env.WECOM_WEBHOOK_MSGTYPE || "text").toLowerCase() === "markdown" ? "markdown" : "text";
   const extra = {
     coreLine: cfg.coreLine,
+    attention: cfg.attention,
     riskTopic: cfg.riskTopic,
     stockRecap: cfg.stockRecap,
     redchipLine: cfg.redchipLine,
@@ -177,8 +189,8 @@ async function main(): Promise<void> {
 
   const storeDigest = loadStoreDigest(path.join("history", dateStr, "store.json"));
   const { heroLine, ipoLine, riskTopic, stockRecap } = storeDigest;
-  // 新版五段口径（2026-12-01）：核心判断与红筹简讯来自报告 JSON，缺失则各自降级
-  const { coreLine, redchipLine } = loadReportDigest(
+  // 新版六段口径（2026-12-20）：核心判断/管理层关注/红筹简讯来自报告 JSON，缺失则各自降级
+  const { coreLine, attention, redchipLine } = loadReportDigest(
     path.join("history", dateStr, `${dateStr}.json`),
     dateStr,
   );
@@ -187,6 +199,7 @@ async function main(): Promise<void> {
   } else if (heroLine) {
     log(`今日核心缺失 → 回退定调: ${heroLine.slice(0, 40)}${heroLine.length > 40 ? "…" : ""}`);
   }
+  log(attention.length ? `读取管理层关注: ${attention.length} 条` : "管理层关注为空 → 不出该段（可选）");
   log(redchipLine ? `读取红筹简讯: ${redchipLine}` : "红筹简讯为空 → 不出该段（可选）");
   if (ipoLine) {
     log(`读取广东IPO: ${ipoLine.slice(0, 40)}${ipoLine.length > 40 ? "…" : ""}`);
@@ -212,6 +225,7 @@ async function main(): Promise<void> {
     webhookUrl,
     heroLine,
     coreLine,
+    attention,
     ipoLine,
     riskTopic,
     stockRecap,

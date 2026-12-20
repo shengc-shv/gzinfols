@@ -269,6 +269,38 @@ export function marketLinesOf(stockRecap?: unknown, style: WecomStyle = "text"):
   return out;
 }
 
+/** 管理层关注条目（推送只取 `topic` 一句话；结构取自 `report.attention`）。 */
+export interface WecomAttentionItem {
+  topic?: string;
+  significance?: string;
+  promoted_focus?: string[];
+}
+
+/** 单条管理层关注在推送里的字数上限（推送是导读，细节点报告看）。 */
+export const ATTENTION_BRIEF_MAX = 72;
+
+/**
+ * 管理层关注行（2026-12-20 sc：放回通知里）。
+ *
+ * 口径：与页面「管理层关注」同源（同一份 `report.attention`），只取 `topic`
+ *（「值得管理层关注什么问题」已含事实与影响，`significance` 的展开留给页面/口播）。
+ * 最多 3 条（数据侧上限）：
+ *   - 1 条 → 单行 `🎯 管理层关注｜{topic}`；
+ *   - 多条 → `🎯 管理层关注` 标题行 + `①②③ {topic}` 逐行；
+ * 空/缺失 → 返回空数组（整段不出现，与风险/红筹一致）。
+ */
+export function attentionLinesOf(attention?: WecomAttentionItem[] | null): string[] {
+  const items = (Array.isArray(attention) ? attention : [])
+    .map((a) => (a?.topic ?? "").replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .slice(0, 3)
+    .map((t) => clampClause(t, ATTENTION_BRIEF_MAX));
+  if (!items.length) return [];
+  if (items.length === 1) return [`🎯 管理层关注｜${items[0]}`];
+  const ord = ["①", "②", "③"];
+  return ["🎯 管理层关注", ...items.map((t, i) => `${ord[i] ?? `${i + 1}.`} ${t}`)];
+}
+
 /** 推送里可选的补充信息（都没有时整行/整块不出现）。 */
 export interface WecomExtra {
   /**
@@ -276,6 +308,8 @@ export interface WecomExtra {
    * 缺省回退 `executive.hero_line`。与页面「核心判断」同源，比旧定调更实质。
    */
   coreLine?: string;
+  /** 管理层关注（2026-12-20 sc：放回通知）：直接传 `report.attention`，空/缺失不出现。 */
+  attention?: WecomAttentionItem[] | null;
   /** 风险一句话（由 `riskBriefOf` 从 `executive.risk` 提炼：谁 + 什么事 + 影响什么）。 */
   riskTopic?: string;
   /** 股市复盘（`store.stock_recap`），每市场一行。 */
@@ -298,8 +332,9 @@ export function buildWecomMarkdown(
   const weekday = WEEKDAY_CN[new Date(`${dateStr}T12:00:00+08:00`).getDay()] ?? "";
   const title = "# 📢 今日重点经营情报";
   const dateLine = `📅 ${dateStr}（${weekday}）`;
-  // 五段口径（2026-12-01 sc）：今日核心 → 股市 → 风险 → 广东IPO → 红筹
+  // 六段口径（2026-12-20）：今日核心 → 管理层关注 → 股市 → 风险 → 广东IPO → 红筹
   const core = coreLineOf(heroLine, extra?.coreLine);
+  const attention = attentionLinesOf(extra?.attention);
   const markets = marketLinesOf(extra?.stockRecap, "markdown"); // 三角不着色、数字着色（<font color>）
   const risk = riskLineOf(extra?.riskTopic);
   const ipo = ipoLineOf(ipoLine);
@@ -310,6 +345,7 @@ export function buildWecomMarkdown(
     dateLine,
     "",
     core,
+    ...(attention.length > 0 ? ["", ...attention] : []),
     ...(markets.length > 0 ? ["", ...markets] : []),
     ...(risk ? ["", risk] : []),
     ...(ipo ? ["", ipo] : []),
@@ -341,8 +377,9 @@ export function buildWecomText(
   const weekday = WEEKDAY_CN[new Date(`${dateStr}T12:00:00+08:00`).getDay()] ?? "";
   const title = "📢 今日重点经营情报";
   const dateLine = `📅 ${dateStr}（${weekday}）`;
-  // 五段口径（2026-12-01 sc）：今日核心 → 股市 → 风险 → 广东IPO → 红筹
+  // 六段口径（2026-12-20）：今日核心 → 管理层关注 → 股市 → 风险 → 广东IPO → 红筹
   const core = coreLineOf(heroLine, extra?.coreLine);
+  const attention = attentionLinesOf(extra?.attention);
   const markets = marketLinesOf(extra?.stockRecap);
   const risk = riskLineOf(extra?.riskTopic);
   const ipo = ipoLineOf(ipoLine);
@@ -352,6 +389,7 @@ export function buildWecomText(
     dateLine,
     "",
     core,
+    ...(attention.length > 0 ? ["", ...attention] : []),
     ...(markets.length > 0 ? ["", ...markets] : []),
     ...(risk ? ["", risk] : []),
     ...(ipo ? ["", ipo] : []),
