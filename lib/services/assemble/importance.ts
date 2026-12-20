@@ -8,12 +8,16 @@
  * 改法：**渲染前用确定性规则重新分布** —— 同一份报告任何时候重算结果完全一致，
  * 且每条的级别可由「分数排名」解释（Top N / 末段），不是随机。
  *
- * 口径：
+ * 口径（2026-12-20 sc 拍板：1 级改绝对分数线，不再按比例切尾）：
  *   - 全板块条目统一按**分行相关性分数**降序排名（与漏斗同源 `scoreBranchRelevance`）；
  *   - Top `IMPORTANCE_TOP_N` 条 → 3 级（今日必知）；
- *   - 其余里**分数最低的 `IMPORTANCE_LOW_TAIL_RATIO`** → 1 级（折叠）；
- *   - 中间段 → 2 级（默认）。目标：2 级占比 ≤ 30%。
- *   - 先切 Top 再切末段，避免两段重叠（条目很少时尤其重要）。
+ *   - 其余：分数 ≥ `IMPORTANCE_LEVEL2_MIN_SCORE`（50）→ 2 级（默认展开）；
+ *     分数 < 50 → 1 级（折叠 / 低相关尾部）；
+ *   - 为什么改：按「末段 70%」切，同一条目分数没变、只因当天条数多寡就被降级/升级，
+ *     跨日不可比；50 分线是绝对刻度（评分器 tier：≥45 = insight 商机线索线、≥68 = must_read），
+ *     「≥50」≈「达到商机线索级相关度」，可解释、跨日稳定。12-20 回放与旧规则结果一致（3/2/1 = 3/3/10），
+ *     12-15~12-19 值得一扫更饱满（+1~2 条）；12-14 低分日 2 级可为 0，Top3 仍兜底。
+ *   - 先切 Top 再按阈值，避免两段重叠（条目很少时尤其重要）。
  *
  * 幂等 & 无副作用：不 mutate 入参；无条目/单条时原样返回。
  */
@@ -24,10 +28,11 @@ import { scoreBranchRelevance } from "../select/filters/relevance-score";
 export const IMPORTANCE_TOP_N = 3;
 
 /**
- * 末段比例：Top 之后的剩余条目中，分数最低的这比例降为 1 级。
- * 取 0.7 是为满足验收「2 级占比 ≤ 30%」——中间段 ≈ 剩余的 30%。
+ * 2 级保底线（2026-12-20 sc 拍板）：非 Top3 条目分数 ≥ 此值 → 2 级（默认展开），
+ * < 此值 → 1 级（折叠）。取 50：评分器 tier 里 ≥45 为 insight（商机线索线）、≥68 为 must_read，
+ * 50 ≈「达到商机线索级相关度」，是绝对刻度，不随当日条目数量波动。
  */
-export const IMPORTANCE_LOW_TAIL_RATIO = 0.7;
+export const IMPORTANCE_LEVEL2_MIN_SCORE = 50;
 
 /**
  * 单条条目的分行相关性分数（与漏斗同源，保证「分级」与「筛选」同一把尺）。
@@ -83,9 +88,7 @@ export function recalibrateImportance(report: DailyReport): DailyReport {
   const topN = Math.min(IMPORTANCE_TOP_N, slots.length);
   for (let i = 0; i < topN; i++) levelOf.set(slotKey(slots[i]), 3);
   const rest = slots.slice(topN);
-  const tailCount = Math.ceil(rest.length * IMPORTANCE_LOW_TAIL_RATIO);
-  const tailStart = rest.length - tailCount; // 末段（分数最低的一批）
-  rest.forEach((s, i) => levelOf.set(slotKey(s), i >= tailStart ? 1 : 2));
+  for (const s of rest) levelOf.set(slotKey(s), s.score >= IMPORTANCE_LEVEL2_MIN_SCORE ? 2 : 1);
 
   // 写回（只改 importance，其余字段原样）
   const next: Partial<Record<ReportSectionKey, ReportItem[]>> = {};

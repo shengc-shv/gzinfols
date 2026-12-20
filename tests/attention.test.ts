@@ -523,3 +523,10 @@ test("⑳ 与经营重点同事件的候选不进池（重点专题命中例外�
   );
   assert.deepEqual(single, [], "单条线、非重点专题命中、非风险 → 不构成管理议题");
 });
+
+test("管理关注 prompt：涉及具体同业机构必须点名，不得用「同业」泛称规避", () => {
+  const { system } = buildAttentionPrompt(collectAttentionCandidates(report()));
+  assert.match(system, /直接点名机构/);
+  assert.match(system, /不得用/);
+  assert.match(system, /不得编造数字或机构/, "原有「不得编造机构」约束仍在");
+});

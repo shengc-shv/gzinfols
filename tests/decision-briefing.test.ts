@@ -9,9 +9,12 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { assembleDecisionBriefingScript } from "../lib/services/voice/decision-briefing";
 import type { DailyReport, ReportAttention, ReportItem, StockRecap } from "../lib/contracts/report";
 import { selectGlanceItems } from "../lib/services/assemble/glance";
+import { recalibrateImportance } from "../lib/services/assemble/importance";
 
 const staleStock: StockRecap = {
   aShare: { overview: "上次收盘数据。", sectors: ["旧板块"] },
@@ -591,4 +594,47 @@ test("值得一扫标题进口播：与页面共用选择器，只念未进上�
   assert.ok(!out.script.includes("一般关注不进速览"), "importance<2 不进值得一扫");
   const glanceLine = out.script.split("\n").find((l) => l.startsWith("值得一扫方面"))!;
   assert.ok(!glanceLine.includes("技威"), "IPO 板块条目不进值得一扫");
+});
+
+// —— 2026-12-20 实测问题：topic 自带「专题名方面：」时口播不许念成「小微普惠方面，方面：…」 ——
+test("管理关注口播：topic 以「专题名方面：」开头时剥离整段前缀，不出现「方面，方面：」", () => {
+  const r = report();
+  r.attention = [
+    {
+      id: "att-1",
+      topic: "小微普惠方面：同业普惠打法升级对本地客群的竞争影响",
+      rationale: "引用中行广东分行创新模式事实。",
+      significance: "同业创新模式可能改变本地小微客群的获客与定价格局。",
+      domains: ["customer_growth"],
+      source_urls: ["https://e.com/a"],
+      promoted_focus: ["小微普惠"],
+    },
+  ];
+  const out = assembleDecisionBriefingScript(r)!;
+  const line = out.script.split("\n").find((l) => l.startsWith("管理层关注方面"))!;
+  assert.ok(line.includes("小微普惠方面，同业普惠打法升级"), `实际：${line}`);
+  assert.ok(!line.includes("方面，方面"), "不得出现重复的「方面」");
+  assert.ok(!/小微普惠方面，小微普惠/.test(line), "不得重复专题名");
+});
+
+// —— 2026-12-20 实测问题：口播与页面值得一扫条数不一致（重标定前后 importance 口径不同）——
+test("值得一扫口径一致：重标定后的报告，页面选择器与口播念的是同一批标题", () => {
+  const p = path.resolve(process.cwd(), "history/2026-12-20/2026-12-20.json");
+  if (!fs.existsSync(p)) return;
+  const rep = recalibrateImportance(JSON.parse(fs.readFileSync(p, "utf8")) as DailyReport);
+  const picked = selectGlanceItems(rep).map((it) => it.title_cn);
+  const out = assembleDecisionBriefingScript(rep)!;
+  const spoken = out.script.split("\n").find((l) => l.startsWith("值得一扫方面")) ?? "";
+  assert.ok(picked.length > 0, "重标定后值得一扫应有内容");
+  for (const t of picked) {
+    // 口播会做 30 字截断/标点压缩，用前 10 字核同一批
+    assert.ok(spoken.includes(t.slice(0, Math.min(10, t.length))), `口播缺少页面条目：${t}`);
+  }
+  assert.equal((out.parts.glance ?? "").split("；").filter(Boolean).length, picked.length);
+  // 重标定幂等：渲染入口再调一次不改变结果
+  assert.deepEqual(
+    recalibrateImportance(rep).sections,
+    rep.sections,
+    "recalibrateImportance 应幂等",
+  );
 });

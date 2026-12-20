@@ -17,6 +17,7 @@ import type {
   InsightCarryFunnel,
   ReportBriefPriority,
   ReportInsight,
+  ReportItem,
   ReportMustRead,
 } from "../../contracts/report";
 import type { LlmPort, Logger } from "../../contracts/pipeline";
@@ -72,9 +73,37 @@ export interface JudgeCarryRef {
 /** 遗珠引用前缀（k = 库存）。 */
 export const JUDGE_CARRY_REF_PREFIX = "k";
 
-/** 收集判断层候选（终稿 sections 聚类 top8 簇代表）。 */
+/**
+ * 外省区域性同业个案判定（2026-12-20 sc 反馈：青海银行合并重组这类个案「算是一个信息，
+ * 但跟我们广州有什么关系？怎么配上重大？」）——只拦判断层（经营重点/必读/商机），
+ * 条目本身仍留在普通板块当信息展示。
+ * 口径：领域=区域同业、非广州本地、标题/摘要点名外省且不含广东锚（含深圳）。
+ */
+const OUT_REGION_RE =
+  /北京|天津|河北|山西|内蒙古|辽宁|吉林|黑龙江|上海|江苏|浙江|安徽|福建|江西|山东|河南|湖北|湖南|广西|海南|重庆|四川|贵州|云南|西藏|陕西|甘肃|青海|宁夏|新疆/;
+const GD_ANCHOR_RE = /广东|广州|粤|深圳|大湾区|珠三角/;
+export function isOutOfRegionPeerItem(
+  it: Pick<ReportItem, "title_cn" | "title_orig" | "summary" | "primary_domain" | "locale">,
+): boolean {
+  if (it.primary_domain !== "regional_peer") return false;
+  if (it.locale === "gz") return false;
+  const text = `${it.title_cn ?? ""} ${it.title_orig ?? ""} ${it.summary ?? ""}`;
+  if (GD_ANCHOR_RE.test(text)) return false;
+  return OUT_REGION_RE.test(text);
+}
+
+/** 收集判断层候选（终稿 sections 聚类 top8 簇代表；剔除外省区域性同业个案）。 */
 export function collectJudgeV2Candidates(report: DailyReport): JudgeV2Candidate[] {
-  return collectClusterBriefCandidates(report, { topN: JUDGE_V2_TOP_N });
+  const sections: DailyReport["sections"] = { ...(report.sections ?? {}) };
+  for (const key of Object.keys(sections) as Array<keyof DailyReport["sections"]>) {
+    const list = sections[key];
+    if (!Array.isArray(list)) continue;
+    sections[key] = list.filter((it) => !isOutOfRegionPeerItem(it)) as typeof list;
+  }
+  return collectClusterBriefCandidates(
+    { ...report, sections },
+    { topN: JUDGE_V2_TOP_N },
+  );
 }
 
 /** 构造 lint 上下文（sections URL 集 + url→簇 id + 簇数）。 */
@@ -142,7 +171,7 @@ export function buildJudgeV2Prompt(
     "1. 只能使用给定候选里的事实，不得引入外部信息，不得编造数字、机构或政策条款；不得虚构本行经营数据。",
     "2. 除 priorities[].impact（「经营应对建议」，可写「建议…」「接下来可…」等应对措辞）外，全篇只写事实、判断与影响，**不写操作建议/行动指令**（禁止「应当」「应该」「尽快」「务必」「抓紧」「重点推进」等），不得出现「值得关注」「详见报告」「持续跟踪」这类空转句。",
     "3. 所有引用只能用候选的 ref（mN），不得输出 URL，不得自造 ref。",
-    `4. priorities（今日经营重点）：固定 ${target} 条（候选簇少于 4 时按实际簇数）；按簇分从高到低排序；**每簇最多 1 槽**（同一候选 ref/clusterId 不得出现两条）；**两段式**：what = 发生了什么（主体/事件/关键数字，不复述 short），impact = 经营应对建议（对广州分行零售经营意味着什么 + 建议如何应对、接下来重点看什么；合并原「影响」与「关注点」，不再单独输出 watch）；short 是折叠态一句话变化（≤40字，不展开）。`,
+    `4. priorities（今日经营重点）：固定 ${target} 条（候选簇少于 4 时按实际簇数）；按簇分从高到低排序；**每簇最多 1 槽**（同一候选 ref/clusterId 不得出现两条）；**两段式**：what = 发生了什么（主体/事件/关键数字，不复述 short），impact = 经营应对建议（对广州分行零售经营意味着什么 + 建议如何应对、接下来重点看什么；合并原「影响」与「关注点」，不再单独输出 watch）；short 是折叠态一句话变化（≤40字，不展开）。**经营重点必须与广东/广州分行零售经营相关**（本地政策、本地同业、全国性政策或市场变化）；外省区域性同业个案（如某省城商行合并重组）与广州经营无直接关系，只能当普通信息留在板块列表，不得进入 priorities / must_read / insights。`,
     "5. 每簇同簇材料只作事实参考，不得另占一槽。",
     "6. must_read（今日必读）：选 1~4 条（优先 4 条），只能从候选 ref 选；**不得与 priorities 完全同集合**（至少 1 条来自不同候选）；只输出 ref，why 由系统回填。",
     `7. hero_line（今日定调）：${JUDGE_HERO_MIN_CHARS}~${JUDGE_HERO_MAX_CHARS} 字，用「今天主要看N个方面：方面1；方面2；…」句式，用「；」分 2~4 个方面，**每个方面必须对应一个重点候选的主题**（至少覆盖 2 个重点簇）；不复述 core_judgment，不写建议。`,

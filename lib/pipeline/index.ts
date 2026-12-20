@@ -23,6 +23,7 @@ import { buildAttention } from "../services/assemble/attention";
 import { buildBrief, promoteCriticalRisk } from "../services/assemble/brief";
 import { applyJudgeDraft, auditJudgeReport, runJudgeV2 } from "../services/assemble/judge-v2";
 import { generateCoreTakeaway } from "../services/assemble/takeaway";
+import { recalibrateImportance } from "../services/assemble/importance";
 import { linkCoreRisk } from "../services/assemble/core-risk";
 import { annotateMaturity } from "../services/assemble/maturity";
 import { annotateItemMetadata } from "../services/assemble/item-metadata";
@@ -518,6 +519,12 @@ export async function runPipeline(
       annotated = { ...annotated, brief: { ...annotated.brief, core_takeaway: takeaway } };
     }
   }
+
+  // —— ⑦.16c 展示口径统一：重要度重标定前移到口播之前（2026-12-20）——
+  // 此前只有 renderHtml 内部重标定（Top3=3 / 中段30%=2 / 末段70%=1），口播与存档 JSON
+  // 仍用 LLM 自评的旧 importance → 同一份报告出现「口播值得一扫 6 条、页面 2 条」。
+  // 这里先重标定一次：口播 / 渲染（幂等）/ Markdown / 落盘 / 库存 glanceUrls 全用同一口径。
+  annotated = recalibrateImportance(annotated);
 
   // —— ⑦.16a 商机库存收尾入账（2026-12-20；仅正式发布 run，与内容记忆同口径）——
   // 用最终定稿（含判断层 + 遗珠补位 + 管理关注等）刷新账本：新稿达标入账、今天用到的记 usedOn；

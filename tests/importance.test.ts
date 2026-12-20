@@ -2,14 +2,20 @@
  * A1b 重要度分级重标定（**装配期确定性规则，不动 LLM 提示词**）。
  *
  * 背景：importance 原由 LLM 逐条自评 → 2/3 级占 91%（09-16 实测 2 级 22/31 = 71%），
- * 「今日必知」既不稀缺也不可解释。改为渲染前用确定性规则重分布后，2 级占比 ≤30%。
+ * 「今日必知」既不稀缺也不可解释。改为渲染前用确定性规则重分布。
+ * 2026-12-20 sc 拍板：1 级不再按「末段 70%」相对切，改为绝对分数线 ——
+ * 非 Top3 条目 score ≥50 → 2 级（默认展开），<50 → 1 级（折叠）。
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import {
   recalibrateImportance,
+  IMPORTANCE_LEVEL2_MIN_SCORE,
   IMPORTANCE_TOP_N,
 } from "../lib/services/assemble/importance";
+import { selectGlanceItems } from "../lib/services/assemble/glance";
 import type { DailyReport, ReportItem } from "../lib/contracts/report";
 
 function item(i: number, title: string): ReportItem {
@@ -45,18 +51,47 @@ function report(items: ReportItem[]): DailyReport {
 
 const levels = (r: DailyReport) => (r.sections.gz_local ?? []).map((i) => i.importance);
 
-test("A1b：2 级占比 ≤30%（原 LLM 自评 71%~91%）", () => {
-  const items = Array.from({ length: 31 }, (_, i) => item(i, `广州本地要闻${i} 财富管理`));
-  const lv = levels(recalibrateImportance(report(items)));
-  const two = lv.filter((x) => x === 2).length;
-  assert.ok(two / lv.length <= 0.3, `2 级占比应 ≤30%，实际 ${two}/${lv.length}`);
-});
-
-test("A1b：Top N 进 3 级，末段降 1 级（分级可由排名解释）", () => {
-  const items = Array.from({ length: 10 }, (_, i) => item(i, `信贷投放动态${i}`));
+test("A1b：2 级按 50 分绝对线保底（非 Top3 中 ≥50 → 2 级，<50 → 1 级）", () => {
+  assert.equal(IMPORTANCE_LEVEL2_MIN_SCORE, 50, "2 级保底线应为 50");
+  const items = [
+    // 4 条高分（约 71 / 66）+ 2 条低分（约 21 / 15）
+    item(0, "广州本地要闻0 财富管理"),
+    item(1, "广州本地要闻1 财富管理"),
+    item(2, "广州本地要闻2 财富管理"),
+    item(3, "信贷投放动态3"),
+    item(4, "某公司举办员工运动会"),
+    item(5, "某地方论坛顺利召开"),
+  ];
   const lv = levels(recalibrateImportance(report(items)));
   assert.equal(lv.filter((x) => x === 3).length, IMPORTANCE_TOP_N, "Top N 为 3 级");
-  assert.ok(lv.includes(1), "末段应降为 1 级（折叠）");
+  assert.equal(lv.filter((x) => x === 2).length, 1, "第 4 条高分（≥50）应保底 2 级");
+  assert.equal(lv.filter((x) => x === 1).length, 2, "两条低分（<50）应为 1 级");
+  const byTitle = new Map((recalibrateImportance(report(items)).sections.gz_local ?? []).map((i) => [i.title_cn, i.importance]));
+  assert.equal(byTitle.get("信贷投放动态3"), 2);
+  assert.equal(byTitle.get("某公司举办员工运动会"), 1);
+});
+
+test("A1b：高分条目多时不再按 30% 比例硬切（跨日可比的绝对阈值）", () => {
+  const items = Array.from({ length: 10 }, (_, i) => item(i, `广州银行财富管理要闻${i}`));
+  const lv = levels(recalibrateImportance(report(items)));
+  assert.equal(lv.filter((x) => x === 3).length, 3);
+  assert.equal(lv.filter((x) => x === 2).length, 7, "剩余高分条目全部 2 级（不因比例被降为 1 级）");
+  assert.equal(lv.filter((x) => x === 1).length, 0, "无 <50 条目则没有 1 级");
+});
+
+test("A1b：真实报告 12-20 重标定 3/2/1 = 3/3/10，值得一扫 2 条（与旧规则同日回放一致）", () => {
+  const p = path.resolve(process.cwd(), "history/2026-12-20/2026-12-20.json");
+  if (!fs.existsSync(p)) return;
+  const rep = recalibrateImportance(JSON.parse(fs.readFileSync(p, "utf8")) as DailyReport);
+  const dist: Record<number, number> = { 1: 0, 2: 0, 3: 0 };
+  for (const k of ["gz_local", "biz_insight", "policy_market", "tech"] as const) {
+    for (const it of rep.sections[k] ?? []) dist[it.importance ?? 0] += 1;
+  }
+  assert.deepEqual(dist, { 1: 10, 2: 3, 3: 3 });
+  const glance = selectGlanceItems(rep);
+  assert.equal(glance.length, 2);
+  assert.ok(glance.some((i) => i.title_cn?.includes("美联储")));
+  assert.ok(glance.some((i) => i.title_cn?.includes("百亿私募")));
 });
 
 test("A1b：幂等（同一报告重算结果一致）", () => {

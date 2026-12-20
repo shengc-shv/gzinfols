@@ -4,6 +4,8 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import type { DailyReport } from "../lib/contracts/report";
 import {
   applyJudgeDraft,
@@ -11,6 +13,7 @@ import {
   buildJudgeV2Prompt,
   collectJudgeV2Candidates,
   fallbackJudge,
+  isOutOfRegionPeerItem,
   judgeLintContext,
   parseJudgeV2,
   runJudgeV2,
@@ -284,4 +287,46 @@ test("prompt：含候选项/固定 4 槽/每簇 ≤1 槽/必读不得同集合/h
   const withFb = buildJudgeV2Prompt(cands, { date: "2026-12-19", feedback: fb });
   assert.match(withFb.prompt, /上一版未通过校验/);
   assert.match(withFb.prompt, /\[L2\] priorities/);
+});
+
+test("外省区域性同业个案（如青海银行合并重组）不进判断层候选，广州本地同业条目保留", () => {
+  const p = path.resolve(process.cwd(), "history/2026-12-20/2026-12-20.json");
+  if (!fs.existsSync(p)) return;
+  const report = JSON.parse(fs.readFileSync(p, "utf8")) as DailyReport;
+  const all = Object.values(report.sections ?? {}).flat();
+  const qinghai = all.find((it) => (it.title_cn ?? "").includes("青海"));
+  assert.ok(qinghai, "夹具应含青海条目");
+  assert.equal(isOutOfRegionPeerItem(qinghai!), true, "青海区域同业个案应判为外省同业");
+  const cands = collectJudgeV2Candidates(report);
+  assert.ok(!cands.some((c) => c.url === qinghai!.url), "青海条目不得进入判断层候选（重点/必读/商机）");
+  // 条目本身仍留在普通板块（只是信息，不是重大）
+  assert.ok(all.some((it) => it.url === qinghai!.url), "普通板块仍保留该信息");
+  // 广东本地同业条目不受影响
+  const gd = {
+    title_cn: "中行广东分行创新破题小微融资",
+    summary: "中行广东分行以创新模式破题小微融资。",
+    primary_domain: "regional_peer",
+    locale: "national" as const,
+  };
+  assert.equal(isOutOfRegionPeerItem(gd), false, "点名广东的同业条目保留");
+  // 判定规则：外省 + 区域同业 + 无广东锚
+  assert.equal(
+    isOutOfRegionPeerItem({
+      title_cn: "某银行浙江分行落地新业务",
+      summary: "浙江区域同业动态。",
+      primary_domain: "regional_peer",
+      locale: "national",
+    }),
+    true,
+  );
+  assert.equal(
+    isOutOfRegionPeerItem({
+      title_cn: "某银行浙江分行落地新业务",
+      summary: "浙江区域同业动态。",
+      primary_domain: "customer_growth",
+      locale: "national",
+    }),
+    false,
+    "其他领域不按外省同业拦截",
+  );
 });

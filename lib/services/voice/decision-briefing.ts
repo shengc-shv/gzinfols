@@ -94,10 +94,11 @@ function attentionLine(att: ReportAttention): string {
   let lead = "";
   if (focusNames.length) {
     lead = `${focusNames.join("、")}方面`;
-    // topic 若本身以专题名开头，避免「小微普惠方面，小微普惠……」
+    // topic 若本身以专题名开头，避免「小微普惠方面，小微普惠……」；连同其后「方面：」一起剥掉，
+    // 避免出现「小微普惠方面，方面：……」（2026-12-20 实测）
     for (const n of focusNames) {
       if (topic.startsWith(n)) {
-        topic = topic.slice(n.length).replace(/^[：:，,、\s]+/, "");
+        topic = topic.slice(n.length).replace(/^(?:方面)?[：:，,、\s]+/, "");
         break;
       }
     }
