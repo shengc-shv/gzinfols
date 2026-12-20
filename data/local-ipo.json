@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "fetchedAt": "2026-12-20T07:07:53+08:00",
+  "fetchedAt": "2026-12-21T07:09:24+08:00",
   "generator": "local-ipo-sync",
   "windowDays": 7,
   "sourceCounts": {
@@ -10,6 +10,17 @@
     "gd-szse-audit": 2
   },
   "items": [
+    {
+      "title": "柳鑫股份：IPO提交注册（拟创业板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004431",
+      "excerpt": "注册地：广东｜保荐：中信建投｜受理：2026-06-12｜状态：提交注册｜更新：2026-12-20",
+      "publishedAt": "2026-12-20",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-registered"
+    },
     {
       "title": "深圳技威时代科技股份有限公司 (辅导备案) [深圳证监局]",
       "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37675_Q/77D8CCAC198B4002802D3521EC15B593/关于深圳技威时代科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
@@ -42,17 +53,6 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-reviewing"
-    },
-    {
-      "title": "柳鑫股份：IPO过会（拟创业板）",
-      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004431",
-      "excerpt": "注册地：广东｜保荐：中信建投｜受理：2026-06-12｜状态：上市委会议通过｜更新：2026-12-18",
-      "publishedAt": "2026-12-18",
-      "source": "深交所IPO审核动态",
-      "sourceId": "gd-szse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-registered"
     },
     {
       "title": "盛凌电子：IPO已受理（拟北交所）",
