@@ -133,6 +133,8 @@ export function collectAttentionCandidates(
     add({ kind: "must_read", title: m.title ?? "", fact: m.why ?? "", urls, domains: domsOf(urls) });
   }
   for (const it of report.insights ?? []) {
+    // 库存遗珠补位洞察（2026-12-20）不进管理关注：来源是前几天终稿、本就低一档，只作商机补看
+    if (it.carried_from) continue;
     const urls = (it.sources ?? []).map((s) => s?.url).filter((u): u is string => Boolean(u));
     if (!urls.length || isIpoHit(urls) || allFocusUrl(urls) || overlapsPriority(urls)) continue;
     add({ kind: "insight", title: it.topic ?? "", fact: it.impact ?? "", urls, domains: domsOf(urls) });

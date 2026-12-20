@@ -107,6 +107,13 @@ function defaultConfig(): PipelineConfig {
       if (v === "off" || v === "0" || v === "false") return false;
       return true;
     })(),
+    // 商机库存「新鲜优先，遗珠补位」（2026-12-20 sc：门槛 70、观察两周）：默认开；
+    // INSIGHT_STOCK=off/0/false 回退纯 2 天窗口口径（不读写库存、不补位、不扩白名单）。
+    insightStock: (() => {
+      const v = (process.env.INSIGHT_STOCK ?? "").trim().toLowerCase();
+      if (v === "off" || v === "0" || v === "false") return false;
+      return true;
+    })(),
     windowDays: Number(process.env.FETCH_WINDOW_DAYS || 2),
     maxPerSection: Number(process.env.MAX_PER_SECTION || 18),
     maxPerSourcePerSection: Number(process.env.MAX_PER_SOURCE_PER_SECTION || 4),

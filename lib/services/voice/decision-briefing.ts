@@ -23,6 +23,7 @@ import { selectOpportunities } from "../assemble/opportunity-selection";
 import { selectGlanceItems } from "../assemble/glance";
 import { stripSystemGradeLabels } from "../assemble/attention";
 import { ipoSectionUrls } from "../assemble/ipo-isolation";
+import { carryRelativeDay } from "../select/insight-stock";
 import { MAX_TAKEAWAY } from "../assemble/takeaway";
 import { buildGdIpoSpoken, isIpoDisplayFocus } from "../classify/gd-ipo-spoken";
 
@@ -214,19 +215,36 @@ export function assembleDecisionBriefingScript(
 
   // —— ⑤ 商机洞察：与页面商机同源（单一选择器）——
   const insightLines: string[] = [];
+  const carryLines: string[] = [];
   for (const it of selectOpportunities(report)) {
     const topic = clip(it.topic, 26);
     const basis = clip(it.basis ?? "", 40);
     const impact = clip(clean(it.impact ?? ""), 70);
     if (!topic) continue;
-    insightLines.push(`${topic}${basis ? `。${basis}` : ""}${impact ? `，${impact}` : ""}`);
+    const line = `${topic}${basis ? `。${basis}` : ""}${impact ? `，${impact}` : ""}`;
+    if (it.carried_from) {
+      // 库存遗珠补位（2026-12-20）：用真实相对日单独成句，排在全部新鲜线索之后
+      const rel = carryRelativeDay(it.carried_from, report.date) || "此前";
+      carryLines.push(`另外补一条${rel}的存量高分线索：${line}`);
+    } else {
+      insightLines.push(line);
+    }
   }
   if (insightLines.length) {
     const enumerated = insightLines
       .map((line, i) => `${CN_ORDINALS[i] ?? `其${i + 1}`}是${line}`)
       .join("；");
     parts.push(`商机线索方面，${enumerated}。`);
-    partMap.insights = insightLines.join("；");
+    partMap.insights = [...insightLines, ...carryLines].join("；");
+  }
+  if (carryLines.length) {
+    if (insightLines.length) {
+      for (const l of carryLines) parts.push(`${l}。`);
+    } else {
+      const enumerated = carryLines.map((l) => l.replace(/^另外/, "")).join("；");
+      parts.push(`商机线索方面，${enumerated}。`);
+      partMap.insights = carryLines.join("；");
+    }
   }
 
   // —— ⑥ 值得一扫：页面在商机之后、股市之前；只念标题，与页面共用单一选择器 ——

@@ -2,7 +2,8 @@
  * 判断层 v2 确定性 lint（整改 D3，2026-12-19）。
  *
  * 对应计划 §2.3 L1~L8 与口径台账 C7：
- *  - L1 所有判断层 URL ∈ 当日终稿 sections（硬边界，与 D1 白名单一致）
+ *  - L1 所有判断层 URL ∈ 当日终稿 sections ∪ 库存遗珠允许集（商机补位，2026-12-20；
+ *       遗珠只可能出现在 insights.sources，来源可回溯到近 3 日终稿）
  *  - L2 重点固定 4 槽（簇数 <4 取实际数），每簇 ≤1 槽
  *  - L3 必读与重点不得完全同集合（2026-12-19 拍板 B=①；不强制重合 ≤2）
  *  - L4 hero 方面 ∩ 重点 ≥2（N≥3 时 ≥2/3）；core 非空、60~120 字（2026-12-20 允许上限，
@@ -37,6 +38,8 @@ export interface JudgeDraft {
 export interface JudgeLintContext {
   /** 终稿 sections URL 全集。 */
   sectionsUrls: ReadonlySet<string>;
+  /** 库存遗珠补位允许的 URL（近 3 日终稿里被选作遗珠候选的 URL；仅 insights 来源可引用） */
+  carryUrls?: ReadonlySet<string>;
   /** url → 簇 id（用于重点槽同簇判定；缺省时用 priority.clusterId / url）。 */
   clusterByUrl?: ReadonlyMap<string, string>;
   /** 终稿簇数（决定固定槽位 target = min(4, 簇数)）；缺省按 4。 */
@@ -171,6 +174,8 @@ export function validateJudge(draft: JudgeDraft, ctx: JudgeLintContext): JudgeLi
     issues.push({ rule, where, reason });
   };
   const inSections = (u: unknown): boolean => typeof u === "string" && u.length > 0 && ctx.sectionsUrls.has(u);
+  const inCarry = (u: unknown): boolean =>
+    typeof u === "string" && u.length > 0 && !!ctx.carryUrls && ctx.carryUrls.has(u);
 
   const priorities = draft.priorities ?? [];
   const mustRead = draft.must_read ?? [];
@@ -189,7 +194,9 @@ export function validateJudge(draft: JudgeDraft, ctx: JudgeLintContext): JudgeLi
     const srcs = ins.sources ?? [];
     if (srcs.length === 0) continue; // L5 报
     for (const s of srcs) {
-      if (!inSections(s?.url)) push("L1", `insights:${ins.topic ?? ""}`, `来源 URL 不在当日终稿 sections：${s?.url || "（空）"}`);
+      if (!inSections(s?.url) && !inCarry(s?.url)) {
+        push("L1", `insights:${ins.topic ?? ""}`, `来源 URL 不在当日终稿 sections / 库存遗珠候选：${s?.url || "（空）"}`);
+      }
     }
   }
 

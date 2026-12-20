@@ -154,6 +154,12 @@ export interface ReportInsight {
    * 只告警不丢条（连续一周无误报后再考虑丢弃）。缺省 = 未命中/老报告。
    */
   watch?: string[];
+  /**
+   * 商机库存补位来源日（2026-12-20「新鲜优先，遗珠补位」）：仅当该条洞察来自近 3 日
+   * 库存遗珠时为该条原终稿的报告日 YYYY-MM-DD；今日新鲜线索不带本字段。
+   * 页面据此显示「补看 · MM/DD · 前天」徽章，口播据此加「另外补一条前天的存量高分线索」。
+   */
+  carried_from?: string;
   /** C2 商机成熟度（阶段 + 依据词 + 按阶段给出的下一步动作）。 */
   maturity?: MaturityMark;
 }
@@ -582,6 +588,20 @@ export interface InsightAudit {
   items: InsightAuditItem[];
 }
 
+/** 商机库存「遗珠补位」漏斗（2026-12-20，观察两周用）：在库 / 候选 / 进 prompt / 配额 / 实际入选。 */
+export interface InsightCarryFunnel {
+  /** 生成开始时库存账本在库条数 */
+  inStock: number;
+  /** 过滤后可用遗珠候选数（≤4） */
+  candidates: number;
+  /** 实际喂进 prompt 的遗珠候选数（配额为 0 时不喂） */
+  prompted: number;
+  /** 本期允许补位条数（0~2） */
+  quota: number;
+  /** 最终入选 insights 的遗珠条数 */
+  selected: number;
+}
+
 /** 商机漏斗计数（见 `DailyReport.insightFunnel`）。 */
 export interface InsightFunnel {
   /** LLM 给出的商机候选数 */
@@ -601,6 +621,8 @@ export interface InsightFunnel {
   target: number;
   /** D5 洞察审计（来源 ∈ sections + 矛盾检查）；缺省 = 未启用/老报告。 */
   audit?: InsightAudit;
+  /** 商机库存遗珠补位漏斗（2026-12-20；缺省 = 未启用/老报告）。 */
+  carry?: InsightCarryFunnel;
 }
 
 /**

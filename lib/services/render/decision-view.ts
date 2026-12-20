@@ -37,6 +37,7 @@ import { selectGlanceItems } from "../assemble/glance";
 import { selectOpportunities } from "../assemble/opportunity-selection";
 import { ipoSectionUrls } from "../assemble/ipo-isolation";
 import { stripSystemGradeLabels } from "../assemble/attention";
+import { carryRelativeDay } from "../select/insight-stock";
 import { IPO_DISPLAY_STAGE_LABEL } from "../classify/gd-ipo";
 import { gdIpoDisplayStageOf, ipoCompanyShortOf, isRoutineIpoItem, isIpoDisplayFocus, topGdIpo, companyNameOf } from "../classify/gd-ipo-spoken";
 import { IPO_LIST_WINDOW_DAYS, IPO_VOICE_WINDOW_DAYS } from "../../ipo-config";
@@ -365,7 +366,12 @@ function mustReadCard(
 }
 
 /** 商机洞察卡：机会 + 客群 + 影响（事实呈现，不写操作指令）。 */
-function opportunityCard(it: ReportInsight, bodyMap: Map<string, ReportItem>, priorityRef = 0): string {
+function opportunityCard(
+  it: ReportInsight,
+  bodyMap: Map<string, ReportItem>,
+  priorityRef = 0,
+  today = "",
+): string {
   // 命中信息挂在正文条目上（来源 url 反查）：商机卡没有自己的 url，
   // 取第一条能对上正文的来源作为代表 —— 与「找原文」用的是同一落点。
   const hitBody = (it.sources ?? []).map((s) => (s?.url ? bodyMap.get(s.url) : undefined)).find((b) => b?.focus_hits?.length);
@@ -386,10 +392,15 @@ function opportunityCard(it: ReportInsight, bodyMap: Map<string, ReportItem>, pr
       : it.maturity?.stage === "progress" ? "公开信息显示推进中"
         : it.maturity?.stage === "clue" ? "线索阶段"
           : "";
+  // 库存遗珠补位（2026-12-20）：标出原终稿日期与相对日（昨天/前天），读者一眼知道是「补看」而非今日新增
+  const carryDay = it.carried_from ? carryRelativeDay(it.carried_from, today) : "";
+  const carryChip = it.carried_from
+    ? `<span class="dv-chip dv-chip-carry">补看 · ${escapeHtml(it.carried_from.slice(5).replace("-", "/"))}${carryDay ? ` · ${carryDay}` : ""}</span>`
+    : "";
   return `<article class="dv-card dv-opp"${href ? ' data-href="' + escapeHtml(href) + '"' : ""}>${cardHit(href)}
   <h3 class="dv-card-title">${escapeHtml(it.topic)}${marks ? `<span class="dv-srcs">${marks}</span>` : ""}</h3>
   ${hitBody?.focus_hits?.length ? `<div class="dv-ftags">${focusTags(hitBody.focus_hits)}</div>` : ""}
-  ${stage ? `<div class="dv-chips"><span class="dv-chip">${stage}</span>${deltaText(it.delta) ? `<span class="dv-chip dv-chip-delta">${escapeHtml(deltaText(it.delta))}</span>` : ""}</div>` : ""}
+  ${stage || carryChip ? `<div class="dv-chips">${carryChip}${stage ? `<span class="dv-chip">${stage}</span>` : ""}${deltaText(it.delta) ? `<span class="dv-chip dv-chip-delta">${escapeHtml(deltaText(it.delta))}</span>` : ""}</div>` : ""}
   ${it.basis ? `<p class="dv-basis"><b>线索</b> ${escapeHtml(it.basis)}</p>` : ""}
   ${it.impact ? `<p class="dv-infer"><b>经营影响</b> ${escapeHtml(it.impact)}</p>` : ""}
   ${segs ? `<div class="dv-tags"><span class="dv-tag-label">关联客群</span>${segs}</div>` : ""}
@@ -521,7 +532,11 @@ export function renderDecisionView(
     .filter((ins) => !(ins.sources ?? []).some((s) => s?.url && ipoUrlSet.has(s.url)));
 
   for (const m of report.must_read ?? []) addSourceItem(m.url, m.title);
-  for (const ins of resolvedInsights) for (const s of ins.sources ?? []) addSourceItem(s.url, s.title);
+  // 库存遗珠洞察的来源来自前几天终稿（不在当日 sections）：不进六大领域 / 值得一扫池，只作卡片回链
+  for (const ins of resolvedInsights) {
+    if (ins.carried_from) continue;
+    for (const s of ins.sources ?? []) addSourceItem(s.url, s.title);
+  }
   if (report.risk) {
     addSourceItem(report.risk.url, report.risk.topic);
     for (const s of report.risk.sources ?? []) addSourceItem(s.url, s.title);
@@ -809,7 +824,7 @@ export function renderDecisionView(
   // 不再拆成矮引用条（11-29 实拍：矮条与 200px 卡并排出大块留白）。
   const oppCards = opps.map((o) => {
     const n = priorityRefIndex(o.topic, (o.sources ?? []).map((s) => s?.url ?? ""), priorities);
-    return opportunityCard(o, bodyMap, n);
+    return opportunityCard(o, bodyMap, n, date);
   });
   const oppHasRef = opps.some((o) =>
     priorityRefIndex(o.topic, (o.sources ?? []).map((s) => s?.url ?? ""), priorities),
@@ -1160,6 +1175,7 @@ export const DECISION_VIEW_CSS = `
   .dv-chip-grade { background:var(--rank-mid-bg); color:var(--rank-mid-fg); }
   .dv-chip-domain { background:var(--card-alt); color:var(--accent-brand); }
   .dv-chip-delta { outline:1px solid var(--rank-mid-fg); }
+  .dv-chip-carry { background:var(--card-alt); color:var(--accent-brand); font-weight:600; outline:1px dashed var(--accent-brand); }
   .dv-chip-risk { background:var(--rank-high-bg); color:var(--rank-high-fg); }
   .dv-fact, .dv-basis, .dv-infer, .dv-why { margin:0.35rem 0; font-size:0.86rem; line-height:1.62;
     display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }

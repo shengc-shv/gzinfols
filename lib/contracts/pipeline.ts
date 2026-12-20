@@ -199,6 +199,13 @@ export interface PipelineConfig {
    * 关（off/0/false）：不塞重点候选、不补位，页面与口播只取第 1 条（旧行为）。
    */
   focusAttention?: boolean;
+  /**
+   * 商机库存「新鲜优先，遗珠补位」（2026-12-20；env `INSIGHT_STOCK`，默认开；`off/0/false` 回退）。
+   * 开：生成日从近 3 日库存筛未播过高分遗珠（T-1/T-2，基础分 ≥70，衰减排序）按配额补位进 insights；
+   * 收尾用当日终稿入账并记使用标记；判断层白名单门禁并入近 2 日终稿 sections（遗珠来源可回溯）。
+   * 关：读取/写入/补位/白名单扩展全部不生效（回到纯 2 天窗口口径）。
+   */
+  insightStock?: boolean;
   /** 采集窗口（天）：仅取该窗口内发布的条目。 */
   windowDays: number;
   /** 单板块展示条数上限。 */

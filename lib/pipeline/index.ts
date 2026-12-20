@@ -45,7 +45,9 @@ import {
   buildGdIpoPushLine,
   isIpoDisplayFocus,
 } from "../services/classify/gd-ipo-spoken";
-import { loadHistoryStore, loadExecStore, loadEventMemory, saveEventMemory, writeIpoPushLineStore, loadRecentReportSections } from "../adapters/persistence";
+import { loadHistoryStore, loadExecStore, loadEventMemory, saveEventMemory, writeIpoPushLineStore, loadRecentReportSections, loadInsightStock, saveInsightStock } from "../adapters/persistence";
+import { INSIGHT_STOCK_DAYS, INSIGHT_STOCK_MIN_SCORE, updateInsightStock } from "../services/select/insight-stock";
+import { selectGlanceItems } from "../services/assemble/glance";
 import { llmCallStats } from "../adapters/llm-log";
 // 2026-12-09 B 方案：跨模块行情方向一致性（以 stock_recap 为准剔除冲突文章条目）
 import { enforceMarketConsistency } from "../services/assemble/market-consistency";
@@ -103,6 +105,15 @@ export async function runPipeline(
   // guard / 必读只看「读者最终能看到的板块清单」，被展示限额砍掉的条目不再进判断层候选。
   // shadow/off 仍走旧路径（先旁路、后限额），保证可随时回退（默认 enforce，2026-12-19 22:20 用户拍板）。
   // 股市面板限额始终留在末尾（`applyStockNewsCaps`），不影响判断层。
+  // —— 商机库存（2026-12-20「新鲜优先，遗珠补位」）——
+  // 开关 INSIGHT_STOCK（默认开）：账本读入、评分用原文摘录（S5 口径）、交付记录判消费。
+  const insightStockOn = ctx.config.insightStock !== false;
+  const articleExcerpt = new Map<string, string>();
+  if (insightStockOn) {
+    for (const a of [...(selected.articles ?? []), ...(articles ?? [])]) {
+      if (a?.url && a.excerpt && !articleExcerpt.has(a.url)) articleExcerpt.set(a.url, a.excerpt);
+    }
+  }
   const traceGate = ctx.config.judgeTraceGate ?? "enforce";
   const sectionCapped = traceGate === "enforce" ? applySectionCaps(histStep.report, ctx) : histStep.report;
   const withSides = await buildSideOutputs(
@@ -125,9 +136,33 @@ export async function runPipeline(
   let judgeV2Applied = false;
   if (judgeV2Gate === "enforce") {
     try {
-      const res = await runJudgeV2(capped, { llm: deps.llm, log: ctx.log, date: ctx.date });
+      const res = await runJudgeV2(capped, {
+        llm: deps.llm,
+        log: ctx.log,
+        date: ctx.date,
+        ...(insightStockOn
+          ? {
+              insightStock: {
+                stock: loadInsightStock(),
+                deliveries: loadEventMemory().deliveries ?? [],
+                excerptByUrl: articleExcerpt,
+              },
+            }
+          : {}),
+      });
       if (res.draft.core_judgment || res.draft.priorities.length) {
         capped = applyJudgeDraft(capped, res.draft);
+        if (res.carry) {
+          const baseFunnel = capped.insightFunnel ?? {
+            candidates: capped.insights.length,
+            played: capped.insights.length,
+            skippedByMemory: 0,
+            dualCandidates: 0,
+            sameAsMustRead: 0,
+            target: capped.insights.length,
+          };
+          capped = { ...capped, insightFunnel: { ...baseFunnel, carry: res.carry } };
+        }
         judgeV2Applied = true;
         ctx.log.info(
           "judge-v2",
@@ -250,7 +285,19 @@ export async function runPipeline(
   // —— ⑦.9b D5 洞察审计（INSIGHT_CONSIST 默认开）：来源∈sections + 矛盾检查 → insightFunnel.audit ——
   // 与 K1（D1 白名单）同源口径：来源必须 ∈ 终稿 sections；矛盾检查只标 watch/记日志、不丢条。
   if (ctx.config.insightConsist !== false) {
-    const audit = auditInsights(annotated, { consistency: true });
+    // 商机库存补位：遗珠洞察来源 ∈ 近 3 日终稿 → 纳入可回溯来源集，不误报越界
+    const traceableUrls = new Set<string>();
+    if (insightStockOn) {
+      for (const d of loadRecentReportSections(ctx.date, INSIGHT_STOCK_DAYS - 1)) {
+        for (const arr of Object.values(d.sections ?? {})) {
+          for (const it of (arr ?? []) as Array<{ url?: string }>) if (it?.url) traceableUrls.add(it.url);
+        }
+      }
+    }
+    const audit = auditInsights(annotated, {
+      consistency: true,
+      ...(traceableUrls.size ? { traceableUrls } : {}),
+    });
     annotated = attachInsightAudit(annotated, audit);
     ctx.log.info(
       "insight-audit",
@@ -394,6 +441,19 @@ export async function runPipeline(
         } as PipelineContext;
         allowed = sectionsUrlSet(applySectionCaps(annotated, quietCtx));
       }
+      // 商机库存补位（2026-12-20）：遗珠洞察来源 ∈ 近 3 日终稿 → 白名单扩为近 2 日终稿 sections 并集，
+      // 否则刚被 LLM 选中的遗珠会在最外层被 D1 整条剥掉（与 L1 同口径）。
+      if (insightStockOn) {
+        const base = new Set(allowed ?? sectionsUrlSet(annotated));
+        for (const d of loadRecentReportSections(ctx.date, INSIGHT_STOCK_DAYS - 1)) {
+          for (const arr of Object.values(d.sections ?? {})) {
+            for (const it of (arr ?? []) as Array<{ url?: string }>) {
+              if (it?.url) base.add(it.url);
+            }
+          }
+        }
+        allowed = base;
+      }
       const { report: gated, dropped } = filterJudgeRefs(annotated, allowed);
       if (dropped.length) {
         const detail = dropped
@@ -456,6 +516,35 @@ export async function runPipeline(
     const takeaway = await generateCoreTakeaway(annotated, { llm: deps.llm, log: ctx.log });
     if (takeaway && annotated.brief) {
       annotated = { ...annotated, brief: { ...annotated.brief, core_takeaway: takeaway } };
+    }
+  }
+
+  // —— ⑦.16a 商机库存收尾入账（2026-12-20；仅正式发布 run，与内容记忆同口径）——
+  // 用最终定稿（含判断层 + 遗珠补位 + 管理关注等）刷新账本：新稿达标入账、今天用到的记 usedOn；
+  // 次日生成时据此筛「T-1/T-2 未消费遗珠」。验证 run（PUBLISH_RUN !== "true"）不写盘。
+  if (insightStockOn && process.env.PUBLISH_RUN === "true") {
+    try {
+      const prevStock = loadInsightStock();
+      const glanceUrls = selectGlanceItems(annotated)
+        .map((it) => it.url)
+        .filter((u): u is string => Boolean(u));
+      const nextStock = updateInsightStock(prevStock, {
+        date: ctx.date,
+        report: annotated,
+        deliveries: loadEventMemory().deliveries ?? [],
+        excerptByUrl: articleExcerpt,
+        glanceUrls,
+      });
+      saveInsightStock(nextStock);
+      ctx.log.info(
+        "insight-stock",
+        `商机库存入账：在库 ${prevStock.entries.length} → ${nextStock.entries.length} 条（门槛 ≥${INSIGHT_STOCK_MIN_SCORE}，保留 ${INSIGHT_STOCK_DAYS} 个报告日，上限 30）`,
+      );
+    } catch (e) {
+      ctx.log.warn(
+        "insight-stock",
+        `商机库存写回异常（不阻断发布）：${e instanceof Error ? e.message : String(e)}`,
+      );
     }
   }
 

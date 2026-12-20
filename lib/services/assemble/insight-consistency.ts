@@ -22,7 +22,15 @@ export type { ContradictionInsight, ContradictionSource, InsightContradiction } 
 /** 从报告计算洞察审计（来源是否 ∈ sections + 矛盾检查）。 */
 export function auditInsights(
   report: DailyReport,
-  opts: { consistency?: boolean } = {},
+  opts: {
+    consistency?: boolean;
+    /**
+     * 额外可追溯来源 URL（商机库存补位 2026-12-20）：遗珠洞察来源 ∈ 近 3 日终稿，
+     * 不在当日 sections。传入近 2 日终稿 URL 并集后，遗珠来源按「可回溯」计，
+     * 避免观察期审计把它们误报为越界。
+     */
+    traceableUrls?: ReadonlySet<string>;
+  } = {},
 ): InsightAudit {
   const consistency = opts.consistency !== false;
   const itemByUrl = new Map<string, { title_cn?: string; summary?: string }>();
@@ -43,7 +51,7 @@ export function auditInsights(
     sourcesTotal += sources.length;
     let out = 0;
     for (const s of sources) {
-      if (itemByUrl.has(s.url)) sourcesInSections += 1;
+      if (itemByUrl.has(s.url) || opts.traceableUrls?.has(s.url)) sourcesInSections += 1;
       else out += 1;
     }
     if (sources.length > 0 && out === 0) grounded += 1;

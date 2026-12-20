@@ -12,12 +12,25 @@
  *  - shadow：只对现有报告判断层跑确定性 lint 并记日志（零 LLM、不改产物）；
  *  - enforce / 1：走本模块生成并替换 hero_line / brief / must_read / insights。
  */
-import type { DailyReport, ReportBriefPriority, ReportInsight, ReportMustRead } from "../../contracts/report";
+import type {
+  DailyReport,
+  InsightCarryFunnel,
+  ReportBriefPriority,
+  ReportInsight,
+  ReportMustRead,
+} from "../../contracts/report";
 import type { LlmPort, Logger } from "../../contracts/pipeline";
 import { extractJson } from "../enrich/json-util";
 import { clusterSections, type ReportCluster } from "./cluster";
 import { collectClusterBriefCandidates, type BriefCandidate } from "./brief";
 import { sectionsUrlSet } from "./judge-trace";
+import {
+  enforceCarryInsights,
+  planInsightCarry,
+  type CarryCandidate,
+  type DeliveryLike,
+  type InsightStockStore,
+} from "../select/insight-stock";
 import {
   formatJudgeFeedback,
   JUDGE_CORE_MAX_CHARS,
@@ -50,19 +63,33 @@ export interface JudgeV2Candidate extends BriefCandidate {
   clusterMembers?: string[];
 }
 
+/** 库存遗珠候选引用（2026-12-20「新鲜优先，遗珠补位」）：与今日候选 mN 区分，统一用 kN。 */
+export interface JudgeCarryRef {
+  ref: string;
+  cand: CarryCandidate;
+}
+
+/** 遗珠引用前缀（k = 库存）。 */
+export const JUDGE_CARRY_REF_PREFIX = "k";
+
 /** 收集判断层候选（终稿 sections 聚类 top8 簇代表）。 */
 export function collectJudgeV2Candidates(report: DailyReport): JudgeV2Candidate[] {
   return collectClusterBriefCandidates(report, { topN: JUDGE_V2_TOP_N });
 }
 
 /** 构造 lint 上下文（sections URL 集 + url→簇 id + 簇数）。 */
-export function judgeLintContext(report: DailyReport, clusters?: ReportCluster[]): JudgeLintContext {
+export function judgeLintContext(
+  report: DailyReport,
+  clusters?: ReportCluster[],
+  carryUrls?: ReadonlySet<string>,
+): JudgeLintContext {
   // IPO 只属于 IPO 板块：判断层只认非 IPO 簇（与 collectClusterBriefCandidates 同口径）
   const cs = (clusters ?? clusterSections(report)).filter((c) => !c.tabs.includes("ipo"));
   const clusterByUrl = new Map<string, string>();
   for (const c of cs) for (const u of c.urls) clusterByUrl.set(u, c.id);
   return {
     sectionsUrls: sectionsUrlSet(report),
+    ...(carryUrls && carryUrls.size ? { carryUrls } : {}),
     clusterByUrl,
     clusterCount: cs.length,
     targetPriorities: targetPrioritySlots(cs.length),
@@ -93,6 +120,10 @@ export interface BuildJudgePromptOpts {
   /** 上一轮 lint 失败回填（格式见 formatJudgeFeedback） */
   feedback?: string;
   targetPriorities?: number;
+  /** 库存遗珠候选（仅配额 > 0 时传入；引用写 kN） */
+  carry?: ReadonlyArray<JudgeCarryRef>;
+  /** 本期遗珠补位配额（最多用几条） */
+  carryQuota?: number;
 }
 
 /** 同源生成提示词：一次输出 hero + core + priorities + must_read + insights。 */
@@ -101,7 +132,9 @@ export function buildJudgeV2Prompt(
   opts: BuildJudgePromptOpts = {},
 ): { system: string; prompt: string } {
   const target = opts.targetPriorities ?? Math.min(4, Math.max(1, cands.length));
-  const system = [
+  const carry = opts.carry ?? [];
+  const carryQuota = opts.carryQuota ?? 0;
+  const sys: string[] = [
     "你是股份制银行分行零售业务的情报总编辑，服务对象是分行经营管理者。",
     "你要把当天已定稿的候选簇，一次写成「30 秒总览 + 核心判断 + 经营重点 + 今日必读 + 商机洞察」同源稿件。",
     "",
@@ -117,7 +150,13 @@ export function buildJudgeV2Prompt(
     "9. core_takeaway：一句话业务落点（≤50 字），只归纳重点里的真实关联，不编造统一主线；可留空。",
     `10. insights（商机洞察）：4~${JUDGE_INSIGHTS_MAX} 条；每条 {topic, basis, impact, tag, segments, group, refs}；topic 一句话主题（≥4字），basis 交代事实由头（20~30字），impact 说明对客群/业务的影响；refs 至少 1 个候选 ref（来源链接由系统回填）；**不得与 priorities 同题**——refs 不得全部落在已进入 priorities 的候选上（同一事件不在判断层写两遍）；不得是纯市场观点（券商研判/估值/配置建议类）。`,
     "11. 只输出严格 JSON，不要解释文字；字段缺失或长度不符会被校验拒绝。",
-  ].join("\n");
+  ];
+  if (carry.length && carryQuota > 0) {
+    sys.push(
+      `12. 库存遗珠补位（本期配额最多 ${carryQuota} 条）：候选里的 [k...] 是近 3 日终稿中未播过的高分存量线索，按优先级排序。insights 除今日候选（mN）外，可按需补入至多 ${carryQuota} 条遗珠；refs 只能引用下方列出的 kN，不得自造；今日新鲜线索已够用时可不用，宁缺毋滥。写到遗珠时必须在 topic / basis / impact 中如实写明来源日（「昨天」或「前天」，例如「前天…」），**严禁写成今天/今日/今日新增**；也不得与今日候选讲成同一件事。`,
+    );
+  }
+  const system = sys.join("\n");
 
   const lines: string[] = [];
   if (opts.date) lines.push(`【报告日期】${opts.date}`);
@@ -130,6 +169,17 @@ export function buildJudgeV2Prompt(
     lines.push(
       `[${c.ref}] 标题：${c.title}${meta}｜必读理由：${c.why || "无"}｜正文事实：${c.fact || "无"}｜商机影响：${c.impact || "无"}`,
     );
+  }
+  if (carry.length && carryQuota > 0) {
+    lines.push("");
+    lines.push(
+      `【库存遗珠候选（近 3 日未播的高分线索；引用写 kN；本期最多补 ${carryQuota} 条，可不用；禁写成「今天」）】`,
+    );
+    for (const k of carry) {
+      lines.push(
+        `[${k.ref}] 来源日：${k.cand.when}（${k.cand.entry.date}）｜板块：${k.cand.entry.section}｜标题：${k.cand.entry.title}｜摘要：${clip(k.cand.entry.summary, 220)}`,
+      );
+    }
   }
   if (opts.risk) {
     lines.push("");
@@ -177,7 +227,11 @@ export function buildJudgeV2Prompt(
 }
 
 /** 解析 LLM 输出 → draft（宽松解析；合法性由 validateJudge 判定）。 */
-export function parseJudgeV2(raw: string, cands: JudgeV2Candidate[]): JudgeDraft | undefined {
+export function parseJudgeV2(
+  raw: string,
+  cands: JudgeV2Candidate[],
+  opts: { carry?: ReadonlyArray<JudgeCarryRef>; carryQuota?: number } = {},
+): JudgeDraft | undefined {
   let parsed: unknown;
   try {
     parsed = JSON.parse(extractJson(raw));
@@ -187,6 +241,9 @@ export function parseJudgeV2(raw: string, cands: JudgeV2Candidate[]): JudgeDraft
   if (!parsed || typeof parsed !== "object") return undefined;
   const o = parsed as Record<string, unknown>;
   const byRef = new Map(cands.map((c) => [c.ref, c]));
+  const carryRefs = opts.carry ?? [];
+  const carryByRef = new Map(carryRefs.map((k) => [k.ref, k.cand]));
+  const carryUrls = new Set(carryRefs.map((k) => k.cand.entry.url));
 
   const priorities: ReportBriefPriority[] = [];
   const seenUrl = new Set<string>();
@@ -240,14 +297,25 @@ export function parseJudgeV2(raw: string, cands: JudgeV2Candidate[]): JudgeDraft
     if (!topic || !impact) continue;
     const refs = Array.isArray(it.refs) ? it.refs : [];
     const sources: Array<{ title: string; url: string }> = [];
+    let carriedFrom: string | undefined;
     for (const r of refs) {
-      const c = byRef.get(str(r));
-      if (!c?.url) continue;
-      if (sources.some((s) => s.url === c.url)) continue;
-      sources.push({ title: c.title, url: c.url });
+      const key = str(r);
+      const c = byRef.get(key);
+      if (c?.url) {
+        if (!sources.some((s) => s.url === c.url)) sources.push({ title: c.title, url: c.url });
+        continue;
+      }
+      // 库存遗珠引用（kN）：来源回填库存条目 URL，并记 carried_from = 原终稿日期
+      const k = carryByRef.get(key);
+      if (k?.entry.url) {
+        if (!sources.some((s) => s.url === k.entry.url)) {
+          sources.push({ title: k.entry.title, url: k.entry.url });
+        }
+        if (!carriedFrom) carriedFrom = k.entry.date;
+      }
     }
     if (!sources.length) continue;
-    if (priorityUrls.size && sources.every((s) => priorityUrls.has(s.url))) continue;
+    if (!carriedFrom && priorityUrls.size && sources.every((s) => priorityUrls.has(s.url))) continue;
     const tags = Array.isArray(it.tag) ? it.tag.map(str).filter(Boolean).slice(0, 2) : [];
     const segments = Array.isArray(it.segments) ? it.segments.map(str).filter(Boolean) : [];
     insights.push({
@@ -258,8 +326,15 @@ export function parseJudgeV2(raw: string, cands: JudgeV2Candidate[]): JudgeDraft
       ...(segments.length ? { segments } : {}),
       ...(str(it.group) ? { group: str(it.group) } : {}),
       sources,
+      ...(carriedFrom ? { carried_from: carriedFrom } : {}),
     });
   }
+
+  // 落层校验（不靠 LLM 自觉）：遗珠只留配额内前 N 条，并统一挪到新鲜条目之后；
+  // 只认真正喂过候选（含配额）的路径，未喂候选时不存在 k 引用，天然不放行。
+  const finalInsights = carryRefs.length
+    ? enforceCarryInsights(insights, { maxCarry: opts.carryQuota ?? 0, carryUrls }).insights
+    : insights;
 
   return {
     hero_line: str(o.hero_line),
@@ -267,7 +342,7 @@ export function parseJudgeV2(raw: string, cands: JudgeV2Candidate[]): JudgeDraft
     ...(str(o.core_takeaway) ? { core_takeaway: str(o.core_takeaway) } : {}),
     priorities,
     must_read,
-    insights,
+    insights: finalInsights,
   };
 }
 
@@ -458,6 +533,8 @@ export interface JudgeV2Result {
   attempts: number;
   /** 最后一轮 LLM 产物的 lint 问题（成功则为空；兜底时为触发兜底的问题） */
   issues: JudgeLintIssue[];
+  /** 库存遗珠补位漏斗（inStock / candidates / prompted / quota / selected；未开库存时也返回零值口径） */
+  carry?: InsightCarryFunnel;
 }
 
 /** 执行判断层 v2：LLM 生成 → lint → 带问题重试 1 次 → 仍失败走兜底。 */
@@ -468,11 +545,39 @@ export async function runJudgeV2(
     log?: Logger;
     date?: string;
     maxAttempts?: number;
+    /**
+     * 商机库存（2026-12-20「新鲜优先，遗珠补位」）：
+     * 账本 + 交付记录 + 原文摘录（组合根读入传参；服务层不读盘/不读 env）。
+     */
+    insightStock?: {
+      stock?: InsightStockStore;
+      deliveries?: readonly DeliveryLike[];
+      excerptByUrl?: ReadonlyMap<string, string> | Record<string, string>;
+    };
   },
 ): Promise<JudgeV2Result> {
   const clusters = clusterSections(report);
   const cands = collectJudgeV2Candidates(report);
-  const ctx = judgeLintContext(report, clusters);
+  const dateKey = opts.date ?? report.date;
+  // 遗珠计划：今日新鲜质量 → 配额；库存 T-1/T-2 未消费 → 候选（≤4）
+  const carryPlan = planInsightCarry(report, opts.insightStock?.stock, {
+    today: dateKey,
+    ...(opts.insightStock?.deliveries ? { deliveries: opts.insightStock.deliveries } : {}),
+    ...(opts.insightStock?.excerptByUrl ? { excerptByUrl: opts.insightStock.excerptByUrl } : {}),
+  });
+  const carryFeed: JudgeCarryRef[] =
+    carryPlan.quota > 0
+      ? carryPlan.candidates.map((cand, i) => ({ ref: `${JUDGE_CARRY_REF_PREFIX}${i + 1}`, cand }))
+      : [];
+  const carryUrls = new Set(carryFeed.map((k) => k.cand.entry.url));
+  const ctx = judgeLintContext(report, clusters, carryUrls);
+  const carryFunnel = (selected: number): InsightCarryFunnel => ({
+    inStock: carryPlan.stats.inStock,
+    candidates: carryPlan.stats.candidates,
+    prompted: carryFeed.length,
+    quota: carryPlan.quota,
+    selected,
+  });
   const maxAttempts = Math.min(2, Math.max(1, opts.maxAttempts ?? 2));
 
   if (opts.llm && cands.length > 0) {
@@ -485,6 +590,7 @@ export async function runJudgeV2(
         ...(freshRisk ? { risk: { topic: freshRisk.topic, evidence: freshRisk.evidence, impact: freshRisk.impact } } : {}),
         ...(attempt > 1 && lastIssues.length ? { feedback: formatJudgeFeedback(lastIssues) } : {}),
         targetPriorities: targetPrioritySlots(clusters.length, 4),
+        ...(carryFeed.length ? { carry: carryFeed, carryQuota: carryPlan.quota } : {}),
       });
       let raw = "";
       try {
@@ -503,7 +609,9 @@ export async function runJudgeV2(
         opts.log?.warn("judge-v2", `第 ${attempt}/${maxAttempts} 次生成失败：${lastIssues[0].reason}`);
         continue;
       }
-      const draft = parseJudgeV2(raw, cands);
+      const draft = parseJudgeV2(raw, cands, {
+        ...(carryFeed.length ? { carry: carryFeed, carryQuota: carryPlan.quota } : {}),
+      });
       if (!draft) {
         lastIssues = [{ rule: "PARSE", where: "json", reason: "输出不是可解析的 JSON（或结构不符）" }];
         opts.log?.warn("judge-v2", `第 ${attempt}/${maxAttempts} 次输出解析失败`);
@@ -511,11 +619,18 @@ export async function runJudgeV2(
       }
       const issues = validateJudge(draft, ctx);
       if (!issues.length) {
+        const carried = draft.insights.filter((i) => !!i.carried_from).length;
+        if (carryFeed.length || carryPlan.stats.candidates > 0) {
+          opts.log?.info(
+            "judge-v2",
+            `库存遗珠：在库 ${carryPlan.stats.inStock} / 候选 ${carryPlan.stats.candidates} / 喂入 ${carryFeed.length} / 配额 ${carryPlan.quota} / 采用 ${carried}（今日新鲜达标 ${carryPlan.stats.freshOkCount} 条）`,
+          );
+        }
         opts.log?.info(
           "judge-v2",
           `判断层 v2 生成通过（第 ${attempt} 次）：hero ${draft.hero_line.length} 字 / core ${draft.core_judgment.length} 字 / 重点 ${draft.priorities.length} 条 / 必读 ${draft.must_read.length} 条 / 洞察 ${draft.insights.length} 条`,
         );
-        return { draft, source: "llm", attempts: attempt, issues: [] };
+        return { draft, source: "llm", attempts: attempt, issues: [], carry: carryFunnel(carried) };
       }
       lastIssues = issues;
       opts.log?.warn(
@@ -534,7 +649,7 @@ export async function runJudgeV2(
       `判断层 v2 两轮未通过，走确定性兜底（fallbackJudge，重点 ${fb.priorities.length} / 必读 ${fb.must_read.length} / 洞察 ${fb.insights.length}` +
         `${fbIssues.length ? `；兜底残留 lint ${fbIssues.length} 条` : ""}）`,
     );
-    return { draft: fb, source: "fallback", attempts: maxAttempts, issues: lastIssues };
+    return { draft: fb, source: "fallback", attempts: maxAttempts, issues: lastIssues, carry: carryFunnel(0) };
   }
 
   const fb = fallbackJudge(report, cands);
@@ -548,6 +663,7 @@ export async function runJudgeV2(
     source: "fallback",
     attempts: 0,
     issues: [{ rule: "PARSE", where: "llm", reason: "无可用 LLM 或候选" }],
+    carry: carryFunnel(0),
   };
 }
 

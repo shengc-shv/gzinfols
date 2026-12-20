@@ -21,6 +21,7 @@ import { REPORT_TZ, prevDateKey } from "../utils/time";
 import type { ExecutiveSummary } from "../services/enrich/executive-summary";
 import type { DailyReport, StockRecap, StockNewsItem } from "../contracts/report";
 import { emptyPublishState, type PublishState } from "../services/publish/publish-state";
+import { sanitizeInsightStock, type InsightStockStore } from "../services/select/insight-stock";
 
 /**
  * 根目录覆盖（测试隔离用）：默认 process.cwd()（与 gzinfo 行为一致）；
@@ -222,6 +223,34 @@ export function saveEventMemory(
     }
     const { deliveries: _splitOut, ...withoutDeliveries } = cleaned;
     writeJsonSync(memoryPath, withoutDeliveries);
+  } catch {
+    // 归档失败不打断主流程
+  }
+}
+
+// ---------- 商机库存账本（data/insight-stock.json，2026-12-20） ----------
+
+/**
+ * 商机库存「新鲜优先，遗珠补位」账本（`services/select/insight-stock.ts` 纯逻辑的磁盘出口）。
+ *
+ * 每天收尾用当日终稿 `sections`（基础分 ≥70）入账 + 记使用标记；生成日读出筛遗珠候选。
+ * 读取宽容：文件缺失/损坏/形状不符一律退回空账本（绝不打断主流程）。
+ * 写盘随 CI 归档提交（`daily.yml` 的 data 文件清单已加入本文件），跨 run 生效；
+ * 调用方仅在 `PUBLISH_RUN === "true"` 时写盘（与内容记忆同口径，防验证 run 污染）。
+ */
+function insightStockPath(opts: { baseDir?: string } = {}): string {
+  return path.resolve(opts.baseDir ?? root(), "data/insight-stock.json");
+}
+
+export function loadInsightStock(opts: { baseDir?: string } = {}): InsightStockStore {
+  return sanitizeInsightStock(readJsonSync(insightStockPath(opts)));
+}
+
+export function saveInsightStock(store: InsightStockStore, opts: { baseDir?: string } = {}): void {
+  try {
+    const p = insightStockPath(opts);
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, JSON.stringify(store, null, 2) + "\n", "utf8");
   } catch {
     // 归档失败不打断主流程
   }
