@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-20",
   "events": {
     "信贷|利率|客群": {
       "id": "信贷|利率|客群",
@@ -3047,116 +3047,6 @@
         "#2万元"
       ],
       "peakScore": 74
-    },
-    "#2万亿|按揭": {
-      "id": "#2万亿|按揭",
-      "topicTags": [
-        "住房金融",
-        "资本市场",
-        "财富管理"
-      ],
-      "anchors": [
-        "按揭",
-        "#2万亿",
-        "理财",
-        "申购"
-      ],
-      "kind": "market",
-      "firstBroadcastAt": "2026-09-20",
-      "lastBroadcastAt": "2026-09-20",
-      "broadcastCount": 1,
-      "sections": [
-        "hero",
-        "must_read",
-        "insights"
-      ],
-      "anglesUsed": [
-        "政策变化",
-        "市场反应"
-      ],
-      "samples": [
-        {
-          "date": "2026-09-20",
-          "section": "hero",
-          "title": "A股成交重回2万亿、万科涨停，权益与地产链情绪同步回暖，零售配置与按揭两端都出现窗口。",
-          "text": "A股成交重回2万亿、万科涨停，权益与地产链情绪同步回暖，零售配置与按揭两端都出现窗口。",
-          "facts": [
-            "#2万亿"
-          ],
-          "broadcastAt": "2026-09-20T08:13:51+08:00",
-          "score": 66,
-          "novelty": 1
-        },
-        {
-          "date": "2026-09-20",
-          "section": "must_read",
-          "title": "A股成交额重回2万亿",
-          "text": "A股成交额重回2万亿 芯片、房地产、次新股多点开花，客户权益类配置与交易活跃度或回升，财富条线可提前备货架与话术。",
-          "facts": [
-            "#2万亿"
-          ],
-          "broadcastAt": "2026-09-20T08:13:51+08:00",
-          "url": "https://finance.sina.com.cn/roll/2026-09-19/doc-inishrar3429219.shtml",
-          "score": 66,
-          "novelty": 0.27299999999999996,
-          "angle": "政策变化"
-        },
-        {
-          "date": "2026-09-20",
-          "section": "insights",
-          "title": "权益回暖下的AUM承接",
-          "text": "权益回暖下的AUM承接 成交额重回2万亿、地产链情绪回暖，客户风险偏好或阶段性抬升，零售AUM中权益类与含权理财的申购意愿可能回升。 本周梳理权益类与含权产品货架，对前期赎回观望客户做一轮回访，配合市场热点做配置再平衡沟通。",
-          "facts": [
-            "#2万亿",
-            "!申购"
-          ],
-          "broadcastAt": "2026-09-20T08:13:51+08:00",
-          "url": "https://finance.sina.com.cn/roll/2026-09-19/doc-inishrar3429219.shtml",
-          "novelty": 0.7027173913043478,
-          "angle": "市场反应"
-        }
-      ],
-      "broadcastedTexts": [
-        "A股成交重回2万亿、万科涨停，权益与地产链情绪同步回暖，零售配置与按揭两端都出现窗口。 A股成交重回2万亿、万科涨停，权益与地产链情绪同步回暖，零售配置与按揭两端都出现窗口。",
-        "A股成交额重回2万亿 A股成交额重回2万亿 芯片、房地产、次新股多点开花，客户权益类配置与交易活跃度或回升，财富条线可提前备货架与话术。",
-        "权益回暖下的AUM承接 权益回暖下的AUM承接 成交额重回2万亿、地产链情绪回暖，客户风险偏好或阶段性抬升，零售AUM中权益类与含权理财的申购意愿可能回升。 本周梳理权益类与含权产品货架，对前期赎回观望客户做一轮回访，配合市场热点做配置再平衡沟通。"
-      ],
-      "broadcastedFacts": [
-        "#2万亿",
-        "!申购"
-      ],
-      "peakScore": 66
-    },
-    "ev-xmevg5": {
-      "id": "ev-xmevg5",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "market",
-      "firstBroadcastAt": "2026-09-20",
-      "lastBroadcastAt": "2026-09-20",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-09-20",
-          "section": "must_read",
-          "title": "券商扎堆布局做市",
-          "text": "券商扎堆布局做市 牌照扩容与制度全覆盖改变A股交易生态，客户交易与配置行为或生变，财富条线需关注渠道竞争格局。",
-          "facts": [],
-          "broadcastAt": "2026-09-20T08:13:51+08:00",
-          "url": "https://finance.sina.com.cn/roll/2026-09-19/doc-inisifyi3174899.shtml",
-          "score": 69,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "券商扎堆布局做市 券商扎堆布局做市 牌照扩容与制度全覆盖改变A股交易生态，客户交易与配置行为或生变，财富条线需关注渠道竞争格局。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 69
     },
     "证监会": {
       "id": "证监会",
@@ -12482,68 +12372,6 @@
       ],
       "peakScore": 61
     },
-    "ev-iqvur2": {
-      "id": "ev-iqvur2",
-      "topicTags": [
-        "消费信贷"
-      ],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-11-04",
-      "lastBroadcastAt": "2026-11-04",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-04",
-          "section": "insights",
-          "title": "大行加码先进制造业融资",
-          "text": "大行加码先进制造业融资 建行十五五力争六万亿制造业融资，本地制造业与供应链小微客户的同业争夺升温。",
-          "facts": [],
-          "broadcastAt": "2026-11-04T07:07:54+08:00",
-          "url": "https://m.21jingji.com/article/20261103/herald/0c2b7b5c277c8d74e35e5d316f1a3d90.html",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "大行加码先进制造业融资 大行加码先进制造业融资 建行十五五力争六万亿制造业融资，本地制造业与供应链小微客户的同业争夺升温。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
-    "ev-wv6wmt": {
-      "id": "ev-wv6wmt",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-11-04",
-      "lastBroadcastAt": "2026-11-04",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-04",
-          "section": "insights",
-          "title": "投顾四季度转向均衡配置",
-          "text": "投顾四季度转向均衡配置 客户对均衡型组合的接受度上升，单一赛道集中持仓的沟通难度加大，资产配置类产品需求结构变化。",
-          "facts": [],
-          "broadcastAt": "2026-11-04T07:07:54+08:00",
-          "url": "https://finance.eastmoney.com/a/202611033919179226.html",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "投顾四季度转向均衡配置 投顾四季度转向均衡配置 客户对均衡型组合的接受度上升，单一赛道集中持仓的沟通难度加大，资产配置类产品需求结构变化。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
     "个贷|通报": {
       "id": "个贷|通报",
       "topicTags": [
@@ -17909,9 +17737,95 @@
     }
   },
   "today": {
-    "date": "2026-12-19",
-    "entries": []
+    "date": "2026-12-20",
+    "entries": [
+      {
+        "date": "2026-12-20",
+        "section": "must_read",
+        "title": "信托存量旧账被逐笔翻查",
+        "text": "信托存量旧账被逐笔翻查 信托存量项目被逐笔翻查，财富管理合规压力上升，代销产品的风险排查与客户沟通口径面临收紧。",
+        "facts": [],
+        "broadcastAt": "2026-12-20T08:02:32+08:00",
+        "url": "https://finance.sina.com.cn/trust/roll/2026-12-19/doc-inkerwev8905187.shtml",
+        "score": 66,
+        "novelty": 0.3181818181818182,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-20",
+        "section": "must_read",
+        "title": "数字人民币可计息可代发但受理受限",
+        "text": "数字人民币可计息可代发但受理受限 数字人民币具备计息与代发能力，但受理场景仍不足，代发客群的使用预期与实际体验存在落差。",
+        "facts": [
+          "!受理"
+        ],
+        "broadcastAt": "2026-12-20T08:02:32+08:00",
+        "url": "https://finance.eastmoney.com/a/202612203959795266.html",
+        "score": 61,
+        "novelty": 0.5686335403726708,
+        "angle": "客户行动"
+      },
+      {
+        "date": "2026-12-20",
+        "section": "insights",
+        "title": "信托旧账翻查推高代销合规压力",
+        "text": "信托旧账翻查推高代销合规压力 理财经理代销产品的风险排查与客户沟通口径面临收紧，存量高净值客户的持仓解释成本上升。",
+        "facts": [],
+        "broadcastAt": "2026-12-20T08:02:32+08:00",
+        "url": "https://finance.sina.com.cn/trust/roll/2026-12-19/doc-inkerwev8905187.shtml",
+        "novelty": 0.16470588235294117,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-20",
+        "section": "insights",
+        "title": "同业小微融资打法升级",
+        "text": "同业小微融资打法升级 本地小微客群的竞争强度上升，普惠产品的准入门槛与定价空间面临同业挤压。",
+        "facts": [],
+        "broadcastAt": "2026-12-20T08:02:32+08:00",
+        "url": "https://www.cnr.cn/gd/guangdonglueying/20261219/t20261219_527909170.shtml",
+        "novelty": 0.33249999999999996,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-20",
+        "section": "insights",
+        "title": "居民钱袋子政策指向消费预期",
+        "text": "居民钱袋子政策指向消费预期 居民收入与消费预期受关注，消费信贷客群的还款能力与财富管理客群的配置需求出现结构性变化。",
+        "facts": [],
+        "broadcastAt": "2026-12-20T08:02:32+08:00",
+        "url": "https://finance.eastmoney.com/a/202612193959777111.html",
+        "novelty": 0.3202127659574468,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-20",
+        "section": "insights",
+        "title": "数字人民币代发场景落地受限",
+        "text": "数字人民币代发场景落地受限 代发客群对数字人民币的使用预期与实际体验存在落差，代发工资的客户留存与活跃度受影响。",
+        "facts": [
+          "!落地"
+        ],
+        "broadcastAt": "2026-12-20T08:02:32+08:00",
+        "url": "https://finance.eastmoney.com/a/202612203959795266.html",
+        "novelty": 0.8326086956521739,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-20",
+        "section": "insights",
+        "title": "外资商会换届带来客群对接窗口",
+        "text": "外资商会换届带来客群对接窗口 外资企业主客群的跨境结算与授信需求出现新的对接入口，高端客户的获客路径随之变化。",
+        "facts": [],
+        "broadcastAt": "2026-12-20T08:02:32+08:00",
+        "url": "https://news.dayoo.com/guangzhou/202612/19/139995_55035271.htm",
+        "novelty": 0.3208333333333333,
+        "angle": "受影响人群"
+      }
+    ],
+    "runId": "50556968202"
   },
+  "lastHeroLine": "今天主要看三个方面：区域信用处置，华发债动向牵动风险排查；财政与券业规则调整，政银合作和代销导向生变；居民钱袋子与数字人民币，消费信贷和代发场景有新变化。",
   "ipoVoicing": {
     "华普微": [
       "2026-12-04",
