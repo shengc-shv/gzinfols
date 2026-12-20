@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>每日简报 · 2026-12-19</title>
-<meta name="report-date" content="2026-12-19">
-<meta name="description" content="今日定调：今天主要看三个方面：金融消保新规落地，投诉考核与黑灰产治理同步收紧；岁末央行周偏鹰，欧央行加息至2.75%；广州涉宅地底价成交，本地房企拿地回暖。">
+<title>每日简报 · 2026-12-20</title>
+<meta name="report-date" content="2026-12-20">
+<meta name="description" content="今日定调：今天主要看4个方面：同业普惠小微打法升级；信托存量旧账逐笔翻查；数字人民币代发场景落差；IPO与政策端新动向。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="每日简报 · 2026-12-19">
-<meta property="og:description" content="今日定调：今天主要看三个方面：金融消保新规落地，投诉考核与黑灰产治理同步收紧；岁末央行周偏鹰，欧央行加息至2.75%；广州涉宅地底价成交，本地房企拿地回暖。">
+<meta property="og:title" content="每日简报 · 2026-12-20">
+<meta property="og:description" content="今日定调：今天主要看4个方面：同业普惠小微打法升级；信托存量旧账逐笔翻查；数字人民币代发场景落差；IPO与政策端新动向。">
 <meta property="og:image" content="https://shengc-shv.github.io/gzinfols/og-image.png">
 <meta property="og:image:width" content="240">
 <meta property="og:image:height" content="240">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="每日简报 · 2026-12-19">
-<meta name="twitter:description" content="今日定调：今天主要看三个方面：金融消保新规落地，投诉考核与黑灰产治理同步收紧；岁末央行周偏鹰，欧央行加息至2.75%；广州涉宅地底价成交，本地房企拿地回暖。">
+<meta name="twitter:title" content="每日简报 · 2026-12-20">
+<meta name="twitter:description" content="今日定调：今天主要看4个方面：同业普惠小微打法升级；信托存量旧账逐笔翻查；数字人民币代发场景落差；IPO与政策端新动向。">
 <meta name="twitter:image" content="https://shengc-shv.github.io/gzinfols/og-image.png">
 <style>
 
@@ -1736,12 +1736,9 @@
   .dv-deep-btn span { font-size:0.9rem; font-weight:600; color:var(--accent-brand); }
   .dv-deep-btn small { font-size:0.72rem; color:var(--muted); }
   
-  .dv-ipo-leads { margin:0.7rem 0 0; padding:0.6rem 0.7rem; border:1px solid var(--rule);
-    border-left:3px solid var(--c-ipo); border-radius:var(--r-md); background:var(--card); }
-  .dv-ipo-leads-head { margin:0 0 0.4rem; font-size:0.86rem; font-weight:600; display:flex; flex-wrap:wrap;
-    align-items:baseline; gap:0.4rem; }
-  .dv-ipo-leads-sub { font-size:0.7rem; font-weight:400; color:var(--muted); }
   .dv-ipo-leads-list { margin:0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:0.3rem 0.9rem; }
+  .dv-ipo-leads-list.is-fresh { padding:0.55rem 0.7rem; border:1px solid var(--rule);
+    border-left:3px solid var(--c-ipo); border-radius:var(--r-md); background:var(--card); }
   .dv-ipo-lead { font-size:0.82rem; display:flex; align-items:center; gap:0.3rem; }
   .dv-ipo-lead a { color:inherit; text-decoration:none; border-bottom:1px solid var(--rule); }
   .dv-ipo-lead-stage { font-size:0.68rem; color:var(--muted);
@@ -1810,6 +1807,13 @@
   .dv-attn-detail summary { color:var(--link); cursor:pointer; }
   .dv-attn-detail p { margin:0.35rem 0 0; line-height:1.7; }
   
+  .dv-attn-more { list-style:none; margin:0.6rem 0 0; padding:0; display:grid; gap:0.55rem; }
+  .dv-attn-item { padding:0.65rem 0.9rem; border:1px solid var(--rule); border-left:3px solid var(--c-finance);
+    border-radius:var(--r-md); background:var(--card); }
+  .dv-attn-item h3 { margin:0 0 0.3rem; font-size:0.92rem; line-height:1.55; font-weight:600; }
+  .dv-attn-item > p { margin:0 0 0.4rem; font-size:0.84rem; line-height:1.7; color:var(--fg-soft); }
+  .dv-chip-focus { background:var(--rank-mid-bg); color:var(--rank-mid-fg); font-weight:600; }
+  
   .dv-priorities { display:grid; gap:0.8rem; }
   .dv-priority { position:relative; padding:0.85rem 0.95rem; border:1px solid var(--rule);
     border-left:3px solid var(--accent-brand); border-radius:var(--r-md); background:var(--card);
@@ -1822,8 +1826,36 @@
   .dv-priority-head { display:flex; align-items:flex-start; gap:0.45rem; }
   .dv-priority-n { flex:0 0 auto; min-width:1.3rem; font-size:0.9rem; font-weight:700;
     color:var(--accent-brand); font-variant-numeric:tabular-nums; line-height:1.5; }
-  .dv-priority-head h3 { margin:0; font-size:1rem; line-height:1.55; font-weight:600; }
+  .dv-priority-title { font-size:1rem; line-height:1.55; font-weight:600; }
+  
+  .dv-priority-toggle { display:block; width:100%; padding:0; margin:0; border:0; background:none;
+    font:inherit; color:inherit; text-align:left; cursor:pointer; -webkit-appearance:none; appearance:none; }
+  .dv-priority-toggle:active { background:var(--card-alt); }
+  .dv-priority-toggle .dv-chips, .dv-priority-toggle .dv-ftags { display:flex; flex-wrap:wrap; gap:0.3rem; margin:0.4rem 0 0; }
+  .dv-priority-line { display:block; margin:0.35rem 0 0; font-size:0.86rem; line-height:1.6; color:var(--fg-soft); }
+  .dv-priority-more { display:block; margin-top:0.35rem; font-size:0.72rem; color:var(--link); }
+  .dv-priority-toggle[aria-expanded="true"] .dv-priority-more { display:none; }
   .dv-priority-body { display:grid; gap:0.55rem; margin-top:0.55rem; }
+  .dv-priority-body[hidden] { display:none; }
+  
+  .dv-core-risk-line { margin:0.5rem 0 0; font-size:0.78rem; line-height:1.6; }
+  .dv-core-risk-line a { color:#b42318; text-decoration:none; font-weight:600; }
+  
+  .dv-glance { list-style:none; margin:0; padding:0; display:grid; gap:0; }
+  .dv-glance-row { display:flex; flex-wrap:wrap; align-items:baseline; gap:0.35rem 0.55rem;
+    padding:0.5rem 0.15rem; border-top:1px solid var(--rule); }
+  .dv-glance-row:first-child { border-top:0; }
+  .dv-glance-title { flex:1 1 100%; font-size:0.86rem; line-height:1.55; color:var(--fg); text-decoration:none; }
+  a.dv-glance-title:hover, a.dv-glance-title:active { color:var(--link); }
+  .dv-glance-meta { display:inline-flex; align-items:center; gap:0.35rem; font-size:0.72rem; color:var(--muted); }
+  
+  .dv-focus-chip { display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem; margin:0.6rem 0 0;
+    padding:0.5rem 0.75rem; border:1px solid var(--rule); border-radius:var(--r-sm); background:var(--card-alt);
+    font-size:0.76rem; color:var(--fg-soft); }
+  .dv-focus-chip-label { color:var(--muted); }
+  .dv-focus-chip-item { display:inline-flex; align-items:baseline; gap:0.3rem; font-weight:600; color:var(--fg); }
+  .dv-focus-chip-meta { font-weight:400; font-size:0.7rem; color:var(--muted); }
+  .dv-focus-chip .dv-mod-link { margin-left:auto; color:var(--link); text-decoration:none; }
   .dv-priority-part { padding-top:0.5rem; border-top:1px solid var(--rule); }
   .dv-priority-part b { display:block; margin-bottom:0.18rem; font-size:0.76rem; color:var(--accent-brand); }
   .dv-priority-part p { margin:0; font-size:0.86rem; line-height:1.72; color:var(--fg-soft); }
@@ -1938,155 +1970,105 @@
   <header class="dv-masthead">
     <div class="dv-eyebrow">零售经营决策情报 · 30 秒总览 + 3 分钟重点</div>
     <h1>重点经营情报</h1>
-    <p class="dv-date-line">生成日 2026-12-19 · 更新 07:10 · 资讯 39 · 商机 5 · 风险 0 · 重点 4</p>
+    <p class="dv-date-line">生成日 2026-12-20 · 更新 08:02 · 资讯 25 · 商机 4 · 风险 0 · 重点 4</p>
     <details class="dv-disclaimer"><summary>AI 研判说明</summary><p>事实来自公开资讯；「核心判断 / 经营影响 / 关注点」为 AI 基于公开信息的分析。管理关注为审慎建议，非已作决定，不构成经营决策或投资建议。</p></details>
     <nav class="dv-quicknav" id="dv-top" aria-label="模块快捷跳转">
       <span class="dv-quicknav-label">快捷跳转</span>
-      <a href="#dv-core">核心判断</a><a href="#dv-key">重点变化</a><a href="#dv-attention">管理关注</a><a href="#dv-priorities">经营重点</a><a href="#dv-opportunity">商机洞察</a><a href="#dv-risk">风险预警</a><a href="#dv-stock">股市行情</a><a href="#dv-focus">年度重点</a><a href="#dv-domains">经营领域</a><a href="#dv-redchip">红筹线索</a><a href="#dv-legacy">深度阅读</a>
+      <a href="#dv-core">核心判断</a><a href="#dv-priorities">经营重点</a><a href="#dv-attention">管理关注</a><a href="#dv-risk">风险预警</a><a href="#dv-opportunity">商机洞察</a><a href="#dv-glance">值得一扫</a><a href="#dv-stock">股市行情</a><a href="#dv-ipo">IPO线索</a><a href="#dv-focus">年度重点</a><a href="#dv-domains">经营领域</a><a href="#dv-redchip">红筹线索</a><a href="#dv-legacy">深度阅读</a>
     </nav>
   </header>
 
   <section class="dv-audio" aria-label="新版语音播报">
     <div class="dv-player">
-      <div class="dv-player-title"><span class="ic">🎧</span> 今日重点经营情报语音版 <span class="player-dur">约 3 分 44 秒</span></div>
-      <audio controls preload="none" src="2026-12-19/audio/decision-briefing-2026-12-19.mp3" id="decision-audio-player"></audio>
+      <div class="dv-player-title"><span class="ic">🎧</span> 今日重点经营情报语音版 <span class="player-dur">约 4 分 1 秒</span></div>
+      <audio controls preload="none" src="2026-12-20/audio/decision-briefing-2026-12-20.mp3" id="decision-audio-player"></audio>
     </div>
   </section>
 
   <section class="dv-core" id="dv-core">
   <p class="dv-core-eyebrow">核心判断</p>
-  <p class="dv-core-text">年末零售合规压力集中：消保投诉考核趋严与代理维权黑灰产新规叠加，投诉受理与识别流程面临规则调整；外部利率与REITs定价变化只影响特定客群。</p>
-  <p class="dv-core-takeaway">年末零售合规压力集中在投诉考核趋严与黑灰产新规叠加下的受理识别流程调整，外部利率与REITs定价变化仅影响特定客群。</p>
-  <p class="dv-core-meta">更新 07:10 · 关联事件 4 条 · 来源 <a href="https://www.guancha.cn/GuanJinRong/2026_12_18_912961.shtml" target="_blank" rel="noopener noreferrer">观察者网·金融</a> / <a href="https://m.21jingji.com/article/20261218/herald/81188d893a8626bddb82beb23598fa6e.html" target="_blank" rel="noopener noreferrer">21世纪经济报道·金融</a> / <a href="https://m.21jingji.com/article/20261218/herald/ace17e109e34d0b863cb6eeaeb8cf959.html" target="_blank" rel="noopener noreferrer">21世纪经济报道·金融</a></p>
+  <p class="dv-core-text">今日主线是零售端的竞争与合规两端同时收紧：同业以创新模式切入小微，普惠客群争夺更趋直接；信托存量项目被逐笔翻查，代销产品的风险解释与客户沟通成本上升。数字人民币代发能力已具备但受理场景不足，代发客群的预期管理成为留存变量。</p>
+  <p class="dv-core-takeaway">普惠竞争、代销合规与代发体验三条线同时影响零售客群经营。</p>
+  <p class="dv-core-meta">更新 08:02 · 关联事件 4 条 · 来源 <a href="https://www.cnr.cn/gd/guangdonglueying/20261219/t20261219_527909170.shtml" target="_blank" rel="noopener noreferrer">央广网·广东频道</a> / <a href="https://finance.sina.com.cn/trust/roll/2026-12-19/doc-inkerwev8905187.shtml" target="_blank" rel="noopener noreferrer">新浪财经·理财保险</a> / <a href="https://finance.eastmoney.com/a/202612203959795266.html" target="_blank" rel="noopener noreferrer">东方财富·A股股市新闻</a></p>
   
 </section>
-  <section class="dv-mod" id="dv-key">
-  <div class="dv-mod-head"><h2>三件重点变化</h2><span class="dv-mod-sub">最多 3 件 · 不足不凑数 · 同题不拆条</span></div>
-  <ol class="dv-changes"><li>
-    <a class="dv-change" href="#dv-priority-1" aria-label="查看第 1 条经营重点">
-      <div class="dv-change-head"><span class="dv-change-n">1</span><h3>金融消保新规落地，投诉考核趋严</h3></div>
-      <p class="dv-change-line">金融消保新规落地，投诉考核评价制度趋严</p>
-      <div class="dv-chips"><span class="dv-chip dv-chip-domain">风险消保</span><span class="dv-chip dv-chip-grade">B 一般关注</span><span class="dv-chip dv-chip-delta">新增</span></div>
-      <span class="dv-change-more">看详情 ↓</span>
-    </a>
-  </li><li>
-    <a class="dv-change" href="#dv-priority-2" aria-label="查看第 2 条经营重点">
-      <div class="dv-change-head"><span class="dv-change-n">2</span><h3>监管剑指代理维权与征信修复黑灰产</h3></div>
-      <p class="dv-change-line">监管修订新规，剑指代理维权与征信修复黑灰产</p>
-      <div class="dv-chips"><span class="dv-chip dv-chip-domain">风险消保</span><span class="dv-chip dv-chip-grade">S 重大变化</span><span class="dv-chip dv-chip-delta">进展</span></div>
-      <span class="dv-change-more">看详情 ↓</span>
-    </a>
-  </li><li>
-    <a class="dv-change" href="#dv-priority-3" aria-label="查看第 3 条经营重点">
-      <div class="dv-change-head"><span class="dv-change-n">3</span><h3>欧央行年内三度加息至2.75%</h3></div>
-      <p class="dv-change-line">欧央行年内三度加息至2.75%，上调通胀预测</p>
-      <div class="dv-chips"><span class="dv-chip dv-chip-domain">财富管理</span><span class="dv-chip dv-chip-grade">B 一般关注</span><span class="dv-chip dv-chip-delta">新增</span></div>
-      <span class="dv-change-more">看详情 ↓</span>
-    </a>
-  </li></ol>
+  <section class="dv-mod" id="dv-priorities">
+  <div class="dv-mod-head"><h2>今日经营重点</h2><span class="dv-mod-sub">共 4 件 · 每条先看一句话，点开看「发生了什么 / 意味着什么 / 关注什么」</span></div>
+  <div class="dv-priorities"><article class="dv-priority" id="dv-priority-1">
+    <button type="button" class="dv-priority-toggle" data-expand-priority="1" aria-expanded="false" aria-controls="dv-priority-body-1">
+      <span class="dv-priority-head"><span class="dv-priority-n">1</span><span class="dv-priority-title">中行广东分行创新破题小微融资</span></span>
+      <span class="dv-ftags"><span class="dv-ftag" title="标题命中核心词「小微」，领域匹配（customer_growth）">年度重点：小微普惠</span></span>
+      <span class="dv-chips"><span class="dv-chip dv-chip-domain">客户经营</span><span class="dv-chip dv-chip-grade">S 重大变化</span><span class="dv-chip dv-chip-delta">进展</span><span class="dv-chip">央广网·广东频道 · 12/19</span></span>
+      <span class="dv-priority-line">中行广东分行以创新模式破题小微融资，同业普惠打法升级。</span>
+      <span class="dv-priority-more">展开影响与关注点 ↓</span>
+    </button>
+    <div class="dv-priority-body" id="dv-priority-body-1" hidden>
+      <div class="dv-priority-part"><b>发生了什么</b><p>中行广东分行以创新模式破题小微融资，同业普惠打法升级，本地小微客群面临更直接的竞争。</p></div>
+      <div class="dv-priority-part"><b>对经营意味着什么</b><p>广州分行小微客群的获客与留存面对同业新打法，普惠条线的产品与定价比较压力上升。</p></div>
+      <div class="dv-priority-part"><b>接下来关注什么</b><p>同业创新模式的具体落地范围与本地小微客群的迁移情况。</p></div>
+      <div class="dv-card-foot">来源：<a class="dv-src" href="https://www.cnr.cn/gd/guangdonglueying/20261219/t20261219_527909170.shtml" target="_blank" rel="noopener noreferrer">央广网·广东频道</a></div>
+    </div>
+  </article><article class="dv-priority" id="dv-priority-2">
+    <button type="button" class="dv-priority-toggle" data-expand-priority="2" aria-expanded="false" aria-controls="dv-priority-body-2">
+      <span class="dv-priority-head"><span class="dv-priority-n">2</span><span class="dv-priority-title">信托旧账正在被一笔笔翻出来！！！</span></span>
+      
+      <span class="dv-chips"><span class="dv-chip dv-chip-domain">财富管理</span><span class="dv-chip dv-chip-grade">S 重大变化</span><span class="dv-chip dv-chip-delta">续报 · 第2期</span><span class="dv-chip">新浪财经·理财保险 · 12/19</span></span>
+      <span class="dv-priority-line">信托存量旧账被逐笔翻查，代销合规压力上升。</span>
+      <span class="dv-priority-more">展开影响与关注点 ↓</span>
+    </button>
+    <div class="dv-priority-body" id="dv-priority-body-2" hidden>
+      <div class="dv-priority-part"><b>发生了什么</b><p>信托存量项目被逐笔翻查，财富管理合规压力上升，代销产品的风险排查与客户沟通口径面临收紧。</p></div>
+      <div class="dv-priority-part"><b>对经营意味着什么</b><p>理财经理代销产品的风险排查与客户沟通口径收紧，存量高净值客户的持仓解释成本上升。</p></div>
+      <div class="dv-priority-part"><b>接下来关注什么</b><p>代销产品风险排查的覆盖范围与客户沟通口径的调整节奏。</p></div>
+      <div class="dv-card-foot">来源：<a class="dv-src" href="https://finance.sina.com.cn/trust/roll/2026-12-19/doc-inkerwev8905187.shtml" target="_blank" rel="noopener noreferrer">新浪财经·理财保险</a></div>
+    </div>
+  </article><article class="dv-priority" id="dv-priority-3">
+    <button type="button" class="dv-priority-toggle" data-expand-priority="3" aria-expanded="false" aria-controls="dv-priority-body-3">
+      <span class="dv-priority-head"><span class="dv-priority-n">3</span><span class="dv-priority-title">数字人民币既能计息又能发工资，为何想用时却常常付不了？</span></span>
+      
+      <span class="dv-chips"><span class="dv-chip dv-chip-domain">客户经营</span><span class="dv-chip dv-chip-grade">S 重大变化</span><span class="dv-chip dv-chip-delta">进展</span><span class="dv-chip">东方财富·A股股市新闻 · 12/20</span></span>
+      <span class="dv-priority-line">数字人民币可计息可代发，但受理场景仍不足。</span>
+      <span class="dv-priority-more">展开影响与关注点 ↓</span>
+    </button>
+    <div class="dv-priority-body" id="dv-priority-body-3" hidden>
+      <div class="dv-priority-part"><b>发生了什么</b><p>数字人民币具备计息与代发工资能力，但受理场景仍受限，代发客群的使用预期与实际体验存在落差。</p></div>
+      <div class="dv-priority-part"><b>对经营意味着什么</b><p>代发客群对数字人民币的使用预期与实际体验落差，影响代发工资客户的留存与活跃度。</p></div>
+      <div class="dv-priority-part"><b>接下来关注什么</b><p>受理场景的补齐进度与代发客群的实际使用反馈。</p></div>
+      <div class="dv-card-foot">来源：<a class="dv-src" href="https://finance.eastmoney.com/a/202612203959795266.html" target="_blank" rel="noopener noreferrer">东方财富·A股股市新闻</a></div>
+    </div>
+  </article><article class="dv-priority" id="dv-priority-4">
+    <button type="button" class="dv-priority-toggle" data-expand-priority="4" aria-expanded="false" aria-controls="dv-priority-body-4">
+      <span class="dv-priority-head"><span class="dv-priority-n">4</span><span class="dv-priority-title">龙行天下：IPO注册生效（拟主板）</span></span>
+      
+      <span class="dv-chips"><span class="dv-chip dv-chip-domain">财富管理</span><span class="dv-chip dv-chip-grade">S 重大变化</span><span class="dv-chip">上交所审核项目动态(官方) · 12/15</span></span>
+      <span class="dv-priority-line">龙行天下主板IPO注册生效，保荐招商证券。</span>
+      <span class="dv-priority-more">展开影响与关注点 ↓</span>
+    </button>
+    <div class="dv-priority-body" id="dv-priority-body-4" hidden>
+      <div class="dv-priority-part"><b>发生了什么</b><p>龙行天下主板IPO注册生效，保荐机构为招商证券，注册生效后募资与股东财富管理需求显现。</p></div>
+      <div class="dv-priority-part"><b>对经营意味着什么</b><p>拟上市企业股东财富管理需求进入可对接阶段，对高净值客群的获客与产品配置形成新的入口。</p></div>
+      <div class="dv-priority-part"><b>接下来关注什么</b><p>注册生效后的发行节奏与股东减持、资金安排动向。</p></div>
+      <div class="dv-card-foot">来源：<a class="dv-src" href="https://www.sse.com.cn/listing/renewal/ipo/#2193@5" target="_blank" rel="noopener noreferrer">上交所审核项目动态(官方)</a></div>
+    </div>
+  </article></div>
   <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
 </section>
   <section class="dv-mod" id="dv-attention">
   <div class="dv-mod-head"><h2>管理层关注</h2><span class="dv-mod-sub">来自具体事件的独立研判 · 建议性质 · 非已作决定</span></div>
   <article class="dv-attn-top">
-    <h3>年末投诉高发期叠加消保新规与黑灰产治理，投诉受理与考核口径面临调整</h3>
-    <p><b>管理意义</b> 两项规则调整同期落地，年末集中投诉期的受理口径、考核评价与黑灰产识别流程可能同步变化，值得关注分行现有投诉处理机制…</p>
-    <div class="dv-chips"><span class="dv-chip dv-chip-domain">风险消保</span></div>
-    <details class="dv-attn-detail"><summary>关注依据</summary><p>相关条目显示监管要求银行健全消费投诉处理考核评价制度，推动从被动响应转向主动防控，零售条线年末投诉高发场景面临更严考核约束；相关条目显示金融监管总局修订发布新规，信用卡与消保条线的投诉受理、黑灰产识别流程面临规则调整，年末集中投诉期风险上升。</p></details>
-    <div class="dv-card-foot">来源：<a class="dv-src" href="https://m.21jingji.com/article/20261218/herald/81188d893a8626bddb82beb23598fa6e.html" target="_blank" rel="noopener noreferrer">21世纪经济报道·金融</a> <a class="dv-src" href="https://m.21jingji.com/article/20261218/herald/ace17e109e34d0b863cb6eeaeb8cf959.html" target="_blank" rel="noopener noreferrer">21世纪经济报道·金融</a></div>
+    <h3>小微普惠同业打法升级，需评估本地客群竞争影响</h3>
+    <p><b>管理意义</b> 小微普惠为年度S级经营重点方向，同业在广东区域的产品与模式创新可能改变本地小微客群的获客与定价环境，建议进一步了解…</p>
+    <div class="dv-chips"><span class="dv-chip dv-chip-focus">重点专题命中 · 小微普惠</span><span class="dv-chip dv-chip-domain">客户经营</span></div>
+    <details class="dv-attn-detail"><summary>依据 1 条 · 客户经营</summary><p>相关条目显示中行广东分行以创新模式破题小微融资，同业普惠打法升级，提示需评估其对本地小微客群的竞争影响。</p></details>
+    <div class="dv-card-foot">来源：<a class="dv-src" href="https://www.cnr.cn/gd/guangdonglueying/20261219/t20261219_527909170.shtml" target="_blank" rel="noopener noreferrer">央广网·广东频道</a></div>
   </article>
-  <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
-</section>
-  <section class="dv-mod" id="dv-priorities">
-  <div class="dv-mod-head"><h2>今日经营重点</h2><span class="dv-mod-sub">用 3 分钟读懂今天影响零售经营的关键变化</span></div>
-  <div class="dv-priorities"><article class="dv-priority" id="dv-priority-1">
-    <div class="dv-priority-head"><span class="dv-priority-n">1</span><h3>金融消保新规落地，投诉考核趋严</h3></div>
-    
-    <div class="dv-chips"><span class="dv-chip dv-chip-domain">风险消保</span><span class="dv-chip dv-chip-grade">B 一般关注</span><span class="dv-chip dv-chip-delta">新增</span><span class="dv-chip">21世纪经济报道·金融 · 12/18</span></div>
-    <div class="dv-priority-body">
-      <div class="dv-priority-part"><b>发生了什么</b><p>监管要求银行健全消费投诉处理考核评价制度，推动从被动响应转向主动防控，零售条线年末投诉高发场景面临更严考核约束。</p></div>
-      <div class="dv-priority-part"><b>对经营意味着什么</b><p>零售条线年末投诉高发场景的考核约束加重，投诉处理流程与考核指标的衔接成为消保条线当期主要合规事项。</p></div>
-      <div class="dv-priority-part"><b>接下来关注什么</b><p>新规配套细则与考核指标口径的落地节奏，以及年末投诉高发场景的受理量变化。</p></div>
-    </div>
-    <div class="dv-card-foot">来源：<a class="dv-src" href="https://m.21jingji.com/article/20261218/herald/81188d893a8626bddb82beb23598fa6e.html" target="_blank" rel="noopener noreferrer">21世纪经济报道·金融</a></div>
-  </article><article class="dv-priority" id="dv-priority-2">
-    <div class="dv-priority-head"><span class="dv-priority-n">2</span><h3>监管剑指代理维权与征信修复黑灰产</h3></div>
-    
-    <div class="dv-chips"><span class="dv-chip dv-chip-domain">风险消保</span><span class="dv-chip dv-chip-grade">S 重大变化</span><span class="dv-chip dv-chip-delta">进展</span><span class="dv-chip">21世纪经济报道·金融 · 12/18</span></div>
-    <div class="dv-priority-body">
-      <div class="dv-priority-part"><b>发生了什么</b><p>金融监管总局修订发布新规，剑指“代理维权”“征信修复”黑灰产，信用卡与消保条线的投诉受理、黑灰产识别流程面临规则调整。</p></div>
-      <div class="dv-priority-part"><b>对经营意味着什么</b><p>信用卡与消保条线的投诉受理和黑灰产识别流程面临规则调整，年末集中投诉期的识别与处置压力上升。</p></div>
-      <div class="dv-priority-part"><b>接下来关注什么</b><p>新规对代理维权、征信修复的界定标准，以及年末集中投诉期的黑灰产线索量。</p></div>
-    </div>
-    <div class="dv-card-foot">来源：<a class="dv-src" href="https://m.21jingji.com/article/20261218/herald/ace17e109e34d0b863cb6eeaeb8cf959.html" target="_blank" rel="noopener noreferrer">21世纪经济报道·金融</a></div>
-  </article><article class="dv-priority" id="dv-priority-3">
-    <div class="dv-priority-head"><span class="dv-priority-n">3</span><h3>欧央行年内三度加息至2.75%</h3></div>
-    
-    <div class="dv-chips"><span class="dv-chip dv-chip-domain">财富管理</span><span class="dv-chip dv-chip-grade">B 一般关注</span><span class="dv-chip dv-chip-delta">新增</span><span class="dv-chip">观察者网·金融 · 12/18</span></div>
-    <div class="dv-priority-body">
-      <div class="dv-priority-part"><b>发生了什么</b><p>欧洲央行年内三度加息至2.75%并上调通胀预测，强化后续紧缩押注，欧元相关跨境客户面临新的汇率与结售汇定价环境。</p></div>
-      <div class="dv-priority-part"><b>对经营意味着什么</b><p>涉及欧元结算与结售汇的跨境客户面临汇率波动与定价环境变化，相关客群的汇率风险管理需求随之上升。</p></div>
-      <div class="dv-priority-part"><b>接下来关注什么</b><p>欧央行后续紧缩路径与欧元汇率波动幅度，以及跨境客户结售汇安排的变化。</p></div>
-    </div>
-    <div class="dv-card-foot">来源：<a class="dv-src" href="https://www.guancha.cn/GuanJinRong/2026_12_18_912961.shtml" target="_blank" rel="noopener noreferrer">观察者网·金融</a></div>
-  </article><article class="dv-priority" id="dv-priority-4">
-    <div class="dv-priority-head"><span class="dv-priority-n">4</span><h3>沪市REITs迎统一标尺，两只指数将发布</h3></div>
-    
-    <div class="dv-chips"><span class="dv-chip dv-chip-domain">财富管理</span><span class="dv-chip dv-chip-grade">A 重要变化</span><span class="dv-chip dv-chip-delta">新增</span><span class="dv-chip">第一财经·新闻 · 12/18</span></div>
-    <div class="dv-priority-body">
-      <div class="dv-priority-part"><b>发生了什么</b><p>两只上证REITs指数将发布，REITs定价有了统一参照，财富条线相关产品配置与客户投教需求随之变化。</p></div>
-      <div class="dv-priority-part"><b>对经营意味着什么</b><p>产品货架中REITs类资产定价透明度提高，财富客户对REITs产品的配置与投教需求上升。</p></div>
-      <div class="dv-priority-part"><b>接下来关注什么</b><p>指数发布后的成分与编制规则，以及REITs类产品在客户配置中的占比变化。</p></div>
-    </div>
-    <div class="dv-card-foot">来源：<a class="dv-src" href="https://www.yicai.com/news/103497594.html" target="_blank" rel="noopener noreferrer">第一财经·新闻</a></div>
-  </article></div>
-  <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
-</section>
-  <section class="dv-mod" id="dv-opportunity">
-  <div class="dv-mod-head"><h2>商机洞察</h2><span class="dv-mod-sub">公开变化中的业务线索 · 非已确认客户需求</span></div>
-  <div class="dv-scroller"><article class="dv-card dv-opp" data-href="https://www.yicai.com/news/103497342.html"><a class="dv-card-hit" href="https://www.yicai.com/news/103497342.html" target="_blank" rel="noopener noreferrer" aria-label="打开原文"></a>
-  <h3 class="dv-card-title">投顾机构集中领罚<span class="dv-srcs"><a class="dv-mark" href="https://www.yicai.com/news/103497342.html" target="_blank" rel="noopener noreferrer" title="“930新规”落地近三月：4家投顾集中领罚，平台与机构两端同步收口">①</a></span></h3>
-  
-  <div class="dv-chips"><span class="dv-chip">线索阶段</span><span class="dv-chip dv-chip-delta">续报 · 第2期</span></div>
-  
-  <p class="dv-infer"><b>经营影响</b> 财富条线投顾合作机构的合规资质与展业边界面临重估，客户对投顾服务的信任与选择出现变化。</p>
-  <div class="dv-tags"><span class="dv-tag-label">关联客群</span><span class="dv-tag">零售AUM</span></div>
-  
-  <button class="dv-expand" type="button" aria-expanded="false" hidden>展开</button>
-</article><article class="dv-card dv-opp" data-href="https://www.stcn.com/article/detail/4387567.html"><a class="dv-card-hit" href="https://www.stcn.com/article/detail/4387567.html" target="_blank" rel="noopener noreferrer" aria-label="打开原文"></a>
-  <h3 class="dv-card-title">小微融资协调机制培训落地<span class="dv-srcs"><a class="dv-mark" href="https://www.stcn.com/article/detail/4387567.html" target="_blank" rel="noopener noreferrer" title="广东省支持小微企业融资协调工作机制专题培训在广州举办">①</a></span></h3>
-  <div class="dv-ftags"><span class="dv-ftag" title="标题命中核心词「小微企业、小微」，领域匹配（customer_growth）">年度重点：小微普惠</span></div>
-  <div class="dv-chips"><span class="dv-chip">线索阶段</span><span class="dv-chip dv-chip-delta">续报 · 第3期</span></div>
-  
-  <p class="dv-infer"><b>经营影响</b> 机制内名单对接与年末小微客群营销窗口出现，普惠小微客户的融资需求与银行对接节奏发生变化。</p>
-  <div class="dv-tags"><span class="dv-tag-label">关联客群</span><span class="dv-tag">普惠小微贷款客户</span></div>
-  
-  <button class="dv-expand" type="button" aria-expanded="false" hidden>展开</button>
-</article><article class="dv-card dv-opp" data-href="https://m.21jingji.com/article/20261218/herald/56bc5eeb42f15fa524d4042ee4b2b489.html"><a class="dv-card-hit" href="https://m.21jingji.com/article/20261218/herald/56bc5eeb42f15fa524d4042ee4b2b489.html" target="_blank" rel="noopener noreferrer" aria-label="打开原文"></a>
-  <h3 class="dv-card-title">空壳公司骗贷黑灰产被打击<span class="dv-srcs"><a class="dv-mark" href="https://m.21jingji.com/article/20261218/herald/56bc5eeb42f15fa524d4042ee4b2b489.html" target="_blank" rel="noopener noreferrer" title="“孵化”空壳公司骗贷、搭建非法期货平台 上海警方打击金融“黑灰产”">①</a></span></h3>
-  
-  <div class="dv-chips"><span class="dv-chip">线索阶段</span><span class="dv-chip dv-chip-delta">续报 · 第7期</span></div>
-  
-  <p class="dv-infer"><b>经营影响</b> 信贷条线空壳企业识别与贷前核查要点面临更新，普惠小微客群中的虚假经营主体风险上升。</p>
-  <div class="dv-tags"><span class="dv-tag-label">关联客群</span><span class="dv-tag">普惠小微贷款客户</span></div>
-  
-  <button class="dv-expand" type="button" aria-expanded="false" hidden>展开</button>
-</article><article class="dv-card dv-opp" data-href="https://www.stcn.com/article/detail/4386093.html"><a class="dv-card-hit" href="https://www.stcn.com/article/detail/4386093.html" target="_blank" rel="noopener noreferrer" aria-label="打开原文"></a>
-  <h3 class="dv-card-title">大消费板块政策信号密集<span class="dv-srcs"><a class="dv-mark" href="https://www.stcn.com/article/detail/4386093.html" target="_blank" rel="noopener noreferrer" title="政策信号密集释放 大消费板块关注度升温">①</a></span></h3>
-  
-  <div class="dv-chips"><span class="dv-chip">线索阶段</span><span class="dv-chip dv-chip-delta">续报 · 第8期</span></div>
-  
-  <p class="dv-infer"><b>经营影响</b> 消费类客群的信贷与权益方案需求上升，本地消费场景的客群经营窗口出现。</p>
-  
-  
-  <button class="dv-expand" type="button" aria-expanded="false" hidden>展开</button>
-</article></div><p class="dv-swipe-hint">左右滑动查看 4 条</p>
-  <div class="dv-ipo-leads">
-    <p class="dv-ipo-leads-head">🏦 广东IPO 线索<span class="dv-ipo-leads-sub">仅里程碑 · 近 2 天 3 条提示 · 近 7 天共 13 条</span></p>
-    <ul class="dv-ipo-leads-list is-fresh"><li class="dv-ipo-lead is-fresh"><span class="dv-chip dv-chip-domain">今日提示</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37675_Q/77D8CCAC198B4002802D3521EC15B593/关于深圳技威时代科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf" target="_blank" rel="noopener noreferrer">深圳技威时代科技股份有限公司</a><span class="dv-ipo-lead-stage">辅导备案</span></li><li class="dv-ipo-lead is-fresh"><span class="dv-chip dv-chip-domain">今日提示</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37676_Q/4BBEB9E72A334D629DC4FB74254EC830/关于深圳市航嘉驰源电气股份有限公司首次公开发行股票并上市辅导备案报告.pdf" target="_blank" rel="noopener noreferrer">深圳市航嘉驰源电气股份有限公司</a><span class="dv-ipo-lead-stage">辅导备案</span></li><li class="dv-ipo-lead is-fresh"><span class="dv-chip dv-chip-domain">今日提示</span><a href="https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004431" target="_blank" rel="noopener noreferrer">柳鑫股份</a><span class="dv-ipo-lead-stage">注册发行</span></li></ul>
-    <details class="dv-ipo-archive"><summary>往期留档 10 条（近 7 天，点击展开）</summary>
-          <ul class="dv-ipo-leads-list"><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/17</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37660_Q/EBD616387D084493AA3475A261114EC9/关于广东彩龙新材料股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf" target="_blank" rel="noopener noreferrer">广东彩龙新材料股份有限公司</a><span class="dv-ipo-lead-stage">辅导备案</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/17</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37665_Q/F25C71AE6C8440F7BFBCC654500AE701/关于深圳市合川智能股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf" target="_blank" rel="noopener noreferrer">深圳市合川智能股份有限公司</a><span class="dv-ipo-lead-stage">辅导备案</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/16</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/16/PREIPO_F0101_V01_20261216_37656_Q/C07B7B24AB9A40A9A1D74CE93BF1DC9B/关于深圳迅策科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf" target="_blank" rel="noopener noreferrer">深圳迅策科技股份有限公司</a><span class="dv-ipo-lead-stage">辅导备案</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/17</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37661_Q/649131F7316246F2824BB7D96419D3F1/关于深圳硕日新能科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf" target="_blank" rel="noopener noreferrer">深圳硕日新能科技股份有限公司</a><span class="dv-ipo-lead-stage">辅导完成</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/17</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37668_Q/0D009D77D9144E7C8D6E473FE902D9E8/关于深圳市道元工业股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导工作完成报告.pdf" target="_blank" rel="noopener noreferrer">深圳市道元工业股份有限公司</a><span class="dv-ipo-lead-stage">辅导完成</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/16</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/16/PREIPO_F0101_V01_20261216_37654_Q/8CDA48D99E4043C28620F329EC3A419A/关于广东热立方科技股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导工作完成报告.pdf" target="_blank" rel="noopener noreferrer">广东热立方科技股份有限公司</a><span class="dv-ipo-lead-stage">辅导完成</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/15</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/15/PREIPO_F0101_V01_20261215_37645_Q/10F0A225A8B74D379225D6ED91D83D27/关于广东高斯宝电气股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf" target="_blank" rel="noopener noreferrer">广东高斯宝电气股份有限公司</a><span class="dv-ipo-lead-stage">辅导完成</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/15</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/15/PREIPO_F0101_V01_20261215_37650_Q/B6EF62F5FCA248C78D10482F38DFC585/关于广东东岛新能源股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf" target="_blank" rel="noopener noreferrer">广东东岛新能源股份有限公司</a><span class="dv-ipo-lead-stage">辅导完成</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/15</span><a href="https://www.sse.com.cn/listing/renewal/ipo/#2193@5" target="_blank" rel="noopener noreferrer">龙行天下</a><span class="dv-ipo-lead-stage">注册发行</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/13</span><a href="https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004564" target="_blank" rel="noopener noreferrer">华普微</a><span class="dv-ipo-lead-stage">注册发行</span></li></ul></details>
-  </div>
+  <ol class="dv-attn-more"><li class="dv-attn-item">
+    <h3><span class="dv-attn-n">2.</span>券业评价指标修订对代销合作条件与产品引入节奏的影响</h3>
+    <p><b>管理意义</b> 评价导向调整可能改变代销合作方的准入与合作条件，建议管理层关注修订落地情况及其对财富管理产品引入节奏、机构合作安排…</p>
+    <div class="dv-chips"><span class="dv-chip dv-chip-domain">财富管理</span><span class="dv-chip dv-chip-domain">风险消保</span><span class="dv-chip">建议跨条线研究</span></div>
+    <details class="dv-attn-detail"><summary>依据 1 条 · 财富管理 × 风险消保</summary><p>相关条目指向券业重要评价指标最新修订，相关条目指出评价导向变化影响代销与机构合作业务的合作条件，代销条线的合作方选择与产品引入节奏随之变化。</p></details>
+    <div class="dv-card-foot">来源：<a class="dv-src" href="https://www.stcn.com/article/detail/4388247.html" target="_blank" rel="noopener noreferrer">证券时报</a></div>
+  </li></ol>
   <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
 </section>
   <section class="dv-mod" id="dv-risk">
@@ -2094,55 +2076,106 @@
   <p class="dv-empty">今日暂无重大风险预警。</p>
   <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
 </section>
+  <section class="dv-mod" id="dv-opportunity">
+  <div class="dv-mod-head"><h2>商机洞察</h2><span class="dv-mod-sub">公开变化中的业务线索 · 非已确认客户需求</span></div>
+  <div class="dv-scroller"><article class="dv-card dv-opp" data-href="https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004431"><a class="dv-card-hit" href="https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004431" target="_blank" rel="noopener noreferrer" aria-label="打开原文"></a>
+  <h3 class="dv-card-title">创业板拟上市企业融资对接<span class="dv-srcs"><a class="dv-mark" href="https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004431" target="_blank" rel="noopener noreferrer" title="柳鑫股份：IPO过会（拟创业板）">①</a></span></h3>
+  
+  <div class="dv-chips"><span class="dv-chip">线索阶段</span><span class="dv-chip dv-chip-delta">进展</span></div>
+  <p class="dv-basis"><b>线索</b> 柳鑫股份创业板IPO过会，保荐中信建投。</p>
+  <p class="dv-infer"><b>经营影响</b> 过会企业进入融资与股东服务阶段，拟上市企业客群的授信与股东服务需求可提前形成对接。</p>
+  <div class="dv-tags"><span class="dv-tag-label">关联客群</span><span class="dv-tag">拟上市企业</span></div>
+  
+  <button class="dv-expand" type="button" aria-expanded="false" hidden>展开</button>
+</article><article class="dv-card dv-opp" data-href="https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1003912"><a class="dv-card-hit" href="https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1003912" target="_blank" rel="noopener noreferrer" aria-label="打开原文"></a>
+  <h3 class="dv-card-title">广东本地拟上市企业储备<span class="dv-srcs"><a class="dv-mark" href="https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1003912" target="_blank" rel="noopener noreferrer" title="艾为电气：IPO问询中（拟创业板）">①</a></span></h3>
+  
+  <div class="dv-chips"><span class="dv-chip">线索阶段</span><span class="dv-chip dv-chip-delta">进展</span></div>
+  <p class="dv-basis"><b>线索</b> 艾为电气注册地广东，创业板IPO已问询，保荐中金公司。</p>
+  <p class="dv-infer"><b>经营影响</b> 本地在审企业构成拟上市客群储备，对股东服务与融资需求的对接形成本地化入口。</p>
+  <div class="dv-tags"><span class="dv-tag-label">关联客群</span><span class="dv-tag">拟上市企业</span></div>
+  
+  <button class="dv-expand" type="button" aria-expanded="false" hidden>展开</button>
+</article><article class="dv-card dv-opp" data-href="https://www.stcn.com/article/detail/4388247.html"><a class="dv-card-hit" href="https://www.stcn.com/article/detail/4388247.html" target="_blank" rel="noopener noreferrer" aria-label="打开原文"></a>
+  <h3 class="dv-card-title">券业评价指标修订对代销的影响<span class="dv-srcs"><a class="dv-mark" href="https://www.stcn.com/article/detail/4388247.html" target="_blank" rel="noopener noreferrer" title="券业大事件！重要评价指标，最新修订！">①</a></span></h3>
+  
+  <div class="dv-chips"><span class="dv-chip">线索阶段</span><span class="dv-chip dv-chip-delta">新增</span></div>
+  <p class="dv-basis"><b>线索</b> 券业重要评价指标最新修订，同业评价导向变化。</p>
+  <p class="dv-infer"><b>经营影响</b> 评价导向变化影响代销与机构合作业务的合作条件，代销条线的合作方选择与产品引入节奏随之变化。</p>
+  <div class="dv-tags"><span class="dv-tag-label">关联客群</span><span class="dv-tag">零售AUM</span></div>
+  
+  <button class="dv-expand" type="button" aria-expanded="false" hidden>展开</button>
+</article><article class="dv-card dv-opp" data-href="https://www.yicai.com/news/103497926.html"><a class="dv-card-hit" href="https://www.yicai.com/news/103497926.html" target="_blank" rel="noopener noreferrer" aria-label="打开原文"></a>
+  <h3 class="dv-card-title">预算管理制度改革的政银合作变量<span class="dv-srcs"><a class="dv-mark" href="https://www.yicai.com/news/103497926.html" target="_blank" rel="noopener noreferrer" title="国务院研究预算管理制度改革，有何看点？">①</a></span></h3>
+  
+  <div class="dv-chips"><span class="dv-chip">线索阶段</span><span class="dv-chip dv-chip-delta">续报 · 第4期</span></div>
+  <p class="dv-basis"><b>线索</b> 国务院研究预算管理制度改革，财政资金投向与节奏或调整。</p>
+  <p class="dv-infer"><b>经营影响</b> 财政资金投向与节奏调整影响政银合作与机构业务的对接窗口，机构客群的资金安排出现变化。</p>
+  <div class="dv-tags"><span class="dv-tag-label">关联客群</span><span class="dv-tag">机构客群</span></div>
+  
+  <button class="dv-expand" type="button" aria-expanded="false" hidden>展开</button>
+</article></div><p class="dv-swipe-hint">左右滑动查看 4 条</p>
+  <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
+</section>
+  <section class="dv-mod" id="dv-glance">
+  <div class="dv-mod-head"><h2>值得一扫</h2><span class="dv-mod-sub">未进入上方模块的当日要闻 · 一句话速览 · 2 条</span></div>
+  <ul class="dv-glance"><li class="dv-glance-row"><a class="dv-glance-title" href="https://www.stcn.com/article/detail/4388262.html" target="_blank" rel="noopener noreferrer">事关华发债！广东省委金融办，最新发声</a><span class="dv-glance-meta"><span class="dv-chip dv-chip-domain">客户经营</span>证券时报 · 12/19</span></li><li class="dv-glance-row"><a class="dv-glance-title" href="https://www.sse.com.cn/listing/renewal/ipo/#2208@2" target="_blank" rel="noopener noreferrer">云洲智能：IPO问询中（拟科创板）</a><span class="dv-glance-meta"><span class="dv-chip dv-chip-domain">客户经营</span>上交所审核项目动态(官方) · 12/16</span></li></ul>
+  <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
+</section>
   <section class="dv-mod" id="dv-stock">
   <div class="dv-mod-head"><h2>股市行情</h2><span class="dv-mod-sub">A股 / 港股 / 美股 · 三地核心指数与主线板块</span></div>
-  <div class="dv-stock-grid"><article class="dv-stock-card dv-stock-card--a">
-  <header class="dv-stock-head"><h3>A股</h3><span>2026-12-19</span></header>
+  <div class="dv-stock-grid"><p class="dv-stock-note">⚠️ 三地股市均无隔夜行情（休市或数据未更新），以下为最近一次收盘数据</p><details class="dv-stock-fold dv-stock-fold--a">
+  <summary>A股今日未开市 · 点击查看上一开市日行情</summary>
+  <article class="dv-stock-card dv-stock-card--a">
+  <header class="dv-stock-head"><h3>A股</h3><span>2026-12-20</span></header>
   <div class="stock-indices"><span class="stock-idx-cap">收盘点位</span><div class="stock-idx-list"><span class="stock-idx">上证指数 <b>3619.74</b> <em class="stock-idx-pct up">+0.10%</em></span><span class="stock-idx">深证成指 <b>10722.55</b> <em class="stock-idx-pct down">-0.84%</em></span><span class="stock-idx">创业板指 <b>2338.39</b> <em class="stock-idx-pct down">-1.19%</em></span></div><span class="stock-idx-src">新浪行情 · 取值于 2026-12-18 收盘</span></div>
   <p class="dv-stock-line">创业板指跌超1%。</p>
   <div class="dv-stock-sectors"><span class="dv-stock-sec-label">主线板块</span><ul><li>海南自贸区板块集体爆发</li></ul></div>
   
-  <p class="dv-stock-meta">渠道：东方财富 · 日期：2026-12-19 · 行情：新浪行情</p>
-</article><article class="dv-stock-card dv-stock-card--hk">
-  <header class="dv-stock-head"><h3>港股</h3><span>2026-12-18</span></header>
+  <p class="dv-stock-meta">渠道：东方财富 · 日期：2026-12-20 · 行情：新浪行情</p>
+</article>
+</details><details class="dv-stock-fold dv-stock-fold--hk">
+  <summary>港股今日未开市 · 点击查看上一开市日行情</summary>
+  <article class="dv-stock-card dv-stock-card--hk">
+  <header class="dv-stock-head"><h3>港股</h3><span>2026-12-19</span></header>
   <div class="stock-indices"><span class="stock-idx-cap">收盘点位</span><div class="stock-idx-list"><span class="stock-idx">恒生指数 <b>22006.64</b> <em class="stock-idx-pct up">+0.61%</em></span><span class="stock-idx">恒生科技 <b>3552.74</b> <em class="stock-idx-pct down">-0.03%</em></span></div><span class="stock-idx-src">新浪行情 · 取值于 2026-12-18 收盘</span></div>
   <p class="dv-stock-line">恒生指数收报22006.64点（+0.61%）；恒生科技收报3552.74点（-0.03%）。</p>
   <div class="dv-stock-sectors"><span class="dv-stock-sec-label">主线板块</span><ul><li>应用软件板块强势</li><li>晶存科技上市首日涨超43%</li></ul></div>
   <a class="dv-stock-report" href="https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-18/doc-inkepxni1248280.shtml" target="_blank" rel="noopener noreferrer">原报告：港股收评：恒指涨0.61% 科指跌0.03% 应用软件板块强势 晶存科技上市首日涨超43%</a>
-  <p class="dv-stock-meta">渠道：新浪财经·港股 · 日期：2026-12-18 · 行情：新浪行情</p>
-</article><article class="dv-stock-card dv-stock-card--us">
-  <header class="dv-stock-head"><h3>美股</h3><span>2026-12-19</span></header>
+  <p class="dv-stock-meta">渠道：新浪财经·港股 · 日期：2026-12-19 · 行情：新浪行情</p>
+</article>
+</details><details class="dv-stock-fold dv-stock-fold--us">
+  <summary>美股今日未开市 · 点击查看上一开市日行情</summary>
+  <article class="dv-stock-card dv-stock-card--us">
+  <header class="dv-stock-head"><h3>美股</h3><span>2026-12-20</span></header>
   <div class="stock-indices"><span class="stock-idx-cap">收盘点位</span><div class="stock-idx-list"><span class="stock-idx">道琼斯 <b>49574.63</b> <em class="stock-idx-pct up">+1.23%</em></span><span class="stock-idx">纳斯达克 <b>24888.18</b> <em class="stock-idx-pct up">+1.92%</em></span><span class="stock-idx">标普500 <b>7301.33</b> <em class="stock-idx-pct up">+1.46%</em></span></div><span class="stock-idx-src">新浪行情 · 取值于 2026-12-18 收盘</span></div>
-  <p class="dv-stock-line">三大指数集体收涨，纳指涨1.92%领跑，科技股反弹带动。</p>
-  <div class="dv-stock-sectors"><span class="dv-stock-sec-label">主线板块</span><ul><li>纳指涨1.92%、标普涨1.46%，科技板块领涨，AI交易回暖。</li><li>Anthropic将纳入纳斯达克100，相关持股需求升温。</li></ul></div>
+  <p class="dv-stock-line">三大指数集体收涨，纳指涨1.92%领涨，科技股走强带动。</p>
+  <div class="dv-stock-sectors"><span class="dv-stock-sec-label">主线板块</span><ul><li>纳指涨1.92%、标普涨1.46%，科技板块领涨大盘。</li><li>Anthropic将纳入纳斯达克100，相关个股获资金关注。</li></ul></div>
   
-  <p class="dv-stock-meta">渠道：CNBC Investing · 日期：2026-12-19 · 行情：新浪行情</p>
-</article></div>
+  <p class="dv-stock-meta">渠道：CNBC Investing · 日期：2026-12-20 · 行情：新浪行情</p>
+</article>
+</details></div>
   <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
 </section>
-  <section class="dv-mod" id="dv-focus">
-  <div class="dv-mod-head"><h2>本期经营重点</h2><span class="dv-mod-sub">配置版本 f-21bd17f2 · 只列当日有实质命中的 · <a class="dv-mod-link" href="./focus.html">查看跨期追踪 →</a></span></div>
-  <ul class="dv-focus-list"><li class="dv-focus-row">
-    <button type="button" class="dv-focus-btn" data-expand-focus="a26_inclusive_sme" aria-expanded="false" aria-controls="dv-focus-detail-a26_inclusive_sme">
-      <span class="dv-focus-name">小微普惠</span>
-      <span class="dv-focus-meta"><span class="dv-focus-layer">年度重点</span><span class="dv-focus-grade">S 级</span>当日 1 条 · 实质 1</span>
-    </button>
-    <div class="dv-focus-detail" id="dv-focus-detail-a26_inclusive_sme" hidden><ul class="dv-focus-items"><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.stcn.com/article/detail/4387567.html" target="_blank" rel="noopener noreferrer">广东省支持小微企业融资协调工作机制专题培训在广州举办</a><span class="dv-domain-meta">证券时报 · 12/18 · 精准命中</span></li></ul></div>
-  </li></ul>
+  <section class="dv-mod" id="dv-ipo">
+  <div class="dv-mod-head"><h2>🏦 广东IPO 线索</h2><span class="dv-mod-sub">仅里程碑 · 近 2 天 2 条提示 · 近 7 天共 12 条</span></div>
+  <ul class="dv-ipo-leads-list is-fresh"><li class="dv-ipo-lead is-fresh"><span class="dv-chip dv-chip-domain">今日提示</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37675_Q/77D8CCAC198B4002802D3521EC15B593/关于深圳技威时代科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf" target="_blank" rel="noopener noreferrer">深圳技威时代科技股份有限公司</a><span class="dv-ipo-lead-stage">辅导备案</span></li><li class="dv-ipo-lead is-fresh"><span class="dv-chip dv-chip-domain">今日提示</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37676_Q/4BBEB9E72A334D629DC4FB74254EC830/关于深圳市航嘉驰源电气股份有限公司首次公开发行股票并上市辅导备案报告.pdf" target="_blank" rel="noopener noreferrer">深圳市航嘉驰源电气股份有限公司</a><span class="dv-ipo-lead-stage">辅导备案</span></li></ul>
+  <details class="dv-ipo-archive"><summary>往期留档 10 条（近 7 天，点击展开）</summary>
+        <ul class="dv-ipo-leads-list"><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/17</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37660_Q/EBD616387D084493AA3475A261114EC9/关于广东彩龙新材料股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf" target="_blank" rel="noopener noreferrer">广东彩龙新材料股份有限公司辅导备案</a><span class="dv-ipo-lead-stage">辅导备案</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/17</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37665_Q/F25C71AE6C8440F7BFBCC654500AE701/关于深圳市合川智能股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf" target="_blank" rel="noopener noreferrer">深圳市合川智能股份有限公司</a><span class="dv-ipo-lead-stage">辅导备案</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/16</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/16/PREIPO_F0101_V01_20261216_37656_Q/C07B7B24AB9A40A9A1D74CE93BF1DC9B/关于深圳迅策科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf" target="_blank" rel="noopener noreferrer">深圳迅策科技股份有限公司</a><span class="dv-ipo-lead-stage">辅导备案</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/17</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37661_Q/649131F7316246F2824BB7D96419D3F1/关于深圳硕日新能科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf" target="_blank" rel="noopener noreferrer">深圳硕日新能科技股份有限公司</a><span class="dv-ipo-lead-stage">辅导完成</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/17</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37668_Q/0D009D77D9144E7C8D6E473FE902D9E8/关于深圳市道元工业股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导工作完成报告.pdf" target="_blank" rel="noopener noreferrer">深圳市道元工业股份有限公司</a><span class="dv-ipo-lead-stage">辅导完成</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/16</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/16/PREIPO_F0101_V01_20261216_37654_Q/8CDA48D99E4043C28620F329EC3A419A/关于广东热立方科技股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导工作完成报告.pdf" target="_blank" rel="noopener noreferrer">广东热立方科技股份有限公司辅导验收</a><span class="dv-ipo-lead-stage">辅导完成</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/15</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/15/PREIPO_F0101_V01_20261215_37645_Q/10F0A225A8B74D379225D6ED91D83D27/关于广东高斯宝电气股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf" target="_blank" rel="noopener noreferrer">广东高斯宝电气股份有限公司辅导验收</a><span class="dv-ipo-lead-stage">辅导完成</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/15</span><a href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/15/PREIPO_F0101_V01_20261215_37650_Q/B6EF62F5FCA248C78D10482F38DFC585/关于广东东岛新能源股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf" target="_blank" rel="noopener noreferrer">广东东岛新能源股份有限公司辅导工作完成</a><span class="dv-ipo-lead-stage">辅导完成</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/18</span><a href="https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004431" target="_blank" rel="noopener noreferrer">柳鑫股份</a><span class="dv-ipo-lead-stage">注册发行</span></li><li class="dv-ipo-lead"><span class="dv-chip dv-chip-date">12/15</span><a href="https://www.sse.com.cn/listing/renewal/ipo/#2193@5" target="_blank" rel="noopener noreferrer">龙行天下</a><span class="dv-ipo-lead-stage">注册发行</span></li></ul></details>
   <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
+</section>
+  <section class="dv-focus-chip" id="dv-focus">
+  <span class="dv-focus-chip-label">年度重点命中</span><span class="dv-focus-chip-item">小微普惠<span class="dv-focus-chip-meta">S 级 · 当日 1 条 · 实质 1</span></span><a class="dv-mod-link" href="./focus.html">查看跨期追踪 →</a>
 </section>
   <section class="dv-mod" id="dv-domains">
   <div class="dv-mod-head"><h2>六大经营领域</h2><span class="dv-mod-sub">按领域浏览 · 只列当日有内容的领域 · <a class="dv-mod-link" href="./domains.html">看跨期领域专题 →</a></span></div>
-  <div class="dv-tabs" role="tablist" aria-label="六大经营领域"><button type="button" role="tab" class="dv-tab" id="dv-domain-tab-wealth_aum" data-domain-tab="wealth_aum" aria-selected="false" aria-controls="dv-domain-panel-wealth_aum" tabindex="-1"><span class="dv-tab-label">财富管理</span><span class="dv-tab-count">9</span></button><button type="button" role="tab" class="dv-tab active" id="dv-domain-tab-customer_growth" data-domain-tab="customer_growth" aria-selected="true" aria-controls="dv-domain-panel-customer_growth" tabindex="0"><span class="dv-tab-label">客户经营</span><span class="dv-tab-count">25</span></button><button type="button" role="tab" class="dv-tab" id="dv-domain-tab-risk_consumer" data-domain-tab="risk_consumer" aria-selected="false" aria-controls="dv-domain-panel-risk_consumer" tabindex="-1"><span class="dv-tab-label">风险消保</span><span class="dv-tab-count">5</span></button></div>
+  <div class="dv-tabs" role="tablist" aria-label="六大经营领域"><button type="button" role="tab" class="dv-tab" id="dv-domain-tab-wealth_aum" data-domain-tab="wealth_aum" aria-selected="false" aria-controls="dv-domain-panel-wealth_aum" tabindex="-1"><span class="dv-tab-label">财富管理</span><span class="dv-tab-count">4</span></button><button type="button" role="tab" class="dv-tab active" id="dv-domain-tab-customer_growth" data-domain-tab="customer_growth" aria-selected="true" aria-controls="dv-domain-panel-customer_growth" tabindex="0"><span class="dv-tab-label">客户经营</span><span class="dv-tab-count">21</span></button></div>
   <div class="dv-domain-panel" id="dv-domain-panel-wealth_aum" role="tabpanel" aria-labelledby="dv-domain-tab-wealth_aum" hidden>
-      <div class="dv-domain-panel-head">财富管理与AUM · 当日 9 条 · 含重点 5</div>
-      <ul class="dv-domain-list"><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.guancha.cn/GuanJinRong/2026_12_18_912972.shtml" target="_blank" rel="noopener noreferrer">37只募集折戟、442款提前终止，银行理财四季度掀起“瘦身潮”</a><span class="dv-domain-meta">观察者网·金融 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://finance.sina.com.cn/money/lczx/2026-12-18/doc-inkephqr1228807.shtml" target="_blank" rel="noopener noreferrer">当净值卸下“美颜” 理财行业拿什么留住信任</a><span class="dv-domain-meta">新浪财经·理财保险 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://finance.sina.com.cn/roll/2026-12-18/doc-inkeptem1308464.shtml" target="_blank" rel="noopener noreferrer">年末银行理财有点“卖不动” 新发产品募集频频折戟</a><span class="dv-domain-meta">新浪财经·理财保险 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://finance.cctv.com/2026/12/18/ARTI5m25I0gEZoV7lI6Im7SZ261218.shtml" target="_blank" rel="noopener noreferrer">岁末“超级央行周”“鹰”声来袭</a><span class="dv-domain-meta">央视财经 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.yicai.com/news/103497309.html" target="_blank" rel="noopener noreferrer">广东债市释放信用修复强信号</a><span class="dv-domain-meta">第一财经·新闻 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.yicai.com/news/103497342.html" target="_blank" rel="noopener noreferrer">“930新规”落地近三月：4家投顾集中领罚，平台与机构两端同步收口</a><span class="dv-domain-meta">第一财经·新闻 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.guancha.cn/GuanJinRong/2026_12_18_912961.shtml" target="_blank" rel="noopener noreferrer">欧洲央行年内三度加息至2.75%，上调通胀预测强化后续紧缩押注</a><span class="dv-domain-meta">观察者网·金融 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.yicai.com/news/103497594.html" target="_blank" rel="noopener noreferrer">沪市REITs迎统一“标尺”，两只上证REITs指数将发布</a><span class="dv-domain-meta">第一财经·新闻 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.stcn.com/article/detail/4387813.html" target="_blank" rel="noopener noreferrer">证监会召开座谈会，吴清发声</a><span class="dv-domain-meta">证券时报 · 12/18</span></li></ul>
+      <div class="dv-domain-panel-head">财富管理与AUM · 当日 4 条 · 含重点 2</div>
+      <ul class="dv-domain-list"><li class="dv-domain-row"><a class="dv-domain-item" href="https://news.dayoo.com/guangzhou/202612/19/139995_55035200.htm" target="_blank" rel="noopener noreferrer">看了就想合作！广州国际商业港亮相中东</a><span class="dv-domain-meta">广州日报·大洋网(广州频道) · 12/19</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://finance.sina.com.cn/trust/roll/2026-12-19/doc-inkerwev8905187.shtml" target="_blank" rel="noopener noreferrer">信托旧账正在被一笔笔翻出来！！！</a><span class="dv-domain-meta">新浪财经·理财保险 · 12/19</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.stcn.com/article/detail/4388247.html" target="_blank" rel="noopener noreferrer">券业大事件！重要评价指标，最新修订！</a><span class="dv-domain-meta">证券时报 · 12/19</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.sse.com.cn/listing/renewal/ipo/#2193@5" target="_blank" rel="noopener noreferrer">龙行天下：IPO注册生效（拟主板）</a><span class="dv-domain-meta">上交所审核项目动态(官方) · 12/15</span></li></ul>
     </div><div class="dv-domain-panel" id="dv-domain-panel-customer_growth" role="tabpanel" aria-labelledby="dv-domain-tab-customer_growth">
-      <div class="dv-domain-panel-head">客户经营与客群增长 · 当日 25 条 · 含重点 7（前 12 条）</div>
-      <ul class="dv-domain-list"><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.stcn.com/article/detail/4387567.html" target="_blank" rel="noopener noreferrer">广东省支持小微企业融资协调工作机制专题培训在广州举办</a><span class="dv-domain-meta">证券时报 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.stcn.com/article/detail/4387970.html" target="_blank" rel="noopener noreferrer">广东省金融系统工作会议在广州召开</a><span class="dv-domain-meta">证券时报 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.stcn.com/article/detail/4386567.html" target="_blank" rel="noopener noreferrer">越秀地产19.05亿元底价竞得广州1宗涉宅用地</a><span class="dv-domain-meta">证券时报 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://finance.sina.com.cn/jjxw/2026-12-18/doc-inkenmmh0862876.shtml" target="_blank" rel="noopener noreferrer">1.2万元个人养老金存后该如何投资？</a><span class="dv-domain-meta">新浪财经·理财保险 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.cnr.cn/gd/xgyxgd/20261218/t20261218_527907952.shtml" target="_blank" rel="noopener noreferrer">广东交行助力社保服务延伸至港澳居民身边</a><span class="dv-domain-meta">央广网·广东频道 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.cnr.cn/gd/guangdonglueying/20261218/t20261218_527907863.shtml" target="_blank" rel="noopener noreferrer">千场团购进城乡 以旧换新暖万家</a><span class="dv-domain-meta">央广网·广东频道 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.stcn.com/article/detail/4387899.html" target="_blank" rel="noopener noreferrer">工商银行、农业银行重磅出手</a><span class="dv-domain-meta">证券时报 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.yicai.com/news/103497495.html" target="_blank" rel="noopener noreferrer">每</a><span class="dv-domain-meta">第一财经·新闻 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.cnfin.com/yw-lb/detail/20261218/4511241_1.html" target="_blank" rel="noopener noreferrer">证监会贯彻中央经济工作会议精神召开专家企业家座谈会</a><span class="dv-domain-meta">新华财经 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37675_Q/77D8CCAC198B4002802D3521EC15B593/关于深圳技威时代科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf" target="_blank" rel="noopener noreferrer">深圳技威时代科技股份有限公司 (辅导备案) [深圳证监局]</a><span class="dv-domain-meta">证监会辅导备案(官方csrcfd) · 12/19</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37676_Q/4BBEB9E72A334D629DC4FB74254EC830/关于深圳市航嘉驰源电气股份有限公司首次公开发行股票并上市辅导备案报告.pdf" target="_blank" rel="noopener noreferrer">深圳市航嘉驰源电气股份有限公司 (辅导备案) [深圳证监局]</a><span class="dv-domain-meta">证监会辅导备案(官方csrcfd) · 12/19</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37660_Q/EBD616387D084493AA3475A261114EC9/关于广东彩龙新材料股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf" target="_blank" rel="noopener noreferrer">广东彩龙新材料股份有限公司 (辅导备案) [广东证监局]</a><span class="dv-domain-meta">证监会辅导备案(官方csrcfd) · 12/17</span></li></ul>
-    </div><div class="dv-domain-panel" id="dv-domain-panel-risk_consumer" role="tabpanel" aria-labelledby="dv-domain-tab-risk_consumer" hidden>
-      <div class="dv-domain-panel-head">风险管理与消费者保护 · 当日 5 条 · 含重点 1</div>
-      <ul class="dv-domain-list"><li class="dv-domain-row"><a class="dv-domain-item" href="https://finance.sina.com.cn/jryx/bank/2026-12-18/doc-inkeqkcc5953649.shtml" target="_blank" rel="noopener noreferrer">江苏常熟农商行：变更注册资本获核准，注册资本增至36.48亿元</a><span class="dv-domain-meta">新浪财经·银行频道 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://m.21jingji.com/article/20261218/herald/ace17e109e34d0b863cb6eeaeb8cf959.html" target="_blank" rel="noopener noreferrer">剑指“代理维权”“征信修复”黑灰产，金融监管总局修订发布新规</a><span class="dv-domain-meta">21世纪经济报道·金融 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://m.21jingji.com/article/20261218/herald/56bc5eeb42f15fa524d4042ee4b2b489.html" target="_blank" rel="noopener noreferrer">“孵化”空壳公司骗贷、搭建非法期货平台 上海警方打击金融“黑灰产”</a><span class="dv-domain-meta">21世纪经济报道·金融 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.cnfin.com/yw-lb/detail/20261218/4511154_1.html" target="_blank" rel="noopener noreferrer">金融监管总局：推动金融消费投诉处理从被动响应向主动防控转变</a><span class="dv-domain-meta">新华财经 · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://m.21jingji.com/article/20261218/herald/81188d893a8626bddb82beb23598fa6e.html" target="_blank" rel="noopener noreferrer">金融监管总局新规：银行应健全消费投诉处理考核评价制度</a><span class="dv-domain-meta">21世纪经济报道·金融 · 12/18</span></li></ul>
+      <div class="dv-domain-panel-head">客户经营与客群增长 · 当日 21 条 · 含重点 7（前 12 条）</div>
+      <ul class="dv-domain-list"><li class="dv-domain-row"><a class="dv-domain-item" href="https://news.dayoo.com/guangzhou/202612/19/139995_55035271.htm" target="_blank" rel="noopener noreferrer">薪火映初心·聚力启新程：广州外商投资企业商会换届</a><span class="dv-domain-meta">广州日报·大洋网(广州频道) · 12/19</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.cnr.cn/gd/guangdonglueying/20261219/t20261219_527909170.shtml" target="_blank" rel="noopener noreferrer">中行广东分行创新破题小微融资</a><span class="dv-domain-meta">央广网·广东频道 · 12/19</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://finance.eastmoney.com/a/202612203959795266.html" target="_blank" rel="noopener noreferrer">数字人民币既能计息又能发工资，为何想用时却常常付不了？</a><span class="dv-domain-meta">东方财富·A股股市新闻 · 12/20</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.stcn.com/article/detail/4388262.html" target="_blank" rel="noopener noreferrer">事关华发债！广东省委金融办，最新发声</a><span class="dv-domain-meta">证券时报 · 12/19</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.yicai.com/news/103497926.html" target="_blank" rel="noopener noreferrer">国务院研究预算管理制度改革，有何看点？</a><span class="dv-domain-meta">第一财经·新闻 · 12/19</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://finance.eastmoney.com/a/202612193959777111.html" target="_blank" rel="noopener noreferrer">扩大内需先要稳住居民“钱袋子”</a><span class="dv-domain-meta">东方财富·A股股市新闻 · 12/19</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://finance.eastmoney.com/a/202612203959794338.html" target="_blank" rel="noopener noreferrer">统筹近中远期，积小胜为大胜——论学习贯彻中央经济工作会议精神</a><span class="dv-domain-meta">东方财富·A股股市新闻 · 12/20</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004431" target="_blank" rel="noopener noreferrer">柳鑫股份：IPO过会（拟创业板）</a><span class="dv-domain-meta">深交所审核项目动态(官方) · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1003912" target="_blank" rel="noopener noreferrer">艾为电气：IPO问询中（拟创业板）</a><span class="dv-domain-meta">深交所审核项目动态(官方) · 12/18</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="https://www.sse.com.cn/listing/renewal/ipo/#2208@2" target="_blank" rel="noopener noreferrer">云洲智能：IPO问询中（拟科创板）</a><span class="dv-domain-meta">上交所审核项目动态(官方) · 12/16</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37661_Q/649131F7316246F2824BB7D96419D3F1/关于深圳硕日新能科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf" target="_blank" rel="noopener noreferrer">深圳硕日新能科技股份有限公司 (辅导验收) [深圳证监局]</a><span class="dv-domain-meta">证监会辅导备案(官方csrcfd) · 12/17</span></li><li class="dv-domain-row"><a class="dv-domain-item" href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37668_Q/0D009D77D9144E7C8D6E473FE902D9E8/关于深圳市道元工业股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导工作完成报告.pdf" target="_blank" rel="noopener noreferrer">深圳市道元工业股份有限公司 (辅导验收) [深圳证监局]</a><span class="dv-domain-meta">证监会辅导备案(官方csrcfd) · 12/17</span></li></ul>
     </div>
   <a class="dv-back" href="#dv-top">↑ 返回顶部导航</a>
 </section>
@@ -2161,7 +2194,7 @@
       <div class="redchip-foot"><a class="ipo-report" href="./redchip/r/us-1877971.html" target="_blank" rel="noopener">穿透分析报告（会前版本） →</a><a class="ipo-src" href="https://www.sec.gov/Archives/edgar/data/1877971/000121390026130216/ea0315402-f1_pomdoc.htm" target="_blank" rel="noopener">申请版本 PDF</a></div>
     </li></ul>
     <p class="redchip-ledger"><a href="./redchip/index.html">📋 红筹商机台账（在册 40 家）→</a><span class="redchip-ledger-hint">台账为全量在册线索，面板只列近期动向</span></p>
-    <p class="redchip-provenance">近 7 日动向 1 家 · 数据截至 2026-12-19 07:09 · 来源：港股 38 家 / 美股 2 家</p>
+    <p class="redchip-provenance">近 7 日动向 1 家 · 数据截至 2026-12-20 07:08 · 来源：港股 38 家 / 美股 2 家</p>
     
     <details class="redchip-adjacent">
       <summary>另有 1 家近 7 日新增的<b>广东相关申请</b>（境内/香港注册，非红筹）</summary>
@@ -2195,9 +2228,9 @@
   <!-- 报头：今日定调 + 数据截至 -->
   <header class="masthead">
     <div class="eyebrow">广州地区 · 零售业务每日资信（个人整理，非本行立场）</div>
-    <h1>12月19日 星期六</h1>
-    <p class="hero-line">今日定调：今天主要看三个方面：金融消保新规落地，投诉考核与黑灰产治理同步收紧；岁末央行周偏鹰，欧央行加息至2.75%；广州涉宅地底价成交，本地房企拿地回暖。<span class="delta-badge delta-changed" title="此前播报过，本期出现新进展：2.75%、加息">有进展</span></p>
-    <p class="meta-line">数据截至 07:10 · 去重后资讯 23 条 · 商机 5 条 · <a class="archive" href="./archive.html">← 历史归档</a> · <a class="archive" href="./search.html">检索</a></p>
+    <h1>12月20日 星期日</h1>
+    <p class="hero-line">今日定调：今天主要看4个方面：同业普惠小微打法升级；信托存量旧账逐笔翻查；数字人民币代发场景落差；IPO与政策端新动向。<span class="delta-badge delta-new" title="本期首次出现（此前 30 天记忆库中没有同类事件）">新增</span></p>
+    <p class="meta-line">数据截至 08:02 · 去重后资讯 10 条 · 商机 4 条 · <a class="archive" href="./archive.html">← 历史归档</a> · <a class="archive" href="./search.html">检索</a></p>
     <nav class="module-links" aria-label="模块入口"><a class="module-link" href="./topics.html">
       <span class="module-link-icon" aria-hidden="true">🧭</span>
       <span class="module-link-body">
@@ -2216,8 +2249,8 @@
     <details class="coverage">
     <summary>覆盖度与来源分布</summary>
     <div class="cov-grid">
-      <div class="cov-col"><h4>板块条数</h4><ul><li><span class="cov-k">广州本地</span><span class="cov-v">3 条</span></li><li><span class="cov-k">业务启示</span><span class="cov-v">8 条</span></li><li><span class="cov-k">政策与市场</span><span class="cov-v">12 条</span></li><li class="cov-zero"><span class="cov-k">科技前沿</span><span class="cov-v">本期无</span></li><li><span class="cov-k">广东IPO</span><span class="cov-v">13 条</span></li><li><span class="cov-k">股市动态</span><span class="cov-v">8 条</span></li></ul></div>
-      <div class="cov-col"><h4>来源（抓取 → 收录）</h4><ul><li><span class="cov-k">cnr-gd</span><span class="cov-v">58 → 7 · 均分 23</span></li><li><span class="cov-k">guancha</span><span class="cov-v">53 → 7 · 均分 40</span></li><li><span class="cov-k">cnfin</span><span class="cov-v">46 → 20 · 均分 31</span></li><li><span class="cov-k">sina-bank</span><span class="cov-v">40 → 2 · 均分 18</span></li><li><span class="cov-k">cnbc-top</span><span class="cov-v">30 → 0</span></li><li><span class="cov-k">yicai-news</span><span class="cov-v">30 → 20 · 均分 34</span></li><li><span class="cov-k">stcn</span><span class="cov-v">30 → 20 · 均分 34</span></li><li><span class="cov-k">dayoo-gz</span><span class="cov-v">30 → 20 · 均分 28</span></li><li><span class="cov-k">cctv-finance</span><span class="cov-v">23 → 3 · 均分 26</span></li><li><span class="cov-k">sina-hk-stock</span><span class="cov-v">22 → 7 · 均分 53</span></li><li><span class="cov-k">fed-press</span><span class="cov-v">20 → 0</span></li><li><span class="cov-k">southcn</span><span class="cov-v">19 → 1 · 均分 21</span></li><li><span class="cov-k">eastmoney-stock</span><span class="cov-v">19 → 17 · 均分 31</span></li><li><span class="cov-k">sina-money</span><span class="cov-v">18 → 5 · 均分 64</span></li><li><span class="cov-k">pbc-news</span><span class="cov-v">15 → 0</span></li><li><span class="cov-k">21jingji-finance</span><span class="cov-v">13 → 8 · 均分 51</span></li><li><span class="cov-k">sina-a-stock</span><span class="cov-v">12 → 8 · 均分 41</span></li><li><span class="cov-k">investing-news</span><span class="cov-v">10 → 9 · 均分 21</span></li><li><span class="cov-k">crunchbase-news</span><span class="cov-v">10 → 2 · 均分 21</span></li><li><span class="cov-k">gd-csrc-tutoring</span><span class="cov-v">10 → 10 · 均分 25</span></li><li><span class="cov-k">govcn-policy</span><span class="cov-v">7 → 0</span></li><li><span class="cov-k">gd-szse-audit</span><span class="cov-v">3 → 3 · 均分 61</span></li><li><span class="cov-k">gd-sse-audit</span><span class="cov-v">2 → 2 · 均分 61</span></li><li><span class="cov-k">gd-bse-audit</span><span class="cov-v">1 → 1 · 均分 61</span></li></ul></div>
+      <div class="cov-col"><h4>板块条数</h4><ul><li><span class="cov-k">广州本地</span><span class="cov-v">2 条</span></li><li><span class="cov-k">业务启示</span><span class="cov-v">3 条</span></li><li><span class="cov-k">政策与市场</span><span class="cov-v">5 条</span></li><li class="cov-zero"><span class="cov-k">科技前沿</span><span class="cov-v">本期无</span></li><li><span class="cov-k">广东IPO</span><span class="cov-v">12 条</span></li><li><span class="cov-k">股市动态</span><span class="cov-v">6 条</span></li></ul></div>
+      <div class="cov-col"><h4>来源（抓取 → 收录）</h4><ul><li><span class="cov-k">cnr-gd</span><span class="cov-v">58 → 10 · 均分 24</span></li><li><span class="cov-k">guancha</span><span class="cov-v">53 → 0</span></li><li><span class="cov-k">cnfin</span><span class="cov-v">46 → 18 · 均分 28</span></li><li><span class="cov-k">sina-bank</span><span class="cov-v">39 → 0</span></li><li><span class="cov-k">cnbc-top</span><span class="cov-v">30 → 0</span></li><li><span class="cov-k">yicai-news</span><span class="cov-v">30 → 20 · 均分 27</span></li><li><span class="cov-k">dayoo-gz</span><span class="cov-v">30 → 20 · 均分 28</span></li><li><span class="cov-k">stcn</span><span class="cov-v">29 → 16 · 均分 33</span></li><li><span class="cov-k">cctv-finance</span><span class="cov-v">23 → 0</span></li><li><span class="cov-k">fed-press</span><span class="cov-v">20 → 0</span></li><li><span class="cov-k">sina-hk-stock</span><span class="cov-v">20 → 1 · 均分 19</span></li><li><span class="cov-k">southcn</span><span class="cov-v">19 → 0</span></li><li><span class="cov-k">eastmoney-stock</span><span class="cov-v">19 → 14 · 均分 31</span></li><li><span class="cov-k">sina-money</span><span class="cov-v">18 → 3 · 均分 55</span></li><li><span class="cov-k">pbc-news</span><span class="cov-v">15 → 0</span></li><li><span class="cov-k">sina-a-stock</span><span class="cov-v">13 → 7 · 均分 35</span></li><li><span class="cov-k">investing-news</span><span class="cov-v">10 → 8 · 均分 21</span></li><li><span class="cov-k">21jingji-finance</span><span class="cov-v">10 → 0</span></li><li><span class="cov-k">crunchbase-news</span><span class="cov-v">10 → 0</span></li><li><span class="cov-k">gd-csrc-tutoring</span><span class="cov-v">10 → 10 · 均分 25</span></li><li><span class="cov-k">govcn-policy</span><span class="cov-v">7 → 0</span></li><li><span class="cov-k">gd-szse-audit</span><span class="cov-v">2 → 2 · 均分 61</span></li><li><span class="cov-k">gd-sse-audit</span><span class="cov-v">2 → 2 · 均分 61</span></li><li><span class="cov-k">gd-bse-audit</span><span class="cov-v">1 → 1 · 均分 61</span></li></ul></div>
     </div>
     
     <p class="cov-note">「收录」＝经时间窗、跨天判重、相关性漏斗后进入本期的条数；标「本期无」的板块是<strong>确实没有</strong>，不是漏采。</p>
@@ -2229,34 +2262,24 @@
       <h2 class="exec-title">执行摘要</h2>
       <span class="exec-sub">今日必读 · 商机洞察 · 风险预警（AI 生成）· 广东IPO（交易所/证监会官方源）</span>
     </div>
-    <div class="exec-must"><h3 class="exec-col-title">📌 今日必读<span class="must-hint-inline" aria-hidden="true">← 左右滑动查看 →</span></h3><ul class="must-scroller"><li class="must-card must-top" data-audio-section="must" data-top-must="true"><span class="must-index">1</span><div class="must-body"><strong>欧央行年内三度加息至2.75%</strong><span class="must-why">欧洲央行上调通胀预测并强化后续紧缩押注，欧元相关跨境客户的汇率波动与结售汇安排面临新的定价环境。</span><a class="must-inbody" href="#itm-3bsygu">见正文</a></div><span class="must-top-badge" title="今日三件事：行长音频重点">三件事</span><span class="delta-badge delta-new" title="本期首次出现（此前 30 天记忆库中没有同类事件）">新增</span></li><li class="must-card" data-audio-section="must" ><span class="must-index">2</span><div class="must-body"><strong>金融消保新规落地，投诉考核趋严</strong><span class="must-why">监管要求银行健全消费投诉处理考核评价制度，推动从被动响应转向主动防控，零售条线年末投诉高发场景面临更严考核约束。</span><a class="must-inbody" href="#itm-b5334k">见正文</a></div><span class="delta-badge delta-new" title="本期首次出现（此前 30 天记忆库中没有同类事件）">新增</span></li><li class="must-card must-top" data-audio-section="must" data-top-must="true"><span class="must-index">3</span><div class="must-body"><strong>监管剑指代理维权与征信修复黑灰产</strong><span class="must-why">金融监管总局修订发布新规，信用卡与消保条线的投诉受理、黑灰产识别流程面临规则调整，年末集中投诉期风险上升。</span><a class="must-inbody" href="#itm-1765bon">见正文</a></div><span class="must-top-badge" title="今日三件事：行长音频重点">三件事</span><span class="delta-badge delta-changed" title="此前播报过，本期出现新进展：受理、发布">有进展</span></li><li class="must-card must-top must-more" data-audio-section="must" data-top-must="true"><span class="must-index">4</span><div class="must-body"><strong>沪市REITs迎统一标尺，两只指数将发布</strong><span class="must-why">上证REITs指数发布使REITs定价有了统一参照，财富条线相关产品配置与客户投教需求随之变化。</span><a class="must-inbody" href="#itm-1sb4hpz">见正文</a></div><span class="must-top-badge" title="今日三件事：行长音频重点">三件事</span><span class="delta-badge delta-new" title="本期首次出现（此前 30 天记忆库中没有同类事件）">新增</span></li></ul><button class="expand-btn" type="button">展开其余 1 条</button></div>
+    <div class="exec-must"><h3 class="exec-col-title">📌 今日必读<span class="must-hint-inline" aria-hidden="true">← 左右滑动查看 →</span></h3><ul class="must-scroller"><li class="must-card must-top" data-audio-section="must" data-top-must="true"><span class="must-index">1</span><div class="must-body"><strong>中行广东分行创新破题小微融资</strong><span class="must-why">簇内 4 条材料指向「中行广东分行创新破题小微融资」；关注其后续落地与影响面。</span><a class="must-inbody" href="#itm-16rolwy">见正文</a></div><span class="must-top-badge" title="今日三件事：行长音频重点">三件事</span><span class="delta-badge delta-changed" title="此前播报过，本期出现新进展：落地">有进展</span></li><li class="must-card must-top" data-audio-section="must" data-top-must="true"><span class="must-index">2</span><div class="must-body"><strong>信托旧账正在被一笔笔翻出来！！！</strong><span class="must-why">信托存量项目被逐笔翻查，财富管理合规压力上升，代销产品的风险排查与客户沟通口径面临收紧。</span><a class="must-inbody" href="#itm-ct55nv">见正文</a></div><span class="must-top-badge" title="今日三件事：行长音频重点">三件事</span><span class="delta-badge delta-followup" title="此前已播报 1 次，本期继续跟进（未发现实质新进展）">续报·第2期</span></li><li class="must-card must-top" data-audio-section="must" data-top-must="true"><span class="must-index">3</span><div class="must-body"><strong>数字人民币既能计息又能发工资，为何想用时却常常付不了？</strong><span class="must-why">数字人民币具备计息与代发能力，但受理场景仍不足，代发客群的使用预期与实际体验存在落差。</span><a class="must-inbody" href="#itm-irrcjm">见正文</a></div><span class="must-top-badge" title="今日三件事：行长音频重点">三件事</span><span class="delta-badge delta-changed" title="此前播报过，本期出现新进展：受理">有进展</span></li><li class="must-card must-more" data-audio-section="must" ><span class="must-index">4</span><div class="must-body"><strong>券业大事件！重要评价指标，最新修订！</strong><span class="must-why">簇内 1 条材料指向「券业大事件！重要评价指标，最新修订！」；关注其后续落地与影响面。</span><a class="must-inbody" href="#itm-1uvxjlv">见正文</a></div><span class="delta-badge delta-new" title="本期首次出现（此前 30 天记忆库中没有同类事件）">新增</span></li></ul><button class="expand-btn" type="button">展开其余 1 条</button></div>
     <div class="exec-insights"><h3 class="exec-col-title">💡 商机洞察<span class="insight-hint-inline" aria-hidden="true">← 左右滑动查看 →</span></h3><div class="insight-scroller"><article class="insight" data-audio-section="insight">
-      <div class="insight-tags"><span class="tag t-wealth">财富</span></div>
-      <div class="insight-segs"><button type="button" class="seg-chip seg-aum" data-seg="零售AUM" title="按「零售AUM」筛选下方板块">零售AUM</button></div>
-      <h3>REITs指数发布带来配置参照<span class="dual-badge" title="同一事件的另一面：宏观面见上方今日必读，这里是客群/产品侧的落地含义">同今日必读</span><span class="delta-badge delta-new" title="本期首次出现（此前 30 天记忆库中没有同类事件）">新增</span><span class="maturity maturity-clue" title="公开信息里只有规划/意向类信号，尚未见程序性动作"><span class="mt-track"><i class="mt-dot mt-on"></i><i class="mt-dot"></i><i class="mt-dot"></i></span>线索</span> <span class="insight-srcs"><a class="insight-src insight-src-inbody" href="#itm-1sb4hpz" title="跳转正文 · 12/18 · 沪市REITs迎统一“标尺”，两只上证REITs指数将发布" aria-label="跳转正文 · 12/18 · 沪市REITs迎统一“标尺”，两只上证REITs指数将发布">①</a></span></h3>
-      <p><b>影响：</b>财富客户对REITs产品的配置与投教需求上升，产品货架中REITs类资产的定价透明度提高。</p>
+      <div class="insight-tags"><span class="tag ">代销</span></div>
+      <div class="insight-segs"><button type="button" class="seg-chip seg-aum" data-seg="零售AUM" title="按「零售AUM」筛选下方板块">财富管理</button></div>
+      <h3>券业评价指标修订对代销的影响<span class="dual-badge" title="同一事件的另一面：宏观面见上方今日必读，这里是客群/产品侧的落地含义">同今日必读</span><span class="delta-badge delta-new" title="本期首次出现（此前 30 天记忆库中没有同类事件）">新增</span><span class="maturity maturity-clue" title="公开信息里只有规划/意向类信号，尚未见程序性动作"><span class="mt-track"><i class="mt-dot mt-on"></i><i class="mt-dot"></i><i class="mt-dot"></i></span>线索</span> <span class="insight-srcs"><a class="insight-src insight-src-inbody" href="#itm-1uvxjlv" title="跳转正文 · 12/19 · 券业大事件！重要评价指标，最新修订！" aria-label="跳转正文 · 12/19 · 券业大事件！重要评价指标，最新修订！">①</a></span></h3>
+      <p><b>影响：</b>评价导向变化影响代销与机构合作业务的合作条件，代销条线的合作方选择与产品引入节奏随之变化。</p>
     </article><article class="insight" data-audio-section="insight">
-      <div class="insight-tags"><span class="tag t-wealth">财富</span><span class="tag t-policy">监管</span></div>
-      <div class="insight-segs"><button type="button" class="seg-chip seg-aum" data-seg="零售AUM" title="按「零售AUM」筛选下方板块">零售AUM</button></div>
-      <h3>投顾机构集中领罚<span class="delta-badge delta-followup" title="此前已播报 1 次，本期继续跟进（未发现实质新进展）">续报·第2期</span><span class="maturity maturity-clue" title="公开信息里只有规划/意向类信号，尚未见程序性动作"><span class="mt-track"><i class="mt-dot mt-on"></i><i class="mt-dot"></i><i class="mt-dot"></i></span>线索</span> <span class="insight-srcs"><a class="insight-src insight-src-inbody" href="#itm-127ijn2" title="跳转正文 · 12/18 · “930新规”落地近三月：4家投顾集中领罚，平台与机构两端同步收口" aria-label="跳转正文 · 12/18 · “930新规”落地近三月：4家投顾集中领罚，平台与机构两端同步收口">①</a></span></h3>
-      <p><b>影响：</b>财富条线投顾合作机构的合规资质与展业边界面临重估，客户对投顾服务的信任与选择出现变化。</p>
+      <div class="insight-tags"><span class="tag ">对公联动</span></div>
+      <div class="insight-segs"><button type="button" class="seg-chip seg-other" data-seg="拟上市企业" title="按「拟上市企业」筛选下方板块">机构业务</button></div>
+      <h3>创业板拟上市企业融资对接<span class="delta-badge delta-changed" title="此前播报过，本期出现新进展：过会">有进展</span><span class="maturity maturity-clue" title="公开信息里只有规划/意向类信号，尚未见程序性动作"><span class="mt-track"><i class="mt-dot mt-on"></i><i class="mt-dot"></i><i class="mt-dot"></i></span>线索</span> <span class="insight-srcs"><a class="insight-src insight-src-inbody" href="#itm-1bqisnc" title="跳转正文 · 12/18 · 柳鑫股份：IPO过会（拟创业板）" aria-label="跳转正文 · 12/18 · 柳鑫股份：IPO过会（拟创业板）">①</a></span></h3>
+      <p><b>影响：</b>过会企业进入融资与股东服务阶段，拟上市企业客群的授信与股东服务需求可提前形成对接。</p>
     </article><article class="insight" data-audio-section="insight">
-      <div class="insight-tags"><span class="tag ">信贷</span><span class="tag t-policy">政银合作</span></div>
-      <div class="insight-segs"><button type="button" class="seg-chip seg-inclusive" data-seg="普惠小微贷款客户" title="按「普惠小微」筛选下方板块">普惠小微</button></div>
-      <h3>小微融资协调机制培训落地<span class="delta-badge delta-followup" title="此前已播报 2 次，本期继续跟进（未发现实质新进展）">续报·第3期</span><span class="maturity maturity-clue" title="公开信息里只有规划/意向类信号，尚未见程序性动作"><span class="mt-track"><i class="mt-dot mt-on"></i><i class="mt-dot"></i><i class="mt-dot"></i></span>线索</span> <span class="insight-srcs"><a class="insight-src insight-src-inbody" href="#itm-1oukwiv" title="跳转正文 · 12/18 · 广东省支持小微企业融资协调工作机制专题培训在广州举办" aria-label="跳转正文 · 12/18 · 广东省支持小微企业融资协调工作机制专题培训在广州举办">①</a></span></h3>
-      <p><b>影响：</b>机制内名单对接与年末小微客群营销窗口出现，普惠小微客户的融资需求与银行对接节奏发生变化。</p>
-    </article><article class="insight" data-audio-section="insight">
-      <div class="insight-tags"><span class="tag ">信贷</span><span class="tag t-policy">监管</span></div>
-      <div class="insight-segs"><button type="button" class="seg-chip seg-inclusive" data-seg="普惠小微贷款客户" title="按「普惠小微」筛选下方板块">普惠小微</button></div>
-      <h3>空壳公司骗贷黑灰产被打击<span class="delta-badge delta-followup" title="此前已播报 6 次，本期继续跟进（未发现实质新进展）">续报·第7期</span><span class="maturity maturity-clue" title="公开信息里只有规划/意向类信号，尚未见程序性动作"><span class="mt-track"><i class="mt-dot mt-on"></i><i class="mt-dot"></i><i class="mt-dot"></i></span>线索</span> <span class="insight-srcs"><a class="insight-src insight-src-inbody" href="#itm-6j9f0r" title="跳转正文 · 12/18 · “孵化”空壳公司骗贷、搭建非法期货平台 上海警方打击金融“黑灰产”" aria-label="跳转正文 · 12/18 · “孵化”空壳公司骗贷、搭建非法期货平台 上海警方打击金融“黑灰产”">①</a></span></h3>
-      <p><b>影响：</b>信贷条线空壳企业识别与贷前核查要点面临更新，普惠小微客群中的虚假经营主体风险上升。</p>
-    </article><article class="insight" id="itm-1adgvsw" data-audio-section="insight">
-      <div class="insight-tags"><span class="tag t-mass">客群</span><span class="tag ">信贷</span></div>
-      <div class="insight-segs"><button type="button" class="seg-chip seg-other" data-seg="其他业务线" title="按「其他业务线」筛选下方板块">其他业务线</button></div>
-      <h3>大消费板块政策信号密集<span class="delta-badge delta-followup" title="此前已播报 7 次，本期继续跟进（未发现实质新进展）">续报·第8期</span><span class="maturity maturity-clue" title="公开信息里只有规划/意向类信号，尚未见程序性动作"><span class="mt-track"><i class="mt-dot mt-on"></i><i class="mt-dot"></i><i class="mt-dot"></i></span>线索</span> <span class="insight-srcs"><a class="insight-src" href="https://www.stcn.com/article/detail/4386093.html" target="_blank" rel="noopener" title="打开原文 · 政策信号密集释放 大消费板块关注度升温" aria-label="打开原文 · 政策信号密集释放 大消费板块关注度升温">①</a></span></h3>
-      <p><b>影响：</b>消费类客群的信贷与权益方案需求上升，本地消费场景的客群经营窗口出现。</p>
+      <div class="insight-tags"><span class="tag ">机构业务</span></div>
+      <div class="insight-segs"><button type="button" class="seg-chip seg-other" data-seg="机构客群" title="按「机构客群」筛选下方板块">机构业务</button></div>
+      <h3>预算管理制度改革的政银合作变量<span class="delta-badge delta-followup" title="此前已播报 3 次，本期继续跟进（未发现实质新进展）">续报·第4期</span><span class="maturity maturity-clue" title="公开信息里只有规划/意向类信号，尚未见程序性动作"><span class="mt-track"><i class="mt-dot mt-on"></i><i class="mt-dot"></i><i class="mt-dot"></i></span>线索</span> <span class="insight-srcs"><a class="insight-src insight-src-inbody" href="#itm-108s3li" title="跳转正文 · 12/19 · 国务院研究预算管理制度改革，有何看点？" aria-label="跳转正文 · 12/19 · 国务院研究预算管理制度改革，有何看点？">①</a></span></h3>
+      <p><b>影响：</b>财政资金投向与节奏调整影响政银合作与机构业务的对接窗口，机构客群的资金安排出现变化。</p>
     </article></div></div>
-    <p class="product-coverage"><span class="pc-label">产品条线覆盖</span><span class="pc-chip pc-none" title="本期确无该条线相关商机（不凑数，也不代表系统漏采）">按揭 本期无</span><span class="pc-chip pc-hit" title="千场团购进城乡">信用卡 1</span><span class="pc-chip pc-hit" title="广东交行助力社保服务延伸至港澳居民身边">代发 1</span></p>
+    <p class="product-coverage"><span class="pc-label">产品条线覆盖</span><span class="pc-chip pc-none" title="本期确无该条线相关商机（不凑数，也不代表系统漏采）">按揭 本期无</span><span class="pc-chip pc-none" title="本期确无该条线相关商机（不凑数，也不代表系统漏采）">信用卡 本期无</span><span class="pc-chip pc-hit" title="数字人民币既能计息又能发工资，为何想用时却常常付不了？">代发 1</span></p>
     
     <div class="exec-ipo exec-ipo--must">
     <h3 class="exec-col-title">🏦 广东IPO<span class="ipo-hint-inline" aria-hidden="true">← 左右滑动查看 →</span></h3>
@@ -2267,7 +2290,7 @@
           <span class="ipo-stage ipo-stage--stage-tutoring">辅导备案</span>
         </div>
         <p class="ipo-biz">商机线索 · 辅导备案·Pre-IPO（最佳商机）：Pre-IPO 授信、投贷联动、代发工资、高管私行、员工持股托管</p>
-        <div class="ipo-foot"><span class="ipo-date">12/19 · 今天</span><a class="ipo-src" href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37675_Q/77D8CCAC198B4002802D3521EC15B593/关于深圳技威时代科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf" target="_blank" rel="noopener">来源 · 证监会辅导备案(官方csrcfd)</a></div>
+        <div class="ipo-foot"><span class="ipo-date">12/19 · 昨天</span><a class="ipo-src" href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37675_Q/77D8CCAC198B4002802D3521EC15B593/关于深圳技威时代科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf" target="_blank" rel="noopener">来源 · 证监会辅导备案(官方csrcfd)</a></div>
         
       </li><li class="ipo-card" id="itm-1t1shz8" data-audio-section="ipo">
         <div class="ipo-card-head">
@@ -2276,16 +2299,7 @@
           <span class="ipo-stage ipo-stage--stage-tutoring">辅导备案</span>
         </div>
         <p class="ipo-biz">商机线索 · 辅导备案·Pre-IPO（最佳商机）：Pre-IPO 授信、投贷联动、代发工资、高管私行、员工持股托管</p>
-        <div class="ipo-foot"><span class="ipo-date">12/19 · 今天</span><a class="ipo-src" href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37676_Q/4BBEB9E72A334D629DC4FB74254EC830/关于深圳市航嘉驰源电气股份有限公司首次公开发行股票并上市辅导备案报告.pdf" target="_blank" rel="noopener">来源 · 证监会辅导备案(官方csrcfd)</a></div>
-        
-      </li><li class="ipo-card" id="itm-1bqisnc" data-audio-section="ipo">
-        <div class="ipo-card-head">
-          
-          <span class="ipo-name">柳鑫股份</span>
-          <span class="ipo-stage ipo-stage--stage-registered">注册发行</span>
-        </div>
-        <p class="ipo-biz">商机线索 · 注册生效·过会（即将发行）：募资入账在即，可对接 机构合作、代发工资、员工财富管理</p>
-        <div class="ipo-foot"><span class="ipo-date">12/18 · 昨天</span><a class="ipo-src" href="https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004431" target="_blank" rel="noopener">来源 · 深交所审核项目动态(官方)</a></div>
+        <div class="ipo-foot"><span class="ipo-date">12/19 · 昨天</span><a class="ipo-src" href="http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37676_Q/4BBEB9E72A334D629DC4FB74254EC830/关于深圳市航嘉驰源电气股份有限公司首次公开发行股票并上市辅导备案报告.pdf" target="_blank" rel="noopener">来源 · 证监会辅导备案(官方csrcfd)</a></div>
         
       </li></ul>
   </div>
@@ -2294,28 +2308,28 @@
   <section class="stock-recap">
     <div class="stock-must">
       <h3 class="exec-col-title">📊 股市解读<span class="stock-hint-inline" aria-hidden="true">← 左右滑动查看 →</span></h3>
-      <p class="stock-note">昨日市场复盘 · 涨跌概况与关键板块（AI 生成）</p>
+      <p class="stock-note stock-note--closed" style="color:#c8842a;font-weight:600">⚠️ 三地股市均无隔夜行情（休市或数据未更新），以下为最近一次收盘数据</p>
       <ul class="stock-scroller"><li class="stock-card stock-card--a" data-audio-section="stock">
         <header class="stock-card-head">A股</header>
         <div class="stock-indices"><span class="stock-idx-cap">收盘点位</span><div class="stock-idx-list"><span class="stock-idx">上证指数 <b>3619.74</b> <em class="stock-idx-pct up">+0.10%</em></span><span class="stock-idx">深证成指 <b>10722.55</b> <em class="stock-idx-pct down">-0.84%</em></span><span class="stock-idx">创业板指 <b>2338.39</b> <em class="stock-idx-pct down">-1.19%</em></span></div><span class="stock-idx-src">新浪行情 · 取值于 2026-12-18 收盘</span></div>
         <p class="stock-overview"><span class="stock-sec-label">大盘一句话总结</span>创业板指跌超1%。</p>
         
         <div class="stock-sectors"><span class="stock-sec-label">关键板块总结</span><ul><li>海南自贸区板块集体爆发</li></ul></div>
-        <p class="stock-meta">渠道：东方财富 · 发布时间：2026-12-19 · 行情来源：新浪行情</p>
+        <p class="stock-meta">渠道：东方财富 · 发布时间：2026-12-20 · 行情来源：新浪行情</p>
       </li><li class="stock-card stock-card--hk" data-audio-section="stock">
         <header class="stock-card-head">港股</header>
         <div class="stock-indices"><span class="stock-idx-cap">收盘点位</span><div class="stock-idx-list"><span class="stock-idx">恒生指数 <b>22006.64</b> <em class="stock-idx-pct up">+0.61%</em></span><span class="stock-idx">恒生科技 <b>3552.74</b> <em class="stock-idx-pct down">-0.03%</em></span></div><span class="stock-idx-src">新浪行情 · 取值于 2026-12-18 收盘</span></div>
         <p class="stock-overview"><span class="stock-sec-label">大盘一句话总结</span>恒生指数收报22006.64点（+0.61%）；恒生科技收报3552.74点（-0.03%）。</p>
         <a class="stock-source-report" href="https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-18/doc-inkepxni1248280.shtml" target="_blank" rel="noopener">📄 原报告：港股收评：恒指涨0.61% 科指跌0.03% 应用软件板块强势 晶存科技上市首日涨超43%</a>
         <div class="stock-sectors"><span class="stock-sec-label">关键板块总结</span><ul><li>应用软件板块强势</li><li>晶存科技上市首日涨超43%</li></ul></div>
-        <p class="stock-meta">渠道：新浪财经·港股 · 发布时间：2026-12-18 · 行情来源：新浪行情</p>
+        <p class="stock-meta">渠道：新浪财经·港股 · 发布时间：2026-12-19 · 行情来源：新浪行情</p>
       </li><li class="stock-card stock-card--us" data-audio-section="stock">
         <header class="stock-card-head">美股</header>
         <div class="stock-indices"><span class="stock-idx-cap">收盘点位</span><div class="stock-idx-list"><span class="stock-idx">道琼斯 <b>49574.63</b> <em class="stock-idx-pct up">+1.23%</em></span><span class="stock-idx">纳斯达克 <b>24888.18</b> <em class="stock-idx-pct up">+1.92%</em></span><span class="stock-idx">标普500 <b>7301.33</b> <em class="stock-idx-pct up">+1.46%</em></span></div><span class="stock-idx-src">新浪行情 · 取值于 2026-12-18 收盘</span></div>
-        <p class="stock-overview"><span class="stock-sec-label">大盘一句话总结</span>三大指数集体收涨，纳指涨1.92%领跑，科技股反弹带动。</p>
+        <p class="stock-overview"><span class="stock-sec-label">大盘一句话总结</span>三大指数集体收涨，纳指涨1.92%领涨，科技股走强带动。</p>
         
-        <div class="stock-sectors"><span class="stock-sec-label">关键板块总结</span><ul><li>纳指涨1.92%、标普涨1.46%，科技板块领涨，AI交易回暖。</li><li>Anthropic将纳入纳斯达克100，相关持股需求升温。</li><li>苹果期权隐含波动率异动，市场关注AI交易波动。</li></ul></div>
-        <p class="stock-meta">渠道：CNBC Investing · 发布时间：2026-12-19 · 行情来源：新浪行情</p>
+        <div class="stock-sectors"><span class="stock-sec-label">关键板块总结</span><ul><li>纳指涨1.92%、标普涨1.46%，科技板块领涨大盘。</li><li>Anthropic将纳入纳斯达克100，相关个股获资金关注。</li><li>圣诞行情存疑，市场关注QQQ看跌期权对冲科技回调。</li></ul></div>
+        <p class="stock-meta">渠道：CNBC Investing · 发布时间：2026-12-20 · 行情来源：新浪行情</p>
       </li></ul>
     </div>
   </section>
@@ -2339,7 +2353,7 @@
 
   <!-- 板块导航：单层 tab，移动端横滑不折行 -->
   <nav class="tabs">
-    <button class="tab active" data-target="p-gz" style="--cat:var(--c-gz)">广州本地<span class="n">3</span></button><button class="tab" data-target="p-stock" style="--cat:var(--c-trading)">股市动态<span class="n">8</span></button><button class="tab" data-target="p-biz" style="--cat:var(--c-biz)">业务启示<span class="n">8</span></button><button class="tab" data-target="p-pol" style="--cat:var(--c-pol)">政策与市场<span class="n">12</span></button><button class="tab" data-target="p-ipo" style="--cat:var(--c-ipo)">广东IPO动态<span class="n">13</span></button>
+    <button class="tab active" data-target="p-gz" style="--cat:var(--c-gz)">广州本地<span class="n">2</span></button><button class="tab" data-target="p-stock" style="--cat:var(--c-trading)">股市动态<span class="n">6</span></button><button class="tab" data-target="p-biz" style="--cat:var(--c-biz)">业务启示<span class="n">3</span></button><button class="tab" data-target="p-pol" style="--cat:var(--c-pol)">政策与市场<span class="n">5</span></button><button class="tab" data-target="p-tech" style="--cat:var(--c-tech)">科技前沿<span class="n">0</span></button><button class="tab" data-target="p-ipo" style="--cat:var(--c-ipo)">广东IPO动态<span class="n">12</span></button>
   </nav>
 
   <section class="panel active" id="p-gz">
@@ -2347,39 +2361,28 @@
     <span class="filter-label">筛选</span>
     <div class="filter-group">
         <span class="filter-gtitle">来源</span>
-        <button type="button" class="filter-chip" data-group="src" data-filter="official">官方<span class="chip-n">0</span></button><button type="button" class="filter-chip" data-group="src" data-filter="media">媒体<span class="chip-n">3</span></button>
+        <button type="button" class="filter-chip" data-group="src" data-filter="official">官方<span class="chip-n">0</span></button><button type="button" class="filter-chip" data-group="src" data-filter="media">媒体<span class="chip-n">2</span></button>
       </div><div class="filter-group">
         <span class="filter-gtitle">业务线</span>
-        <button type="button" class="filter-chip" data-group="tag" data-filter="客群">客群<span class="chip-n">3</span></button><button type="button" class="filter-chip" data-group="tag" data-filter="信贷">信贷<span class="chip-n">2</span></button>
-      </div><div class="filter-group">
-        <span class="filter-gtitle">客群</span>
-        <button type="button" class="filter-chip" data-group="seg" data-filter="零售AUM">零售AUM<span class="chip-n">3</span></button><button type="button" class="filter-chip" data-group="seg" data-filter="普惠小微贷款客户">普惠小微<span class="chip-n">1</span></button>
+        <button type="button" class="filter-chip" data-group="tag" data-filter="客群">客群<span class="chip-n">2</span></button><button type="button" class="filter-chip" data-group="tag" data-filter="财富">财富<span class="chip-n">1</span></button>
       </div>
     <button type="button" class="filter-reset">重置</button>
   </div>
-    <article class="brief must" id="itm-1oukwiv" data-source="media" data-tags="政银合作 信贷 粤 客群" data-market="" data-stage="" data-segs="普惠小微贷款客户 零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>证券时报</span><span>12/18</span><span class="imp-badge">必知</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-1oukwiv.html">广东省支持小微企业融资协调工作机制专题培训在广州举办</a></h3>
-  <p class="sum">小微融资协调机制培训在穗举办，普惠条线可跟进机制内名单对接，把握年末小微客群营销窗口。</p>
+    <article class="brief" id="itm-pr28zh" data-source="media" data-tags="跨境 政银合作 财富 客群" data-market="" data-stage="" data-segs="零售AUM">
+  <div class="bm"><span class="src-badge src-media">媒体</span><span>广州日报·大洋网(广州频道)</span><span>12/19</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-pr28zh.html">看了就想合作！广州国际商业港亮相中东</a></h3>
+  <p class="sum">广州国际商业港亮相中东，跨境贸易与结算场景扩容，值得关注中东方向客户的跨境金融需求。</p>
   
   
-  <div class="tags"><span class="tag t-policy">政银合作</span><span class="tag ">信贷</span><span class="tag t-gd">广东</span><span class="tag t-mass">客群</span></div>
+  <div class="tags"><span class="tag ">跨境</span><span class="tag t-policy">政银合作</span><span class="tag t-wealth">财富</span><span class="tag t-mass">客群</span></div>
 </article>
-<article class="brief" id="itm-1jrk9dx" data-source="media" data-tags="政银合作 粤 客群" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>证券时报</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-1jrk9dx.html">广东省金融系统工作会议在广州召开</a></h3>
-  <p class="sum">省级金融系统年度会议在穗召开，可关注会议对明年信贷投向与政银合作的部署，提前对接分行重点客群。</p>
+<article class="brief" id="itm-uavbhh" data-source="media" data-tags="客群 政银合作" data-market="" data-stage="" data-segs="零售AUM">
+  <div class="bm"><span class="src-badge src-media">媒体</span><span>广州日报·大洋网(广州频道)</span><span>12/19</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-uavbhh.html">薪火映初心·聚力启新程：广州外商投资企业商会换届</a></h3>
+  <p class="sum">广州外商投资企业商会完成换届，可考虑借新一届班子对接外资客群，跟进跨境结算与授信需求。</p>
   
   
-  <div class="tags"><span class="tag t-policy">政银合作</span><span class="tag t-gd">广东</span><span class="tag t-mass">客群</span></div>
-</article>
-<article class="brief must" id="itm-sj17dy" data-source="media" data-tags="住房金融 市场 信贷 客群" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>证券时报</span><span>12/18</span><span class="imp-badge">必知</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-sj17dy.html">越秀地产19.05亿元底价竞得广州1宗涉宅用地</a></h3>
-  <p class="sum">越秀地产19.05亿元底价拿地，本地房企拿地意愿回暖，按揭与开发贷条线可关注后续项目合作机会。</p>
-  
-  
-  <div class="tags"><span class="tag t-policy">住房金融</span><span class="tag ">市场</span><span class="tag ">信贷</span><span class="tag t-mass">客群</span></div>
+  <div class="tags"><span class="tag t-mass">客群</span><span class="tag t-policy">政银合作</span></div>
 </article>
   </section><section class="panel" id="p-stock">
     <div class="filter-bar">
@@ -2387,257 +2390,154 @@
     <button type="button" class="filter-chip" data-group="market" data-filter="a-share">A股</button><button type="button" class="filter-chip" data-group="market" data-filter="hk">港股</button><button type="button" class="filter-chip" data-group="market" data-filter="us">美股</button>
     <button type="button" class="filter-reset">重置</button>
   </div>
-    <article class="brief" id="itm-1k2j70c" data-source="media" data-tags="美股 波动率 半导体" data-market="a-share" data-stage="" data-segs="其他业务线">
-  <div class="bm"><span class="mkt-badge mkt-a">A股</span><span class="src-badge src-media">媒体</span><span>东方财富</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-1k2j70c.html">清晨！VIX恐慌指数直线跳水！英伟达传出大消息</a></h3>
-  <p class="sum">12月18日，VIX恐慌指数盘中直线跳水，同时市场传出英伟达相关消息。</p>
+    <article class="brief" id="itm-14r71i1" data-source="media" data-tags="汽车 政策 舆论" data-market="a-share" data-stage="" data-segs="其他业务线">
+  <div class="bm"><span class="mkt-badge mkt-a">A股</span><span class="src-badge src-media">媒体</span><span>东方财富</span><span>12/19</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-14r71i1.html">人民日报：让尊界事件成为中国汽车向上的一个“支点”</a></h3>
+  <p class="sum">人民日报刊文评论尊界事件，称应让其成为中国汽车向上的一个“支点”。</p>
   
   
-  <div class="tags"><span class="tag ">美股</span><span class="tag ">波动率</span><span class="tag ">半导体</span></div>
+  <div class="tags"><span class="tag ">汽车</span><span class="tag t-policy">政策</span><span class="tag ">舆论</span></div>
 </article>
-<article class="brief must" id="itm-hk5hry" data-source="media" data-tags="政策 监管 A股" data-market="a-share" data-stage="" data-segs="其他业务线">
-  <div class="bm"><span class="mkt-badge mkt-a">A股</span><span class="src-badge src-media">媒体</span><span>东方财富</span><span>12/18</span><span class="imp-badge">必知</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-hk5hry.html">证监会贯彻中央经济工作会议精神召开专家企业家座谈会</a></h3>
-  <p class="sum">证监会召开专家企业家座谈会，学习贯彻中央经济工作会议精神。</p>
+<article class="brief" id="itm-yw13y7" data-source="media" data-tags="监管 A股 操纵市场" data-market="a-share" data-stage="" data-segs="其他业务线">
+  <div class="bm"><span class="mkt-badge mkt-a">A股</span><span class="src-badge src-media">媒体</span><span>东方财富</span><span>12/19</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-yw13y7.html">套路曝光！先荐股再反向收割！证监会重罚：一人被罚没超2亿元</a></h3>
+  <p class="sum">证监会查处一起“先荐股再反向收割”的操纵市场案件，一人被罚没超2亿元。</p>
   
   
-  <div class="tags"><span class="tag t-policy">政策</span><span class="tag t-policy">监管</span><span class="tag ">A股</span></div>
+  <div class="tags"><span class="tag t-policy">监管</span><span class="tag ">A股</span><span class="tag ">操纵市场</span></div>
 </article>
-<article class="brief" id="itm-erz803" data-source="media" data-tags="A股 海南自贸 政策" data-market="a-share" data-stage="" data-segs="其他业务线">
-  <div class="bm"><span class="mkt-badge mkt-a">A股</span><span class="src-badge src-media">媒体</span><span>东方财富</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-erz803.html">1分钟、3分钟直线封板！封关周年“礼包”引爆海南自贸概念</a></h3>
-  <p class="sum">海南自贸港封关周年相关“礼包”消息刺激海南自贸概念股走强，多只个股开盘1分钟、3分钟内直线封板。</p>
+<article class="brief" id="itm-1isczwh" data-source="media" data-tags="汽车 公司公告" data-market="a-share" data-stage="" data-segs="其他业务线">
+  <div class="bm"><span class="mkt-badge mkt-a">A股</span><span class="src-badge src-media">媒体</span><span>东方财富</span><span>12/19</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-1isczwh.html">江淮汽车致歉尊界发布召回补偿方案</a></h3>
+  <p class="sum">江淮汽车就尊界事件致歉，并发布召回及补偿方案。</p>
   
   
-  <div class="tags"><span class="tag ">A股</span><span class="tag ">海南自贸</span><span class="tag t-policy">政策</span></div>
+  <div class="tags"><span class="tag ">汽车</span><span class="tag ">公司公告</span></div>
 </article>
-<article class="brief" id="itm-1z06zpy" data-source="media" data-tags="港股 指数 IPO" data-market="hk" data-stage="" data-segs="其他业务线">
+<article class="brief" id="itm-1z06zpy" data-source="media" data-tags="港股 市场行情 IPO" data-market="hk" data-stage="" data-segs="其他业务线">
   <div class="bm"><span class="mkt-badge mkt-hk">港股</span><span class="src-badge src-media">媒体</span><span>新浪财经·港股</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-1z06zpy.html">港股收评：恒指涨0.61% 科指跌0.03% 应用软件板块强势 晶存科技上市首日涨超43%</a></h3>
-  <p class="sum">12月18日港股收盘，恒指涨0.61%，科指跌0.03%，应用软件板块表现强势，晶存科技上市首日涨超…</p>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-1z06zpy.html">港股收评：恒指涨0.61% 科指跌0.03% 应用软件板块强势 晶存科技上市首日涨超43%</a></h3>
+  <p class="sum">港股收评：恒指涨0.61%，科指跌0.03%，应用软件板块强势，晶存科技上市首日涨超43%。</p>
   
   
-  <div class="tags"><span class="tag ">港股</span><span class="tag ">指数</span><span class="tag ">IPO</span></div>
+  <div class="tags"><span class="tag ">港股</span><span class="tag ">市场行情</span><span class="tag ">IPO</span></div>
 </article>
-<article class="brief" id="itm-1wgg0sz" data-source="media" data-tags="港股 美妆 研报" data-market="hk" data-stage="" data-segs="其他业务线">
+<article class="brief" id="itm-1iygsc4" data-source="media" data-tags="港股 衍生品" data-market="hk" data-stage="" data-segs="其他业务线">
+  <div class="bm"><span class="mkt-badge mkt-hk">港股</span><span class="src-badge src-media">媒体</span><span>新浪财经·港股</span><span>12/19</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-1iygsc4.html">恒指牛熊街货比(39:61)︱12月19日</a></h3>
+  <p class="sum">12月19日恒指牛熊街货比为39:61。</p>
+  
+  
+  <div class="tags"><span class="tag ">港股</span><span class="tag ">衍生品</span></div>
+</article><article class="brief more" id="itm-1wgg0sz" data-source="media" data-tags="港股 美妆 机构观点" data-market="hk" data-stage="" data-segs="其他业务线">
   <div class="bm"><span class="mkt-badge mkt-hk">港股</span><span class="src-badge src-media">媒体</span><span>新浪财经·港股</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-1wgg0sz.html">招商证券升毛戈平目标价18.6%至70港元 并列中国美妆板块首选增持标的</a></h3>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-1wgg0sz.html">招商证券升毛戈平目标价18.6%至70港元 并列中国美妆板块首选增持标的</a></h3>
   <p class="sum">招商证券将毛戈平目标价上调18.6%至70港元，并列为中国美妆板块首选增持标的。</p>
   
   
-  <div class="tags"><span class="tag ">港股</span><span class="tag ">美妆</span><span class="tag ">研报</span></div>
-</article><article class="brief more" id="itm-v1uyio" data-source="media" data-tags="港股 地产 研报" data-market="hk" data-stage="" data-segs="其他业务线">
-  <div class="bm"><span class="mkt-badge mkt-hk">港股</span><span class="src-badge src-media">媒体</span><span>新浪财经·港股</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-v1uyio.html">瑞银削新世界目标价40%至2.4港元 维持“沽售”评级</a></h3>
-  <p class="sum">瑞银将新世界目标价下调40%至2.4港元，维持“沽售”评级。</p>
-  
-  
-  <div class="tags"><span class="tag ">港股</span><span class="tag ">地产</span><span class="tag ">研报</span></div>
-</article>
-<article class="brief more" id="itm-zeao1f" data-source="media" data-tags="美股 AI 指数" data-market="us" data-stage="" data-segs="其他业务线">
-  <div class="bm"><span class="mkt-badge mkt-us">美股</span><span class="src-badge src-media">媒体</span><span>CNBC Investing</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-zeao1f.html">Anthropic is set to join the Nasdaq-100. The shares should be in demand</a></h3>
-  <p class="sum">Anthropic将加入纳斯达克100指数，报道称其股票需求有望上升。</p>
-  
-  
-  <div class="tags"><span class="tag ">美股</span><span class="tag ">AI</span><span class="tag ">指数</span></div>
-</article>
-<article class="brief more" id="itm-hjx9zg" data-source="media" data-tags="美股 并购 地产" data-market="us" data-stage="" data-segs="其他业务线">
-  <div class="bm"><span class="mkt-badge mkt-us">美股</span><span class="src-badge src-media">媒体</span><span>Investing.com News</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-hjx9zg.html">Playboy completes Miami Beach hotel acquisition and amends credit agreement</a></h3>
-  <p class="sum">Playboy完成迈阿密海滩酒店收购，并修订信贷协议。</p>
-  
-  
-  <div class="tags"><span class="tag ">美股</span><span class="tag ">并购</span><span class="tag ">地产</span></div>
-</article><button class="expand-btn" type="button">展开其余 3 条</button>
+  <div class="tags"><span class="tag ">港股</span><span class="tag ">美妆</span><span class="tag ">机构观点</span></div>
+</article><button class="expand-btn" type="button">展开其余 1 条</button>
   </section><section class="panel" id="p-biz">
     <div class="filter-bar">
     <span class="filter-label">筛选</span>
     <div class="filter-group">
         <span class="filter-gtitle">来源</span>
-        <button type="button" class="filter-chip" data-group="src" data-filter="official">官方<span class="chip-n">0</span></button><button type="button" class="filter-chip" data-group="src" data-filter="media">媒体<span class="chip-n">8</span></button>
+        <button type="button" class="filter-chip" data-group="src" data-filter="official">官方<span class="chip-n">0</span></button><button type="button" class="filter-chip" data-group="src" data-filter="media">媒体<span class="chip-n">3</span></button>
       </div><div class="filter-group">
         <span class="filter-gtitle">业务线</span>
-        <button type="button" class="filter-chip" data-group="tag" data-filter="客群">客群<span class="chip-n">6</span></button><button type="button" class="filter-chip" data-group="tag" data-filter="财富">财富<span class="chip-n">4</span></button><button type="button" class="filter-chip" data-group="tag" data-filter="信贷">信贷<span class="chip-n">1</span></button><button type="button" class="filter-chip" data-group="tag" data-filter="__none__">其他<span class="chip-n">2</span></button>
+        <button type="button" class="filter-chip" data-group="tag" data-filter="客群">客群<span class="chip-n">1</span></button><button type="button" class="filter-chip" data-group="tag" data-filter="财富">财富<span class="chip-n">1</span></button><button type="button" class="filter-chip" data-group="tag" data-filter="信贷">信贷<span class="chip-n">1</span></button>
       </div><div class="filter-group">
         <span class="filter-gtitle">客群</span>
-        <button type="button" class="filter-chip" data-group="seg" data-filter="零售AUM">零售AUM<span class="chip-n">6</span></button><button type="button" class="filter-chip" data-group="seg" data-filter="其他业务线">其他客群<span class="chip-n">2</span></button>
+        <button type="button" class="filter-chip" data-group="seg" data-filter="零售AUM">零售AUM<span class="chip-n">2</span></button><button type="button" class="filter-chip" data-group="seg" data-filter="普惠小微贷款客户">普惠小微<span class="chip-n">1</span></button>
       </div>
     <button type="button" class="filter-reset">重置</button>
   </div>
-    <article class="brief" id="itm-owhitq" data-source="media" data-tags="养老 财富 客群" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>新浪财经·理财保险</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-owhitq.html">1.2万元个人养老金存后该如何投资？</a></h3>
-  <p class="sum">个人养老金1.2万元缴存后配置需求上升，财富条线可梳理养老产品货架，做好年末缴存客户的投教与转化。</p>
+    <article class="brief must" id="itm-16rolwy" data-source="media" data-tags="信贷 粤" data-market="" data-stage="" data-segs="普惠小微贷款客户">
+  <div class="bm"><span class="src-badge src-media">媒体</span><span>央广网·广东频道</span><span>12/19</span><span class="imp-badge">必知</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-16rolwy.html">中行广东分行创新破题小微融资</a></h3>
+  <p class="sum">中行广东分行以创新模式破题小微融资，同业普惠打法升级，可评估其对本地小微客群的竞争影响。</p>
   
   
-  <div class="tags"><span class="tag ">养老</span><span class="tag t-wealth">财富</span><span class="tag t-mass">客群</span></div>
+  <div class="tags"><span class="tag ">信贷</span><span class="tag t-gd">广东</span></div>
 </article>
-<article class="brief" id="itm-j7i6u8" data-source="media" data-tags="财富 市场 客群" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>观察者网·金融</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-j7i6u8.html">37只募集折戟、442款提前终止，银行理财四季度掀起“瘦身潮”</a></h3>
-  <p class="sum">四季度37只理财募集折戟、442款提前终止，代销选品可关注产品稳定性与客户持有体验，避免年末冲量后集…</p>
+<article class="brief must" id="itm-ct55nv" data-source="media" data-tags="财富 监管合规" data-market="" data-stage="" data-segs="零售AUM">
+  <div class="bm"><span class="src-badge src-media">媒体</span><span>新浪财经·理财保险</span><span>12/19</span><span class="imp-badge">必知</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-ct55nv.html">信托旧账正在被一笔笔翻出来！！！</a></h3>
+  <p class="sum">信托存量旧账被逐笔翻查，财富管理合规压力上升，提示理财经理排查代销产品风险与客户沟通口径。</p>
   
   
-  <div class="tags"><span class="tag t-wealth">财富</span><span class="tag ">市场</span><span class="tag t-mass">客群</span></div>
+  <div class="tags"><span class="tag t-wealth">财富</span><span class="tag t-policy">监管合规</span></div>
 </article>
-<article class="brief" id="itm-zkq18a" data-source="media" data-tags="客群 养老 政银合作 粤 竞对动态" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>央广网·广东频道</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-zkq18a.html">广东交行助力社保服务延伸至港澳居民身边</a></h3>
-  <p class="sum">交行将社保服务延伸至港澳居民，跨境客群竞争加剧，可关注港澳居民社保代发与账户开立的合作切入点。</p>
+<article class="brief must" id="itm-irrcjm" data-source="media" data-tags="代发 客群" data-market="" data-stage="" data-segs="零售AUM">
+  <div class="bm"><span class="src-badge src-media">媒体</span><span>东方财富·A股股市新闻</span><span>12/20</span><span class="imp-badge">必知</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-irrcjm.html">数字人民币既能计息又能发工资，为何想用时却常常付不了？</a></h3>
+  <p class="sum">数字人民币可计息、可代发工资但受理场景仍受限，代发客群推广需同步做好使用场景与客户预期管理。</p>
   
   
-  <div class="tags"><span class="tag t-mass">客群</span><span class="tag ">养老</span><span class="tag t-policy">政银合作</span><span class="tag t-gd">广东</span><span class="tag ">竞对动态</span></div>
+  <div class="tags"><span class="tag t-mass">代发</span><span class="tag t-mass">客群</span></div>
 </article>
-<article class="brief" id="itm-k20cqt" data-source="media" data-tags="财富 客群" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>新浪财经·理财保险</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-k20cqt.html">当净值卸下“美颜” 理财行业拿什么留住信任</a></h3>
-  <p class="sum">净值披露趋严下客户信任成关键，理财经理可提前准备波动解释话术，稳住年末到期资金留存。</p>
-  
-  
-  <div class="tags"><span class="tag t-wealth">财富</span><span class="tag t-mass">客群</span></div>
-</article>
-<article class="brief" id="itm-61w0rb" data-source="media" data-tags="消费贷 客群 粤 信贷" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>央广网·广东频道</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-61w0rb.html">千场团购进城乡 以旧换新暖万家</a></h3>
-  <p class="sum">以旧换新团购活动铺开，消费贷条线可对接商户场景，借政策补贴窗口做分期与信用卡联动营销。</p>
-  
-  
-  <div class="tags"><span class="tag ">消费贷</span><span class="tag t-mass">客群</span><span class="tag t-gd">广东</span><span class="tag ">信贷</span></div>
-</article><article class="brief more" id="itm-x3xynz" data-source="media" data-tags="财富 市场 客群" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>新浪财经·理财保险</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-x3xynz.html">年末银行理财有点“卖不动” 新发产品募集频频折戟</a></h3>
-  <p class="sum">年末理财新发募集频频折戟，代销条线可关注客户风险偏好变化，调整年末产品推荐节奏。</p>
-  
-  
-  <div class="tags"><span class="tag t-wealth">财富</span><span class="tag ">市场</span><span class="tag t-mass">客群</span></div>
-</article>
-<article class="brief more" id="itm-12r65sf" data-source="media" data-tags="竞对动态" data-market="" data-stage="" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>证券时报</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-12r65sf.html">工商银行、农业银行重磅出手</a></h3>
-  <p class="sum">工行、农行同日出手，大行年末动作值得关注，可跟踪其对零售客群与产品定价的传导影响。</p>
-  
-  
-  <div class="tags"><span class="tag ">竞对动态</span></div>
-</article>
-<article class="brief more" id="itm-1uwkqgp" data-source="media" data-tags="竞对动态 监管合规" data-market="" data-stage="" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>新浪财经·银行频道</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-1uwkqgp.html">江苏常熟农商行：变更注册资本获核准，注册资本增至36.48亿元</a></h3>
-  <p class="sum">常熟农商行注册资本增至36.48亿元获核准，中小银行资本补充动作值得关注，可留意同业资本与扩张节奏。</p>
-  
-  
-  <div class="tags"><span class="tag ">竞对动态</span><span class="tag t-policy">监管合规</span></div>
-</article><button class="expand-btn" type="button">展开其余 3 条</button>
   </section><section class="panel" id="p-pol">
     <div class="filter-bar">
     <span class="filter-label">筛选</span>
     <div class="filter-group">
         <span class="filter-gtitle">来源</span>
-        <button type="button" class="filter-chip" data-group="src" data-filter="official">官方<span class="chip-n">1</span></button><button type="button" class="filter-chip" data-group="src" data-filter="media">媒体<span class="chip-n">11</span></button>
+        <button type="button" class="filter-chip" data-group="src" data-filter="official">官方<span class="chip-n">0</span></button><button type="button" class="filter-chip" data-group="src" data-filter="media">媒体<span class="chip-n">5</span></button>
       </div><div class="filter-group">
         <span class="filter-gtitle">业务线</span>
-        <button type="button" class="filter-chip" data-group="tag" data-filter="客群">客群<span class="chip-n">8</span></button><button type="button" class="filter-chip" data-group="tag" data-filter="财富">财富<span class="chip-n">3</span></button><button type="button" class="filter-chip" data-group="tag" data-filter="信贷">信贷<span class="chip-n">1</span></button><button type="button" class="filter-chip" data-group="tag" data-filter="__none__">其他<span class="chip-n">2</span></button>
-      </div><div class="filter-group">
-        <span class="filter-gtitle">客群</span>
-        <button type="button" class="filter-chip" data-group="seg" data-filter="零售AUM">零售AUM<span class="chip-n">10</span></button><button type="button" class="filter-chip" data-group="seg" data-filter="其他业务线">其他客群<span class="chip-n">2</span></button>
+        <button type="button" class="filter-chip" data-group="tag" data-filter="客群">客群<span class="chip-n">5</span></button>
       </div>
     <button type="button" class="filter-reset">重置</button>
   </div>
-    <article class="brief must" id="itm-1765bon" data-source="official" data-tags="监管合规 信用卡 客群" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-official">官方</span><span>21世纪经济报道·金融</span><span>12/18</span><span class="imp-badge">必知</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-1765bon.html">剑指“代理维权”“征信修复”黑灰产，金融监管总局修订发布新规</a></h3>
-  <p class="sum">监管总局修订发布新规，剑指“代理维权”“征信修复”黑灰产，信用卡与消保条线可对照梳理投诉受理与黑灰产…</p>
-  
-  
-  <div class="tags"><span class="tag t-policy">监管合规</span><span class="tag ">信用卡</span><span class="tag t-mass">客群</span></div>
-</article>
-<article class="brief" id="itm-6j9f0r" data-source="media" data-tags="监管合规 信贷" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>21世纪经济报道·金融</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-6j9f0r.html">“孵化”空壳公司骗贷、搭建非法期货平台 上海警方打击金融“黑灰产”</a></h3>
-  <p class="sum">上海警方打击空壳公司骗贷等黑灰产，信贷条线可关注空壳企业识别与贷前核查要点，防范同类风险。</p>
-  
-  
-  <div class="tags"><span class="tag t-policy">监管合规</span><span class="tag ">信贷</span></div>
-</article>
-<article class="brief" id="itm-biwi78" data-source="media" data-tags="市场 跨境 客群 财富" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>央视财经</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-biwi78.html">岁末“超级央行周”“鹰”声来袭</a></h3>
-  <p class="sum">岁末“超级央行周”释放偏紧信号，跨境条线可关注汇率波动对结售汇客户的影响，提示客户关注窗口。</p>
-  
-  
-  <div class="tags"><span class="tag ">市场</span><span class="tag ">跨境</span><span class="tag t-mass">客群</span><span class="tag t-wealth">财富</span></div>
-</article>
-<article class="brief" id="itm-sc3osx" data-source="media" data-tags="市场 粤 客群" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>第一财经·新闻</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-sc3osx.html">广东债市释放信用修复强信号</a></h3>
-  <p class="sum">广东债市“兑付”与“发行”双向发力，信用修复信号增强，可关注对本地企业融资环境与客户风险偏好的影响。</p>
+    <article class="brief" id="itm-zc4qg0" data-source="media" data-tags="市场 粤 客群" data-market="" data-stage="" data-segs="零售AUM">
+  <div class="bm"><span class="src-badge src-media">媒体</span><span>证券时报</span><span>12/19</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-zc4qg0.html">事关华发债！广东省委金融办，最新发声</a></h3>
+  <p class="sum">广东省委金融办就华发债最新发声，区域信用事件处置动向值得关注，可能影响相关客户风险排查节奏。</p>
   
   
   <div class="tags"><span class="tag ">市场</span><span class="tag t-gd">广东</span><span class="tag t-mass">客群</span></div>
 </article>
-<article class="brief" id="itm-1yfmph3" data-source="media" data-tags="市场 客群" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>第一财经·新闻</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-1yfmph3.html">每</a></h3>
-  
-  
-  
-  <div class="tags"><span class="tag ">市场</span><span class="tag t-mass">客群</span></div>
-</article><article class="brief more" id="itm-127ijn2" data-source="media" data-tags="财富 监管合规" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>第一财经·新闻</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-127ijn2.html">“930新规”落地近三月：4家投顾集中领罚，平台与机构两端同步收口</a></h3>
-  <p class="sum">“930新规”落地近三月4家投顾集中领罚，财富条线可关注投顾合作机构的合规资质与展业边界。</p>
-  
-  
-  <div class="tags"><span class="tag t-wealth">财富</span><span class="tag t-policy">监管合规</span></div>
-</article>
-<article class="brief more" id="itm-3bsygu" data-source="media" data-tags="市场 跨境 客群 财富" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>观察者网·金融</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-3bsygu.html">欧洲央行年内三度加息至2.75%，上调通胀预测强化后续紧缩押注</a></h3>
-  <p class="sum">欧洲央行年内三度加息至2.75%并上调通胀预测，欧元相关跨境客户可关注汇率波动与结售汇安排。</p>
-  
-  
-  <div class="tags"><span class="tag ">市场</span><span class="tag ">跨境</span><span class="tag t-mass">客群</span><span class="tag t-wealth">财富</span></div>
-</article>
-<article class="brief more" id="itm-1sb4hpz" data-source="media" data-tags="市场 客群" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>第一财经·新闻</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-1sb4hpz.html">沪市REITs迎统一“标尺”，两只上证REITs指数将发布</a></h3>
-  <p class="sum">两只上证REITs指数将发布，REITs定价有了统一参照，财富条线可关注相关产品配置与客户投教需求。</p>
-  
-  
-  <div class="tags"><span class="tag ">市场</span><span class="tag t-mass">客群</span></div>
-</article>
-<article class="brief more" id="itm-62cav5" data-source="media" data-tags="监管合规 市场 客群" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>证券时报</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-62cav5.html">证监会召开座谈会，吴清发声</a></h3>
-  <p class="sum">证监会召开座谈会，吴清发声，可关注资本市场政策表述对财富管理客户预期的影响。</p>
+<article class="brief" id="itm-1uvxjlv" data-source="media" data-tags="监管合规 市场 客群" data-market="" data-stage="" data-segs="零售AUM">
+  <div class="bm"><span class="src-badge src-media">媒体</span><span>证券时报</span><span>12/19</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-1uvxjlv.html">券业大事件！重要评价指标，最新修订！</a></h3>
+  <p class="sum">券业重要评价指标最新修订，同业评价导向变化，提示关注对代销与机构合作业务的影响。</p>
   
   
   <div class="tags"><span class="tag t-policy">监管合规</span><span class="tag ">市场</span><span class="tag t-mass">客群</span></div>
 </article>
-<article class="brief more" id="itm-1muci6b" data-source="media" data-tags="监管合规 市场 客群" data-market="" data-stage="" data-segs="零售AUM">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>新华财经</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-1muci6b.html">证监会贯彻中央经济工作会议精神召开专家企业家座谈会</a></h3>
-  <p class="sum">证监会召开专家企业家座谈会贯彻中央经济工作会议精神，可关注后续资本市场支持实体经济的政策落地。</p>
+<article class="brief" id="itm-108s3li" data-source="media" data-tags="市场 客群" data-market="" data-stage="" data-segs="零售AUM">
+  <div class="bm"><span class="src-badge src-media">媒体</span><span>第一财经·新闻</span><span>12/19</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-108s3li.html">国务院研究预算管理制度改革，有何看点？</a></h3>
+  <p class="sum">国务院研究预算管理制度改革，财政资金投向与节奏或调整，可关注对政银合作与机构业务的影响。</p>
   
   
-  <div class="tags"><span class="tag t-policy">监管合规</span><span class="tag ">市场</span><span class="tag t-mass">客群</span></div>
+  <div class="tags"><span class="tag ">市场</span><span class="tag t-mass">客群</span></div>
 </article>
-<article class="brief more" id="itm-2kspdy" data-source="media" data-tags="监管合规" data-market="" data-stage="" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>新华财经</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-2kspdy.html">金融监管总局：推动金融消费投诉处理从被动响应向主动防控转变</a></h3>
-  <p class="sum">监管推动投诉处理从被动响应转向主动防控，提示零售条线前置排查高发投诉场景，减少年末集中投诉。</p>
+<article class="brief" id="itm-11dzswv" data-source="media" data-tags="市场 客群" data-market="" data-stage="" data-segs="零售AUM">
+  <div class="bm"><span class="src-badge src-media">媒体</span><span>东方财富·A股股市新闻</span><span>12/19</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-11dzswv.html">扩大内需先要稳住居民“钱袋子”</a></h3>
+  <p class="sum">扩大内需强调稳住居民“钱袋子”，居民收入与消费预期受关注，可关注消费信贷与财富管理客群需求变化。</p>
   
   
-  <div class="tags"><span class="tag t-policy">监管合规</span></div>
+  <div class="tags"><span class="tag ">市场</span><span class="tag t-mass">客群</span></div>
 </article>
-<article class="brief more" id="itm-b5334k" data-source="media" data-tags="监管合规" data-market="" data-stage="" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-media">媒体</span><span>21世纪经济报道·金融</span><span>12/18</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-b5334k.html">金融监管总局新规：银行应健全消费投诉处理考核评价制度</a></h3>
-  <p class="sum">新规要求银行健全消费投诉处理考核评价制度，消保条线可对照检视考核指标与投诉处理流程的衔接。</p>
+<article class="brief" id="itm-1o941lt" data-source="media" data-tags="市场 客群" data-market="" data-stage="" data-segs="零售AUM">
+  <div class="bm"><span class="src-badge src-media">媒体</span><span>东方财富·A股股市新闻</span><span>12/20</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-1o941lt.html">统筹近中远期，积小胜为大胜——论学习贯彻中央经济工作会议精神</a></h3>
+  <p class="sum">中央经济工作会议精神强调统筹近中远期，政策节奏趋于稳健，可据此把握零售信贷投放与客户经营节奏。</p>
   
   
-  <div class="tags"><span class="tag t-policy">监管合规</span></div>
-</article><button class="expand-btn" type="button">展开其余 7 条</button>
+  <div class="tags"><span class="tag ">市场</span><span class="tag t-mass">客群</span></div>
+</article>
+  </section><section class="panel" id="p-tech">
+    <div class="filter-bar">
+    <span class="filter-label">筛选</span>
+    <div class="filter-group">
+        <span class="filter-gtitle">来源</span>
+        <button type="button" class="filter-chip" data-group="src" data-filter="official">官方<span class="chip-n">0</span></button><button type="button" class="filter-chip" data-group="src" data-filter="media">媒体<span class="chip-n">0</span></button>
+      </div>
+    <button type="button" class="filter-reset">重置</button>
+  </div>
+    <p class="empty-hint">今日暂无科技前沿</p>
   </section><section class="panel" id="p-ipo">
     <div class="filter-bar">
     <span class="filter-label">筛选</span>
@@ -2652,115 +2552,107 @@
   </div>
     <section class="ipo-group" data-stage="stage-tutoring">
     <h4 class="ipo-group-head"><span class="ipo-group-dot ipo-stage--stage-tutoring"></span>辅导备案<span class="ipo-group-n">5</span></h4>
-    <article class="brief" id="itm-v79cqe" data-source="official" data-tags="" data-market="" data-stage="stage-tutoring" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/19 · 今天</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-v79cqe.html">深圳技威时代科技股份有限公司 (辅导备案) [深圳证监局]</a></h3>
+    <article class="brief" id="itm-v79cqe" data-source="official" data-tags="状态:辅导备案" data-market="" data-stage="stage-tutoring" data-segs="其他业务线">
+  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/19 · 昨天</span><span class="delta-badge delta-followup" title="本期已提及过（同一次生成内重复）">续报</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-v79cqe.html">深圳技威时代科技股份有限公司 (辅导备案) [深圳证监局]</a></h3>
   <p class="sum">IPO辅导备案 | 辅导机构: 浙商证券股份有限公司 | 备案时间: 2026-12-18 | 状态…</p>
   
   
-  
+  <div class="tags"><span class="tag ">状态:辅导备案</span></div>
 </article>
-<article class="brief" id="itm-1t1shz8" data-source="official" data-tags="" data-market="" data-stage="stage-tutoring" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/19 · 今天</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-1t1shz8.html">深圳市航嘉驰源电气股份有限公司 (辅导备案) [深圳证监局]</a></h3>
+<article class="brief" id="itm-1t1shz8" data-source="official" data-tags="状态:辅导备案" data-market="" data-stage="stage-tutoring" data-segs="其他业务线">
+  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/19 · 昨天</span><span class="delta-badge delta-followup" title="本期已提及过（同一次生成内重复）">续报</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-1t1shz8.html">深圳市航嘉驰源电气股份有限公司 (辅导备案) [深圳证监局]</a></h3>
   <p class="sum">IPO辅导备案 | 辅导机构: 国泰海通证券股份有限公司 | 备案时间: 2026-12-18 | …</p>
   
   
-  
+  <div class="tags"><span class="tag ">状态:辅导备案</span></div>
 </article>
-<article class="brief" id="itm-u8j6xu" data-source="official" data-tags="粤" data-market="" data-stage="stage-tutoring" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/17 · 2 天前</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-u8j6xu.html">广东彩龙新材料股份有限公司 (辅导备案) [广东证监局]</a></h3>
-  <p class="sum">IPO辅导备案 | 辅导机构: 东莞证券股份有限公司 | 备案时间: 2026-12-16 | 状态…</p>
+<article class="brief" id="itm-u8j6xu" data-source="official" data-tags="粤 状态:辅导备案" data-market="" data-stage="stage-tutoring" data-segs="其他业务线">
+  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/17 · 3 天前</span><span class="delta-badge delta-followup" title="本期已提及过（同一次生成内重复）">续报</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-u8j6xu.html">广东彩龙新材料股份有限公司辅导备案</a></h3>
+  <p class="sum">彩龙新材料辅导备案，辅导机构东莞证券，新备案企业可纳入拟上市客群早期培育名单。</p>
   
   
-  <div class="tags"><span class="tag t-gd">广东</span></div>
+  <div class="tags"><span class="tag t-gd">广东</span><span class="tag ">状态:辅导备案</span></div>
 </article>
-<article class="brief" id="itm-19a9hjd" data-source="official" data-tags="粤" data-market="" data-stage="stage-tutoring" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/17 · 2 天前</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-19a9hjd.html">深圳市合川智能股份有限公司 (辅导备案) [深圳证监局]</a></h3>
+<article class="brief" id="itm-19a9hjd" data-source="official" data-tags="粤 状态:辅导备案" data-market="" data-stage="stage-tutoring" data-segs="其他业务线">
+  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/17 · 3 天前</span><span class="delta-badge delta-followup" title="本期已提及过（同一次生成内重复）">续报</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-19a9hjd.html">深圳市合川智能股份有限公司 (辅导备案) [深圳证监局]</a></h3>
   <p class="sum">IPO辅导备案 | 辅导机构: 国信证券股份有限公司 | 备案时间: 2026-12-16 | 状态…</p>
   
   
-  <div class="tags"><span class="tag t-gd">广东</span></div>
+  <div class="tags"><span class="tag t-gd">广东</span><span class="tag ">状态:辅导备案</span></div>
 </article>
-<article class="brief" id="itm-128q2ge" data-source="official" data-tags="粤" data-market="" data-stage="stage-tutoring" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/16 · 3 天前</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-128q2ge.html">深圳迅策科技股份有限公司 (辅导备案) [深圳证监局]</a></h3>
+<article class="brief" id="itm-128q2ge" data-source="official" data-tags="粤 状态:辅导备案" data-market="" data-stage="stage-tutoring" data-segs="其他业务线">
+  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/16 · 4 天前</span><span class="delta-badge delta-followup" title="本期已提及过（同一次生成内重复）">续报</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-128q2ge.html">深圳迅策科技股份有限公司 (辅导备案) [深圳证监局]</a></h3>
   <p class="sum">IPO辅导备案 | 辅导机构: 国泰海通证券股份有限公司 | 备案时间: 2026-12-15 | …</p>
   
   
-  <div class="tags"><span class="tag t-gd">广东</span></div>
+  <div class="tags"><span class="tag t-gd">广东</span><span class="tag ">状态:辅导备案</span></div>
 </article>
   </section>
 <section class="ipo-group" data-stage="stage-coach-done">
     <h4 class="ipo-group-head"><span class="ipo-group-dot ipo-stage--stage-coach-done"></span>辅导完成<span class="ipo-group-n">5</span></h4>
-    <article class="brief" id="itm-iuro6j" data-source="official" data-tags="粤" data-market="" data-stage="stage-coach-done" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/17 · 2 天前</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-iuro6j.html">深圳硕日新能科技股份有限公司 (辅导验收) [深圳证监局]</a></h3>
+    <article class="brief" id="itm-iuro6j" data-source="official" data-tags="粤 状态:辅导验收" data-market="" data-stage="stage-coach-done" data-segs="其他业务线">
+  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/17 · 3 天前</span><span class="delta-badge delta-followup" title="本期已提及过（同一次生成内重复）">续报</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-iuro6j.html">深圳硕日新能科技股份有限公司 (辅导验收) [深圳证监局]</a></h3>
   <p class="sum">IPO辅导备案 | 辅导机构: 国泰海通证券股份有限公司 | 备案时间: 2026-01-23 | …</p>
   
   
-  <div class="tags"><span class="tag t-gd">广东</span></div>
+  <div class="tags"><span class="tag t-gd">广东</span><span class="tag ">状态:辅导验收</span></div>
 </article>
-<article class="brief" id="itm-1n3njzq" data-source="official" data-tags="粤" data-market="" data-stage="stage-coach-done" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/17 · 2 天前</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-1n3njzq.html">深圳市道元工业股份有限公司 (辅导验收) [深圳证监局]</a></h3>
+<article class="brief" id="itm-1n3njzq" data-source="official" data-tags="粤 状态:辅导验收" data-market="" data-stage="stage-coach-done" data-segs="其他业务线">
+  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/17 · 3 天前</span><span class="delta-badge delta-followup" title="本期已提及过（同一次生成内重复）">续报</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-1n3njzq.html">深圳市道元工业股份有限公司 (辅导验收) [深圳证监局]</a></h3>
   <p class="sum">IPO辅导备案 | 辅导机构: 国联民生证券承销保荐有限公司 | 备案时间: 2024-01-08 …</p>
   
   
-  <div class="tags"><span class="tag t-gd">广东</span></div>
+  <div class="tags"><span class="tag t-gd">广东</span><span class="tag ">状态:辅导验收</span></div>
 </article>
-<article class="brief" id="itm-57e1ge" data-source="official" data-tags="粤" data-market="" data-stage="stage-coach-done" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/16 · 3 天前</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-57e1ge.html">广东热立方科技股份有限公司 (辅导验收) [广东证监局]</a></h3>
-  <p class="sum">IPO辅导备案 | 辅导机构: 广发证券股份有限公司 | 备案时间: 2023-12-14 | 状态…</p>
+<article class="brief" id="itm-57e1ge" data-source="official" data-tags="粤 状态:辅导验收" data-market="" data-stage="stage-coach-done" data-segs="其他业务线">
+  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/16 · 4 天前</span><span class="delta-badge delta-followup" title="本期已提及过（同一次生成内重复）">续报</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-57e1ge.html">广东热立方科技股份有限公司辅导验收</a></h3>
+  <p class="sum">热立方科技辅导验收，辅导机构广发证券，辅导验收后进入申报准备期，可提前对接其融资与结算需求。</p>
   
   
-  <div class="tags"><span class="tag t-gd">广东</span></div>
+  <div class="tags"><span class="tag t-gd">广东</span><span class="tag ">状态:辅导验收</span></div>
 </article>
-<article class="brief" id="itm-1ig0bga" data-source="official" data-tags="粤" data-market="" data-stage="stage-coach-done" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/15 · 4 天前</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-1ig0bga.html">广东高斯宝电气股份有限公司 (辅导验收) [广东证监局]</a></h3>
-  <p class="sum">IPO辅导备案 | 辅导机构: 招商证券股份有限公司 | 备案时间: 2026-07-22 | 状态…</p>
+<article class="brief" id="itm-1ig0bga" data-source="official" data-tags="粤 状态:辅导验收" data-market="" data-stage="stage-coach-done" data-segs="其他业务线">
+  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/15 · 5 天前</span><span class="delta-badge delta-followup" title="本期已提及过（同一次生成内重复）">续报</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-1ig0bga.html">广东高斯宝电气股份有限公司辅导验收</a></h3>
+  <p class="sum">高斯宝电气辅导验收，辅导机构招商证券，辅导验收企业可纳入拟上市客群名单跟进。</p>
   
   
-  <div class="tags"><span class="tag t-gd">广东</span></div>
+  <div class="tags"><span class="tag t-gd">广东</span><span class="tag ">状态:辅导验收</span></div>
 </article>
-<article class="brief" id="itm-6p2ijk" data-source="official" data-tags="粤" data-market="" data-stage="stage-coach-done" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/15 · 4 天前</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-6p2ijk.html">广东东岛新能源股份有限公司 (辅导工作完成) [广东证监局]</a></h3>
-  <p class="sum">IPO辅导备案 | 辅导机构: 兴业证券股份有限公司 | 备案时间: 2025-12-05 | 状态…</p>
+<article class="brief" id="itm-6p2ijk" data-source="official" data-tags="粤 状态:辅导工作完成" data-market="" data-stage="stage-coach-done" data-segs="其他业务线">
+  <div class="bm"><span class="src-badge src-official">官方</span><span>证监会辅导备案(官方csrcfd)</span><span>12/15 · 5 天前</span><span class="delta-badge delta-followup" title="本期已提及过（同一次生成内重复）">续报</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-6p2ijk.html">广东东岛新能源股份有限公司辅导工作完成</a></h3>
+  <p class="sum">东岛新能源辅导工作完成，辅导机构兴业证券，新能源赛道拟上市企业可关注其授信与结算需求。</p>
   
   
-  <div class="tags"><span class="tag t-gd">广东</span></div>
+  <div class="tags"><span class="tag t-gd">广东</span><span class="tag ">状态:辅导工作完成</span></div>
 </article>
   </section>
 <section class="ipo-group" data-stage="stage-registered">
-    <h4 class="ipo-group-head"><span class="ipo-group-dot ipo-stage--stage-registered"></span>注册发行<span class="ipo-group-n">3</span></h4>
-    <article class="brief" id="itm-1bqisnc" data-source="official" data-tags="" data-market="" data-stage="stage-registered" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-official">官方</span><span>深交所审核项目动态(官方)</span><span>12/18 · 昨天</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-1bqisnc.html">柳鑫股份：IPO过会（拟创业板）</a></h3>
-  <p class="sum">注册地：广东｜保荐：中信建投｜受理：2026-06-12｜状态：上市委会议通过｜更新：2026-12…</p>
+    <h4 class="ipo-group-head"><span class="ipo-group-dot ipo-stage--stage-registered"></span>注册发行<span class="ipo-group-n">2</span></h4>
+    <article class="brief" id="itm-1bqisnc" data-source="official" data-tags="粤 状态:过会" data-market="" data-stage="stage-registered" data-segs="其他业务线">
+  <div class="bm"><span class="src-badge src-official">官方</span><span>深交所审核项目动态(官方)</span><span>12/18 · 2 天前</span><span class="delta-badge delta-followup" title="本期已提及过（同一次生成内重复）">续报</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-1bqisnc.html">柳鑫股份：IPO过会（拟创业板）</a></h3>
+  <p class="sum">柳鑫股份创业板IPO过会，保荐中信建投，拟上市企业融资与股东服务需求可提前对接。</p>
   
   
-  
+  <div class="tags"><span class="tag t-gd">广东</span><span class="tag ">状态:过会</span></div>
 </article>
-<article class="brief" id="itm-14r3ne5" data-source="official" data-tags="粤" data-market="" data-stage="stage-registered" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-official">官方</span><span>上交所审核项目动态(官方)</span><span>12/15 · 4 天前</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-14r3ne5.html">龙行天下：IPO注册生效（拟主板）</a></h3>
-  <p class="sum">保荐 招商证券股份有限公司 ｜ 拟上市主板 ｜ 受理 2026-05-29</p>
+<article class="brief must" id="itm-14r3ne5" data-source="official" data-tags="粤 状态:注册生效" data-market="" data-stage="stage-registered" data-segs="其他业务线">
+  <div class="bm"><span class="src-badge src-official">官方</span><span>上交所审核项目动态(官方)</span><span>12/15 · 5 天前</span><span class="imp-badge">必知</span><span class="delta-badge delta-followup" title="本期已提及过（同一次生成内重复）">续报</span></div>
+  <h3><a class="to-detail" href="2026-12-20/i/itm-14r3ne5.html">龙行天下：IPO注册生效（拟主板）</a></h3>
+  <p class="sum">龙行天下主板IPO注册生效，保荐招商证券，注册生效后募资与股东财富管理需求值得跟进。</p>
   
   
-  <div class="tags"><span class="tag t-gd">东莞市</span></div>
-</article>
-<article class="brief" id="itm-1bqitkf" data-source="official" data-tags="粤" data-market="" data-stage="stage-registered" data-segs="其他业务线">
-  <div class="bm"><span class="src-badge src-official">官方</span><span>深交所审核项目动态(官方)</span><span>12/13 · 6 天前</span></div>
-  <h3><a class="to-detail" href="2026-12-19/i/itm-1bqitkf.html">华普微：IPO提交注册（拟创业板）</a></h3>
-  <p class="sum">保荐 国泰海通 ｜ 拟上市创业板 ｜ 受理 2026-06-30</p>
-  
-  
-  <div class="tags"><span class="tag t-gd">广东</span></div>
+  <div class="tags"><span class="tag t-gd">广东</span><span class="tag ">状态:注册生效</span></div>
 </article>
   </section>
   </section>
@@ -2780,7 +2672,7 @@
       <div class="redchip-foot"><a class="ipo-report" href="./redchip/r/us-1877971.html" target="_blank" rel="noopener">穿透分析报告（会前版本） →</a><a class="ipo-src" href="https://www.sec.gov/Archives/edgar/data/1877971/000121390026130216/ea0315402-f1_pomdoc.htm" target="_blank" rel="noopener">申请版本 PDF</a></div>
     </li></ul>
     <p class="redchip-ledger"><a href="./redchip/index.html">📋 红筹商机台账（在册 40 家）→</a><span class="redchip-ledger-hint">台账为全量在册线索，面板只列近期动向</span></p>
-    <p class="redchip-provenance">近 7 日动向 1 家 · 数据截至 2026-12-19 07:09 · 来源：港股 38 家 / 美股 2 家</p>
+    <p class="redchip-provenance">近 7 日动向 1 家 · 数据截至 2026-12-20 07:08 · 来源：港股 38 家 / 美股 2 家</p>
     
     <details class="redchip-adjacent">
       <summary>另有 1 家近 7 日新增的<b>广东相关申请</b>（境内/香港注册，非红筹）</summary>
@@ -3356,6 +3248,16 @@
   onScroll();
   if(floatTop) floatTop.addEventListener('click',function(){smoothTo(top);});
   var root=document.getElementById('view-decision');
+  // 经营重点折叠态：展开/收起某条的三段式（链接跳到 #dv-priority-N 时自动展开）
+  function togglePriority(n, open){
+    if(!root) return;
+    var btn=root.querySelector('.dv-priority-toggle[data-expand-priority="'+n+'"]');
+    var box=document.getElementById('dv-priority-body-'+n);
+    if(!btn||!box)return;
+    var opening=(open===undefined)?box.hidden:open;
+    box.hidden=!opening;
+    btn.setAttribute('aria-expanded',opening?'true':'false');
+  }
   if(root) root.addEventListener('click',function(e){
     var a=e.target&&e.target.closest?e.target.closest('a[href^="#dv-"]'):null;
     if(!a)return;
@@ -3363,8 +3265,11 @@
     if(!t)return;
     e.preventDefault();
     smoothTo(t);
-    // 第一层变化 / 第三层关联引用 → 目标经营重点卡 1.2s 边框高亮
-    if(a.classList.contains('dv-change')||a.closest('.dv-priority-ref')){
+    // 经营重点折叠卡 / 第三层关联引用 → 展开并 1.2s 边框高亮
+    if(t.classList.contains('dv-priority')){
+      togglePriority(t.id.replace('dv-priority-',''),true);
+    }
+    if(t.classList.contains('dv-priority')||a.closest('.dv-priority-ref')){
       t.classList.remove('is-flash');
       void t.offsetWidth;
       t.classList.add('is-flash');
@@ -3466,17 +3371,11 @@
     selectDomain(next.getAttribute('data-domain-tab'));
     next.focus();
   });
-  // 本期经营重点：点击展开/收起当日命中条目（逐行独立展开，不做单选互斥 ——
-  // 管理者常要同时对照两三条重点；与六大领域「单一面板」不同，那里是互斥浏览）
+  // 经营重点：点击折叠态按钮展开/收起三段式（逐条独立展开，不做单选互斥）
   if(root) root.addEventListener('click',function(e){
-    var b=e.target&&e.target.closest?e.target.closest('.dv-focus-btn[data-expand-focus]'):null;
+    var b=e.target&&e.target.closest?e.target.closest('.dv-priority-toggle[data-expand-priority]'):null;
     if(!b)return;
-    var id=b.getAttribute('data-expand-focus');
-    var box=document.getElementById('dv-focus-detail-'+id);
-    if(!box)return;
-    var opening=box.hidden;
-    box.hidden=!opening;
-    b.setAttribute('aria-expanded',opening?'true':'false');
+    togglePriority(b.getAttribute('data-expand-priority'));
   });
 })();
 </script>
