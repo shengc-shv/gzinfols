@@ -1,26 +1,21 @@
 {
   "date": "2026-12-20",
-  "updatedAt": "2026-12-20T00:04:07.809Z",
+  "updatedAt": "2026-12-20T01:43:19.533Z",
   "executive": {
-    "hero_line": "今天主要看三个方面：区域信用处置，华发债动向牵动风险排查；财政与券业规则调整，政银合作和代销导向生变；居民钱袋子与数字人民币，消费信贷和代发场景有新变化。",
-    "spoken_hero": "今天主要看三个方面：区域信用处置，华发债动向牵动风险排查；财政与券业规则调整，政银合作和代销导向生变；居民钱袋子与数字人民币，消费信贷和代发场景有新变化。",
+    "hero_line": "今天主要看三个方面：LPR报价与美联储鹰派信号，利率定价窗口；预算改革与华发债处置，政信信用动向；数字人民币代发与信托旧账，客群合规线索。",
+    "spoken_hero": "今天主要看三个方面：LPR报价下周出炉，房贷经营贷定价窗口；预算改革与华发债处置，政信信用动向；数字人民币代发与信托旧账，客群合规线索。",
     "must_read": [
       {
-        "title": "信托存量旧账被逐笔翻查",
-        "why": "信托存量项目被逐笔翻查，财富管理合规压力上升，代销产品的风险排查与客户沟通口径面临收紧。",
-        "url": "https://finance.sina.com.cn/trust/roll/2026-12-19/doc-inkerwev8905187.shtml"
-      },
-      {
-        "title": "数字人民币可计息可代发但受理受限",
-        "why": "数字人民币具备计息与代发能力，但受理场景仍不足，代发客群的使用预期与实际体验存在落差。",
-        "url": "https://finance.eastmoney.com/a/202612203959795266.html"
+        "title": "12月LPR报价下周出炉",
+        "why": "房贷与经营贷定价的关键观察点，存量客户重定价预期将随报价落地而分化。",
+        "url": "https://www.yicai.com/news/103498173.html"
       }
     ],
-    "spoken_must_read": "信托存量旧账被逐笔翻查。信托存量项目被逐笔翻查，财富管理合规压力上升，代销产品的风险排查与客户沟通口径面临收紧。其次，数字人民币可计息可代发但受理受限。数字人民币具备计息与代发能力，但受理场景仍不足，代发客群的使用预期与实际体验存在落差。",
+    "spoken_must_read": "12月LPR报价下周出炉。房贷与经营贷定价的关键观察点，存量客户重定价预期将随报价落地而分化。",
     "insights": [
       {
-        "topic": "信托旧账翻查推高代销合规压力",
-        "impact": "理财经理代销产品的风险排查与客户沟通口径面临收紧，存量高净值客户的持仓解释成本上升。",
+        "topic": "信托存量旧账被逐笔翻查",
+        "impact": "代销产品风险与客户沟通口径承压，理财经理面对存量客户的解释成本上升。",
         "tag": [
           "财富",
           "监管"
@@ -37,11 +32,11 @@
         ]
       },
       {
-        "topic": "同业小微融资打法升级",
-        "impact": "本地小微客群的竞争强度上升，普惠产品的准入门槛与定价空间面临同业挤压。",
+        "topic": "大宗贸易开票新规影响授信",
+        "impact": "贸易融资背景真实性审查趋严，相关授信客户的合规成本与排查节奏受影响。",
         "tag": [
           "信贷",
-          "竞对动态"
+          "监管"
         ],
         "segments": [
           "普惠小微贷款客户"
@@ -49,79 +44,72 @@
         "group": "普惠小微",
         "sources": [
           {
-            "title": "中行广东分行创新破题小微融资",
-            "url": "https://www.cnr.cn/gd/guangdonglueying/20261219/t20261219_527909170.shtml"
+            "title": "大宗商品贸易迎来新规！两部门联手纠治“开票经济”",
+            "url": "https://www.stcn.com/article/detail/4388359.html"
           }
         ]
       },
       {
-        "topic": "居民钱袋子政策指向消费预期",
-        "impact": "居民收入与消费预期受关注，消费信贷客群的还款能力与财富管理客群的配置需求出现结构性变化。",
+        "topic": "预算改革影响政银合作节奏",
+        "impact": "财政资金投向与节奏或调整，政银合作与机构业务客户的资金安排出现变化。",
         "tag": [
-          "信贷",
+          "政银合作",
           "客群"
         ],
-        "group": "本地消费场景",
+        "group": "政银合作",
         "sources": [
           {
-            "title": "扩大内需先要稳住居民“钱袋子”",
-            "url": "https://finance.eastmoney.com/a/202612193959777111.html"
+            "title": "国务院研究预算管理制度改革，有何看点？",
+            "url": "https://www.yicai.com/news/103497926.html"
           }
         ]
       },
       {
-        "topic": "数字人民币代发场景落地受限",
-        "impact": "代发客群对数字人民币的使用预期与实际体验存在落差，代发工资的客户留存与活跃度受影响。",
+        "topic": "中小银行整合影响零售获客",
+        "impact": "中小银行整合节奏加快，区域同业竞争格局与零售获客环境可能生变。",
         "tag": [
-          "代发",
-          "科技金融"
+          "竞对动态",
+          "客群"
         ],
-        "segments": [
-          "零售AUM"
-        ],
-        "group": "零售AUM",
+        "group": "同业格局",
         "sources": [
           {
-            "title": "数字人民币既能计息又能发工资，为何想用时却常常付不了？",
-            "url": "https://finance.eastmoney.com/a/202612203959795266.html"
+            "title": "银行合并重组！青海，新消息！",
+            "url": "https://m.21jingji.com/article/20261220/herald/149bed2aeab67815afecf6252d994f55.html"
           }
         ]
       },
       {
-        "topic": "外资商会换届带来客群对接窗口",
-        "impact": "外资企业主客群的跨境结算与授信需求出现新的对接入口，高端客户的获客路径随之变化。",
+        "topic": "券业评价指标修订影响代销",
+        "impact": "同业评价导向变化，代销与机构合作业务的准入与考核口径面临调整。",
         "tag": [
-          "私行",
-          "政银合作"
+          "财富",
+          "竞对动态"
         ],
-        "segments": [
-          "中高端客群(过亿资产)"
-        ],
-        "group": "高端客户",
+        "group": "代销合作",
         "sources": [
           {
-            "title": "薪火映初心·聚力启新程：广州外商投资企业商会换届",
-            "url": "https://news.dayoo.com/guangzhou/202612/19/139995_55035271.htm"
+            "title": "券业大事件！重要评价指标，最新修订！",
+            "url": "https://www.stcn.com/article/detail/4388247.html"
           }
         ]
       }
     ],
-    "spoken_insights": "第一，零售AUM方面，信托旧账翻查推高代销合规压力、数字人民币代发场景落地受限，理财经理代销产品的风险排查与客户沟通口径面临收紧。第二，普惠小微方面，同业小微融资打法升级，本地小微客群的竞争强度上升。第三，本地消费场景方面，居民钱袋子政策指向消费预期，居民收入与消费预期受关注。第四，高端客户方面，外资商会换届带来客群对接窗口，外资企业主客群的跨境结算与授信需求出现新的对接入口。",
+    "spoken_insights": "第一，零售AUM方面，信托存量旧账被逐笔翻查，代销产品风险与客户沟通口径承压。第二，普惠小微方面，大宗贸易开票新规影响授信，贸易融资背景真实性审查趋严。第三，政银合作方面，预算改革影响政银合作节奏，财政资金投向与节奏或调整。第四，同业格局方面，中小银行整合影响零售获客，中小银行整合节奏加快。第五，代销合作方面，券业评价指标修订影响代销，同业评价导向变化。",
     "guangdong_ipo": {
-      "spoken": "深圳技威时代科技股份有限公司在深圳证监局完成IPO辅导备案，辅导机构为浙商证券，备案时间为12月18日；深圳市航嘉驰源电气股份有限公司同日完成辅导备案，辅导机构为国泰海通证券。",
-      "push_line": ""
+      "push_line": "航嘉驰源电气辅导备案"
     }
   },
   "stock_recap": {
     "us": {
-      "overview": "三大指数集体收涨，纳指涨1.92%领涨，科技股走强带动。",
+      "overview": "三大指数集体收涨，纳指涨1.92%领跑，科技股走强。",
       "sectors": [
         "纳指涨1.92%、标普涨1.46%，科技板块领涨大盘。",
-        "Anthropic将纳入纳斯达克100，相关个股获资金关注。",
-        "比特币升破47000美元，休眠钱包异动、交易所限制收紧。",
-        "圣诞行情存疑，市场关注QQQ看跌期权对冲科技回调。"
+        "Anthropic将纳入纳斯达克100，市场预期其获资金追捧。",
+        "期权市场押注科技回调，QQQ看跌价差对冲需求升温。",
+        "Alphabet获增持、L3Harris遭减持，机构调仓动向受关注。"
       ],
-      "spoken": "美股三大指数集体收涨，纳指涨1.92%领涨，标普涨1.46%，道指涨1.23%。科技股走强，Anthropic将纳入纳斯达克100获资金关注；比特币升破47000美元。市场对圣诞行情存疑，关注科技股回调对冲。",
+      "spoken": "美股三大指数集体收涨，纳指涨1.92%领跑，标普涨1.46%，道指涨1.23%。科技股走强，Anthropic将纳入纳斯达克100，市场预期获资金追捧；期权市场则出现对冲科技回调的看跌价差需求。Alphabet获增持、L3Harris遭减持，机构调仓动向受关注。",
       "meta": {
         "source": "CNBC Investing",
         "quoteSource": "新浪行情",
@@ -234,7 +222,7 @@
       "source": "东方财富",
       "source_type": "media",
       "date": "12/19",
-      "summary": "人民日报刊文评论尊界事件，称应让其成为中国汽车向上的一个“支点”。",
+      "summary": "人民日报发表评论，称尊界事件应成为中国汽车产业向上的一个“支点”。",
       "importance": 2,
       "rank": 0,
       "tags": [
@@ -251,8 +239,8 @@
       "source": "东方财富",
       "source_type": "media",
       "date": "12/19",
-      "summary": "证监会查处一起“先荐股再反向收割”的操纵市场案件，一人被罚没超2亿元。",
-      "importance": 2,
+      "summary": "证监会查处“先荐股再反向收割”的操纵市场行为，其中一人被罚没超2亿元。",
+      "importance": 3,
       "rank": 0,
       "tags": [
         "监管",
@@ -273,41 +261,8 @@
       "rank": 0,
       "tags": [
         "汽车",
+        "召回",
         "公司公告"
-      ],
-      "locale": "national",
-      "market": "a-share"
-    },
-    {
-      "url": "https://finance.eastmoney.com/a/202612193959513883.html",
-      "title_cn": "A股IPO项目“年关”加速撤回",
-      "source": "东方财富",
-      "source_type": "media",
-      "date": "12/19",
-      "summary": "临近年底，A股IPO项目撤回速度加快。",
-      "importance": 2,
-      "rank": 0,
-      "tags": [
-        "IPO",
-        "A股",
-        "监管"
-      ],
-      "locale": "national",
-      "market": "a-share"
-    },
-    {
-      "url": "https://finance.eastmoney.com/a/202612193959687047.html",
-      "title_cn": "ST华谊股价跌破1元后华人文化拟不低于1亿元增持价格不超1.8元/股",
-      "source": "东方财富",
-      "source_type": "media",
-      "date": "12/19",
-      "summary": "ST华谊股价跌破1元后，华人文化拟以不低于1亿元增持，增持价格不超过1.8元/股。",
-      "importance": 2,
-      "rank": 0,
-      "tags": [
-        "A股",
-        "股东增持",
-        "传媒"
       ],
       "locale": "national",
       "market": "a-share"
@@ -318,13 +273,13 @@
       "source": "东方财富",
       "source_type": "media",
       "date": "12/19",
-      "summary": "特朗普称美国不生产芯片，芯片由中国制造，确切来说是中国台湾。",
+      "summary": "特朗普表示美国不生产芯片，芯片由中国制造，确切来说是中国台湾制造。",
       "importance": 2,
       "rank": 0,
       "tags": [
         "半导体",
         "地缘政治",
-        "海外"
+        "美国"
       ],
       "locale": "national",
       "market": "a-share"
@@ -335,12 +290,13 @@
       "source": "东方财富",
       "source_type": "media",
       "date": "12/19",
-      "summary": "东方财富以图表形式汇总华尔街十大投行对明年美股的看法。",
-      "importance": 1,
+      "summary": "东方财富以图解形式汇总华尔街十大投行对明年美股走势的看法。",
+      "importance": 2,
       "rank": 0,
       "tags": [
         "美股",
-        "机构观点"
+        "投行观点",
+        "宏观"
       ],
       "locale": "national",
       "market": "a-share"
@@ -351,47 +307,98 @@
       "source": "东方财富",
       "source_type": "media",
       "date": "12/19",
-      "summary": "证监会查处天普股份及中昊芯英，拟罚没3.9亿元；该股此前涨幅达16倍，或涉及超万户股民。",
+      "summary": "证监会查处天普股份及中昊芯英，拟罚没3.9亿元；该股此前为16倍大牛股，或涉及超万户股民。",
       "importance": 3,
       "rank": 0,
       "tags": [
         "监管",
         "A股",
-        "半导体"
+        "处罚"
       ],
       "locale": "national",
       "market": "a-share"
     },
     {
-      "url": "https://finance.eastmoney.com/a/202612193959697055.html",
-      "title_cn": "消费电子板块16只超跌股业绩有望持续高增长",
+      "url": "https://finance.eastmoney.com/a/202612193959718471.html",
+      "title_cn": "百亿私募展望2027年A股投资机会在哪里？",
       "source": "东方财富",
       "source_type": "media",
       "date": "12/19",
-      "summary": "报道梳理消费电子板块16只超跌股，其业绩有望持续高增长。",
+      "summary": "百亿私募机构展望2027年A股投资机会。",
       "importance": 1,
       "rank": 0,
       "tags": [
-        "消费电子",
         "A股",
-        "业绩"
+        "私募",
+        "展望"
       ],
       "locale": "national",
       "market": "a-share"
     },
     {
-      "url": "https://finance.eastmoney.com/a/202612193959694055.html",
-      "title_cn": "标准来了，订单来了，机器人板块能继续爆发吗",
+      "url": "https://finance.eastmoney.com/a/202612193959703384.html",
+      "title_cn": "活跃游资“安贞门”快速崛起：现身一大批热门股操盘快进快出",
       "source": "东方财富",
       "source_type": "media",
       "date": "12/19",
-      "summary": "报道称机器人行业标准与订单相继落地，关注机器人板块后续表现。",
+      "summary": "活跃游资“安贞门”快速崛起，现身多只热门股并快进快出操作。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "游资",
+        "交易"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612193959773422.html",
+      "title_cn": "美股交易市场迎重大变化！美国证券交易委员会废除实施逾20年旧规",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/19",
+      "summary": "美国证券交易委员会废除实施逾20年的旧规，美股交易市场迎来重大变化。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "监管",
+        "SEC"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612193959706798.html",
+      "title_cn": "人民日报：尊界的“个案”中有中国汽车高质量发展的共识",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/19",
+      "summary": "人民日报评论称，尊界“个案”中体现出中国汽车高质量发展的共识。",
       "importance": 2,
       "rank": 0,
       "tags": [
-        "机器人",
-        "A股",
-        "产业"
+        "汽车",
+        "政策",
+        "舆论"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612203959805659.html",
+      "title_cn": "国常会重磅部署专家：健全预算制度改革能够实现多重目标",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/20",
+      "summary": "国务院常务会议作出重磅部署，专家称健全预算制度改革能够实现多重目标。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "财政",
+        "宏观"
       ],
       "locale": "national",
       "market": "a-share"
@@ -402,29 +409,13 @@
       "source": "东方财富",
       "source_type": "media",
       "date": "12/20",
-      "summary": "文章讨论AI对经济逻辑的重构，并以三个案例说明增长与信心的来源。",
-      "importance": 1,
-      "rank": 0,
-      "tags": [
-        "AI",
-        "宏观经济"
-      ],
-      "locale": "national",
-      "market": "a-share"
-    },
-    {
-      "url": "https://finance.eastmoney.com/a/202612203959795266.html",
-      "title_cn": "数字人民币既能计息又能发工资，为何想用时却常常付不了？",
-      "source": "东方财富",
-      "source_type": "media",
-      "date": "12/20",
-      "summary": "报道指出数字人民币具备计息、发工资等功能，但实际使用中常出现无法支付的情况。",
+      "summary": "报道讨论AI重构经济逻辑，并以三个例子说明增长与信心的答案所在。",
       "importance": 2,
       "rank": 0,
       "tags": [
-        "数字人民币",
-        "支付",
-        "政策"
+        "AI",
+        "宏观",
+        "科技"
       ],
       "locale": "national",
       "market": "a-share"
@@ -435,12 +426,12 @@
       "source": "新浪财经·港股",
       "source_type": "media",
       "date": "12/18",
-      "summary": "港股收评：恒指涨0.61%，科指跌0.03%，应用软件板块强势，晶存科技上市首日涨超43%。",
+      "summary": "港股收盘恒指涨0.61%，科指跌0.03%，应用软件板块强势，晶存科技上市首日涨超43%。",
       "importance": 2,
       "rank": 0,
       "tags": [
         "港股",
-        "市场行情",
+        "指数",
         "IPO"
       ],
       "locale": "national",
@@ -457,7 +448,8 @@
       "rank": 0,
       "tags": [
         "港股",
-        "衍生品"
+        "衍生品",
+        "市场数据"
       ],
       "locale": "national",
       "market": "hk"
@@ -474,7 +466,7 @@
       "tags": [
         "港股",
         "美妆",
-        "机构观点"
+        "投行观点"
       ],
       "locale": "national",
       "market": "hk"
@@ -486,12 +478,12 @@
       "source_type": "media",
       "date": "12/18",
       "summary": "瑞银将新世界目标价下调40%至2.4港元，维持“沽售”评级。",
-      "importance": 1,
+      "importance": 2,
       "rank": 0,
       "tags": [
         "港股",
         "地产",
-        "机构观点"
+        "投行观点"
       ],
       "locale": "national",
       "market": "hk"
@@ -508,7 +500,7 @@
       "tags": [
         "港股",
         "医药",
-        "机构观点"
+        "投行观点"
       ],
       "locale": "national",
       "market": "hk"
@@ -525,7 +517,7 @@
       "tags": [
         "港股",
         "半导体",
-        "机构观点"
+        "投行观点"
       ],
       "locale": "national",
       "market": "hk"
@@ -542,7 +534,7 @@
       "tags": [
         "港股",
         "教育",
-        "机构观点"
+        "投行观点"
       ],
       "locale": "national",
       "market": "hk"
@@ -553,13 +545,13 @@
       "source": "新浪财经·港股",
       "source_type": "media",
       "date": "12/18",
-      "summary": "花旗预计申洲国际的Nike订单2027年不会复苏，明年对Nike销售持平。",
+      "summary": "花旗称申洲国际的Nike订单2027年料无复苏，预计明年对Nike销售持平。",
       "importance": 1,
       "rank": 0,
       "tags": [
         "港股",
         "纺织服装",
-        "机构观点"
+        "投行观点"
       ],
       "locale": "national",
       "market": "hk"
@@ -576,7 +568,7 @@
       "tags": [
         "港股",
         "医药",
-        "机构观点"
+        "投行观点"
       ],
       "locale": "national",
       "market": "hk"
@@ -593,7 +585,7 @@
       "tags": [
         "港股",
         "消费",
-        "机构观点"
+        "投行观点"
       ],
       "locale": "national",
       "market": "hk"
@@ -604,7 +596,7 @@
       "source": "新浪财经·港股",
       "source_type": "media",
       "date": "12/18",
-      "summary": "金石控股集团拟折让约4.43%配股，最多净筹约2.42亿港元。",
+      "summary": "金石控股集团拟以约4.43%折让配股，最多净筹约2.42亿港元。",
       "importance": 1,
       "rank": 0,
       "tags": [
@@ -626,8 +618,8 @@
       "rank": 0,
       "tags": [
         "港股",
-        "股东减持",
-        "消费电子"
+        "减持",
+        "股东变动"
       ],
       "locale": "national",
       "market": "hk"
@@ -638,7 +630,7 @@
       "source": "CNBC Investing",
       "source_type": "media",
       "date": "12/18",
-      "summary": "Anthropic将纳入纳斯达克100指数，报道称其股票需求有望上升。",
+      "summary": "Anthropic将加入纳斯达克100指数，报道称其股票需求有望上升。",
       "importance": 2,
       "rank": 0,
       "tags": [
@@ -655,12 +647,81 @@
       "source": "CNBC Investing",
       "source_type": "media",
       "date": "12/16",
-      "summary": "报道称美股“圣诞行情”存疑，并介绍对冲方式。",
+      "summary": "报道称美股“圣诞老人行情”存疑，并介绍对冲方式。",
       "importance": 1,
       "rank": 0,
       "tags": [
         "美股",
-        "市场策略"
+        "市场策略",
+        "季节性"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/company-news/grace-meng-reports-alphabet-purchases-l3harris-sale-93CH-5096687",
+      "title_cn": "Grace Meng reports Alphabet purchases, L3Harris sale",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/20",
+      "summary": "Grace Meng披露买入Alphabet股票并卖出L3Harris股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "持仓披露",
+        "科技"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/draftkings-director-jocelyn-moore-sells-89270-in-stock-93CH-5096685",
+      "title_cn": "DraftKings director Jocelyn Moore sells $89,270 in stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/20",
+      "summary": "DraftKings董事Jocelyn Moore卖出价值89,270美元的公司股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易",
+        "博彩"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/japan-moves-to-revive-options-market-as-singlestock-trading-nearly-doubles-5096680",
+      "title_cn": "Japan moves to revive options market as single-stock trading nearly doubles",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/20",
+      "summary": "日本推动期权市场复苏，个股交易量接近翻倍。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "日本",
+        "衍生品",
+        "市场"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/techs-perfect-storm-isnt-over-why-yorkville-is-still-betting-on-ai-5096660",
+      "title_cn": "Tech’s perfect storm isn’t over: Why Yorkville is still betting on AI",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/19",
+      "summary": "Yorkville表示科技股“完美风暴”尚未结束，仍看好AI投资。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "AI",
+        "机构观点"
       ],
       "locale": "overseas",
       "market": "us"
@@ -671,12 +732,13 @@
       "source": "Investing.com News",
       "source_type": "media",
       "date": "12/19",
-      "summary": "Sezzle一名董事出售价值88,635美元的公司普通股。",
+      "summary": "Sezzle董事卖出价值88,635美元的公司普通股。",
       "importance": 1,
       "rank": 0,
       "tags": [
         "美股",
-        "内部人交易"
+        "内部人交易",
+        "金融科技"
       ],
       "locale": "overseas",
       "market": "us"
@@ -687,12 +749,13 @@
       "source": "Investing.com News",
       "source_type": "media",
       "date": "12/19",
-      "summary": "TFS Financial首席财务官出售价值115,218美元的公司股票。",
+      "summary": "TFS Financial首席财务官卖出价值115,218美元的公司股票。",
       "importance": 1,
       "rank": 0,
       "tags": [
         "美股",
-        "内部人交易"
+        "内部人交易",
+        "金融"
       ],
       "locale": "overseas",
       "market": "us"
@@ -703,12 +766,13 @@
       "source": "Investing.com News",
       "source_type": "media",
       "date": "12/19",
-      "summary": "Beta Bionics一名高管出售价值7,015美元的公司股票。",
+      "summary": "Beta Bionics一名高管卖出价值7,015美元的公司股票。",
       "importance": 1,
       "rank": 0,
       "tags": [
         "美股",
-        "内部人交易"
+        "内部人交易",
+        "医疗"
       ],
       "locale": "overseas",
       "market": "us"
@@ -719,12 +783,13 @@
       "source": "Investing.com News",
       "source_type": "media",
       "date": "12/19",
-      "summary": "Beta Bionics高管Mark Hopman出售价值619,639美元的公司股票。",
+      "summary": "Beta Bionics高管Mark Hopman卖出价值619,639美元的公司股票。",
       "importance": 1,
       "rank": 0,
       "tags": [
         "美股",
-        "内部人交易"
+        "内部人交易",
+        "医疗"
       ],
       "locale": "overseas",
       "market": "us"
@@ -740,7 +805,8 @@
       "rank": 0,
       "tags": [
         "美股",
-        "内部人交易"
+        "持仓披露",
+        "科技"
       ],
       "locale": "overseas",
       "market": "us"
@@ -756,73 +822,8 @@
       "rank": 0,
       "tags": [
         "美股",
-        "内部人交易"
-      ],
-      "locale": "overseas",
-      "market": "us"
-    },
-    {
-      "url": "https://www.investing.com/news/insider-trading-news/arcutis-biotherapeutics-director-sells-152241-in-common-stock-93CH-5096628",
-      "title_cn": "Arcutis Biotherapeutics director sells $152,241 in common stock",
-      "source": "Investing.com News",
-      "source_type": "media",
-      "date": "12/19",
-      "summary": "Arcutis Biotherapeutics一名董事出售价值152,241美元的公司普通股。",
-      "importance": 1,
-      "rank": 0,
-      "tags": [
-        "美股",
         "内部人交易",
-        "医药"
-      ],
-      "locale": "overseas",
-      "market": "us"
-    },
-    {
-      "url": "https://www.investing.com/news/insider-trading-news/bjs-wholesale-club-ceo-sells-771644-in-company-stock-93CH-5096626",
-      "title_cn": "BJ’s Wholesale Club CEO sells $771,644 in company stock",
-      "source": "Investing.com News",
-      "source_type": "media",
-      "date": "12/19",
-      "summary": "BJ's Wholesale Club首席执行官出售价值771,644美元的公司股票。",
-      "importance": 1,
-      "rank": 0,
-      "tags": [
-        "美股",
-        "内部人交易",
-        "零售"
-      ],
-      "locale": "overseas",
-      "market": "us"
-    },
-    {
-      "url": "https://www.investing.com/news/cryptocurrency-news/bitcoin-trades-above-47k-as-custody-risks-reshape-crypto-market-5096248",
-      "title_cn": "Bitcoin climbs above $47,000 as dormant wallets stir, exchange curbs tighten",
-      "source": "Investing.com News",
-      "source_type": "media",
-      "date": "12/19",
-      "summary": "比特币升破47,000美元，报道提及长期休眠钱包出现异动及交易所限制收紧。",
-      "importance": 2,
-      "rank": 0,
-      "tags": [
-        "加密货币",
-        "美股"
-      ],
-      "locale": "overseas",
-      "market": "us"
-    },
-    {
-      "url": "https://www.investing.com/news/insider-trading-news/beta-bionics-officer-sells-12028-in-common-stock-93CH-5096618",
-      "title_cn": "Beta Bionics officer sells $12,028 in common stock",
-      "source": "Investing.com News",
-      "source_type": "media",
-      "date": "12/19",
-      "summary": "Beta Bionics一名高管出售价值12,028美元的公司普通股。",
-      "importance": 1,
-      "rank": 0,
-      "tags": [
-        "美股",
-        "内部人交易"
+        "能源"
       ],
       "locale": "overseas",
       "market": "us"

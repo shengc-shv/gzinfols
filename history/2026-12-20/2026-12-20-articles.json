@@ -24,12 +24,13 @@
       "excerpt": "IPO辅导备案 | 辅导机构: 国泰海通证券股份有限公司 | 备案时间: 2026-12-18 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-19",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gd-ipo",
-      "summary": "",
+      "summary": "深圳市航嘉驰源电气辅导备案，辅导机构国泰海通证券，备案时间2026-12-18，深圳电气类项目可纳入储备。",
       "ipoStage": "stage-tutoring",
       "registeredProvince": "广东",
       "tier": "T1",
       "isIpo": true,
       "source": "证监会辅导备案(官方csrcfd)",
+      "relevant": true,
       "fetchedToday": true,
       "subcategory": "ipo-tutoring"
     },
@@ -206,12 +207,9 @@
       "excerpt": "16倍大牛股被罚，或超万户股民踩雷！证监会查处天普股份及中昊芯英，拟罚没3.9亿",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "东方财富·A股股市新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "cnfin",
@@ -220,9 +218,6 @@
       "excerpt": "【环球财经】俄央行决定维持关键利率14%不变",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -234,9 +229,6 @@
       "excerpt": "岭南通·羊城通21日起可刷澳门轻轨",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -249,12 +241,10 @@
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
       "summary": "中行广东分行以创新模式破题小微融资，同业普惠打法升级，可评估其对本地小微客群的竞争影响。",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "央广网·广东频道",
-      "relevant": true,
       "fetchedToday": true,
-      "subcategory": "gz-media"
+      "subcategory": "gz-media",
+      "relevant": true
     },
     {
       "sourceId": "stcn",
@@ -263,9 +253,6 @@
       "excerpt": "从风险溢价驱动回归企业盈利能力 专家：中国资产离岸定价逻辑有望重构",
       "publishedAt": "2026-12-19T14:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "证券时报",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -277,9 +264,6 @@
       "excerpt": "两天3家启动申请！券商竞逐结售汇业务资格",
       "publishedAt": "2026-12-19T09:11:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "证券时报",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -291,9 +275,6 @@
       "excerpt": "三部门联合调查组通报尊界V800汽车制动踏板总成支架断裂问题调查结论",
       "publishedAt": "2026-12-19T01:16:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "证券时报",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -303,15 +284,13 @@
       "title": "信托旧账正在被一笔笔翻出来！！！",
       "url": "https://finance.sina.com.cn/trust/roll/2026-12-19/doc-inkerwev8905187.shtml",
       "excerpt": "【财富管理】信托旧账正在被一笔笔翻出来！！！",
-      "category": "finance",
-      "subcategory": "cn-finance",
       "publishedAt": "2026-12-19T00:00:00.000Z",
-      "tier": "T2",
-      "isIpo": false,
-      "source": "新浪财经·理财保险",
+      "category": "finance",
       "summary": "信托存量旧账被逐笔翻查，财富管理合规压力上升，提示理财经理排查代销产品风险与客户沟通口径。",
-      "relevant": true,
-      "fetchedToday": true
+      "source": "新浪财经·理财保险",
+      "fetchedToday": true,
+      "subcategory": "cn-finance",
+      "relevant": true
     },
     {
       "sourceId": "eastmoney-stock",
@@ -321,12 +300,10 @@
       "publishedAt": "2026-12-20T00:00:00.000Z",
       "category": "stocks",
       "summary": "数字人民币可计息、可代发工资但受理场景仍受限，代发客群推广需同步做好使用场景与客户预期管理。",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "东方财富·A股股市新闻",
-      "relevant": true,
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share",
+      "relevant": true
     },
     {
       "sourceId": "stcn",
@@ -335,9 +312,6 @@
       "excerpt": "688126，被基金买到“举牌线”！此前多家公司也披露",
       "publishedAt": "2026-12-19T12:38:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "证券时报",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -349,9 +323,6 @@
       "excerpt": "新华财经晚报：三部门通报尊界V800汽车制动踏板总成支架断裂问题调查情况",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -361,13 +332,11 @@
       "title": "12-19黄金下周趋势分析",
       "url": "https://video.sina.com.cn/p/finance/2026-12-19/detail-inkeshuw4208183.d.html",
       "excerpt": "【财富管理】12-19黄金下周趋势分析",
-      "category": "finance",
-      "subcategory": "cn-finance",
       "publishedAt": "2026-12-19T00:00:00.000Z",
-      "tier": "T2",
-      "isIpo": false,
+      "category": "finance",
       "source": "新浪财经·理财保险",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "cnfin",
@@ -376,9 +345,6 @@
       "excerpt": "【环球财经】乐观市场情绪推动 纽约股市三大股指18日均显著上涨",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -390,12 +356,9 @@
       "excerpt": "A股IPO项目“年关”加速撤回",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "东方财富·A股股市新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "sina-a-stock",
@@ -404,12 +367,9 @@
       "excerpt": "机构大动作调仓！超500亿资金借ETF进场扫货，这个板块却逆势被抛售，ETF份额竟创近一年新低",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "新浪财经·A股频道",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "sina-a-stock",
@@ -418,12 +378,9 @@
       "excerpt": "A股跨年行情在轮动中蓄势！这些行业2027年有望走出上涨行情！",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "新浪财经·A股频道",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "sina-a-stock",
@@ -432,12 +389,9 @@
       "excerpt": "年内90家企业终止A股IPO，央企也撤单",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "新浪财经·A股频道",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "yicai-news",
@@ -446,11 +400,9 @@
       "excerpt": "【第一财经】核技术应用产业发展目标确定，深度赋能实体经济与民生",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "yicai-news",
@@ -459,24 +411,20 @@
       "excerpt": "【第一财经】王兴持续减持理想汽车：12个交易日套现1.54亿美元",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "sina-money",
       "title": "【贵金属前沿】白银死守35美元、黄金盯住3300：底部已到还是再探一次？｜乔丹·罗伊-伯恩",
       "url": "https://video.sina.com.cn/p/finance/2026-12-19/detail-inkeshtn0205909.d.html",
       "excerpt": "【财富管理】【贵金属前沿】白银死守35美元、黄金盯住3300：底部已到还是再探一次？｜乔丹·罗伊-伯恩",
-      "category": "finance",
-      "subcategory": "cn-finance",
       "publishedAt": "2026-12-19T00:00:00.000Z",
-      "tier": "T2",
-      "isIpo": false,
+      "category": "finance",
       "source": "新浪财经·理财保险",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "stcn",
@@ -486,12 +434,10 @@
       "publishedAt": "2026-12-19T09:11:00.000Z",
       "category": "finance",
       "summary": "广东省委金融办就华发债最新发声，区域信用事件处置动向值得关注，可能影响相关客户风险排查节奏。",
-      "tier": "T2",
-      "isIpo": false,
       "source": "证券时报",
-      "relevant": true,
       "fetchedToday": true,
-      "subcategory": "cn-finance"
+      "subcategory": "cn-finance",
+      "relevant": true
     },
     {
       "sourceId": "eastmoney-stock",
@@ -500,12 +446,9 @@
       "excerpt": "美法官要求退还“非法”进口关税或超300亿美元",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "东方财富·A股股市新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "cnfin",
@@ -514,9 +457,6 @@
       "excerpt": "【财经分析】日本央行年内三次加息 抑通胀与保增长仍面临考验",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -528,9 +468,6 @@
       "excerpt": "小心取暖设备“引火上身”！广州消防发布安全提示",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -542,9 +479,6 @@
       "excerpt": "长三角多地外贸再交好成绩，出口万亿级“第四城”诞生",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -556,13 +490,11 @@
       "excerpt": "【第一财经】国务院研究预算管理制度改革，有何看点？",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
-      "source": "第一财经·新闻",
       "summary": "国务院研究预算管理制度改革，财政资金投向与节奏或调整，可关注对政银合作与机构业务的影响。",
-      "relevant": true,
-      "fetchedToday": true
+      "source": "第一财经·新闻",
+      "fetchedToday": true,
+      "subcategory": "cn-finance",
+      "relevant": true
     },
     {
       "sourceId": "yicai-news",
@@ -571,11 +503,9 @@
       "excerpt": "【第一财经】AI进化速递丨北京人形发布新品天轶3.0",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "yicai-news",
@@ -584,11 +514,9 @@
       "excerpt": "【第一财经】酒都宜宾的“三重底牌”：当行业调整期遇上五粮浓香核心产区",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "yicai-news",
@@ -597,11 +525,9 @@
       "excerpt": "【第一财经】三部门联合调查组发布“尊界V800事件”调查结果",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "yicai-news",
@@ -610,11 +536,9 @@
       "excerpt": "【第一财经】国务院食安办挂牌督办病猪事件；江淮召回2.5万辆尊界汽车｜一周热点回顾",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "dayoo-gz",
@@ -623,9 +547,6 @@
       "excerpt": "呈现岭南商贸风貌与鲜活人情百态，电视剧《广州风云》央视热播",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -638,12 +559,10 @@
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
       "summary": "广州外商投资企业商会完成换届，可考虑借新一届班子对接外资客群，跟进跨境结算与授信需求。",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
-      "relevant": true,
       "fetchedToday": true,
-      "subcategory": "gz-media"
+      "subcategory": "gz-media",
+      "relevant": true
     },
     {
       "sourceId": "dayoo-gz",
@@ -652,9 +571,6 @@
       "excerpt": "2026年广州小小科普讲解员大赛决赛圆满收官丨童声讲科学 科普开新篇",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -666,9 +582,6 @@
       "excerpt": "冻透了！广州湿冷又加码，周日最低仅6℃周一4℃",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -680,9 +593,6 @@
       "excerpt": "广州全市寒冷橙色预警生效！多区防寒庇护场所开放",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -694,9 +604,6 @@
       "excerpt": "两台大盾构机下线！广州东站改造及广新五六线工程取得重要进展",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -708,9 +615,6 @@
       "excerpt": "大范围雨雪席卷南方，广州将低至5℃！",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -723,12 +627,10 @@
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
       "summary": "广州国际商业港亮相中东，跨境贸易与结算场景扩容，值得关注中东方向客户的跨境金融需求。",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
-      "relevant": true,
       "fetchedToday": true,
-      "subcategory": "gz-media"
+      "subcategory": "gz-media",
+      "relevant": true
     },
     {
       "sourceId": "dayoo-gz",
@@ -737,9 +639,6 @@
       "excerpt": "提供被铺热水淋浴，越秀区18个街道庇护站已开放",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -751,9 +650,6 @@
       "excerpt": "广州白云机场五大航线“跨航司随心签”全面铺开",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -765,9 +661,6 @@
       "excerpt": "听世赛冠军讲匠心故事 广东高技能人才专场宣讲报告剧在广州上演",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -779,9 +672,6 @@
       "excerpt": "第二届脑机技术与产业融合发展大会在广州举行",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "央广网·广东频道",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -793,9 +683,6 @@
       "excerpt": "广马组委会发布赛事期间研究生考试考生出行提示",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -807,12 +694,9 @@
       "excerpt": "江淮汽车致歉尊界发布召回补偿方案",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "东方财富·A股股市新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "yicai-news",
@@ -821,11 +705,9 @@
       "excerpt": "【第一财经】具身智能公司，要和通用大模型巨头“抢窗口”",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "yicai-news",
@@ -834,11 +716,9 @@
       "excerpt": "【第一财经】三成集成电路人才需求在长三角，“青创第一城”浦东加速引才",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "yicai-news",
@@ -847,11 +727,9 @@
       "excerpt": "【第一财经】起底汽检行业隐秘规则：两个月前的第三方报告为何与调查结果截然不同",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "yicai-news",
@@ -860,11 +738,9 @@
       "excerpt": "【第一财经】世界人工智能合作组织在沪正式投入实体化运行，中国将提供六项支持",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "yicai-news",
@@ -873,11 +749,9 @@
       "excerpt": "【第一财经】协鑫集成董秘回应股价异动，控股股东将审慎研究优质资产注入",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "yicai-news",
@@ -886,11 +760,9 @@
       "excerpt": "【第一财经】人工智能正在创造一个游戏泛滥的时代",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "yicai-news",
@@ -899,11 +771,9 @@
       "excerpt": "【第一财经】聚焦经济媒体系统性变革，主流媒体共探融合发展新路径",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "yicai-news",
@@ -912,11 +782,9 @@
       "excerpt": "【第一财经】艺人失德牵连影视项目，出品方能否索赔？",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "yicai-news",
@@ -925,11 +793,9 @@
       "excerpt": "【第一财经】实控人被立案后公开露面，协鑫集团回应四家上市公司经营情况",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "yicai-news",
@@ -938,11 +804,9 @@
       "excerpt": "【第一财经】无人驾驶盯上了万亿货运市场",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "yicai-news",
@@ -951,11 +815,9 @@
       "excerpt": "【第一财经】新一代通信网产业化突围，算力调度有望率先跑通闭环",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "yicai-news",
@@ -964,11 +826,9 @@
       "excerpt": "【第一财经】中国每发10度电有4度是绿电，全年用电量10.8万亿度",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "yicai-news",
@@ -977,11 +837,9 @@
       "excerpt": "【第一财经】“尊界V800事件”调查细节披露",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "subcategory": "cn-finance",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "第一财经·新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
     },
     {
       "sourceId": "dayoo-gz",
@@ -990,9 +848,6 @@
       "excerpt": "“影像志·中国行”2026纪录片高质量发展论坛在广州举行",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -1005,12 +860,10 @@
       "publishedAt": "2026-12-20T00:00:00.000Z",
       "category": "stocks",
       "summary": "中央经济工作会议精神强调统筹近中远期，政策节奏趋于稳健，可据此把握零售信贷投放与客户经营节奏。",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "东方财富·A股股市新闻",
-      "relevant": true,
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share",
+      "relevant": true
     },
     {
       "sourceId": "sina-a-stock",
@@ -1019,12 +872,9 @@
       "excerpt": "多只AI硬件龙头，被机构盯上！机器人概念火了",
       "publishedAt": "2026-12-20T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "新浪财经·A股频道",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "sina-a-stock",
@@ -1033,12 +883,9 @@
       "excerpt": "商业航天龙头子公司蓝塔光传获18家机构入股！",
       "publishedAt": "2026-12-20T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "新浪财经·A股频道",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "investing-news",
@@ -1046,14 +893,10 @@
       "url": "https://www.investing.com/news/insider-trading-news/sezzle-director-sells-88635-in-common-stock-93CH-5096658",
       "excerpt": "Sezzle director sells $88,635 in common stock",
       "publishedAt": "2026-12-19T23:45:59.000Z",
-      "fetchedAt": "2026-12-20T00:02:32.271Z",
       "category": "stocks",
-      "subcategory": "us",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "Investing.com News",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "us"
     },
     {
       "sourceId": "investing-news",
@@ -1061,14 +904,10 @@
       "url": "https://www.investing.com/news/insider-trading-news/tfs-financial-cfo-sells-115218-in-company-stock-93CH-5096646",
       "excerpt": "TFS Financial CFO sells $115,218 in company stock",
       "publishedAt": "2026-12-19T23:31:01.000Z",
-      "fetchedAt": "2026-12-20T00:02:32.271Z",
       "category": "stocks",
-      "subcategory": "us",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "Investing.com News",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "us"
     },
     {
       "sourceId": "investing-news",
@@ -1076,14 +915,10 @@
       "url": "https://www.investing.com/news/insider-trading-news/beta-bionics-officer-mark-hopman-sells-619639-in-stock-93CH-5096639",
       "excerpt": "Beta Bionics officer Mark Hopman sells $619,639 in stock",
       "publishedAt": "2026-12-19T23:15:48.000Z",
-      "fetchedAt": "2026-12-20T00:02:32.271Z",
       "category": "stocks",
-      "subcategory": "us",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "Investing.com News",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "us"
     },
     {
       "sourceId": "investing-news",
@@ -1091,14 +926,10 @@
       "url": "https://www.investing.com/news/company-news/grace-meng-reports-alphabet-purchases-l3harris-sale-93CH-5096632",
       "excerpt": "Grace Meng reports Alphabet purchases, L3Harris sale",
       "publishedAt": "2026-12-19T23:06:04.000Z",
-      "fetchedAt": "2026-12-20T00:02:32.271Z",
       "category": "stocks",
-      "subcategory": "us",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "Investing.com News",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "us"
     },
     {
       "sourceId": "investing-news",
@@ -1106,14 +937,10 @@
       "url": "https://www.investing.com/news/insider-trading-news/expro-ceo-buys-257625-in-stock-93CH-5096627",
       "excerpt": "Expro CEO buys $257,625 in stock",
       "publishedAt": "2026-12-19T23:01:14.000Z",
-      "fetchedAt": "2026-12-20T00:02:32.271Z",
       "category": "stocks",
-      "subcategory": "us",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "Investing.com News",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "us"
     },
     {
       "sourceId": "investing-news",
@@ -1121,14 +948,10 @@
       "url": "https://www.investing.com/news/insider-trading-news/arcutis-biotherapeutics-director-sells-152241-in-common-stock-93CH-5096628",
       "excerpt": "Arcutis Biotherapeutics director sells $152,241 in common stock",
       "publishedAt": "2026-12-19T23:01:14.000Z",
-      "fetchedAt": "2026-12-20T00:02:32.271Z",
       "category": "stocks",
-      "subcategory": "us",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "Investing.com News",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "us"
     },
     {
       "sourceId": "investing-news",
@@ -1136,14 +959,10 @@
       "url": "https://www.investing.com/news/insider-trading-news/bjs-wholesale-club-ceo-sells-771644-in-company-stock-93CH-5096626",
       "excerpt": "BJ’s Wholesale Club CEO sells $771,644 in company stock",
       "publishedAt": "2026-12-19T23:00:59.000Z",
-      "fetchedAt": "2026-12-20T00:02:32.271Z",
       "category": "stocks",
-      "subcategory": "us",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "Investing.com News",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "us"
     },
     {
       "sourceId": "investing-news",
@@ -1151,14 +970,10 @@
       "url": "https://www.investing.com/news/cryptocurrency-news/bitcoin-trades-above-47k-as-custody-risks-reshape-crypto-market-5096248",
       "excerpt": "Bitcoin climbs above $47,000 as dormant wallets stir, exchange curbs tighten",
       "publishedAt": "2026-12-19T22:57:07.000Z",
-      "fetchedAt": "2026-12-20T00:02:32.271Z",
       "category": "stocks",
-      "subcategory": "us",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "Investing.com News",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "us"
     },
     {
       "sourceId": "stcn",
@@ -1167,9 +982,6 @@
       "excerpt": "车载光正在从高端尝鲜走向大众普及",
       "publishedAt": "2026-12-19T13:39:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "证券时报",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1181,9 +993,6 @@
       "excerpt": "突然，直线飙升！AI巨头，传来大消息！",
       "publishedAt": "2026-12-19T12:16:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "证券时报",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1195,9 +1004,6 @@
       "excerpt": "蔚来李斌：2027年计划再建1000座换电站",
       "publishedAt": "2026-12-19T12:12:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "证券时报",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1209,9 +1015,6 @@
       "excerpt": "超万个智能体上线 工业AI重塑制造业竞争力",
       "publishedAt": "2026-12-19T11:37:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "证券时报",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1223,9 +1026,6 @@
       "excerpt": "泡泡玛特美国首家旗舰店来了！段永平现身，此前曾多次加仓其股票",
       "publishedAt": "2026-12-19T11:37:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "证券时报",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1237,9 +1037,6 @@
       "excerpt": "白酒产业加速“向C”转型 宜宾定下3000亿元产区目标",
       "publishedAt": "2026-12-19T11:24:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "证券时报",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1252,12 +1049,10 @@
       "publishedAt": "2026-12-19T07:52:00.000Z",
       "category": "finance",
       "summary": "券业重要评价指标最新修订，同业评价导向变化，提示关注对代销与机构合作业务的影响。",
-      "tier": "T2",
-      "isIpo": false,
       "source": "证券时报",
-      "relevant": true,
       "fetchedToday": true,
-      "subcategory": "cn-finance"
+      "subcategory": "cn-finance",
+      "relevant": true
     },
     {
       "sourceId": "stcn",
@@ -1266,9 +1061,6 @@
       "excerpt": "突然，集体拉升！9万人爆仓！发生了什么？",
       "publishedAt": "2026-12-19T06:59:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "证券时报",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1280,9 +1072,6 @@
       "excerpt": "这位00后的AI眼镜，在美国市场卖爆了！丨对话创业投资新势力（09）",
       "publishedAt": "2026-12-19T04:22:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "证券时报",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1294,9 +1083,6 @@
       "excerpt": "7周去库671.4万重箱！这一品种拐点来了？",
       "publishedAt": "2026-12-19T03:31:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "证券时报",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1308,9 +1094,6 @@
       "excerpt": "超话车｜让尊界事件成为中国汽车向上的一个“支点”",
       "publishedAt": "2026-12-19T02:28:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "证券时报",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1322,12 +1105,9 @@
       "excerpt": "硅基浪潮来袭！AI重构经济逻辑增长与信心的答案在哪？读懂这三个例子",
       "publishedAt": "2026-12-20T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "东方财富·A股股市新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "eastmoney-stock",
@@ -1336,12 +1116,9 @@
       "excerpt": "起底汽检行业隐秘规则：两个月前的第三方报告为何与调查结果截然不同",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "东方财富·A股股市新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "cnfin",
@@ -1350,9 +1127,6 @@
       "excerpt": "【财经面对面】在卫星互联网嵌入抗量子算法——专访盛邦安全董事长权晓文",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1364,9 +1138,6 @@
       "excerpt": "安徽江淮汽车集团股份有限公司召回部分尊界汽车",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1378,9 +1149,6 @@
       "excerpt": "新华财经早报：12月19日",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1392,9 +1160,6 @@
       "excerpt": "美法官裁决要求联邦政府向更多进口商退还关税",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1406,9 +1171,6 @@
       "excerpt": "美国今年麻疹确诊病例已超9200例",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1420,9 +1182,6 @@
       "excerpt": "川酒成都产区邛崃：携手听花技术焕新历史经典产业",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1434,9 +1193,6 @@
       "excerpt": "青海春天董事长张雪峰：听花与邛崃合作 共同打造世界顶级美酒产区",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1448,9 +1204,6 @@
       "excerpt": "四部门约谈哈尔滨市人民政府主要负责人",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1462,9 +1215,6 @@
       "excerpt": "【环球财经】美联邦政府在集体诉讼中被裁定向众多进口商退还关税",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1476,9 +1226,6 @@
       "excerpt": "第三届上海国际计算生物学创新大赛收官 助力AI制药生态完善",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1490,9 +1237,6 @@
       "excerpt": "陆家嘴金融沙龙两年举办近百场 助力浦东科创融资生态建设",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1504,9 +1248,6 @@
       "excerpt": "浩宁500千伏变电站及配套500千伏线路投运 戈壁绿电外送再添新枢纽",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1518,9 +1259,6 @@
       "excerpt": "最新！海心桥，恢复通行",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -1532,9 +1270,6 @@
       "excerpt": "“技术越热闹，行业越清醒” 专家学者热议AI时代的纪录片创作",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -1546,9 +1281,6 @@
       "excerpt": "数智赋能养生 湾区向新而行",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -1560,9 +1292,6 @@
       "excerpt": "五年，25个孩子，一本核到“分”的账",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -1574,9 +1303,6 @@
       "excerpt": "验收通过！清花高速计划12月27日开通",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T2",
-      "isIpo": false,
       "source": "广州日报·大洋网(广州频道)",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -1588,9 +1314,6 @@
       "excerpt": "东西协作架桥梁，三都好鸽飞进京津冀",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "央广网·广东频道",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -1602,9 +1325,6 @@
       "excerpt": "【习声回响·聆听温暖中国】古韵展芳华 非遗正青春",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "央广网·广东频道",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -1616,9 +1336,6 @@
       "excerpt": "“粤字号”农产品走进京津冀大市场",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "央广网·广东频道",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -1630,9 +1347,6 @@
       "excerpt": "“一方岭南·集物志”艺术大集亮相陶瓷创意周",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "央广网·广东频道",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -1644,9 +1358,6 @@
       "excerpt": "南网储能天二公司开展鱼类增殖放流",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "央广网·广东频道",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -1658,9 +1369,6 @@
       "excerpt": "“粤字号”农产品北上 搭建京津冀产销对接阵地",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "央广网·广东频道",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -1672,9 +1380,6 @@
       "excerpt": "专访梅州市兴宁市人民政府副市长罗国强",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "央广网·广东频道",
       "fetchedToday": true,
       "subcategory": "gz-media"
@@ -1686,12 +1391,9 @@
       "excerpt": "特朗普：我们不生产芯片芯片是中国制造的确切来说是中国台湾",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "东方财富·A股股市新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "eastmoney-stock",
@@ -1700,12 +1402,9 @@
       "excerpt": "一图读懂：华尔街十大投行如何看明年美股",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "东方财富·A股股市新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "eastmoney-stock",
@@ -1714,12 +1413,9 @@
       "excerpt": "标准来了，订单来了，机器人板块能继续爆发吗",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "东方财富·A股股市新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "eastmoney-stock",
@@ -1728,12 +1424,9 @@
       "excerpt": "姚洋：宏观政策应注重支持创新与实体经济，进一步提高财政资金使用效率",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "东方财富·A股股市新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "eastmoney-stock",
@@ -1743,12 +1436,10 @@
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
       "summary": "扩大内需强调稳住居民“钱袋子”，居民收入与消费预期受关注，可关注消费信贷与财富管理客群需求变化。",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "东方财富·A股股市新闻",
-      "relevant": true,
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share",
+      "relevant": true
     },
     {
       "sourceId": "sina-a-stock",
@@ -1757,12 +1448,9 @@
       "excerpt": "800亿龙头，新和成获38家机构调研",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "新浪财经·A股频道",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "sina-a-stock",
@@ -1771,12 +1459,9 @@
       "excerpt": "9天5板 ，龙头股暴涨！10万亿板块，迎多重利好",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "新浪财经·A股频道",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "sina-hk-stock",
@@ -1785,12 +1470,9 @@
       "excerpt": "恒指牛熊街货比(39:61)︱12月19日",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "hk",
-      "tier": "T2",
-      "isIpo": false,
       "source": "新浪财经·港股频道",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "hk"
     },
     {
       "sourceId": "cnfin",
@@ -1799,9 +1481,6 @@
       "excerpt": "国家能源局：2026年11月份全社会用电量同比增长4.3%",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "finance",
-      "summary": "",
-      "tier": "T1.5",
-      "isIpo": false,
       "source": "新华财经",
       "fetchedToday": true,
       "subcategory": "cn-finance"
@@ -1813,12 +1492,9 @@
       "excerpt": "消费电子板块16只超跌股业绩有望持续高增长",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "stocks",
-      "summary": "",
-      "subcategory": "a-share",
-      "tier": "T2",
-      "isIpo": false,
       "source": "东方财富·A股股市新闻",
-      "fetchedToday": true
+      "fetchedToday": true,
+      "subcategory": "a-share"
     },
     {
       "sourceId": "cnr-gd",
@@ -1827,12 +1503,520 @@
       "excerpt": "直播｜“粤字号”农产品品牌全国行（京津冀站）启动",
       "publishedAt": "2026-12-19T00:00:00.000Z",
       "category": "gz",
+      "source": "央广网·广东频道",
+      "fetchedToday": true,
+      "subcategory": "gz-media"
+    },
+    {
+      "sourceId": "yicai-news",
+      "title": "下周关注丨12月LPR报价将出炉，这些投资机会最靠谱",
+      "url": "https://www.yicai.com/news/103498173.html",
+      "excerpt": "【第一财经】下周关注丨12月LPR报价将出炉，这些投资机会最靠谱",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "finance",
+      "subcategory": "cn-finance",
+      "tier": "T1.5",
+      "isIpo": false,
+      "source": "第一财经·新闻",
+      "summary": "12月LPR报价下周出炉，是房贷与经营贷定价的关键观察点，可提前梳理存量客户重定价沟通口径。",
+      "relevant": true,
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "sina-money",
+      "title": "美联储Williams释放鹰派信号：利率或进一步走高",
+      "url": "https://finance.sina.com.cn/roll/2026-12-20/doc-inketuvx8330744.shtml",
+      "excerpt": "【财富管理】美联储Williams释放鹰派信号：利率或进一步走高",
+      "category": "finance",
+      "subcategory": "cn-finance",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "新浪财经·理财保险",
+      "summary": "美联储Williams释放鹰派信号称利率或进一步走高，美元与美债波动可能加大，结售汇窗口值得提示客户。",
+      "relevant": true,
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "sina-a-stock",
+      "title": "年内94家企业终止IPO：北交所占比近六成，有企业主动撤回后仍被监管追责",
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-20/doc-inketqqe9260327.shtml",
+      "excerpt": "年内94家企业终止IPO：北交所占比近六成，有企业主动撤回后仍被监管追责",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "stocks",
+      "summary": "年内94家企业终止IPO、北交所占比近六成，撤回后仍被追责，提示对拟上市客户尽调与合规辅导需前置。",
+      "subcategory": "a-share",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "新浪财经·A股频道",
+      "relevant": true,
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "sina-a-stock",
+      "title": "植物医生终止深市主板IPO 原拟募资9.98亿元中",
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-20/doc-inketuvx8310377.shtml",
+      "excerpt": "植物医生终止深市主板IPO 原拟募资9.98亿元中",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "stocks",
+      "summary": "植物医生终止深市主板IPO，原拟募资9.98亿元，消费类拟上市企业融资节奏放缓，可关注同类客户替代融资需求。",
+      "subcategory": "a-share",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "新浪财经·A股频道",
+      "relevant": true,
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "eastmoney-stock",
+      "title": "百亿私募展望2027年A股投资机会在哪里？",
+      "url": "https://finance.eastmoney.com/a/202612193959718471.html",
+      "excerpt": "百亿私募展望2027年A股投资机会在哪里？",
+      "publishedAt": "2026-12-19T00:00:00.000Z",
+      "category": "stocks",
+      "summary": "百亿私募展望2027年A股机会，可作为高净值客户资产配置沟通素材，关注其对权益仓位的表述。",
+      "subcategory": "a-share",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "东方财富·A股股市新闻",
+      "relevant": true,
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "eastmoney-stock",
+      "title": "国常会重磅部署专家：健全预算制度改革能够实现多重目标",
+      "url": "https://finance.eastmoney.com/a/202612203959805659.html",
+      "excerpt": "国常会重磅部署专家：健全预算制度改革能够实现多重目标",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "stocks",
+      "summary": "国常会部署健全预算制度改革，专家称可实现多重目标，财政投向变化可能影响政信与基建类客户融资需求。",
+      "subcategory": "a-share",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "东方财富·A股股市新闻",
+      "relevant": true,
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "yicai-news",
+      "title": "AI周报|苹果智能首批功能在国内推出；谷歌一周发布五款模型",
+      "url": "https://www.yicai.com/news/103498170.html",
+      "excerpt": "【第一财经】AI周报|苹果智能首批功能在国内推出；谷歌一周发布五款模型",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "finance",
+      "subcategory": "cn-finance",
+      "tier": "T1.5",
+      "isIpo": false,
+      "source": "第一财经·新闻",
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "dayoo-gz",
+      "title": "为呼叫中心领域顶级荣誉之一 广州12345热线再获“金音奖”",
+      "url": "https://news.dayoo.com/guangzhou/202612/20/139995_55035290.htm",
+      "excerpt": "为呼叫中心领域顶级荣誉之一 广州12345热线再获“金音奖”",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "gz",
+      "summary": "",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "广州日报·大洋网(广州频道)",
+      "fetchedToday": true,
+      "subcategory": "gz-media"
+    },
+    {
+      "sourceId": "dayoo-gz",
+      "title": "全国跳绳联赛总决赛花都开幕",
+      "url": "https://news.dayoo.com/guangzhou/202612/20/139995_55035286.htm",
+      "excerpt": "全国跳绳联赛总决赛花都开幕",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "gz",
+      "summary": "",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "广州日报·大洋网(广州频道)",
+      "fetchedToday": true,
+      "subcategory": "gz-media"
+    },
+    {
+      "sourceId": "dayoo-gz",
+      "title": "5℃的早晨，广州这里“热”爆了！",
+      "url": "https://news.dayoo.com/guangzhou/202612/20/139995_55035282.htm",
+      "excerpt": "5℃的早晨，广州这里“热”爆了！",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "gz",
+      "summary": "",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "广州日报·大洋网(广州频道)",
+      "fetchedToday": true,
+      "subcategory": "gz-media"
+    },
+    {
+      "sourceId": "dayoo-gz",
+      "title": "广州各区寒冷橙色预警均已生效 明晨北部最低气温1℃～3℃",
+      "url": "https://news.dayoo.com/guangzhou/202612/20/139995_55035280.htm",
+      "excerpt": "广州各区寒冷橙色预警均已生效 明晨北部最低气温1℃～3℃",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "gz",
+      "summary": "",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "广州日报·大洋网(广州频道)",
+      "fetchedToday": true,
+      "subcategory": "gz-media"
+    },
+    {
+      "sourceId": "dayoo-gz",
+      "title": "广东省文联原主席许钦松做客羊城学堂 开讲“岭南的山水与人间”",
+      "url": "https://news.dayoo.com/guangzhou/202612/20/139995_55035289.htm",
+      "excerpt": "广东省文联原主席许钦松做客羊城学堂 开讲“岭南的山水与人间”",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "gz",
+      "summary": "",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "广州日报·大洋网(广州频道)",
+      "fetchedToday": true,
+      "subcategory": "gz-media"
+    },
+    {
+      "sourceId": "stcn",
+      "title": "【大宗周刊】大宗商品贸易迎来新规！两部门联手纠治“开票经济”",
+      "url": "https://www.stcn.com/article/detail/4388359.html",
+      "excerpt": "【大宗周刊】大宗商品贸易迎来新规！两部门联手纠治“开票经济”",
+      "publishedAt": "2026-12-20T00:30:00.000Z",
+      "category": "finance",
+      "summary": "两部门联手纠治大宗商品贸易“开票经济”，贸易融资背景真实性审查趋严，提示排查相关授信客户。",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "证券时报",
+      "relevant": true,
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
+    },
+    {
+      "sourceId": "sina-a-stock",
+      "title": "生态环境部发布《中国移动源环境管理年报（20",
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-20/doc-inketuut9809866.shtml",
+      "excerpt": "生态环境部发布《中国移动源环境管理年报（20",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "stocks",
+      "summary": "",
+      "subcategory": "a-share",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "新浪财经·A股频道",
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "21jingji-finance",
+      "title": "银行合并重组！青海，新消息！",
+      "url": "https://m.21jingji.com/article/20261220/herald/149bed2aeab67815afecf6252d994f55.html",
+      "excerpt": "【21财经·金融】银行合并重组！青海，新消息！",
+      "category": "finance",
+      "subcategory": "cn-finance",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "21世纪经济报道·金融",
+      "summary": "青海银行合并重组有新进展，中小银行整合节奏值得关注，可留意同业竞争格局变化对零售获客的影响。",
+      "relevant": true,
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "yicai-news",
+      "title": "暴雪、冰冻双预警！多座机场航班全取消，合肥南站82趟列车停运",
+      "url": "https://www.yicai.com/news/103497917.html",
+      "excerpt": "【第一财经】暴雪、冰冻双预警！多座机场航班全取消，合肥南站82趟列车停运",
+      "publishedAt": "2026-12-19T00:00:00.000Z",
+      "category": "finance",
+      "subcategory": "cn-finance",
+      "tier": "T1.5",
+      "isIpo": false,
+      "source": "第一财经·新闻",
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "yicai-news",
+      "title": "毫秒入算、万兆入馆，大冬会“极限考场”如何炼成城市数字底座",
+      "url": "https://www.yicai.com/news/103497911.html",
+      "excerpt": "【第一财经】毫秒入算、万兆入馆，大冬会“极限考场”如何炼成城市数字底座",
+      "publishedAt": "2026-12-19T00:00:00.000Z",
+      "category": "finance",
+      "subcategory": "cn-finance",
+      "tier": "T1.5",
+      "isIpo": false,
+      "source": "第一财经·新闻",
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "yicai-news",
+      "title": "超2万辆尊界汽车被召回",
+      "url": "https://www.yicai.com/news/103497902.html",
+      "excerpt": "【第一财经】超2万辆尊界汽车被召回",
+      "publishedAt": "2026-12-19T00:00:00.000Z",
+      "category": "finance",
+      "subcategory": "cn-finance",
+      "tier": "T1.5",
+      "isIpo": false,
+      "source": "第一财经·新闻",
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "stcn",
+      "title": "蔚来：截至今日全国建成10113座充换电站",
+      "url": "https://www.stcn.com/article/detail/4388373.html",
+      "excerpt": "蔚来：截至今日全国建成10113座充换电站",
+      "publishedAt": "2026-12-20T01:14:00.000Z",
+      "category": "finance",
+      "summary": "",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "证券时报",
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
+    },
+    {
+      "sourceId": "investing-news",
+      "title": "DraftKings director Jocelyn Moore sells $89,270 in stock",
+      "url": "https://www.investing.com/news/insider-trading-news/draftkings-director-jocelyn-moore-sells-89270-in-stock-93CH-5096685",
+      "excerpt": "DraftKings director Jocelyn Moore sells $89,270 in stock",
+      "publishedAt": "2026-12-20T01:00:57.000Z",
+      "fetchedAt": "2026-12-20T01:41:59.281Z",
+      "category": "stocks",
+      "subcategory": "us",
+      "summary": "",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "Investing.com News",
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "investing-news",
+      "title": "Japan moves to revive options market as single-stock trading nearly doubles",
+      "url": "https://www.investing.com/news/stock-market-news/japan-moves-to-revive-options-market-as-singlestock-trading-nearly-doubles-5096680",
+      "excerpt": "Japan moves to revive options market as single-stock trading nearly doubles",
+      "publishedAt": "2026-12-20T00:56:30.000Z",
+      "fetchedAt": "2026-12-20T01:41:59.281Z",
+      "category": "stocks",
+      "subcategory": "us",
+      "summary": "",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "Investing.com News",
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "stcn",
+      "title": "融资计划终止，东微半导迎68家机构调研",
+      "url": "https://www.stcn.com/article/detail/4388366.html",
+      "excerpt": "融资计划终止，东微半导迎68家机构调研",
+      "publishedAt": "2026-12-20T00:35:00.000Z",
+      "category": "finance",
+      "summary": "",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "证券时报",
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
+    },
+    {
+      "sourceId": "cnfin",
+      "title": "【环球财经】预算案涉险“过关” 法国财政困局难解",
+      "url": "https://www.cnfin.com/yw-lb/detail/20261220/4511466_1.html",
+      "excerpt": "【环球财经】预算案涉险“过关” 法国财政困局难解",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "finance",
+      "summary": "",
+      "tier": "T1.5",
+      "isIpo": false,
+      "source": "新华财经",
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
+    },
+    {
+      "sourceId": "cnfin",
+      "title": "四川：力争到2030年磷化工产值达2500亿元",
+      "url": "https://www.cnfin.com/hg-lb/detail/20261220/4511471_1.html",
+      "excerpt": "四川：力争到2030年磷化工产值达2500亿元",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "finance",
+      "summary": "",
+      "tier": "T1.5",
+      "isIpo": false,
+      "source": "新华财经",
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
+    },
+    {
+      "sourceId": "cnfin",
+      "title": "2026中国国际名酒博览会在四川宜宾开幕",
+      "url": "https://www.cnfin.com/hg-lb/detail/20261220/4511470_1.html",
+      "excerpt": "2026中国国际名酒博览会在四川宜宾开幕",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "finance",
+      "summary": "",
+      "tier": "T1.5",
+      "isIpo": false,
+      "source": "新华财经",
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
+    },
+    {
+      "sourceId": "cnfin",
+      "title": "各界点赞封关一年成效 海南自贸港发展圆桌对话会在海口举办",
+      "url": "https://www.cnfin.com/hg-lb/detail/20261220/4511469_1.html",
+      "excerpt": "各界点赞封关一年成效 海南自贸港发展圆桌对话会在海口举办",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "finance",
+      "summary": "",
+      "tier": "T1.5",
+      "isIpo": false,
+      "source": "新华财经",
+      "fetchedToday": true,
+      "subcategory": "cn-finance"
+    },
+    {
+      "sourceId": "dayoo-gz",
+      "title": "钟汉良参加2026广马 赛前合影热身活力满满",
+      "url": "https://news.dayoo.com/guangzhou/202612/20/139995_55035292.htm",
+      "excerpt": "钟汉良参加2026广马 赛前合影热身活力满满",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "gz",
+      "summary": "",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "广州日报·大洋网(广州频道)",
+      "fetchedToday": true,
+      "subcategory": "gz-media"
+    },
+    {
+      "sourceId": "dayoo-gz",
+      "title": "网络纪录片：新时代纪实文艺的“轻骑兵”",
+      "url": "https://news.dayoo.com/guangzhou/202612/20/139995_55035281.htm",
+      "excerpt": "网络纪录片：新时代纪实文艺的“轻骑兵”",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "gz",
+      "summary": "",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "广州日报·大洋网(广州频道)",
+      "fetchedToday": true,
+      "subcategory": "gz-media"
+    },
+    {
+      "sourceId": "cnr-gd",
+      "title": "2026第十届中国陶瓷创意周在佛山开幕",
+      "url": "https://www.cnr.cn/gd/guangdongyaowen/20261220/t20261220_527910095.shtml",
+      "excerpt": "2026第十届中国陶瓷创意周在佛山开幕",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "gz",
       "summary": "",
       "tier": "T1.5",
       "isIpo": false,
       "source": "央广网·广东频道",
       "fetchedToday": true,
       "subcategory": "gz-media"
+    },
+    {
+      "sourceId": "cnr-gd",
+      "title": "珠江股份探索国资资产盘活与消费激活新路径",
+      "url": "https://www.cnr.cn/gd/guangdonglueying/20261220/t20261220_527910078.shtml",
+      "excerpt": "珠江股份探索国资资产盘活与消费激活新路径",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "gz",
+      "summary": "",
+      "tier": "T1.5",
+      "isIpo": false,
+      "source": "央广网·广东频道",
+      "fetchedToday": true,
+      "subcategory": "gz-media"
+    },
+    {
+      "sourceId": "sina-a-stock",
+      "title": "机构：中国AI核心产业规模将达2.1万亿元",
+      "url": "https://finance.sina.com.cn/stock/marketresearch/2026-12-20/doc-inketuwe3706663.shtml",
+      "excerpt": "机构：中国AI核心产业规模将达2.1万亿元",
+      "publishedAt": "2026-12-20T00:00:00.000Z",
+      "category": "stocks",
+      "summary": "",
+      "subcategory": "a-share",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "新浪财经·A股频道",
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "investing-news",
+      "title": "Tech’s perfect storm isn’t over: Why Yorkville is still betting on AI",
+      "url": "https://www.investing.com/news/stock-market-news/techs-perfect-storm-isnt-over-why-yorkville-is-still-betting-on-ai-5096660",
+      "excerpt": "Tech’s perfect storm isn’t over: Why Yorkville is still betting on AI",
+      "publishedAt": "2026-12-19T23:55:00.000Z",
+      "fetchedAt": "2026-12-20T01:41:59.281Z",
+      "category": "stocks",
+      "subcategory": "us",
+      "summary": "",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "Investing.com News",
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "eastmoney-stock",
+      "title": "活跃游资“安贞门”快速崛起：现身一大批热门股操盘快进快出",
+      "url": "https://finance.eastmoney.com/a/202612193959703384.html",
+      "excerpt": "活跃游资“安贞门”快速崛起：现身一大批热门股操盘快进快出",
+      "publishedAt": "2026-12-19T00:00:00.000Z",
+      "category": "stocks",
+      "summary": "",
+      "subcategory": "a-share",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "东方财富·A股股市新闻",
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "eastmoney-stock",
+      "title": "人民日报：尊界的“个案”中有中国汽车高质量发展的共识",
+      "url": "https://finance.eastmoney.com/a/202612193959706798.html",
+      "excerpt": "人民日报：尊界的“个案”中有中国汽车高质量发展的共识",
+      "publishedAt": "2026-12-19T00:00:00.000Z",
+      "category": "stocks",
+      "summary": "",
+      "subcategory": "a-share",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "东方财富·A股股市新闻",
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "eastmoney-stock",
+      "title": "特朗普：美国不生产芯片芯片是中国生产的讨论不把芯片卖给生产芯片的地方“相当荒唐”",
+      "url": "https://finance.eastmoney.com/a/202612193959760572.html",
+      "excerpt": "特朗普：美国不生产芯片芯片是中国生产的讨论不把芯片卖给生产芯片的地方“相当荒唐”",
+      "publishedAt": "2026-12-19T00:00:00.000Z",
+      "category": "stocks",
+      "summary": "",
+      "subcategory": "a-share",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "东方财富·A股股市新闻",
+      "fetchedToday": true
+    },
+    {
+      "sourceId": "eastmoney-stock",
+      "title": "三年亏超1300亿光伏还要熬多久？",
+      "url": "https://finance.eastmoney.com/a/202612193959784997.html",
+      "excerpt": "三年亏超1300亿光伏还要熬多久？",
+      "publishedAt": "2026-12-19T00:00:00.000Z",
+      "category": "stocks",
+      "summary": "",
+      "subcategory": "a-share",
+      "tier": "T2",
+      "isIpo": false,
+      "source": "东方财富·A股股市新闻",
+      "fetchedToday": true
     }
   ]
 }
