@@ -171,7 +171,7 @@ export function buildJudgeV2Prompt(
     "1. 只能使用给定候选里的事实，不得引入外部信息，不得编造数字、机构或政策条款；不得虚构本行经营数据。",
     "2. 除 priorities[].impact（「经营应对建议」，可写「建议…」「接下来可…」等应对措辞）外，全篇只写事实、判断与影响，**不写操作建议/行动指令**（禁止「应当」「应该」「尽快」「务必」「抓紧」「重点推进」等），不得出现「值得关注」「详见报告」「持续跟踪」这类空转句。",
     "3. 所有引用只能用候选的 ref（mN），不得输出 URL，不得自造 ref。",
-    `4. priorities（今日经营重点）：固定 ${target} 条（候选簇少于 4 时按实际簇数）；按簇分从高到低排序；**每簇最多 1 槽**（同一候选 ref/clusterId 不得出现两条）；**两段式**：what = 发生了什么（主体/事件/关键数字，不复述 short），impact = 经营应对建议（对广州分行零售经营意味着什么 + 建议如何应对、接下来重点看什么；合并原「影响」与「关注点」，不再单独输出 watch）；short 是折叠态一句话变化（≤40字，不展开）。**经营重点必须与广东/广州分行零售经营相关**（本地政策、本地同业、全国性政策或市场变化）；外省区域性同业个案（如某省城商行合并重组）与广州经营无直接关系，只能当普通信息留在板块列表，不得进入 priorities / must_read / insights。`,
+    `4. priorities（今日经营重点）：固定 ${target} 条（候选簇少于 4 时按实际簇数）；按簇分从高到低排序；**每簇最多 1 槽**（同一候选 ref/clusterId 不得出现两条）；**两段式**：what = 发生了什么（主体/事件/关键数字，不复述 short），impact = 经营应对建议（对广州分行零售经营意味着什么 + 建议如何应对、接下来重点看什么；合并原「影响」与「关注点」，不再单独输出 watch）；short 是标题级短句（≤18字，只留事实主干，不写完整句、不带标点结尾、不展开）。**经营重点必须与广东/广州分行零售经营相关**（本地政策、本地同业、全国性政策或市场变化）；外省区域性同业个案（如某省城商行合并重组）与广州经营无直接关系，只能当普通信息留在板块列表，不得进入 priorities / must_read / insights。`,
     "5. 每簇同簇材料只作事实参考，不得另占一槽。",
     "6. must_read（今日必读）：选 1~4 条（优先 4 条），只能从候选 ref 选；**不得与 priorities 完全同集合**（至少 1 条来自不同候选）；只输出 ref，why 由系统回填。",
     `7. hero_line（今日定调）：${JUDGE_HERO_MIN_CHARS}~${JUDGE_HERO_MAX_CHARS} 字，用「今天主要看N个方面：方面1；方面2；…」句式，用「；」分 2~4 个方面，**每个方面必须对应一个重点候选的主题**（至少覆盖 2 个重点簇）；不复述 core_judgment，不写建议。`,
@@ -227,7 +227,7 @@ export function buildJudgeV2Prompt(
       priorities: [
         {
           ref: "m1",
-          short: "折叠态一句话变化，≤40字",
+          short: "标题级短句，≤18字，只留事实主干",
           what: "发生了什么，40~100字",
           impact: "经营应对建议，50~120字",
         },
@@ -247,7 +247,7 @@ export function buildJudgeV2Prompt(
     }),
   );
   lines.push(
-    `【字数】hero_line ${JUDGE_HERO_MIN_CHARS}~${JUDGE_HERO_MAX_CHARS} 字；core_judgment ${JUDGE_CORE_MIN_CHARS}~${JUDGE_CORE_MAX_CHARS} 字；short 5~40 字；what 40~100 字；impact（经营应对建议）50~120 字；must_read 1~${JUDGE_MUST_READ_MAX} 条；insights 4~${JUDGE_INSIGHTS_MAX} 条。`,
+    `【字数】hero_line ${JUDGE_HERO_MIN_CHARS}~${JUDGE_HERO_MAX_CHARS} 字；core_judgment ${JUDGE_CORE_MIN_CHARS}~${JUDGE_CORE_MAX_CHARS} 字；short 5~18 字（标题级，非完整句）；what 40~100 字；impact（经营应对建议）50~120 字；must_read 1~${JUDGE_MUST_READ_MAX} 条；insights 4~${JUDGE_INSIGHTS_MAX} 条。`,
   );
   if (opts.feedback) {
     lines.push("");
@@ -282,7 +282,7 @@ export function parseJudgeV2(
     const p = x as Record<string, unknown>;
     const c = byRef.get(str(p.ref));
     if (!c) continue;
-    const short = clip(str(p.short), 50);
+    const short = clip(str(p.short), 18);
     const what = clip(str(p.what), 110);
     const impact = clip(str(p.impact), 130);
     // watch 已合并进 impact（2026-12-20 两段式）；旧模型若仍输出则保留在字段里兼容，不参与校验必填
@@ -414,7 +414,7 @@ function themeLabelOf(title: string): string {
 }
 
 function fallbackPriority(c: JudgeV2Candidate): ReportBriefPriority {
-  const short = clip(scrub(c.title), 40);
+  const short = clip(scrub(c.title), 18);
   const what = clip(scrub((c.fact || c.title).trim()), 100);
   const tabs = (c.clusterTabs ?? []).join("、");
   const impact = clip(

@@ -306,16 +306,33 @@ export interface WecomExtra {
   /**
    * 今日核心（2026-12-01 sc 五段口径）：优先 `report.brief.core_judgment`，
    * 缺省回退 `executive.hero_line`。与页面「核心判断」同源，比旧定调更实质。
+   * ⚠️ 2026-12-21 导读改版后：coreLine 不再单独成段，只在「今日焦点」缺失时作兜底。
    */
   coreLine?: string;
   /** 管理层关注（2026-12-20 sc：放回通知）：直接传 `report.attention`，空/缺失不出现。 */
   attention?: WecomAttentionItem[] | null;
   /** 风险一句话（由 `riskBriefOf` 从 `executive.risk` 提炼：谁 + 什么事 + 影响什么）。 */
   riskTopic?: string;
+  /** 风险短主题（2026-12-21：`risk.topic`，如「私募停兑引发代销投诉风险」）——导读置顶用它，标题级。 */
+  riskHeadline?: string;
   /** 股市复盘（`store.stock_recap`），每市场一行。 */
   stockRecap?: unknown;
   /** 红筹简讯（`redchipBriefOf(report.redchipPanel)`），空则不出现。 */
   redchipLine?: string;
+  /**
+   * 今日焦点（2026-12-21 导读改版）：`brief.priorities[].short`（AI 标题级 ≤18 字）。
+   * 标题级，已由 LLM 浓缩，⛔ 不再截断。空则整段不出现。
+   */
+  focusLines?: string[];
+  /**
+   * 值得一扫（2026-12-21 导读改版）：`selectGlanceItems()` 排名靠前的原始新闻标题，
+   * 由调用方截到 30 字（长度口径统一在此，wecom 不做二次截断）。空则整段不出现。
+   */
+  glanceLines?: string[];
+  /** 业务落点（2026-12-21 导读改版）：`brief.core_takeaway`，与页面/口播同源。空则不出现。 */
+  takeawayLine?: string;
+  /** 其余条目数（导读收口：「其余 N 条见完整报告」）。0/缺省则不出现。 */
+  remainingCount?: number;
 }
 
 /**
@@ -332,23 +349,22 @@ export function buildWecomMarkdown(
   const weekday = WEEKDAY_CN[new Date(`${dateStr}T12:00:00+08:00`).getDay()] ?? "";
   const title = "# 📢 今日重点经营情报";
   const dateLine = `📅 ${dateStr}（${weekday}）`;
-  // 六段口径（2026-12-20）：今日核心 → 管理层关注 → 股市 → 风险 → 广东IPO → 红筹
-  const core = coreLineOf(heroLine, extra?.coreLine);
+  // 导读口径（2026-12-21）：最该留意 → 今日焦点 → 值得一扫 → 落点 → 股市 → IPO → 其余
+  // 管理层关注（若有）插在焦点之后；红筹（若有）插在 IPO 之后。
+  const blocks = digestBlocks(heroLine, ipoLine, extra, "markdown");
   const attention = attentionLinesOf(extra?.attention);
-  const markets = marketLinesOf(extra?.stockRecap, "markdown"); // 三角不着色、数字着色（<font color>）
-  const risk = riskLineOf(extra?.riskTopic);
-  const ipo = ipoLineOf(ipoLine);
   const redchip = extra?.redchipLine ?? "";
+  const focusIdx = blocks.findIndex((b) => b.startsWith("【值得一扫】") || b.startsWith("【落点】") || b.startsWith("📈") || b.startsWith("🏦"));
+  const insertAt = focusIdx >= 0 ? focusIdx : blocks.length;
+  const withAttention = attention.length
+    ? [...blocks.slice(0, insertAt), ...attention, ...blocks.slice(insertAt)]
+    : blocks;
   const link = `[点击查看完整经营情报 →](${url})`;
   return [
     title,
     dateLine,
     "",
-    core,
-    ...(attention.length > 0 ? ["", ...attention] : []),
-    ...(markets.length > 0 ? ["", ...markets] : []),
-    ...(risk ? ["", risk] : []),
-    ...(ipo ? ["", ipo] : []),
+    ...withAttention,
     ...(redchip ? ["", redchip] : []),
     "",
     link,
@@ -377,27 +393,88 @@ export function buildWecomText(
   const weekday = WEEKDAY_CN[new Date(`${dateStr}T12:00:00+08:00`).getDay()] ?? "";
   const title = "📢 今日重点经营情报";
   const dateLine = `📅 ${dateStr}（${weekday}）`;
-  // 六段口径（2026-12-20）：今日核心 → 管理层关注 → 股市 → 风险 → 广东IPO → 红筹
-  const core = coreLineOf(heroLine, extra?.coreLine);
+  // 导读口径（2026-12-21）：最该留意 → 今日焦点 → 值得一扫 → 落点 → 股市 → IPO → 其余
+  const blocks = digestBlocks(heroLine, ipoLine, extra, "text");
   const attention = attentionLinesOf(extra?.attention);
-  const markets = marketLinesOf(extra?.stockRecap);
-  const risk = riskLineOf(extra?.riskTopic);
-  const ipo = ipoLineOf(ipoLine);
   const redchip = extra?.redchipLine ?? "";
+  const focusIdx = blocks.findIndex((b) => b.startsWith("【值得一扫】") || b.startsWith("【落点】") || b.startsWith("📈") || b.startsWith("🏦"));
+  const insertAt = focusIdx >= 0 ? focusIdx : blocks.length;
+  const withAttention = attention.length
+    ? [...blocks.slice(0, insertAt), ...attention, ...blocks.slice(insertAt)]
+    : blocks;
   return [
     title,
     dateLine,
     "",
-    core,
-    ...(attention.length > 0 ? ["", ...attention] : []),
-    ...(markets.length > 0 ? ["", ...markets] : []),
-    ...(risk ? ["", risk] : []),
-    ...(ipo ? ["", ipo] : []),
+    ...withAttention,
     ...(redchip ? ["", redchip] : []),
     "",
     "👉 点击查看完整经营情报：",
     url,
   ].join("\n");
+}
+
+/**
+ * 导读正文块（2026-12-21 sc 定位：推送 = 导读，帮读者决定「现在看/晚点看/看摘要就够」）。
+ *
+ * 结构（方案3：只给信号，不替人判断——不写「建议看全文」）：
+ *   🚨 今日最该留意（风险置顶，标题主干）→ 【今日焦点】（AI 标题级 short）
+ *   → 【值得一扫】（原始标题 30 字截断）→ 【落点】（core_takeaway）
+ *   → 股市（未开市三行合并一行）→ 广东IPO → 其余N条收口
+ * 缺省降级：焦点为空时用 coreLine（核心判断/定调）兜底，避免整段空白。
+ */
+function digestBlocks(
+  heroLine: string,
+  ipoLineRaw: string | undefined,
+  extra?: WecomExtra,
+  style: WecomStyle = "text",
+): string[] {
+  const out: string[] = [];
+  const focus = (extra?.focusLines ?? []).map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const glance = (extra?.glanceLines ?? []).map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const takeaway = (extra?.takeawayLine ?? "").replace(/\s+/g, " ").trim();
+  const remains = extra?.remainingCount ?? 0;
+
+  // ① 今日最该留意：风险置顶（只取风险主干，不展开影响分句——标题级）
+  // 优先用 risk.topic（原生短主题）；缺字段时回退 riskBriefOf 长句取主干+30字收口
+  const headline = (extra?.riskHeadline ?? "").replace(/\s+/g, " ").trim();
+  const riskTop = headline || (extra?.riskTopic ?? "").replace(/\s+/g, " ").trim();
+  if (riskTop) {
+    const head = headline ? riskTop : riskTop.split(/[；;]/)[0].replace(/[。.]$/, "");
+    const trimmed = head.length > 30 ? `${head.slice(0, 30)}…` : head;
+    out.push(`🚨 今日最该留意｜${trimmed}`);
+  }
+
+  // ② 今日焦点：AI 标题级 short（已浓缩，不截断）
+  if (focus.length) {
+    out.push("【今日焦点】", ...focus.map((s) => `· ${s}`));
+  } else {
+    // 降级：焦点缺失时保留核心判断/定调（原【今日核心】口径），避免空推送
+    out.push(coreLineOf(heroLine, extra?.coreLine));
+  }
+
+  // ③ 值得一扫：原始标题已从外部按 30 字截断，此处不再处理
+  if (glance.length) out.push("【值得一扫】", ...glance.map((s) => `· ${s}`));
+
+  // ④ 落点：与页面/口播同源
+  if (takeaway) out.push(`【落点】${takeaway}`);
+
+  // ⑤ 股市：三市全未开市 → 合并为一行；否则逐行（原口径）
+  const markets = marketLinesOf(extra?.stockRecap, style);
+  if (markets.length) {
+    if (markets.every((l) => l.includes("未开市"))) {
+      const d = (markets[0].match(/最近 (\d+月\d+日)/) ?? [])[1] ?? "";
+      out.push(`📈 三市未开市${d ? `，沿用 ${d} 收盘` : ""}`);
+    } else {
+      out.push(...markets);
+    }
+  }
+
+  // ⑥ 广东IPO + ⑦ 其余收口
+  const ipo = ipoLineOf(ipoLineRaw);
+  if (ipo) out.push(ipo);
+  if (remains > 0) out.push(`其余 ${remains} 条见完整报告`);
+  return out;
 }
 
 /**

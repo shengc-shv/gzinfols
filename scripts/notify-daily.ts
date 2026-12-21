@@ -43,6 +43,8 @@ import {
   redchipBriefOf,
   riskBriefOf,
 } from "../lib/adapters/notify/wecom";
+import { selectGlanceItems } from "../lib/services/assemble/glance";
+import type { DailyReport } from "../lib/contracts/report";
 import { REPORT_TZ } from "../lib/utils/time";
 
 function log(msg: string) {
@@ -66,10 +68,11 @@ function loadStoreDigest(storePath: string): {
   coreLine: string;
   ipoLine: string;
   riskTopic: string;
+  riskHeadline: string;
   stockRecap: unknown;
   redchipLine: string;
 } {
-  const empty = { heroLine: "", coreLine: "", ipoLine: "", riskTopic: "", stockRecap: null, redchipLine: "" };
+  const empty = { heroLine: "", coreLine: "", ipoLine: "", riskTopic: "", riskHeadline: "", stockRecap: null, redchipLine: "" };
   if (!fs.existsSync(storePath)) {
     log(`未找到 ${storePath}，使用默认数据`);
     return empty;
@@ -90,6 +93,7 @@ function loadStoreDigest(storePath: string): {
       // push_line 存在即优先（含空串 = 口播没念 IPO → 整行消失）；老 store 才回退 LLM 稿
       ipoLine: store.executive?.guangdong_ipo?.push_line ?? store.executive?.guangdong_ipo?.spoken ?? "",
       riskTopic: riskBriefOf(store.executive?.risk),
+      riskHeadline: (store.executive?.risk?.topic ?? "").trim(),
       stockRecap: store.stock_recap ?? null,
       redchipLine: "",
     };
@@ -107,29 +111,66 @@ function loadStoreDigest(storePath: string): {
  * - `redchipPanel`        → 红筹简讯
  * 文件缺失/解析失败一律静默降级（推送不能因新字段挂掉）。
  */
-function loadReportDigest(
-  reportPath: string,
-  dateStr: string,
-): { coreLine: string; attention: WecomAttentionItem[]; redchipLine: string } {
-  const empty = { coreLine: "", attention: [] as WecomAttentionItem[], redchipLine: "" };
+/** 值得一扫标题截断上限（2026-12-21 sc：原始标题截到 30 字，超出加省略号）。 */
+const GLANCE_TITLE_MAX = 30;
+
+interface ReportDigest {
+  coreLine: string;
+  attention: WecomAttentionItem[];
+  redchipLine: string;
+  focusLines: string[];
+  glanceLines: string[];
+  takeawayLine: string;
+  remainingCount: number;
+}
+
+function loadReportDigest(reportPath: string, dateStr: string): ReportDigest {
+  const empty: ReportDigest = {
+    coreLine: "",
+    attention: [],
+    redchipLine: "",
+    focusLines: [],
+    glanceLines: [],
+    takeawayLine: "",
+    remainingCount: 0,
+  };
   if (!fs.existsSync(reportPath)) {
     log(`未找到 ${reportPath}（新版字段降级：核心回退定调、关注/红筹段不出）`);
     return empty;
   }
   try {
-    const r = JSON.parse(fs.readFileSync(reportPath, "utf8")) as {
-      brief?: { core_judgment?: string };
-      attention?: WecomAttentionItem[];
+    const r = JSON.parse(fs.readFileSync(reportPath, "utf8")) as DailyReport & {
       redchipPanel?: Parameters<typeof redchipBriefOf>[0];
     };
     const attention = (Array.isArray(r.attention) ? r.attention : [])
       .filter((a) => (a?.topic ?? "").trim().length > 0)
       .slice(0, 3);
+    // 导读素材（2026-12-21）：焦点 = AI 标题级 short（已浓缩，不再截断）；
+    // 值得一扫 = 原始标题截 30 字；落点 = core_takeaway；其余 = 去重后的总条数 - 已展示条数。
+    const focusLines = (r.brief?.priorities ?? [])
+      .map((p) => (p.short ?? "").replace(/\s+/g, " ").trim())
+      .filter(Boolean);
+    const glanceLines = selectGlanceItems(r, { limit: 3 })
+      .map((it) => String(it.title_cn ?? "").replace(/\s+/g, " ").trim())
+      .filter(Boolean)
+      .map((t) => (t.length > GLANCE_TITLE_MAX ? `${t.slice(0, GLANCE_TITLE_MAX)}…` : t));
+    const takeawayLine = (r.brief?.core_takeaway ?? "").replace(/\s+/g, " ").trim();
+    const allCount =
+      (r.must_read?.length ?? 0) +
+      (r.brief?.priorities?.length ?? 0) +
+      (r.insights?.length ?? 0) +
+      Object.values(r.sections ?? {}).reduce((n, arr) => n + (Array.isArray(arr) ? arr.length : 0), 0);
+    const shown = new Set([...focusLines, ...glanceLines]).size;
+    const remainingCount = Math.max(0, allCount - shown);
     return {
       coreLine: (r.brief?.core_judgment ?? "").trim(),
       attention,
       // 报告日从 store 顶层取（北京时间），⛔ 不用系统时钟 —— 快照/变更的「今天」判定要可复现
       redchipLine: redchipBriefOf({ ...(r.redchipPanel ?? {}), today: dateStr }),
+      focusLines,
+      glanceLines,
+      takeawayLine,
+      remainingCount,
     };
   } catch (e) {
     log(`报告 JSON 解析失败，新版字段降级: ${e instanceof Error ? e.message : String(e)}`);
@@ -144,8 +185,13 @@ async function pushWecomViaWebhook(cfg: {
   coreLine?: string;
   attention?: WecomAttentionItem[];
   riskTopic?: string;
+  riskHeadline?: string;
   stockRecap?: unknown;
   redchipLine?: string;
+  focusLines?: string[];
+  glanceLines?: string[];
+  takeawayLine?: string;
+  remainingCount?: number;
   dateStr: string;
   reportUrl: string;
 }): Promise<boolean> {
@@ -156,8 +202,13 @@ async function pushWecomViaWebhook(cfg: {
     coreLine: cfg.coreLine,
     attention: cfg.attention,
     riskTopic: cfg.riskTopic,
+    riskHeadline: cfg.riskHeadline,
     stockRecap: cfg.stockRecap,
     redchipLine: cfg.redchipLine,
+    focusLines: cfg.focusLines,
+    glanceLines: cfg.glanceLines,
+    takeawayLine: cfg.takeawayLine,
+    remainingCount: cfg.remainingCount,
   };
   const content =
     msgtype === "markdown"
@@ -188,17 +239,16 @@ async function main(): Promise<void> {
   }).format(new Date());
 
   const storeDigest = loadStoreDigest(path.join("history", dateStr, "store.json"));
-  const { heroLine, ipoLine, riskTopic, stockRecap } = storeDigest;
+  const { heroLine, ipoLine, riskTopic, riskHeadline, stockRecap } = storeDigest;
   // 新版六段口径（2026-12-20）：核心判断/管理层关注/红筹简讯来自报告 JSON，缺失则各自降级
-  const { coreLine, attention, redchipLine } = loadReportDigest(
-    path.join("history", dateStr, `${dateStr}.json`),
-    dateStr,
-  );
+  const { coreLine, attention, redchipLine, focusLines, glanceLines, takeawayLine, remainingCount } =
+    loadReportDigest(path.join("history", dateStr, `${dateStr}.json`), dateStr);
   if (coreLine) {
     log(`读取今日核心: ${coreLine.slice(0, 40)}${coreLine.length > 40 ? "…" : ""}`);
   } else if (heroLine) {
     log(`今日核心缺失 → 回退定调: ${heroLine.slice(0, 40)}${heroLine.length > 40 ? "…" : ""}`);
   }
+  log(`导读素材：今日焦点 ${focusLines.length} 条 / 值得一扫 ${glanceLines.length} 条 / 落点 ${takeawayLine ? "有" : "无"} / 其余 ${remainingCount} 条`);
   log(attention.length ? `读取管理层关注: ${attention.length} 条` : "管理层关注为空 → 不出该段（可选）");
   log(redchipLine ? `读取红筹简讯: ${redchipLine}` : "红筹简讯为空 → 不出该段（可选）");
   if (ipoLine) {
@@ -228,8 +278,13 @@ async function main(): Promise<void> {
     attention,
     ipoLine,
     riskTopic,
+    riskHeadline,
     stockRecap,
     redchipLine,
+    focusLines,
+    glanceLines,
+    takeawayLine,
+    remainingCount,
     dateStr,
     reportUrl,
   });

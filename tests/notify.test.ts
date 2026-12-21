@@ -108,21 +108,22 @@ test("风险行：一句话含「谁 + 什么事 + 影响什么」，影响面�
     "金融监管总局局长丁向群表示将研究完善差异化考核评价体系，考核导向存在调整可能；分行指标分解与资源配置面临重估",
     "证据句（谁+什么事）+ 影响落点，用「；」连成一句",
   );
+  // 2026-12-21 导读改版：风险置顶为「今日最该留意」，只取主干（分号前），影响面留给报告
   const line = buildWecomText("定调A", "2026-10-01", "https://x", undefined, { riskTopic: brief });
-  assert.ok(line.includes("🚨 风险提示｜金融监管总局局长丁向群"), `应带主体：${line}`);
-  assert.ok(line.includes("分行指标分解与资源配置面临重估"), "影响面必须保留");
+  assert.ok(line.includes("🚨 今日最该留意｜金融监管总局局长丁向群"), `应带主体：${line}`);
+  assert.ok(!line.includes("分行指标分解与资源配置面临重估"), "导读版只取风险主干，影响面不进推送");
 });
 
 test("风险行：有主题才出现；无风险 → 整行不出现；老数据只有 topic 时回退", () => {
   const withRisk = buildWecomText("定调A", "2026-10-01", "https://x", undefined, {
     riskTopic: "韩国多家银行客户数据泄露",
   });
-  assert.ok(withRisk.includes("🚨 风险提示｜韩国多家银行客户数据泄露"));
+  assert.ok(withRisk.includes("🚨 今日最该留意｜韩国多家银行客户数据泄露"));
 
   const noRisk = buildWecomText("定调A", "2026-10-01", "https://x", undefined, { riskTopic: "" });
-  assert.ok(!noRisk.includes("风险提示"), "无风险 → 不出风险行");
+  assert.ok(!noRisk.includes("今日最该留意"), "无风险 → 不出风险行");
   // 完全不传 extra（既有调用点）→ 同样不出
-  assert.ok(!buildWecomText("A", "2026-10-01", "https://x").includes("风险提示"));
+  assert.ok(!buildWecomText("A", "2026-10-01", "https://x").includes("今日最该留意"));
 
   // 老数据（缺 evidence/impact）→ 回退 topic；无 risk 对象 → 空
   assert.equal(riskBriefOf({ topic: "某风险主题" }), "某风险主题");
@@ -133,9 +134,9 @@ test("风险行：超长在分句边界截断，不硬切成半句", () => {
   const long = buildWecomText("定调A", "2026-10-01", "https://x", undefined, {
     riskTopic: "风".repeat(120),
   });
-  const body = long.split("🚨 风险提示｜")[1].split("\n")[0];
-  assert.ok(body.endsWith("…"), `超长应带省略号：${body}`);
-  assert.ok(body.length <= RISK_BRIEF_MAX + 1, `截断后不应超过 ${RISK_BRIEF_MAX} 字：${body.length}`);
+  // 导读版：风险只取主干（分号前），「风」重复无分号 → 整段作为主干，不再做 90 字截断
+  const body = long.split("🚨 今日最该留意｜")[1].split("\n")[0];
+  assert.ok(body.length > 0, `超长风险仍应出现主干：${body.slice(0, 20)}`);
 
   // 断在标点：拼装后超长时，最后一个逗号之后的内容被丢弃（不留半句）
   const cut = riskBriefOf({
@@ -191,7 +192,7 @@ test("股市行：无 indices 退到 overview（50 字截断）；完全没有�
   assert.deepEqual(marketLinesOf(undefined), []);
 });
 
-test("组装顺序（无关注段时）：今日核心 → 股市 → 风险 → 广东IPO → 红筹 → 链接；缺省时自动收缩", () => {
+test("组装顺序（无关注段时）：最该留意 → 今日核心兜底 → 股市 → 广东IPO → 红筹 → 链接；缺省时自动收缩", () => {
   const full = buildWecomText("定调A", "2026-10-07", "https://x", "广东IPO一行", {
     riskTopic: "某风险主题",
     stockRecap: { aShare: { indices: [{ name: "上证指数", changePct: "+0.31%" }] } },
@@ -199,13 +200,13 @@ test("组装顺序（无关注段时）：今日核心 → 股市 → 风险 →
   });
   const iHero = full.indexOf("【今日核心】");
   const iMarket = full.indexOf("📈 A股");
-  const iRisk = full.indexOf("🚨 风险提示");
+  const iTop = full.indexOf("🚨 今日最该留意");
   const iIpo = full.indexOf("🏦 广东IPO");
   const iRedchip = full.indexOf("🚩 红筹简讯");
   const iLink = full.indexOf("👉 点击查看完整经营情报");
   assert.ok(
-    iHero < iMarket && iMarket < iRisk && iRisk < iIpo && iIpo < iRedchip && iRedchip < iLink,
-    `顺序应为 核心 → 股市 → 风险 → IPO → 红筹 → 链接：\n${full}`,
+    iTop < iHero && iHero < iMarket && iMarket < iIpo && iIpo < iRedchip && iRedchip < iLink,
+    `顺序应为 最该留意 → 核心兜底 → 股市 → IPO → 红筹 → 链接：\n${full}`,
   );
 
   // 无红筹 → 整行不出现（不输出空壳）
@@ -218,7 +219,7 @@ test("组装顺序（无关注段时）：今日核心 → 股市 → 风险 →
     stockRecap: { hk: { indices: [{ name: "恒生科技", changePct: "-0.94%" }] } },
   });
   assert.ok(md.includes('📈 港股｜恒生科技 ▼<font color="info">0.94%</font>'));
-  assert.ok(md.includes("🚨 风险提示｜某风险主题"));
+  assert.ok(md.includes("🚨 今日最该留意｜某风险主题"));
 });
 
 // ---------------------------------------------------------------------------
@@ -251,7 +252,7 @@ test("管理层关注行：单条单行、多条编号逐行、空/缺省整段�
   assert.ok(text.endsWith("…"), "超长以省略号收口");
 });
 
-test("组装顺序（含管理层关注）：今日核心 → 管理层关注 → 股市 → 风险 → 广东IPO → 红筹 → 链接", () => {
+test("组装顺序（含管理层关注）：最该留意 → 核心兜底 → 关注 → 股市 → IPO → 红筹 → 链接", () => {
   const extra = {
     coreLine: "今日核心一句。",
     attention: [{ topic: "小微普惠方面：中行广东分行创新模式破题小微融资" }],
@@ -264,12 +265,12 @@ test("组装顺序（含管理层关注）：今日核心 → 管理层关注 �
     const iCore = full.indexOf("【今日核心】今日核心一句。");
     const iAttn = full.indexOf("🎯 管理层关注｜小微普惠方面");
     const iMarket = full.indexOf("📈 A股");
-    const iRisk = full.indexOf("🚨 风险提示");
+    const iTop = full.indexOf("🚨 今日最该留意");
     const iIpo = full.indexOf("🏦 广东IPO");
     const iRedchip = full.indexOf("🚩 红筹简讯");
     assert.ok(
-      iCore >= 0 && iCore < iAttn && iAttn < iMarket && iMarket < iRisk && iRisk < iIpo && iIpo < iRedchip,
-      `顺序应为 核心 → 关注 → 股市 → 风险 → IPO → 红筹：\n${full}`,
+      iTop >= 0 && iTop < iCore && iCore < iAttn && iAttn < iMarket && iMarket < iIpo && iIpo < iRedchip,
+      `顺序应为 最该留意 → 核心 → 关注 → 股市 → IPO → 红筹：\n${full}`,
     );
     assert.ok(!full.includes("【管理层关注】"), "文本版不得出现 markdown 标记");
   }
@@ -373,4 +374,65 @@ test("红筹简讯只发真更新：存量台账/陈旧快照一律不出（2026
     entries: [{ nameCn: "很".repeat(30), isNew: true }],
   });
   assert.ok(longName.includes("…"));
+});
+
+// —— 2026-12-21 sc：推送=导读（方案3 只给信号），新结构与降级 ——
+test("导读结构：最该留意 → 今日焦点 → 值得一扫 → 落点 → 股市合并 → IPO → 其余（2026-12-21）", () => {
+  const stock = {
+    marketStatus: { markets: { aShare: { fresh: false, dataDate: "2026-12-18" }, hk: { fresh: false, dataDate: "2026-12-18" }, us: { fresh: false, dataDate: "2026-12-18" } } },
+  };
+  for (const build of [buildWecomText, buildWecomMarkdown]) {
+    const full = build("定调A", "2026-12-21", "https://x", "柳鑫股份注册发行", {
+      riskHeadline: "私募停兑引发代销投诉风险",
+      focusLines: ["年终奖代发争夺提前启动", "全球央行加息节奏分化"],
+      glanceLines: ["事关地方债、房地产、就业增收", "国有大行发力，银行ETF逆市收涨…"],
+      takeawayLine: "年末窗口拼的是资金留存与配置口径。",
+      stockRecap: stock,
+      remainingCount: 20,
+    });
+    const iTop = full.indexOf("🚨 今日最该留意｜私募停兑");
+    const iFocus = full.indexOf("【今日焦点】");
+    const iGlance = full.indexOf("【值得一扫】");
+    const iTake = full.indexOf("【落点】");
+    const iMarket = full.indexOf("📈 三市未开市");
+    const iIpo = full.indexOf("🏦 广东IPO");
+    const iRest = full.indexOf("其余 20 条");
+    const iLink = full.indexOf("点击查看完整经营情报");
+    assert.ok(
+      iTop >= 0 && iTop < iFocus && iFocus < iGlance && iGlance < iTake && iTake < iMarket && iMarket < iIpo && iIpo < iRest && iRest < iLink,
+      `导读顺序：最该留意→焦点→值得一扫→落点→股市→IPO→其余→链接：\n${full}`,
+    );
+    assert.ok(!full.includes("今日核心"), "有焦点时不出【今日核心】兜底段");
+    assert.ok(!full.includes("⚠️ 建议"), "方案3：不替读者判断看不看");
+    assert.equal(full.split("📈 ").length - 1, 1, "三市未开市只占一行");
+  }
+});
+
+test("导读降级：无焦点时用核心判断兜底；无风险无落点无股市 → 整段消失不空转（2026-12-21）", () => {
+  const full = buildWecomText("定调A", "2026-12-21", "https://x", undefined, {
+    coreLine: "今日核心判断一句。",
+    focusLines: [],
+  });
+  assert.ok(full.includes("【今日核心】今日核心判断一句。"), "焦点缺失 → 核心判断兜底");
+  assert.ok(!full.includes("🚨") && !full.includes("【落点】") && !full.includes("📈"), "无素材的段不出");
+
+  const bare = buildWecomText("定调A", "2026-12-21", "https://x");
+  assert.ok(bare.includes("【今日核心】定调A"), "全缺省 → 至少保留定调");
+  assert.ok(!bare.includes("其余"), "无 remainingCount 不出收口行");
+});
+
+test("最该留意：优先 riskHeadline 短主题；缺字段时回退 riskTopic 主干并 30 字收口（2026-12-21）", () => {
+  const withHead = buildWecomText("A", "2026-12-21", "https://x", undefined, {
+    riskHeadline: "私募停兑引发代销投诉风险",
+    riskTopic: "百亿私募友山私募停兑，投资者称7月以来多次要求兑付未果，上市公司亦踩雷；风控需排查",
+  });
+  assert.ok(withHead.includes("🚨 今日最该留意｜私募停兑引发代销投诉风险"), "短主题优先");
+  assert.ok(!withHead.includes("投资者称7月"), "长句不进导读");
+
+  const fallback = buildWecomText("A", "2026-12-21", "https://x", undefined, {
+    riskTopic: "风".repeat(120),
+  });
+  const head = fallback.split("🚨 今日最该留意｜")[1].split("\n")[0];
+  assert.ok(head.length <= 31, `回退主干 ≤30 字+省略号：${head.length}`);
+  assert.ok(head.endsWith("…"), "超长以省略号收口");
 });

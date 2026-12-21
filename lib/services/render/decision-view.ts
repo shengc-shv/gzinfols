@@ -230,7 +230,13 @@ function resolvePriorities(
     bp: (typeof brief)[number] | undefined,
   ): PriorityView | undefined => {
     const body = m?.url ? bodyMap.get(m.url) : bp?.url ? bodyMap.get(bp.url) : undefined;
-    const title = (bp?.title || m?.title || body?.title_cn || "").trim();
+    // 2026-12-21 sc（方案A）：卡片标题直接用 AI 标题级 short，与企微推送焦点段完全一致；
+    // 旧归档（short 缺失/句子级超长）回退 title，保证历史期渲染不空。
+    const shortTitle = (bp?.short ?? "").replace(/\s+/g, " ").trim();
+    const title = (shortTitle.length > 0 && shortTitle.length <= 18
+      ? shortTitle
+      : bp?.title || m?.title || body?.title_cn || ""
+    ).trim();
     if (!title) return undefined;
     const url = m?.url || bp?.url || body?.url || "";
     const impactRaw = (bp?.impact || (url ? insightMap.get(url)?.impact ?? "" : "") || m?.why || "").trim();

@@ -1031,3 +1031,31 @@ test("D6 管理层关注多条并列展示（主卡 + 后续条目）与重点�
   assert.ok(!a1.includes("另一条管理议题"), "回退只展示第 1 条");
   assert.ok(a1.includes("客户资产配置需求与产品策略同步调整"));
 });
+
+// —— 2026-12-21 sc 方案A：卡片标题用 AI 标题级 short，与企微推送焦点段完全一致 ——
+test("㊵ 卡片标题复用 AI 标题级 short；旧归档句子级 short 回退长标题", () => {
+  const body = item("医保个账1.5万亿注入商保：可买哪些产品、有无支付上限", { url: "https://e.com/ipo-card-a" });
+  const mk = (short: string) =>
+    report({
+      sections: { gz_local: [], biz_insight: [body], policy_market: [], tech: [], ipo: [] },
+      brief: {
+        core_judgment: "今日主线在医疗与养老资金配置。",
+        priorities: [{
+          title: "医保个账1.5万亿注入商保：可买哪些产品、有无支付上限",
+          url: body.url,
+          short,
+          what: "医保个账资金可注入商业健康险，产品范围待明确。",
+          impact: "影响财富货架的产品筛选与适当性沟通。",
+        }],
+      },
+    });
+  const cardTitleOf = (html: string) => {
+    const m = html.match(/<span class="dv-priority-title">([^<]+)<\/span>/);
+    return m?.[1] ?? "";
+  };
+  const fresh = cardTitleOf(decisionPart(renderHtml(mk("医保个账1.5万亿注入商保"))));
+  assert.equal(fresh, "医保个账1.5万亿注入商保", "标题级 short 作卡片标题");
+
+  const legacy = cardTitleOf(decisionPart(renderHtml(mk("医保个账1.5万亿可注入商保，产品范围与上限待明确。"))));
+  assert.equal(legacy, "医保个账1.5万亿注入商保：可买哪些产品、有无支付上限", "旧归档句子级 short 回退长标题");
+});
