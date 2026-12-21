@@ -86,8 +86,11 @@ test("runPipeline 端到端（注入内存适配器，不联网/不调真实 LLM
   // C7：HTML 含中文标题与口播友好的内容
   assert.ok(out.html.includes("AI 大模型驱动金融科技升级"), "HTML 应含条目标题");
   assert.ok(out.html.includes("今日必读"), "HTML 应含必读区");
-  // C8：口播稿非空
-  assert.ok(out.speech.length > 0, "口播稿应非空");
+  // C8：口播稿非空（2026-12-21 修）。
+  // 旧版口播已于 233ba18（12-07）下线：LEGACY_BRIEFING 默认 0 → exec=null → out.speech 恒为空，
+  // 属设计行为。现行口播是 C8.5 新版「重点经营情报」，落盘在 decision_audio_script.txt。
+  const decisionScript = fs.getText(`daily_reports/${REPORT_DATE}/decision_audio_script.txt`) ?? "";
+  assert.ok(decisionScript.length > 0, "新版口播稿（decision_audio_script.txt）应非空");
   // C9：产物路径正确落盘
   assert.ok(out.paths.htmlPath.endsWith(".html"));
   assert.ok((fs.getText(out.paths.htmlPath) ?? "").includes("AI 大模型驱动金融科技升级"));
