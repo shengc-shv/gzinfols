@@ -44,6 +44,7 @@ import {
   riskBriefOf,
 } from "../lib/adapters/notify/wecom";
 import { selectGlanceItems } from "../lib/services/assemble/glance";
+import { isSameDigestTopic } from "../lib/services/select/filters/digest-dedup";
 import type { DailyReport } from "../lib/contracts/report";
 import { REPORT_TZ } from "../lib/utils/time";
 
@@ -124,7 +125,7 @@ interface ReportDigest {
   remainingCount: number;
 }
 
-function loadReportDigest(reportPath: string, dateStr: string): ReportDigest {
+function loadReportDigest(reportPath: string, dateStr: string, riskHeadline = ""): ReportDigest {
   const empty: ReportDigest = {
     coreLine: "",
     attention: [],
@@ -147,13 +148,23 @@ function loadReportDigest(reportPath: string, dateStr: string): ReportDigest {
       .slice(0, 3);
     // 导读素材（2026-12-21）：焦点 = AI 标题级 short（已浓缩，不再截断）；
     // 值得一扫 = 原始标题截 30 字；落点 = core_takeaway；其余 = 去重后的总条数 - 已展示条数。
+    // ① 焦点：去掉与「最该留意」同主题的（如今天罚单既置顶又在重点）
     const focusLines = (r.brief?.priorities ?? [])
       .map((p) => (p.short ?? "").replace(/\s+/g, " ").trim())
-      .filter(Boolean);
-    const glanceLines = selectGlanceItems(r, { limit: 3 })
+      .filter(Boolean)
+      .filter((t) => !riskHeadline || !isSameDigestTopic(t, riskHeadline));
+    // ② 值得一扫：补位取更多候选，去掉与风险/焦点同主题的（如今天 LPR 在焦点和扫一扫各一次），
+    //    再截 30 字、取前 3；不足 3 条就少列，不硬凑。
+    const glanceRaw = selectGlanceItems(r, { limit: 8 })
       .map((it) => String(it.title_cn ?? "").replace(/\s+/g, " ").trim())
       .filter(Boolean)
-      .map((t) => (t.length > GLANCE_TITLE_MAX ? `${t.slice(0, GLANCE_TITLE_MAX)}…` : t));
+      .filter(
+        (t) =>
+          (!riskHeadline || !isSameDigestTopic(t, riskHeadline)) &&
+          !focusLines.some((f) => isSameDigestTopic(t, f)),
+      )
+      .slice(0, 3);
+    const glanceLines = glanceRaw.map((t) => (t.length > GLANCE_TITLE_MAX ? `${t.slice(0, GLANCE_TITLE_MAX)}…` : t));
     const takeawayLine = (r.brief?.core_takeaway ?? "").replace(/\s+/g, " ").trim();
     const allCount =
       (r.must_read?.length ?? 0) +
@@ -242,7 +253,7 @@ async function main(): Promise<void> {
   const { heroLine, ipoLine, riskTopic, riskHeadline, stockRecap } = storeDigest;
   // 新版六段口径（2026-12-20）：核心判断/管理层关注/红筹简讯来自报告 JSON，缺失则各自降级
   const { coreLine, attention, redchipLine, focusLines, glanceLines, takeawayLine, remainingCount } =
-    loadReportDigest(path.join("history", dateStr, `${dateStr}.json`), dateStr);
+    loadReportDigest(path.join("history", dateStr, `${dateStr}.json`), dateStr, riskHeadline);
   if (coreLine) {
     log(`读取今日核心: ${coreLine.slice(0, 40)}${coreLine.length > 40 ? "…" : ""}`);
   } else if (heroLine) {

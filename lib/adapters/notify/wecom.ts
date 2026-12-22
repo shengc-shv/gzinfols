@@ -442,22 +442,22 @@ function digestBlocks(
   if (riskTop) {
     const head = headline ? riskTop : riskTop.split(/[；;]/)[0].replace(/[。.]$/, "");
     const trimmed = head.length > 30 ? `${head.slice(0, 30)}…` : head;
-    out.push(`🚨 今日最该留意｜${trimmed}`);
+    out.push(`🚨 今日最该留意｜${trimmed}`, ""); // 段间空行（方案A）
   }
 
   // ② 今日焦点：AI 标题级 short（已浓缩，不截断）
   if (focus.length) {
-    out.push("【今日焦点】", ...focus.map((s) => `· ${s}`));
+    out.push("【今日焦点】", ...focus.map((s) => `· ${s}`), "");
   } else {
     // 降级：焦点缺失时保留核心判断/定调（原【今日核心】口径），避免空推送
     out.push(coreLineOf(heroLine, extra?.coreLine));
   }
 
   // ③ 值得一扫：原始标题已从外部按 30 字截断，此处不再处理
-  if (glance.length) out.push("【值得一扫】", ...glance.map((s) => `· ${s}`));
+  if (glance.length) out.push("【值得一扫】", ...glance.map((s) => `· ${s}`), "");
 
   // ④ 落点：与页面/口播同源
-  if (takeaway) out.push(`【落点】${takeaway}`);
+  if (takeaway) out.push(`【落点】${takeaway}`, "");
 
   // ⑤ 股市：三市全未开市 → 合并为一行；否则逐行（原口径）
   const markets = marketLinesOf(extra?.stockRecap, style);
@@ -468,6 +468,7 @@ function digestBlocks(
     } else {
       out.push(...markets);
     }
+    out.push(""); // 股市段后空行
   }
 
   // ⑥ 广东IPO + ⑦ 其余收口

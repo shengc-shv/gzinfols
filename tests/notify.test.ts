@@ -436,3 +436,22 @@ test("最该留意：优先 riskHeadline 短主题；缺字段时回退 riskTopi
   assert.ok(head.length <= 31, `回退主干 ≤30 字+省略号：${head.length}`);
   assert.ok(head.endsWith("…"), "超长以省略号收口");
 });
+
+// —— 2026-12-22 sc：导读排版分段（组间空行，组内紧贴）——
+test("导读排版：各组之间有空行，组内条目紧贴（2026-12-22）", () => {
+  const full = buildWecomText("定调A", "2026-12-22", "https://x", "广东IPO一行", {
+    riskHeadline: "某风险主题",
+    focusLines: ["焦点一", "焦点二"],
+    glanceLines: ["扫一扫一", "扫一扫二"],
+    takeawayLine: "落点一句。",
+    stockRecap: { aShare: { indices: [{ name: "上证指数", changePct: "+0.12%" }] } },
+    remainingCount: 20,
+  });
+  const lines = full.split("\n");
+  // 段间空行：【今日焦点】条目后、【值得一扫】条目后、【落点】后、股市后有空行
+  assert.ok(full.includes("· 焦点二\n\n【值得一扫】"), "焦点组与扫一扫组之间有空行");
+  assert.ok(full.includes("· 扫一扫二\n\n【落点】"), "扫一扫组与落点之间有空行");
+  assert.ok(full.includes("【落点】落点一句。\n\n📈"), "落点与股市之间有空行");
+  assert.ok(full.includes("· 焦点一\n· 焦点二"), "组内条目紧贴，不插空行");
+  assert.ok(lines.length > 10, "分段后行数增加");
+});
