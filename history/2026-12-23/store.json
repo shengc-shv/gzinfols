@@ -1,116 +1,83 @@
 {
   "date": "2026-12-23",
-  "updatedAt": "2026-12-22T23:13:14.187Z",
+  "updatedAt": "2026-12-22T23:51:24.013Z",
   "executive": {
-    "hero_line": "今天主要看三个方面：广东经济数据冷热分化，消费信贷与代发客群承压；居民财富再配置延续，理财规模逼近34万亿；民企融资与养老金上调，普惠小微和养老客群有新信号。",
-    "spoken_hero": "今天主要看三个方面：广东经济数据冷热分化，消费信贷和代发客群承压；居民财富再配置延续，理财规模逼近34万亿；民企融资和养老金上调，普惠小微和养老客群有新信号。",
+    "hero_line": "今天主要看三个方面：广东消费与投资数据，社零仅增0.7%、固投降10.5%；民企与AI政策加码，八部门发文、人工智能+推进；财富资金迁徙，存款向理财基金搬家。",
+    "spoken_hero": "今天主要看三个方面：广东消费投资数据出炉，社零只增0.7%、固投降10.5%；民企和人工智能政策加码，八部门发文支持民企参与重大项目；居民资金继续从存款向理财基金迁徙。",
     "must_read": [
       {
-        "title": "理财规模逼近34万亿，降幅收窄",
-        "why": "12月存续规模降幅收窄，跨年回流资金配置思路或生变，财富货架承接节奏面临调整。",
-        "url": "https://finance.sina.com.cn/money/lcxqs/2026-12-22/doc-inkezkpv5003789.shtml"
+        "title": "广东固投降10.5%",
+        "why": "基建与地产相关零售信贷需求走弱，按揭与经营贷投放面临区域需求收缩。",
+        "url": "https://www.stcn.com/article/detail/4390748.html"
       },
       {
-        "title": "2027年养老金上调信号明确",
-        "why": "补低扶弱、缩小差距的调整方向明确，养老客群收入预期改善，养老金融产品适配需求上升。",
-        "url": "https://www.yicai.com/news/103502163.html"
+        "title": "广东社零仅增0.7%",
+        "why": "消费复苏偏弱，信用卡与消费信贷客群经营难度上升，区域零售增长动能承压。",
+        "url": "https://www.stcn.com/article/detail/4390746.html"
       },
       {
-        "title": "居民财富再配置延续，存款向理财迁徙",
-        "why": "存款向理财、基金迁徙趋势延续，跨年资金承接与客户分层经营面临新的配置诉求。",
+        "title": "居民财富再配置延续",
+        "why": "存款向理财、基金迁徙，跨年资金承接与客户分层经营面临窗口期。",
         "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-22/doc-inkeyiaa2611078.shtml"
       }
     ],
-    "spoken_must_read": "理财规模逼近34万亿，降幅收窄。12月存续规模降幅收窄，跨年回流资金配置思路或生变，财富货架承接节奏面临调整。其次，2027年养老金上调信号明确。补低扶弱、缩小差距的调整方向明确，养老客群收入预期改善，养老金融产品适配需求上升。此外，居民财富再配置延续，存款向理财迁徙。存款向理财、基金迁徙趋势延续，跨年资金承接与客户分层经营面临新的配置诉求。",
+    "spoken_must_read": "广东固投降10.5%。基建与地产相关零售信贷需求走弱，按揭与经营贷投放面临区域需求收缩。其次，广东社零仅增0.7%。消费复苏偏弱，信用卡与消费信贷客群经营难度上升，区域零售增长动能承压。此外，居民财富再配置延续。存款向理财、基金迁徙，跨年资金承接与客户分层经营面临窗口期。",
     "insights": [
       {
-        "topic": "跨年理财回流资金配置思路生变",
-        "impact": "跨年回流资金的配置思路或生变，客户对收益空档与到账时点的敏感度上升，货架承接节奏面临调整。",
+        "topic": "居民存款向理财基金迁徙",
+        "impact": "客户资金到账时点与产品衔接若出现空档，易引发收益落差与投诉，跨年资金承接压力上升。",
         "tag": [
-          "财富"
-        ],
-        "segments": [
-          "零售AUM"
-        ],
-        "group": "零售AUM",
-        "sources": [
-          {
-            "title": "逼近34万亿关口，银行理财12月份存续规模降幅收窄，跨年回流资金配置思路或生变",
-            "url": "https://finance.sina.com.cn/money/lcxqs/2026-12-22/doc-inkezkpv5003789.shtml"
-          }
-        ]
-      },
-      {
-        "topic": "养老金上调补低扶弱",
-        "impact": "养老客群收入预期改善，养老金融产品适配需求上升，中低养老金客群的配置意愿出现变化。",
-        "tag": [
-          "客群",
-          "财富"
-        ],
-        "segments": [
-          "零售AUM"
-        ],
-        "group": "养老客群",
-        "sources": [
-          {
-            "title": "2027年养老金上调信号明确：补低扶弱，缩小差距",
-            "url": "https://www.yicai.com/news/103502163.html"
-          }
-        ]
-      },
-      {
-        "topic": "广东固投降10.5%",
-        "impact": "基建与地产相关零售信贷需求走弱，按揭与经营贷投放环境偏冷，相关客群的融资意愿下降。",
-        "tag": [
-          "住房金融",
-          "信贷"
-        ],
-        "group": "住房金融",
-        "sources": [
-          {
-            "title": "广东：1—11月份全省固定资产投资同比下降10.5%",
-            "url": "https://www.stcn.com/article/detail/4390748.html"
-          }
-        ]
-      },
-      {
-        "topic": "理财公司落地标准利率互换",
-        "impact": "理财公司开始用标准利率互换管理利率风险，产品净值波动有望更可控，代销产品收益稳定性出现变化。",
-        "tag": [
-          "财富"
-        ],
-        "segments": [
-          "零售AUM"
-        ],
-        "group": "零售AUM",
-        "sources": [
-          {
-            "title": "两大理财公司落地标准利率互换，资管机构精细化利率风险管理再进一步",
-            "url": "https://finance.sina.com.cn/money/lcxqs/2026-12-22/doc-inkeypka1962429.shtml"
-          }
-        ]
-      },
-      {
-        "topic": "广东社零仅增0.7%",
-        "impact": "消费复苏偏弱，信用卡与消费信贷客群的还款能力与消费意愿分化，本地消费场景获客难度上升。",
-        "tag": [
-          "信贷",
+          "财富",
           "客群"
         ],
-        "group": "本地消费场景",
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
         "sources": [
           {
-            "title": "广东：1—11月份全省社会消费品零售总额同比增长0.7%",
-            "url": "https://www.stcn.com/article/detail/4390746.html"
+            "title": "资金迁徙，潮向何方——居民财富再配置的2026",
+            "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-22/doc-inkeyiaa2611078.shtml"
           }
         ]
       },
       {
-        "topic": "宜信非标进入最后七个月",
-        "impact": "非标存量客户面临资产配置替代需求，相关客群的风险排查与替代产品承接诉求上升。",
+        "topic": "绩优基金净值最高涨93.54%",
+        "impact": "绩优产品持有人年末赎回与再配置决策集中，客户对收益兑现与产品切换的诉求明显上升。",
         "tag": [
-          "私行",
           "财富"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "公募基金年度业绩排位赛进入冲刺阶段 最高目前净值增长率93.54%",
+            "url": "https://finance.sina.com.cn/jjxw/2026-12-22/doc-inkeyaua8315952.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "黄金受鹰派美联储夹击",
+        "impact": "客户黄金持仓风险上升，配置节奏与赎回决策变化，财富条线需关注持仓集中度。",
+        "tag": [
+          "财富"
+        ],
+        "group": "贵金属配置",
+        "sources": [
+          {
+            "title": "黄金陷入困局，受多空情绪与鹰派美联储双向夹击",
+            "url": "https://finance.sina.com.cn/money/nmetal/hjzx/2026-12-23/doc-inkezvcr4831569.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "险资调研聚焦AI板块",
+        "impact": "高净值客户对科技主题产品的配置偏好上升，代销与托管机会增加，产品货架需匹配险资偏好。",
+        "tag": [
+          "财富",
+          "私行"
         ],
         "segments": [
           "中高端客群(过亿资产)"
@@ -118,42 +85,44 @@
         "group": "高端客户",
         "sources": [
           {
-            "title": "宜信二十年终局：一场取消提问的电话会，与非标帝国的最后七个月",
-            "url": "https://www.guancha.cn/GuanJinRong/2026_12_22_913494.shtml"
+            "title": "年内险资调研超1.5万次 关注AI等板块",
+            "url": "https://finance.sina.com.cn/jjxw/2026-12-23/doc-inkezvct1406377.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "广州国资重整本地上市公司",
+        "impact": "本地国资重整项目涉及相关客群与资产质量，重整后企业结算与融资需求可能变化。",
+        "tag": [
+          "政银合作",
+          "信贷"
+        ],
+        "group": "本地国资重整",
+        "sources": [
+          {
+            "title": "每10股转增14股！300147，重整引进广州国资",
+            "url": "https://www.stcn.com/article/detail/4391938.html"
           }
         ]
       }
     ],
-    "spoken_insights": "第一，零售AUM方面，跨年理财回流资金配置思路生变、理财公司落地标准利率互换，跨年回流资金的配置思路或生变。第二，养老客群方面，养老金上调补低扶弱，养老客群收入预期改善。第三，住房金融方面，广东固投降10.5%，基建与地产相关零售信贷需求走弱。第四，本地消费场景方面，广东社零仅增0.7%，消费复苏偏弱，信用卡与消费信贷客群的还款能力与消费意愿分化。第五，高端客户方面，宜信非标进入最后七个月，非标存量客户面临资产配置替代需求。",
-    "risk": {
-      "topic": "现金业务差错处理争议",
-      "evidence": "存12万元少了1700元的争议，银行回应点钞机震动。",
-      "impact": "网点现金操作流程与客户沟通面临合规检视，个贷与财富条线的客户信任度受影响，风控需关注现金差错处理规范。",
-      "source": "T2",
-      "sources": [
-        {
-          "title": "存12万元少了1700元，银行不能只回应“点钞机震动”",
-          "url": "https://m.21jingji.com/article/20261222/herald/0265d915341103776231d4fe5619770e.html"
-        }
-      ]
-    },
-    "spoken_risk": "今天有 1 个需要警惕：现金业务差错处理争议，网点现金操作流程与客户沟通面临合规检视，个贷与财富条线的客户信任度受影响，风控需关注现金差错处理规范。",
+    "spoken_insights": "第一，零售AUM方面，居民存款向理财基金迁徙、绩优基金净值最高涨93.54%，客户资金到账时点与产品衔接若出现空档。第二，贵金属配置方面，黄金受鹰派美联储夹击，客户黄金持仓风险上升。第三，高端客户方面，险资调研聚焦AI板块，高净值客户对科技主题产品的配置偏好上升。第四，本地国资重整方面，广州国资重整本地上市公司，本地国资重整项目涉及相关客群与资产质量。",
     "guangdong_ipo": {
-      "spoken": "广东三家企业在IPO辅导环节有新进展：广东伊莱特科技今天完成辅导备案，辅导机构为中泰证券；广东松田科技、广东岚瑞技术集团今天辅导验收，辅导机构分别为东方证券和中信证券。",
-      "push_line": "伊莱特科技辅导备案、松田科技辅导完成、岚瑞技术集团辅导完成"
+      "spoken": "广东三家企业在广东证监局披露IPO进展：广东伊莱特科技今天完成辅导备案，辅导机构中泰证券；广东松田科技与广东岚瑞技术集团今天辅导验收，辅导机构分别为东方证券和中信证券。",
+      "push_line": ""
     }
   },
   "stock_recap": {
     "us": {
-      "overview": "纳指跌1.08%领跌，芯片出口管制法案与特朗普表态引发科技股抛压。",
+      "overview": "纳指跌1.08%领跌，AI芯片出口管制法案与科技股回调施压。",
       "sectors": [
-        "英伟达反向ETF季度涨约40%，芯片巨头回调引发做空需求升温。",
-        "高盛、摩根大通、德银看好2027年太阳能反弹，政治格局变化成催化。",
-        "伯克希尔增持达美航空逾500万股，持股比例升至10%以上。",
-        "Zcash大涨31%，Anthropic量子抗性加密研究带动加密概念走强。",
-        "股息投资全年跑赢标普500，2027年收益配置清单受关注。"
+        "英伟达相关反向ETF季度涨约40%，芯片股波动加剧。",
+        "高盛、摩根大通、德银看多2027年光伏反弹，推荐相关个股。",
+        "伯克希尔增持逾500万股达美航空，持股比例升至10%以上。",
+        "股息股年内跑赢标普500，2027年收益配置清单受关注。",
+        "特朗普对是否签署AI芯片出口管制法案称‘拭目以待’，政策待定。"
       ],
-      "spoken": "美股收盘，道指微跌0.04%，纳指跌1.08%，标普500跌0.42%。芯片出口管制法案与特朗普表态引发科技股抛压，英伟达反向ETF季度涨约40%。伯克希尔增持达美航空至10%以上，Zcash大涨31%。股息投资全年跑赢标普500。",
+      "spoken": "美股三大指数收跌，道指微跌0.04%，纳指跌1.08%，标普500跌0.42%。AI芯片出口管制法案待签，科技股承压，英伟达反向ETF季度涨约40%。伯克希尔增持达美航空至10%以上，股息股年内跑赢标普500。多家银行看多2027年光伏反弹。",
       "meta": {
         "source": "CNBC Investing",
         "quoteSource": "新浪行情",
@@ -178,15 +147,15 @@
       ]
     },
     "aShare": {
-      "overview": "三大指数集体收跌，创业板指跌3.40%，美芯片出口管制法案通过压制科技股。",
+      "overview": "三大指数集体收跌，创业板指跌3.40%，美芯片出口管制扰动科技股。",
       "sectors": [
         "稀土、白酒逆市走强，资金避险转向防御与资源板块。",
-        "固态电池安全标准呼之欲出，23股业绩有望倍增，产业链获关注。",
-        "ETF连续举牌8家上市公司，被动增持到举牌创历史。",
-        "半导体行业协会表态支持政府反制，芯片出口管制法案已送交特朗普。",
-        "政策鼓励民企参与国家重大项目建设，相关板块获政策支撑。"
+        "固态电池安全标准将出，23股业绩有望倍增，产业链受关注。",
+        "多只宽基ETF爆量成交，沪深300ETF华泰柏瑞创近11个月天量。",
+        "ETF连续举牌8家上市公司，被动增持成资金新动向。",
+        "半导体协会表态支持政府反制，芯片出口管制压制科技板块。"
       ],
-      "spoken": "A股三大指数集体收跌，上证跌0.59%，深成指跌1.95%，创业板指跌3.40%。美国众议院通过芯片出口管制法案，科技股承压。稀土和白酒板块逆市走强，固态电池安全标准呼之欲出，产业链受关注。ETF连续举牌8家上市公司，被动增持创历史。",
+      "spoken": "A股三大指数集体收跌，上证跌0.59%，深成指跌1.95%，创业板指跌3.40%。稀土和白酒逆市走强，固态电池标准临近带动产业链关注。宽基ETF爆量成交，沪深300ETF创近11个月天量，ETF连续举牌8家公司。美芯片出口管制压制科技股，半导体协会表态支持反制。",
       "meta": {
         "source": "东方财富",
         "quoteSource": "新浪行情",
@@ -264,23 +233,6 @@
   },
   "stock_news": [
     {
-      "url": "https://finance.eastmoney.com/a/202612223960662058.html",
-      "title_cn": "美国众议院通过芯片出口管制法案已送交特朗普",
-      "source": "东方财富",
-      "source_type": "media",
-      "date": "12/22",
-      "summary": "美国众议院通过芯片出口管制相关法案，并已送交特朗普。",
-      "importance": 3,
-      "rank": 0,
-      "tags": [
-        "半导体",
-        "出口管制",
-        "政策"
-      ],
-      "locale": "national",
-      "market": "a-share"
-    },
-    {
       "url": "https://finance.eastmoney.com/a/202612223961214660.html",
       "title_cn": "A股三大指数集体收跌稀土与白酒板块逆市走强",
       "source": "东方财富",
@@ -353,7 +305,7 @@
       "source": "东方财富",
       "source_type": "media",
       "date": "12/22",
-      "summary": "ETF连续举牌创下历史纪录，另有8家上市公司被ETF被动增持至举牌线。",
+      "summary": "ETF连续举牌创下历史纪录，又有8家上市公司因ETF被动增持达到举牌线。",
       "importance": 2,
       "rank": 0,
       "tags": [
@@ -370,7 +322,7 @@
       "source": "东方财富",
       "source_type": "media",
       "date": "12/22",
-      "summary": "“易中天”相关标的放量大跌，宽基ETF再度爆量，市场关注异动原因。",
+      "summary": "“易中天”相关标的放量大跌，宽基ETF再度出现爆量成交。",
       "importance": 2,
       "rank": 0,
       "tags": [
@@ -425,40 +377,58 @@
       "rank": 0,
       "tags": [
         "半导体",
-        "中美关系",
-        "出口管制"
+        "出口管制",
+        "中美关系"
       ],
       "locale": "national",
       "market": "a-share"
     },
     {
-      "url": "https://finance.eastmoney.com/a/202612233961657021.html",
-      "title_cn": "纷纷上调中国经济增速预期国际机构缘何看好中国经济？",
+      "url": "https://finance.eastmoney.com/a/202612223961219890.html",
+      "title_cn": "多只宽基ETF现爆量成交沪深300ETF华泰柏瑞创近11个月天量",
       "source": "东方财富",
       "source_type": "media",
-      "date": "12/23",
-      "summary": "多家国际机构纷纷上调中国经济增速预期，报道分析其看好中国经济的原因。",
+      "date": "12/22",
+      "summary": "多只宽基ETF出现爆量成交，华泰柏瑞沪深300ETF创近11个月天量。",
       "importance": 2,
       "rank": 0,
       "tags": [
-        "宏观经济",
-        "中国经济"
+        "ETF",
+        "A股",
+        "成交"
       ],
       "locale": "national",
       "market": "a-share"
     },
     {
-      "url": "https://finance.eastmoney.com/a/202612233961654443.html",
-      "title_cn": "读懂人民城市发展新脉动（现场评论）",
+      "url": "https://finance.eastmoney.com/a/202612233961670889.html",
+      "title_cn": "美股突传重磅！大摩、小摩、高盛、富国银行集体发声",
       "source": "东方财富",
       "source_type": "media",
       "date": "12/23",
-      "summary": "评论文章聚焦人民城市发展新脉动。",
+      "summary": "摩根士丹利、摩根大通、高盛、富国银行等多家美国大型银行集体发声，美股市场传出重磅消息。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "银行",
+        "机构观点"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612233961672727.html",
+      "title_cn": "返回目录放大缩小默认安全是发展的前提发展是安全的保障——学习领会中央经济工作会议精神述评之三",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "刊发学习领会中央经济工作会议精神的述评文章，强调安全是发展的前提、发展是安全的保障。",
       "importance": 1,
       "rank": 0,
       "tags": [
-        "城市发展",
-        "评论"
+        "政策",
+        "中央经济工作会议"
       ],
       "locale": "national",
       "market": "a-share"
@@ -469,7 +439,7 @@
       "source": "新浪财经·港股",
       "source_type": "media",
       "date": "12/22",
-      "summary": "港股收评：恒指涨0.07%，科指跌2.66%，科网股普跌，应用软件板块下挫，智谱跌超13%。",
+      "summary": "港股收盘恒指涨0.07%，科指跌2.66%；科网股普跌，应用软件板块下挫，智谱跌超13%。",
       "importance": 2,
       "rank": 0,
       "tags": [
@@ -538,7 +508,7 @@
       "source_type": "media",
       "date": "12/22",
       "summary": "2026年已有58家港股公司退市。",
-      "importance": 2,
+      "importance": 1,
       "rank": 0,
       "tags": [
         "港股",
@@ -553,7 +523,7 @@
       "source": "新浪财经·港股",
       "source_type": "media",
       "date": "12/22",
-      "summary": "报道对港股明年表现持不悲观看法。",
+      "summary": "有观点认为港股明年表现不悲观。",
       "importance": 1,
       "rank": 0,
       "tags": [
@@ -586,7 +556,7 @@
       "source": "新浪财经·港股",
       "source_type": "media",
       "date": "12/22",
-      "summary": "香港证监会连发三份网络安全通函，报道称行业迎来AI驱动的创新周期并列出相关概念股。",
+      "summary": "香港证监会连发三份网络安全通函，行业迎来AI驱动的创新周期，报道附相关概念股。",
       "importance": 2,
       "rank": 0,
       "tags": [
@@ -621,7 +591,7 @@
       "source": "新浪财经·港股",
       "source_type": "media",
       "date": "12/22",
-      "summary": "招商证券认为港股流动性有望逐步走向宽松，并建议关注消费、创新药与互联网板块。",
+      "summary": "招商证券认为港股流动性有望逐步走向宽松，建议关注消费、创新药与互联网板块。",
       "importance": 2,
       "rank": 0,
       "tags": [
@@ -638,7 +608,7 @@
       "source": "新浪财经·港股",
       "source_type": "media",
       "date": "12/22",
-      "summary": "中金称行业领军者加入持续赋能泉峰控股(02285)，将其目标价上调40%至35港元。",
+      "summary": "中金公司称行业领军者加入持续赋能泉峰控股，将目标价上调40%至35港元。",
       "importance": 1,
       "rank": 0,
       "tags": [
@@ -655,7 +625,7 @@
       "source": "新浪财经·港股",
       "source_type": "media",
       "date": "12/22",
-      "summary": "开源证券首次给予劲方医药-B(02595)“买入”评级，称其三大癌种迈入注册关键期。",
+      "summary": "开源证券首次给予劲方医药-B“买入”评级，称其三大癌种迈入注册关键期。",
       "importance": 1,
       "rank": 0,
       "tags": [
@@ -672,7 +642,7 @@
       "source": "CNBC Investing",
       "source_type": "media",
       "date": "12/22",
-      "summary": "CNBC报道一只英伟达相关ETF本季度上涨约40%，并提示投资者入场前需谨慎考虑。",
+      "summary": "CNBC报道称一只英伟达相关ETF本季度上涨约40%，并提示投资者入场前需三思。",
       "importance": 1,
       "rank": 0,
       "tags": [
@@ -695,7 +665,7 @@
       "tags": [
         "美股",
         "太阳能",
-        "券商观点"
+        "机构观点"
       ],
       "locale": "overseas",
       "market": "us"
@@ -706,7 +676,7 @@
       "source": "CNBC Investing",
       "source_type": "media",
       "date": "12/21",
-      "summary": "一位曾在3月低点择时获利3亿美元的交易员，对美股标普500指数做出新的看涨押注。",
+      "summary": "曾精准择时3月低点获利3亿美元的交易员，对美股标普500指数做出新的看涨押注。",
       "importance": 1,
       "rank": 0,
       "tags": [
@@ -723,7 +693,7 @@
       "source": "CNBC Investing",
       "source_type": "media",
       "date": "12/20",
-      "summary": "CNBC报道股息投资今年跑赢标普500指数，并列出2027年收益型投资清单。",
+      "summary": "CNBC称股息投资今年跑赢标普500指数，并列出2027年收益型投资清单。",
       "importance": 1,
       "rank": 0,
       "tags": [
@@ -740,7 +710,7 @@
       "source": "CNBC Investing",
       "source_type": "media",
       "date": "12/20",
-      "summary": "伯克希尔新增买入推动其对达美航空的持股比例升至10%以上。",
+      "summary": "伯克希尔新增买入推动其持有的达美航空股份超过10%。",
       "importance": 2,
       "rank": 0,
       "tags": [
@@ -752,12 +722,30 @@
       "market": "us"
     },
     {
-      "url": "https://www.investing.com/news/sec-filings/maison-solutions-adjourns-special-stockholder-meeting-due-to-lack-of-quorum-93CH-5101449",
-      "title_cn": "Maison Solutions adjourns special stockholder meeting due to lack of quorum",
+      "url": "https://www.investing.com/news/stock-market-news/trump-says-well-see-when-asked-if-he-will-sign-ai-chips-export-control-bill-5101530",
+      "title_cn": "Trump says, ’We’ll see’ when asked if he will sign AI chips export control bill",
       "source": "Investing.com News",
       "source_type": "media",
       "date": "12/22",
-      "summary": "Maison Solutions因出席人数不足法定人数，特别股东大会延期。",
+      "summary": "特朗普被问及是否会签署AI芯片出口管制法案时表示“拭目以待”。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "AI芯片",
+        "出口管制",
+        "政策"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/wingstop-adds-monique-matheson-to-board-announces-director-retirement-93CH-5101534",
+      "title_cn": "Wingstop adds Monique Matheson to board, announces director retirement",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/22",
+      "summary": "Wingstop宣布任命Monique Matheson为董事，并公布一名董事退休。",
       "importance": 1,
       "rank": 0,
       "tags": [
@@ -768,100 +756,81 @@
       "market": "us"
     },
     {
-      "url": "https://www.investing.com/news/company-news/ftc-clears-mimedx-acquisition-of-sanara-medtech-93CH-5101448",
-      "title_cn": "FTC clears MiMedx acquisition of Sanara MedTech",
+      "url": "https://www.investing.com/news/insider-trading-news/clover-health-cfo-sells-139621-in-stock-to-cover-taxes-93CH-5101529",
+      "title_cn": "Clover Health CFO sells $139,621 in stock to cover taxes",
       "source": "Investing.com News",
       "source_type": "media",
       "date": "12/22",
-      "summary": "美国联邦贸易委员会批准MiMedx收购Sanara MedTech。",
+      "summary": "Clover Health首席财务官出售价值139,621美元的股票以缴纳税款。",
       "importance": 1,
       "rank": 0,
       "tags": [
         "美股",
-        "并购",
-        "医药"
+        "内部交易"
       ],
       "locale": "overseas",
       "market": "us"
     },
     {
-      "url": "https://www.investing.com/news/cryptocurrency-news/zcash-rallies-15-as-anthropic-research-puts-quantumresistant-crypto-in-focus-5101378",
-      "title_cn": "Zcash rallies 31% as Anthropic research puts quantum-resistant crypto in focus",
+      "url": "https://www.investing.com/news/insider-trading-news/clover-health-officer-sells-54300-in-common-stock-93CH-5101528",
+      "title_cn": "Clover Health officer sells $54,300 in common stock",
       "source": "Investing.com News",
       "source_type": "media",
       "date": "12/22",
-      "summary": "受Anthropic研究使抗量子加密货币受到关注影响，Zcash上涨31%。",
-      "importance": 1,
-      "rank": 0,
-      "tags": [
-        "加密货币",
-        "量子计算",
-        "美股"
-      ],
-      "locale": "overseas",
-      "market": "us"
-    },
-    {
-      "url": "https://www.investing.com/news/stock-market-news/trump-signals-skepticism-on-chip-export-bill-in-wsj-interview-5101443",
-      "title_cn": "Trump signals skepticism on chip export bill in WSJ interview",
-      "source": "Investing.com News",
-      "source_type": "media",
-      "date": "12/22",
-      "summary": "特朗普在接受《华尔街日报》采访时对芯片出口法案表达怀疑态度。",
-      "importance": 3,
-      "rank": 0,
-      "tags": [
-        "半导体",
-        "出口管制",
-        "政策"
-      ],
-      "locale": "overseas",
-      "market": "us"
-    },
-    {
-      "url": "https://www.investing.com/news/insider-trading-news/vera-bradley-director-ivan-brockman-buys-52167-in-stock-93CH-5101441",
-      "title_cn": "Vera Bradley director Ivan Brockman buys $52,167 in stock",
-      "source": "Investing.com News",
-      "source_type": "media",
-      "date": "12/22",
-      "summary": "Vera Bradley董事Ivan Brockman买入公司股票，金额为52,167美元。",
+      "summary": "Clover Health一名高管出售价值54,300美元的普通股。",
       "importance": 1,
       "rank": 0,
       "tags": [
         "美股",
-        "内部人交易"
+        "内部交易"
       ],
       "locale": "overseas",
       "market": "us"
     },
     {
-      "url": "https://www.investing.com/news/insider-trading-news/globalstar-cfo-sells-34870-in-company-stock-93CH-5101440",
-      "title_cn": "Globalstar CFO sells $34,870 in company stock",
+      "url": "https://www.investing.com/news/insider-trading-news/ssc-technologies-director-sells-403-million-in-common-stock-93CH-5101527",
+      "title_cn": "SS&C Technologies director sells $4.03 million in common stock",
       "source": "Investing.com News",
       "source_type": "media",
       "date": "12/22",
-      "summary": "Globalstar首席财务官出售公司股票，金额为34,870美元。",
+      "summary": "SS&C Technologies一名董事出售价值403万美元的普通股。",
       "importance": 1,
       "rank": 0,
       "tags": [
         "美股",
-        "内部人交易"
+        "内部交易"
       ],
       "locale": "overseas",
       "market": "us"
     },
     {
-      "url": "https://www.investing.com/news/insider-trading-news/globalstar-general-counsel-sells-34870-in-common-stock-93CH-5101439",
-      "title_cn": "Globalstar general counsel sells $34,870 in common stock",
+      "url": "https://www.investing.com/news/sec-filings/advanced-flower-capital-increases-credit-facility-to-50-million-with-tcgsl-llc-93CH-5101525",
+      "title_cn": "Advanced Flower Capital increases credit facility to $50 million with TCGSL LLC",
       "source": "Investing.com News",
       "source_type": "media",
       "date": "12/22",
-      "summary": "Globalstar总法律顾问出售公司普通股，金额为34,870美元。",
+      "summary": "Advanced Flower Capital与TCGSL LLC将信贷额度提高至5000万美元。",
       "importance": 1,
       "rank": 0,
       "tags": [
         "美股",
-        "内部人交易"
+        "融资"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/jushi-holdings-ceo-buys-175708-in-common-stock-93CH-5101508",
+      "title_cn": "Jushi Holdings CEO buys $175,708 in common stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/22",
+      "summary": "Jushi Holdings首席执行官买入价值175,708美元的普通股。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部交易"
       ],
       "locale": "overseas",
       "market": "us"
