@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-23",
   "events": {
     "信贷|利率|客群": {
       "id": "信贷|利率|客群",
@@ -5061,37 +5061,6 @@
         "#12%"
       ],
       "peakScore": 84
-    },
-    "ev-u7295z": {
-      "id": "ev-u7295z",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "market",
-      "firstBroadcastAt": "2026-09-23",
-      "lastBroadcastAt": "2026-09-23",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-09-23",
-          "section": "must_read",
-          "title": "百亿级商品期货增至16个",
-          "text": "百亿级商品期货增至16个 贵金属板块最吸金，客户对贵金属关注度上升，可作为财富货架与配置咨询的补充方向。",
-          "facts": [],
-          "broadcastAt": "2026-09-23T07:34:15+08:00",
-          "url": "https://finance.sina.com.cn/jjxw/2026-09-23/doc-inisuhkp5327739.shtml",
-          "score": 61,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "百亿级商品期货增至16个 百亿级商品期货增至16个 贵金属板块最吸金，客户对贵金属关注度上升，可作为财富货架与配置咨询的补充方向。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 61
     },
     "个贷|广东": {
       "id": "个贷|广东",
@@ -12640,110 +12609,6 @@
       ],
       "peakScore": 69
     },
-    "ev-a4i4ll": {
-      "id": "ev-a4i4ll",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-11-07",
-      "lastBroadcastAt": "2026-11-07",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-07",
-          "section": "must_read",
-          "title": "十五五专项规划明确金融方向",
-          "text": "十五五专项规划明确金融方向 重点领域融资方向渐明，对公与零售联动行业清单可对照梳理。",
-          "facts": [],
-          "broadcastAt": "2026-11-07T07:11:20+08:00",
-          "url": "https://m.21jingji.com/article/20261107/herald/f27a6469d87ca9f50ca489676e7fe88e.html",
-          "score": 21,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "十五五专项规划明确金融方向 十五五专项规划明确金融方向 重点领域融资方向渐明，对公与零售联动行业清单可对照梳理。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 21
-    },
-    "#4%|创业板": {
-      "id": "#4%|创业板",
-      "topicTags": [
-        "资本市场"
-      ],
-      "anchors": [
-        "创业板",
-        "#4%"
-      ],
-      "kind": "market",
-      "firstBroadcastAt": "2026-11-07",
-      "lastBroadcastAt": "2026-11-07",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-07",
-          "section": "must_read",
-          "title": "创业板指单日大跌近4%",
-          "text": "创业板指单日大跌近4% 下跌个股超4700只，权益持仓客户浮亏面扩大，市场情绪处于敏感区间。",
-          "facts": [
-            "#4%",
-            "@创业板"
-          ],
-          "broadcastAt": "2026-11-07T07:11:20+08:00",
-          "url": "https://finance.sina.com.cn/tob/2026-11-06/doc-inixuqhy8848088.shtml",
-          "score": 59,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "创业板指单日大跌近4% 创业板指单日大跌近4% 下跌个股超4700只，权益持仓客户浮亏面扩大，市场情绪处于敏感区间。"
-      ],
-      "broadcastedFacts": [
-        "#4%",
-        "@创业板"
-      ],
-      "peakScore": 59
-    },
-    "ev-tzor87": {
-      "id": "ev-tzor87",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "policy",
-      "firstBroadcastAt": "2026-11-07",
-      "lastBroadcastAt": "2026-11-07",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-07",
-          "section": "must_read",
-          "title": "金融工作报告重申稳市机制",
-          "text": "金融工作报告重申稳市机制 与国常会表述一致，政策连续性强化，长期资金入市方向不变。",
-          "facts": [],
-          "broadcastAt": "2026-11-07T07:11:20+08:00",
-          "url": "https://finance.cctv.com/2026/11/06/ARTI9RZeAzgXmeRRMTtUJ2gZ261106.shtml",
-          "score": 34,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "金融工作报告重申稳市机制 金融工作报告重申稳市机制 与国常会表述一致，政策连续性强化，长期资金入市方向不变。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 34
-    },
     "#2027年|保险|存款|客群": {
       "id": "#2027年|保险|存款|客群",
       "topicTags": [
@@ -17988,16 +17853,143 @@
     }
   },
   "today": {
-    "date": "2026-12-22",
-    "entries": []
+    "date": "2026-12-23",
+    "entries": [
+      {
+        "date": "2026-12-23",
+        "section": "must_read",
+        "title": "理财规模逼近34万亿，降幅收窄",
+        "text": "理财规模逼近34万亿，降幅收窄 12月存续规模降幅收窄，跨年回流资金配置思路或生变，财富货架承接节奏面临调整。",
+        "facts": [
+          "#34万亿",
+          "#12月"
+        ],
+        "broadcastAt": "2026-12-23T07:11:32+08:00",
+        "url": "https://finance.sina.com.cn/money/lcxqs/2026-12-22/doc-inkezkpv5003789.shtml",
+        "score": 61,
+        "novelty": 0.7050000000000001,
+        "angle": "受影响人群"
+      },
+      {
+        "date": "2026-12-23",
+        "section": "must_read",
+        "title": "2027年养老金上调信号明确",
+        "text": "2027年养老金上调信号明确 补低扶弱、缩小差距的调整方向明确，养老客群收入预期改善，养老金融产品适配需求上升。",
+        "facts": [
+          "#2027年",
+          "!上调"
+        ],
+        "broadcastAt": "2026-12-23T07:11:32+08:00",
+        "url": "https://www.yicai.com/news/103502163.html",
+        "score": 56,
+        "novelty": 0.5407608695652174,
+        "angle": "数据验证"
+      },
+      {
+        "date": "2026-12-23",
+        "section": "must_read",
+        "title": "居民财富再配置延续，存款向理财迁徙",
+        "text": "居民财富再配置延续，存款向理财迁徙 存款向理财、基金迁徙趋势延续，跨年资金承接与客户分层经营面临新的配置诉求。",
+        "facts": [],
+        "broadcastAt": "2026-12-23T07:11:32+08:00",
+        "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-22/doc-inkeyiaa2611078.shtml",
+        "score": 61,
+        "novelty": 0.25,
+        "angle": "数据验证"
+      },
+      {
+        "date": "2026-12-23",
+        "section": "insights",
+        "title": "跨年理财回流资金配置思路生变",
+        "text": "跨年理财回流资金配置思路生变 跨年回流资金的配置思路或生变，客户对收益空档与到账时点的敏感度上升，货架承接节奏面临调整。",
+        "facts": [],
+        "broadcastAt": "2026-12-23T07:11:32+08:00",
+        "url": "https://finance.sina.com.cn/money/lcxqs/2026-12-22/doc-inkezkpv5003789.shtml",
+        "novelty": 0.18617021276595744,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-23",
+        "section": "insights",
+        "title": "养老金上调补低扶弱",
+        "text": "养老金上调补低扶弱 养老客群收入预期改善，养老金融产品适配需求上升，中低养老金客群的配置意愿出现变化。",
+        "facts": [
+          "!上调"
+        ],
+        "broadcastAt": "2026-12-23T07:11:32+08:00",
+        "url": "https://www.yicai.com/news/103502163.html",
+        "novelty": 0.13124999999999998,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-23",
+        "section": "insights",
+        "title": "广东固投降10.5%",
+        "text": "广东固投降10.5% 基建与地产相关零售信贷需求走弱，按揭与经营贷投放环境偏冷，相关客群的融资意愿下降。",
+        "facts": [
+          "#10.5%",
+          "@广东"
+        ],
+        "broadcastAt": "2026-12-23T07:11:32+08:00",
+        "url": "https://www.stcn.com/article/detail/4390748.html",
+        "novelty": 0.4795454545454545,
+        "angle": "客户行动"
+      },
+      {
+        "date": "2026-12-23",
+        "section": "insights",
+        "title": "理财公司落地标准利率互换",
+        "text": "理财公司落地标准利率互换 理财公司开始用标准利率互换管理利率风险，产品净值波动有望更可控，代销产品收益稳定性出现变化。",
+        "facts": [
+          "!落地"
+        ],
+        "broadcastAt": "2026-12-23T07:11:32+08:00",
+        "url": "https://finance.sina.com.cn/money/lcxqs/2026-12-22/doc-inkeypka1962429.shtml",
+        "novelty": 0.759090909090909,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-23",
+        "section": "insights",
+        "title": "广东社零仅增0.7%",
+        "text": "广东社零仅增0.7% 消费复苏偏弱，信用卡与消费信贷客群的还款能力与消费意愿分化，本地消费场景获客难度上升。",
+        "facts": [
+          "#0.7%",
+          "@广东"
+        ],
+        "broadcastAt": "2026-12-23T07:11:32+08:00",
+        "url": "https://www.stcn.com/article/detail/4390746.html",
+        "novelty": 0.5343023255813953,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-23",
+        "section": "insights",
+        "title": "宜信非标进入最后七个月",
+        "text": "宜信非标进入最后七个月 非标存量客户面临资产配置替代需求，相关客群的风险排查与替代产品承接诉求上升。",
+        "facts": [],
+        "broadcastAt": "2026-12-23T07:11:32+08:00",
+        "url": "https://www.guancha.cn/GuanJinRong/2026_12_22_913494.shtml",
+        "novelty": 0.2943181818181818,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-23",
+        "section": "risk",
+        "title": "现金业务差错处理争议",
+        "text": "现金业务差错处理争议 存12万元少了1700元的争议，银行回应点钞机震动。 网点现金操作流程与客户沟通面临合规检视，个贷与财富条线的客户信任度受影响，风控需关注现金差错处理规范。",
+        "facts": [
+          "#12万元",
+          "#1700元"
+        ],
+        "broadcastAt": "2026-12-23T07:11:32+08:00",
+        "score": 66,
+        "novelty": 1
+      }
+    ],
+    "runId": "51194565545"
   },
   "ipoVoicing": {
-    "广东高斯宝电气股份有限公司": [
-      "2026-12-15"
-    ],
-    "广东东岛新能源股份有限公司": [
-      "2026-12-15"
-    ],
     "深圳迅策科技股份有限公司": [
       "2026-12-16"
     ],
@@ -18033,6 +18025,22 @@
       "2026-09-29",
       "2026-10-14",
       "2026-12-22"
+    ],
+    "广东伊莱特科技股份有限公司": [
+      "2026-12-23"
+    ],
+    "广东松田科技股份有限公司": [
+      "2026-10-15",
+      "2026-12-23"
+    ],
+    "广东岚瑞技术集团股份有限公司": [
+      "2026-12-23"
+    ],
+    "广东高斯宝电气股份有限公司": [
+      "2026-12-15"
+    ],
+    "广东东岛新能源股份有限公司": [
+      "2026-12-15"
     ],
     "华普微": [
       "2026-12-04",
@@ -18201,9 +18209,6 @@
       "2026-10-14"
     ],
     "佛山市青松科技股份有限公司": [
-      "2026-10-15"
-    ],
-    "广东松田科技股份有限公司": [
       "2026-10-15"
     ],
     "安美科技股份有限公司": [

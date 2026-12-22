@@ -1,0 +1,1501 @@
+{
+  "date": "2026-12-23",
+  "hero_line": "今天主要看四个方面：广州本地；流动性与货币；八部门发文完善…；财富理财。",
+  "must_read": [
+    {
+      "title": "存12万元少了1700元，银行不能只回应“点钞机震动”",
+      "url": "https://m.21jingji.com/article/20261222/herald/0265d915341103776231d4fe5619770e.html",
+      "why": "簇内 1 条材料指向「存12万元少了1700元，银行不能只回应“点钞机震…」；后续观察其落地节奏与影响面。",
+      "delta": {
+        "state": "new",
+        "confidence": "high"
+      }
+    },
+    {
+      "title": "宜信二十年终局：一场取消提问的电话会，与非标帝国的最后七个月",
+      "url": "https://www.guancha.cn/GuanJinRong/2026_12_22_913494.shtml",
+      "why": "簇内 1 条材料指向「宜信二十年终局：一场取消提问的电话会，与非标帝国的…」；后续观察其落地节奏与影响面。",
+      "delta": {
+        "state": "new",
+        "confidence": "high"
+      }
+    },
+    {
+      "title": "息差磨底、资本潮起、词元登场 中国银行业讲述2026新故事",
+      "url": "https://www.stcn.com/article/detail/4391972.html",
+      "why": "簇内 1 条材料指向「息差磨底、资本潮起、词元登场 中国银行业讲述202…」；后续观察其落地节奏与影响面。",
+      "delta": {
+        "state": "new",
+        "confidence": "high"
+      }
+    },
+    {
+      "title": "投诉新规压实代销行责任，理财跨行代销面临两难，渠道深耕与定制成破局关键",
+      "url": "https://finance.sina.com.cn/roll/2026-12-22/doc-inkezefx5014549.shtml",
+      "why": "簇内 1 条材料指向「投诉新规压实代销行责任，理财跨行代销面临两难，渠道…」；后续观察其落地节奏与影响面。",
+      "delta": {
+        "state": "changed",
+        "issueNo": 12,
+        "highlights": [
+          "落地"
+        ],
+        "confidence": "high"
+      }
+    }
+  ],
+  "insights": [
+    {
+      "topic": "存12万元少了1700元，银行不能只回应“点钞机震动”",
+      "tags": [
+        "biz_insight"
+      ],
+      "impact": "该事项涉及biz_insight方向，可能影响对应客群的需求与渠道服务体验。",
+      "basis": "存12万元少1700元的争议提示现金业务差错处理与客户沟通需更规范，可对照检视网点现金操作流程。",
+      "sources": [
+        {
+          "title": "存12万元少了1700元，银行不能只回应“点钞机震动”",
+          "url": "https://m.21jingji.com/article/20261222/herald/0265d915341103776231d4fe5619770e.html"
+        }
+      ],
+      "delta": {
+        "state": "changed",
+        "issueNo": 5,
+        "highlights": [
+          "12万元",
+          "1700元"
+        ],
+        "confidence": "high"
+      },
+      "maturity": {
+        "stage": "clue"
+      }
+    },
+    {
+      "topic": "宜信二十年终局：一场取消提问的电话会，与非标帝国的最后七个月",
+      "tags": [
+        "biz_insight"
+      ],
+      "impact": "非标存量客户面临资产配置替代需求，相关客群的风险排查与替代产品承接诉求上升。",
+      "basis": "宜信非标业务进入最后七个月，提示关注相关存量客户的风险排查与资产配置替代需求。",
+      "sources": [
+        {
+          "title": "宜信二十年终局：一场取消提问的电话会，与非标帝国的最后七个月",
+          "url": "https://www.guancha.cn/GuanJinRong/2026_12_22_913494.shtml"
+        }
+      ],
+      "delta": {
+        "state": "followup",
+        "issueNo": 5,
+        "confidence": "medium"
+      },
+      "maturity": {
+        "stage": "clue"
+      }
+    },
+    {
+      "topic": "息差磨底、资本潮起、词元登场 中国银行业讲述2026新故事",
+      "tags": [
+        "biz_insight"
+      ],
+      "impact": "该事项涉及biz_insight方向，可能影响对应客群的需求与渠道服务体验。",
+      "basis": "银行业2026年主线为息差磨底、资本补充与AI应用，提示零售条线关注息差压力下的定价与获客策略调整。",
+      "sources": [
+        {
+          "title": "息差磨底、资本潮起、词元登场 中国银行业讲述2026新故事",
+          "url": "https://www.stcn.com/article/detail/4391972.html"
+        }
+      ],
+      "delta": {
+        "state": "followup",
+        "issueNo": 5,
+        "confidence": "medium"
+      },
+      "maturity": {
+        "stage": "clue"
+      }
+    },
+    {
+      "topic": "投诉新规压实代销行责任，理财跨行代销面临两难，渠道深耕与定制成破局关键",
+      "tags": [
+        "biz_insight"
+      ],
+      "impact": "该事项涉及biz_insight方向，可能影响对应客群的需求与渠道服务体验。",
+      "basis": "投诉新规压实代销行责任，跨行代销面临两难，提示财富条线梳理代销投诉处理流程与渠道合作模式。",
+      "sources": [
+        {
+          "title": "投诉新规压实代销行责任，理财跨行代销面临两难，渠道深耕与定制成破局关键",
+          "url": "https://finance.sina.com.cn/roll/2026-12-22/doc-inkezefx5014549.shtml"
+        }
+      ],
+      "delta": {
+        "state": "followup",
+        "issueNo": 5,
+        "confidence": "medium"
+      },
+      "maturity": {
+        "stage": "clue"
+      }
+    }
+  ],
+  "sections": {
+    "gz_local": [
+      {
+        "url": "https://news.dayoo.com/guangzhou/202612/22/139995_55036092.htm",
+        "title_cn": "2026年广州特殊资产管理大会将于12月23日开幕",
+        "title_orig": "2026年广州特殊资产管理大会将于12月23日开幕",
+        "source": "广州日报·大洋网(广州频道)",
+        "source_type": "media",
+        "date": "12/22",
+        "summary": "广州特殊资产管理大会12月23日开幕，可关注不良资产处置与特殊资产客群的业务机会。",
+        "importance": 1,
+        "rank": 8,
+        "tags": [
+          "市场",
+          "粤",
+          "客群"
+        ],
+        "locale": "gz",
+        "locale_evidence": "2026年广州特殊资产管理大会将于12月23日开幕",
+        "published_at": "2026-12-22T00:00:00.000Z",
+        "primary_domain": "customer_growth"
+      },
+      {
+        "url": "https://www.stcn.com/article/detail/4391938.html",
+        "title_cn": "300147：每10股转增14股，重整引进广州国资",
+        "title_orig": "300147：每10股转增14股，重整引进广州国资",
+        "source": "证券时报",
+        "source_type": "media",
+        "date": "12/22",
+        "summary": "300147每10股转增14股并重整引进广州国资，提示关注本地国资重整项目对相关客群与资产质量的影响。",
+        "importance": 1,
+        "rank": 6,
+        "tags": [
+          "粤",
+          "市场",
+          "客群"
+        ],
+        "locale": "gz",
+        "locale_evidence": "重整引进广州国资",
+        "published_at": "2026-12-22T15:19:00.000Z",
+        "primary_domain": "customer_growth"
+      }
+    ],
+    "biz_insight": [
+      {
+        "url": "https://finance.sina.com.cn/money/lcxqs/2026-12-22/doc-inkeypka1962429.shtml",
+        "title_cn": "两大理财公司落地标准利率互换，资管机构精细化利率风险管理再进一步",
+        "title_orig": "两大理财公司落地标准利率互换，资管机构精细化利率风险管理再进一步",
+        "source": "新浪财经·理财保险",
+        "source_type": "media",
+        "date": "12/22",
+        "summary": "理财公司开始用标准利率互换管理利率风险，产品净值波动有望更可控，可关注其对代销产品收益稳定性的影响。",
+        "importance": 3,
+        "rank": 1,
+        "tags": [
+          "财富"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-22T00:00:00.000Z",
+        "primary_domain": "wealth_aum"
+      },
+      {
+        "url": "https://m.21jingji.com/article/20261222/herald/0265d915341103776231d4fe5619770e.html",
+        "title_cn": "存12万元少了1700元，银行不能只回应“点钞机震动”",
+        "title_orig": "存12万元少了1700元，银行不能只回应“点钞机震动”",
+        "source": "21世纪经济报道·金融",
+        "source_type": "media",
+        "date": "12/22",
+        "summary": "存12万元少1700元的争议提示现金业务差错处理与客户沟通需更规范，可对照检视网点现金操作流程。",
+        "importance": 1,
+        "rank": 2,
+        "tags": [
+          "客群",
+          "监管合规"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-22T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "risk_consumer"
+        ]
+      },
+      {
+        "url": "https://www.guancha.cn/GuanJinRong/2026_12_22_913494.shtml",
+        "title_cn": "宜信二十年终局：一场取消提问的电话会，与非标帝国的最后七个月",
+        "title_orig": "宜信二十年终局：一场取消提问的电话会，与非标帝国的最后七个月",
+        "source": "观察者网·金融",
+        "source_type": "media",
+        "date": "12/22",
+        "summary": "宜信非标业务进入最后七个月，提示关注相关存量客户的风险排查与资产配置替代需求。",
+        "importance": 1,
+        "rank": 3,
+        "tags": [
+          "财富",
+          "竞对动态"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-22T00:00:00.000Z",
+        "primary_domain": "wealth_aum"
+      },
+      {
+        "url": "https://www.stcn.com/article/detail/4391972.html",
+        "title_cn": "息差磨底、资本潮起、词元登场 中国银行业讲述2026新故事",
+        "title_orig": "息差磨底、资本潮起、词元登场 中国银行业讲述2026新故事",
+        "source": "证券时报",
+        "source_type": "media",
+        "date": "12/23",
+        "summary": "银行业2026年主线为息差磨底、资本补充与AI应用，提示零售条线关注息差压力下的定价与获客策略调整。",
+        "importance": 2,
+        "rank": 4,
+        "tags": [
+          "市场",
+          "竞对动态",
+          "客群"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-23T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "channel_ai"
+        ]
+      },
+      {
+        "url": "https://finance.sina.com.cn/roll/2026-12-22/doc-inkezefx5014549.shtml",
+        "title_cn": "投诉新规压实代销行责任，理财跨行代销面临两难，渠道深耕与定制成破局关键",
+        "title_orig": "投诉新规压实代销行责任，理财跨行代销面临两难，渠道深耕与定制成破局关键",
+        "source": "新浪财经·理财保险",
+        "source_type": "media",
+        "date": "12/22",
+        "summary": "投诉新规压实代销行责任，跨行代销面临两难，提示财富条线梳理代销投诉处理流程与渠道合作模式。",
+        "importance": 3,
+        "rank": 5,
+        "tags": [
+          "财富",
+          "监管合规"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-22T00:00:00.000Z",
+        "primary_domain": "wealth_aum",
+        "related_domains": [
+          "risk_consumer"
+        ]
+      },
+      {
+        "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-22/doc-inkeyiaa2611078.shtml",
+        "title_cn": "资金迁徙，潮向何方——居民财富再配置的2026",
+        "title_orig": "资金迁徙，潮向何方——居民财富再配置的2026",
+        "source": "新浪财经·银行频道",
+        "source_type": "media",
+        "date": "12/22",
+        "summary": "居民财富再配置趋势延续，存款向理财、基金迁徙，提示财富条线提前布局跨年资金承接与客户分层经营。",
+        "importance": 2,
+        "rank": 6,
+        "tags": [
+          "财富",
+          "客群"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-22T00:00:00.000Z",
+        "primary_domain": "wealth_aum",
+        "related_domains": [
+          "customer_growth"
+        ]
+      }
+    ],
+    "policy_market": [
+      {
+        "url": "https://www.cnfin.com/hg-lb/detail/20261223/4512637_1.html",
+        "title_cn": "八部门发文完善民企参与国家重大项目建设长效机制",
+        "title_orig": "八部门发文完善民企参与国家重大项目建设长效机制",
+        "source": "新华财经",
+        "source_type": "media",
+        "date": "12/23",
+        "summary": "八部门发文完善民企参与国家重大项目长效机制，提示可关注民企项目配套融资与结算服务机会。",
+        "importance": 1,
+        "rank": 1,
+        "tags": [
+          "信贷",
+          "政银合作",
+          "客群"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-23T00:00:00.000Z",
+        "primary_domain": "customer_growth"
+      },
+      {
+        "url": "https://finance.cctv.com/2026/12/22/ARTIikocjtWr1zlgM9W5G2y9261222.shtml",
+        "title_cn": "2026全年LPR按兵不动，明年有望全面降息",
+        "title_orig": "2026全年LPR按兵不动，明年有望全面降息",
+        "source": "央视财经",
+        "source_type": "media",
+        "date": "12/22",
+        "summary": "2026全年LPR按兵不动、明年有望全面降息，提示零售条线提前评估房贷定价与客户利率预期沟通。",
+        "importance": 3,
+        "rank": 2,
+        "tags": [
+          "市场",
+          "客群"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-22T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "retail_credit"
+        ]
+      },
+      {
+        "url": "https://www.yicai.com/news/103502030.html",
+        "title_cn": "所持上市公司股份遭司法冻结，华发集团流动性承压",
+        "title_orig": "所持上市公司股份遭司法冻结，华发集团流动性承压",
+        "source": "第一财经·新闻",
+        "source_type": "media",
+        "date": "12/22",
+        "summary": "华发集团所持上市公司股份遭司法冻结、流动性承压，提示关注相关客户与代发、按揭业务的潜在影响。",
+        "importance": 1,
+        "rank": 4,
+        "tags": [
+          "市场",
+          "粤",
+          "客群"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-22T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "retail_credit"
+        ]
+      },
+      {
+        "url": "https://www.cnfin.com/yw-lb/detail/20261222/4512559_1.html",
+        "title_cn": "银行间市场民企发债“量增面扩” 前11个月164家民企融资7333亿元",
+        "title_orig": "银行间市场民企发债“量增面扩” 前11个月164家民企融资7333亿元",
+        "source": "新华财经",
+        "source_type": "media",
+        "date": "12/22",
+        "summary": "前11个月164家民企发债融资7333亿元，提示关注民企融资渠道拓宽对零售代",
+        "importance": 1,
+        "rank": 5,
+        "tags": [
+          "信贷",
+          "市场",
+          "客群"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-22T00:00:00.000Z",
+        "primary_domain": "customer_growth"
+      },
+      {
+        "url": "https://finance.cctv.com/2026/12/22/ARTIXaGPd8JctqJEKFTIowBD261222.shtml",
+        "title_cn": "多地披露2027年一季度地方债发行计划",
+        "title_orig": "多地披露2027年一季度地方债发行计划",
+        "source": "央视财经",
+        "source_type": "media",
+        "date": "12/22",
+        "summary": "多地披露2027年一季度地方债发行计划，提示关注财政资金投放节奏对零售存款与代发业务的影响。",
+        "importance": 1,
+        "rank": 7,
+        "tags": [
+          "市场",
+          "客群"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-22T00:00:00.000Z",
+        "primary_domain": "customer_growth"
+      },
+      {
+        "url": "https://www.stcn.com/article/detail/4390748.html",
+        "title_cn": "广东：1—11月份全省固定资产投资同比下降10.5%",
+        "title_orig": "广东：1—11月份全省固定资产投资同比下降10.5%",
+        "source": "证券时报",
+        "source_type": "media",
+        "date": "12/22",
+        "summary": "广东1—11月固定资产投资同比下降10.5%，提示关注基建与地产相关零售信贷需求走弱的影响。",
+        "importance": 1,
+        "rank": 8,
+        "tags": [
+          "市场",
+          "粤",
+          "客群"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-22T06:10:00.000Z",
+        "primary_domain": "customer_growth"
+      },
+      {
+        "url": "https://www.stcn.com/article/detail/4390746.html",
+        "title_cn": "广东：1—11月份全省社会消费品零售总额同比增长0.7%",
+        "title_orig": "广东：1—11月份全省社会消费品零售总额同比增长0.7%",
+        "source": "证券时报",
+        "source_type": "media",
+        "date": "12/22",
+        "summary": "广东1—11月社零同比增长0.7%，消费复苏偏弱，提示消费信贷与信用卡客群经营需更精细。",
+        "importance": 2,
+        "rank": 9,
+        "tags": [
+          "市场",
+          "粤",
+          "客群"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-22T06:10:00.000Z",
+        "primary_domain": "customer_growth"
+      },
+      {
+        "url": "https://www.stcn.com/article/detail/4390744.html",
+        "title_cn": "广东：1—11月份全省规模以上工业增加值同比增长6.1%",
+        "title_orig": "广东：1—11月份全省规模以上工业增加值同比增长6.1%",
+        "source": "证券时报",
+        "source_type": "media",
+        "date": "12/22",
+        "summary": "广东1—11月规上工业增加值同比增长6.1%，提示制造业客群经营与代发、消费金融机会仍可挖掘。",
+        "importance": 1,
+        "rank": 10,
+        "tags": [
+          "市场",
+          "粤",
+          "客群"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-22T06:08:00.000Z",
+        "primary_domain": "customer_growth"
+      }
+    ],
+    "tech": [],
+    "ipo": [
+      {
+        "url": "https://www.sse.com.cn/listing/renewal/ipo/#2193@5",
+        "title_cn": "龙行天下：IPO注册生效（拟主板）",
+        "source": "上交所审核项目动态(官方)",
+        "source_type": "official",
+        "tier": "T1",
+        "date": "12/21",
+        "summary": "注册地：广东东莞市｜保荐：招商证券股份有限公司｜受理：2026-05-29｜状态：IPO注册生效｜更新：2026-12-21｜行业：皮革、毛皮、羽毛及其制品和制鞋业",
+        "ipoStage": "stage-registered",
+        "ipoMeta": "保荐 招商证券股份有限公司 ｜ 拟上市主板 ｜ 受理 2026-05-29",
+        "ipoCity": "东莞市",
+        "importance": 3,
+        "rank": 1,
+        "tags": [
+          "粤",
+          "状态:注册生效"
+        ],
+        "locale": "national",
+        "delta": {
+          "state": "followup",
+          "confidence": "high"
+        },
+        "published_at": "2026-12-21T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "wealth_aum"
+        ]
+      },
+      {
+        "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004431",
+        "title_cn": "柳鑫股份：IPO提交注册（拟创业板）",
+        "source": "深交所审核项目动态(官方)",
+        "source_type": "official",
+        "tier": "T1",
+        "date": "12/20",
+        "summary": "注册地：广东｜保荐：中信建投｜受理：2026-06-12｜状态：提交注册｜更新：2026-12-20",
+        "ipoStage": "stage-registered",
+        "ipoMeta": "保荐 中信建投 ｜ 拟上市创业板 ｜ 受理 2026-06-12",
+        "ipoCity": "广东",
+        "importance": 2,
+        "rank": 2,
+        "tags": [
+          "粤",
+          "状态:提交注册"
+        ],
+        "locale": "national",
+        "delta": {
+          "state": "followup",
+          "confidence": "high"
+        },
+        "published_at": "2026-12-20T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "wealth_aum"
+        ]
+      },
+      {
+        "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1003912",
+        "title_cn": "艾为电气：IPO问询中（拟创业板）",
+        "source": "深交所审核项目动态(官方)",
+        "source_type": "official",
+        "tier": "T1",
+        "date": "12/18",
+        "summary": "注册地：广东｜保荐：中金公司｜受理：2025-06-20｜状态：已问询｜更新：2026-12-18",
+        "ipoStage": "stage-reviewing",
+        "ipoMeta": "保荐 中金公司 ｜ 拟上市创业板 ｜ 受理 2025-06-20",
+        "ipoCity": "广东",
+        "importance": 2,
+        "rank": 3,
+        "tags": [
+          "粤",
+          "状态:问询中"
+        ],
+        "locale": "national",
+        "delta": {
+          "state": "followup",
+          "confidence": "high"
+        },
+        "published_at": "2026-12-18T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "wealth_aum"
+        ]
+      },
+      {
+        "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/23/PREIPO_F0101_V01_20261223_37685_Q/EE92D65106A94EDEBB732C752BB4EC78/关于广东松田科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
+        "title_cn": "广东松田科技股份有限公司 (辅导验收) [广东证监局]",
+        "source": "证监会辅导备案(官方csrcfd)",
+        "source_type": "official",
+        "tier": "T1",
+        "date": "12/23",
+        "summary": "IPO辅导备案 | 辅导机构: 东方证券股份有限公司 | 备案时间: 2026-07-30 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-23",
+        "importance": 1,
+        "rank": 4,
+        "tags": [
+          "状态:辅导验收"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-23T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "wealth_aum"
+        ]
+      },
+      {
+        "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/23/PREIPO_F0101_V01_20261223_37688_Q/D3E02D28FA684C86A64FA6F47E30E078/关于广东岚瑞技术集团股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
+        "title_cn": "广东岚瑞技术集团股份有限公司 (辅导验收) [广东证监局]",
+        "source": "证监会辅导备案(官方csrcfd)",
+        "source_type": "official",
+        "tier": "T1",
+        "date": "12/23",
+        "summary": "IPO辅导备案 | 辅导机构: 中信证券股份有限公司 | 备案时间: 2026-01-19 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-23",
+        "importance": 1,
+        "rank": 5,
+        "tags": [
+          "状态:辅导验收"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-23T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "wealth_aum"
+        ]
+      },
+      {
+        "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37661_Q/649131F7316246F2824BB7D96419D3F1/关于深圳硕日新能科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
+        "title_cn": "深圳硕日新能科技股份有限公司 (辅导验收) [深圳证监局]",
+        "source": "证监会辅导备案(官方csrcfd)",
+        "source_type": "official",
+        "tier": "T1",
+        "date": "12/17",
+        "summary": "IPO辅导备案 | 辅导机构: 国泰海通证券股份有限公司 | 备案时间: 2026-01-23 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-17",
+        "ipoStage": "stage-coach-done",
+        "ipoMeta": "",
+        "ipoCity": "广东",
+        "importance": 1,
+        "rank": 6,
+        "tags": [
+          "粤",
+          "状态:辅导验收"
+        ],
+        "locale": "national",
+        "delta": {
+          "state": "followup",
+          "confidence": "high"
+        },
+        "published_at": "2026-12-17T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "wealth_aum"
+        ]
+      },
+      {
+        "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37668_Q/0D009D77D9144E7C8D6E473FE902D9E8/关于深圳市道元工业股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导工作完成报告.pdf",
+        "title_cn": "深圳市道元工业股份有限公司 (辅导验收) [深圳证监局]",
+        "source": "证监会辅导备案(官方csrcfd)",
+        "source_type": "official",
+        "tier": "T1",
+        "date": "12/17",
+        "summary": "IPO辅导备案 | 辅导机构: 国联民生证券承销保荐有限公司 | 备案时间: 2024-01-08 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-",
+        "ipoStage": "stage-coach-done",
+        "ipoMeta": "",
+        "ipoCity": "广东",
+        "importance": 1,
+        "rank": 7,
+        "tags": [
+          "粤",
+          "状态:辅导验收"
+        ],
+        "locale": "national",
+        "delta": {
+          "state": "followup",
+          "confidence": "high"
+        },
+        "published_at": "2026-12-17T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "wealth_aum"
+        ]
+      },
+      {
+        "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/23/PREIPO_F0101_V01_20261223_37681_Q/32D2A9A613E44D65B5154E26AD21E97C/关于广东伊莱特科技股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
+        "title_cn": "广东伊莱特科技股份有限公司 (辅导备案) [广东证监局]",
+        "source": "证监会辅导备案(官方csrcfd)",
+        "source_type": "official",
+        "tier": "T1",
+        "date": "12/23",
+        "summary": "IPO辅导备案 | 辅导机构: 中泰证券股份有限公司 | 备案时间: 2026-12-22 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-23",
+        "importance": 1,
+        "rank": 8,
+        "tags": [
+          "状态:辅导备案"
+        ],
+        "locale": "national",
+        "published_at": "2026-12-23T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "wealth_aum"
+        ]
+      },
+      {
+        "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37675_Q/77D8CCAC198B4002802D3521EC15B593/关于深圳技威时代科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
+        "title_cn": "深圳技威时代科技股份有限公司 (辅导备案) [深圳证监局]",
+        "source": "证监会辅导备案(官方csrcfd)",
+        "source_type": "official",
+        "tier": "T1",
+        "date": "12/19",
+        "summary": "IPO辅导备案 | 辅导机构: 浙商证券股份有限公司 | 备案时间: 2026-12-18 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-19",
+        "ipoStage": "stage-tutoring",
+        "ipoMeta": "",
+        "ipoCity": "广东",
+        "importance": 1,
+        "rank": 9,
+        "tags": [
+          "粤",
+          "状态:辅导备案"
+        ],
+        "locale": "national",
+        "delta": {
+          "state": "followup",
+          "confidence": "high"
+        },
+        "published_at": "2026-12-19T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "wealth_aum"
+        ]
+      },
+      {
+        "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37676_Q/4BBEB9E72A334D629DC4FB74254EC830/关于深圳市航嘉驰源电气股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
+        "title_cn": "深圳市航嘉驰源电气股份有限公司 (辅导备案) [深圳证监局]",
+        "source": "证监会辅导备案(官方csrcfd)",
+        "source_type": "official",
+        "tier": "T1",
+        "date": "12/19",
+        "summary": "IPO辅导备案 | 辅导机构: 国泰海通证券股份有限公司 | 备案时间: 2026-12-18 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-19",
+        "ipoStage": "stage-tutoring",
+        "ipoMeta": "",
+        "ipoCity": "广东",
+        "importance": 1,
+        "rank": 10,
+        "tags": [
+          "粤",
+          "状态:辅导备案"
+        ],
+        "locale": "national",
+        "delta": {
+          "state": "followup",
+          "confidence": "high"
+        },
+        "published_at": "2026-12-19T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "wealth_aum"
+        ]
+      },
+      {
+        "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37660_Q/EBD616387D084493AA3475A261114EC9/关于广东彩龙新材料股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
+        "title_cn": "广东彩龙新材料股份有限公司 (辅导备案) [广东证监局]",
+        "source": "证监会辅导备案(官方csrcfd)",
+        "source_type": "official",
+        "tier": "T1",
+        "date": "12/17",
+        "summary": "IPO辅导备案 | 辅导机构: 东莞证券股份有限公司 | 备案时间: 2026-12-16 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-17",
+        "ipoStage": "stage-tutoring",
+        "ipoMeta": "",
+        "ipoCity": "广东",
+        "importance": 1,
+        "rank": 11,
+        "tags": [
+          "粤",
+          "状态:辅导备案"
+        ],
+        "locale": "national",
+        "delta": {
+          "state": "followup",
+          "confidence": "high"
+        },
+        "published_at": "2026-12-17T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "wealth_aum"
+        ]
+      },
+      {
+        "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37665_Q/F25C71AE6C8440F7BFBCC654500AE701/关于深圳市合川智能股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
+        "title_cn": "深圳市合川智能股份有限公司 (辅导备案) [深圳证监局]",
+        "source": "证监会辅导备案(官方csrcfd)",
+        "source_type": "official",
+        "tier": "T1",
+        "date": "12/17",
+        "summary": "IPO辅导备案 | 辅导机构: 国信证券股份有限公司 | 备案时间: 2026-12-16 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-17",
+        "ipoStage": "stage-tutoring",
+        "ipoMeta": "",
+        "ipoCity": "广东",
+        "importance": 1,
+        "rank": 12,
+        "tags": [
+          "粤",
+          "状态:辅导备案"
+        ],
+        "locale": "national",
+        "delta": {
+          "state": "followup",
+          "confidence": "high"
+        },
+        "published_at": "2026-12-17T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "wealth_aum"
+        ]
+      },
+      {
+        "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004751",
+        "title_cn": "博恩新材：IPO已受理（拟创业板）",
+        "source": "深交所审核项目动态(官方)",
+        "source_type": "official",
+        "tier": "T1",
+        "date": "12/21",
+        "summary": "注册地：广东｜保荐：国泰海通｜受理：2026-12-21｜状态：已受理｜更新：2026-12-21",
+        "ipoStage": "stage-reviewing",
+        "ipoMeta": "保荐 国泰海通 ｜ 拟上市创业板 ｜ 受理 2026-12-21",
+        "ipoCity": "广东",
+        "importance": 1,
+        "rank": 13,
+        "tags": [
+          "粤",
+          "状态:已受理"
+        ],
+        "locale": "national",
+        "delta": {
+          "state": "followup",
+          "confidence": "high"
+        },
+        "published_at": "2026-12-21T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "wealth_aum"
+        ]
+      },
+      {
+        "url": "https://www.bse.cn/audit/project_news_select.html#875218@P01",
+        "title_cn": "盛凌电子：IPO已受理（拟北交所）",
+        "source": "北交所审核项目动态(官方)",
+        "source_type": "official",
+        "tier": "T1",
+        "date": "12/17",
+        "summary": "注册地：广东省深圳市｜保荐：兴业证券股份有限公司｜代码：875218｜状态：IPO已受理｜更新：2026-12-17",
+        "ipoStage": "stage-reviewing",
+        "ipoMeta": "保荐 兴业证券股份有限公司 ｜ 拟上市北交所",
+        "ipoCity": "深圳市",
+        "importance": 1,
+        "rank": 14,
+        "tags": [
+          "粤",
+          "状态:已受理"
+        ],
+        "locale": "national",
+        "delta": {
+          "state": "followup",
+          "confidence": "high"
+        },
+        "published_at": "2026-12-17T00:00:00.000Z",
+        "primary_domain": "customer_growth",
+        "related_domains": [
+          "wealth_aum"
+        ]
+      }
+    ]
+  },
+  "risk": {
+    "topic": "现金业务差错处理争议",
+    "evidence": "存12万元少了1700元的争议，银行回应点钞机震动。",
+    "impact": "网点现金操作流程与客户沟通面临合规检视，个贷与财富条线的客户信任度受影响，风控需关注现金差错处理规范。",
+    "source": "T2",
+    "sources": [
+      {
+        "title": "存12万元少了1700元，银行不能只回应“点钞机震动”",
+        "url": "https://m.21jingji.com/article/20261222/herald/0265d915341103776231d4fe5619770e.html"
+      }
+    ],
+    "delta": {
+      "state": "new",
+      "confidence": "high"
+    }
+  },
+  "insightFunnel": {
+    "candidates": 12,
+    "played": 6,
+    "skippedByMemory": 4,
+    "dualCandidates": 3,
+    "sameAsMustRead": 2,
+    "target": 6,
+    "carry": {
+      "inStock": 4,
+      "candidates": 0,
+      "prompted": 0,
+      "quota": 2,
+      "selected": 0
+    },
+    "audit": {
+      "total": 4,
+      "sourcesTotal": 4,
+      "sourcesInSections": 4,
+      "grounded": 4,
+      "outOfSections": 0,
+      "contradicted": 0,
+      "items": []
+    }
+  },
+  "mustReadFunnel": {
+    "candidates": 10,
+    "played": 3,
+    "skippedByMemory": 4,
+    "gateRejected": 3,
+    "baseTarget": 3,
+    "extended": 0,
+    "target": 5
+  },
+  "stock_recap": {
+    "us": {
+      "overview": "纳指跌1.08%领跌，芯片出口管制法案与特朗普表态引发科技股抛压。",
+      "sectors": [
+        "英伟达反向ETF季度涨约40%，芯片巨头回调引发做空需求升温。",
+        "高盛、摩根大通、德银看好2027年太阳能反弹，政治格局变化成催化。",
+        "伯克希尔增持达美航空逾500万股，持股比例升至10%以上。",
+        "股息投资全年跑赢标普500，2027年收益配置清单受关注。"
+      ],
+      "spoken": "美股收盘，道指微跌0.04%，纳指跌1.08%，标普500跌0.42%。芯片出口管制法案与特朗普表态引发科技股抛压，英伟达反向ETF季度涨约40%。伯克希尔增持达美航空至10%以上，Zcash大涨31%。股息投资全年跑赢标普500。",
+      "meta": {
+        "source": "CNBC Investing",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-23"
+      },
+      "indices": [
+        {
+          "name": "道琼斯",
+          "value": "49781.23",
+          "changePct": "-0.04%"
+        },
+        {
+          "name": "纳斯达克",
+          "value": "24745.98",
+          "changePct": "-1.08%"
+        },
+        {
+          "name": "标普500",
+          "value": "7318.07",
+          "changePct": "-0.42%"
+        }
+      ]
+    },
+    "aShare": {
+      "overview": "三大指数集体收跌，创业板指跌3.40%，美芯片出口管制法案通过压制科技股。",
+      "sectors": [
+        "稀土、白酒逆市走强，资金避险转向防御与资源板块。",
+        "固态电池安全标准呼之欲出，23股业绩有望倍增，产业链获关注。",
+        "ETF连续举牌8家上市公司，被动增持到举牌创历史。",
+        "半导体行业协会表态支持政府反制，芯片出口管制法案已送交特朗普。",
+        "政策鼓励民企参与国家重大项目建设，相关板块获政策支撑。"
+      ],
+      "spoken": "A股三大指数集体收跌，上证跌0.59%，深成指跌1.95%，创业板指跌3.40%。美国众议院通过芯片出口管制法案，科技股承压。稀土和白酒板块逆市走强，固态电池安全标准呼之欲出，产业链受关注。ETF连续举牌8家上市公司，被动增持创历史。",
+      "meta": {
+        "source": "东方财富",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-23"
+      },
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": "3603.06",
+          "changePct": "-0.59%"
+        },
+        {
+          "name": "深证成指",
+          "value": "10621.37",
+          "changePct": "-1.95%"
+        },
+        {
+          "name": "创业板指",
+          "value": "2284.84",
+          "changePct": "-3.40%"
+        }
+      ]
+    },
+    "hk": {
+      "overview": "恒生指数收报22230.68点（+0.07%）；恒生科技收报3545.74点（-2.66%）。",
+      "sectors": [
+        "科网股普跌",
+        "应用软件板块下挫",
+        "智谱跌超13%"
+      ],
+      "meta": {
+        "source": "新浪财经·港股",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-23"
+      },
+      "sourceReport": {
+        "title": "港股收评：恒指涨0.07% 科指跌2.66% 科网股普跌 应用软件板块下挫 智谱跌超13%",
+        "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-22/doc-inkeyxxu2589217.shtml"
+      },
+      "indices": [
+        {
+          "name": "恒生指数",
+          "value": "22230.68",
+          "changePct": "+0.07%"
+        },
+        {
+          "name": "恒生科技",
+          "value": "3545.74",
+          "changePct": "-2.66%"
+        }
+      ]
+    },
+    "quoteChannel": "新浪行情",
+    "quoteDate": "2026-12-22",
+    "marketStatus": {
+      "reportDate": "2026-12-23",
+      "markets": {
+        "aShare": {
+          "fresh": true,
+          "dataDate": "2026-12-22"
+        },
+        "hk": {
+          "fresh": true,
+          "dataDate": "2026-12-22"
+        },
+        "us": {
+          "fresh": true,
+          "dataDate": "2026-12-22"
+        }
+      },
+      "allStale": false,
+      "note": "",
+      "spokenNote": "A股为 12月22日 周二 收盘；港股为 12月22日 周二 收盘；美股为 12月22日 周二 收盘"
+    }
+  },
+  "stock_news": [
+    {
+      "url": "https://finance.eastmoney.com/a/202612223960662058.html",
+      "title_cn": "美国众议院通过芯片出口管制法案已送交特朗普",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/22",
+      "summary": "美国众议院通过芯片出口管制相关法案，并已送交特朗普。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "半导体",
+        "出口管制",
+        "政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612223961214660.html",
+      "title_cn": "A股三大指数集体收跌稀土与白酒板块逆市走强",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/22",
+      "summary": "A股三大指数集体收跌，稀土与白酒板块逆市走强。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "稀土",
+        "白酒"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612223961172026.html",
+      "title_cn": "美国会审议通过《2026年出口管制现代化法案》商务部回应",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/22",
+      "summary": "美国国会审议通过《2026年出口管制现代化法案》，中国商务部就此作出回应。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "出口管制",
+        "政策",
+        "中美关系"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-22/doc-inkeyxxu2589217.shtml",
+      "title_cn": "港股收评：恒指涨0.07% 科指跌2.66% 科网股普跌 应用软件板块下挫 智谱跌超13%",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/22",
+      "summary": "港股收评：恒指涨0.07%，科指跌2.66%，科网股普跌，应用软件板块下挫，智谱跌超13%。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "恒指",
+        "科技股"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-23/doc-inkfaftp1262311.shtml",
+      "title_cn": "恒指牛熊街货比(38:62)︱12月23日",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "12月23日恒指牛熊街货比为38:62。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "恒指",
+        "衍生品"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-22/doc-inkeyaue2660074.shtml",
+      "title_cn": "港股IPO基石投资者阵容扩围 国际长钱加速布局",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/22",
+      "summary": "港股IPO基石投资者阵容扩围，国际长线资金加速布局。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO",
+        "基石投资者"
+      ],
+      "locale": "national",
+      "market": "hk"
+    }
+  ],
+  "redchipPanel": {
+    "entries": [
+      {
+        "leadId": "us-1877971",
+        "nameCn": "POMDOCTOR Ltd  (POM)",
+        "nameEn": "",
+        "board": "美股",
+        "status": "F-1/F-1A",
+        "verdict": "redchip",
+        "label": "红筹线索",
+        "domicile": "开曼群岛",
+        "gdCityHits": 56,
+        "vie": "historical",
+        "submitDate": "2026-12-17",
+        "isNew": false,
+        "matched": false,
+        "reportUrl": "../redchip/r/us-1877971.html",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1877971/000121390026130216/ea0315402-f1_pomdoc.htm"
+      }
+    ],
+    "capturedAt": "2026-12-23T07:09:54+08:00",
+    "capturedSource": "snapshot",
+    "ledgerCount": 40,
+    "lastChangedAt": "2026-12-19T07:09:00+08:00",
+    "ledgerByMarket": {
+      "us": 2,
+      "hk": 38
+    },
+    "gdAdjacent": [
+      {
+        "leadId": "108707",
+        "nameCn": "Guangzhou Haote Energy Saving Technology Co., Ltd.",
+        "nameEn": "",
+        "submitDate": "2026-12-14",
+        "domicile": "中国(境内)",
+        "gdCityHits": 10,
+        "market": "hk",
+        "sourceUrl": "https://www1.hkexnews.hk/app/sehk/2026/108707/documents/sehk26063003596.pdf"
+      }
+    ]
+  },
+  "researchPanel": {
+    "items": [
+      {
+        "title": "2026年1-11月财政数据点评：个税收入延续高增 财政跨年平稳发力",
+        "url": "https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/macro/rptid/851288466072/index.phtml",
+        "publishedAt": "2026-12-22",
+        "org": "渤海证券股份有限公司",
+        "researchers": "王哲语/周喜/李济安",
+        "industry": "宏观"
+      },
+      {
+        "title": "宏观点评：外强内弱延续 市场博弈加剧",
+        "url": "https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/macro/rptid/851287722374/index.phtml",
+        "publishedAt": "2026-12-22",
+        "org": "五矿证券有限公司",
+        "researchers": "尤春野",
+        "industry": "宏观"
+      },
+      {
+        "title": "2027年中国宏观年度展望：内需发力 接棒出口",
+        "url": "https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/macro/rptid/851283909138/index.phtml",
+        "publishedAt": "2026-12-22",
+        "org": "中信期货有限公司",
+        "researchers": "仲鼎/王丹/张皓云/朱善颖",
+        "industry": "宏观"
+      },
+      {
+        "title": "宏观深度报告：从贸易顺差到人民币国际化",
+        "url": "https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/macro/rptid/851281597823/index.phtml",
+        "publishedAt": "2026-12-22",
+        "org": "平安证券股份有限公司",
+        "researchers": "钟正生/张璐/常艺馨",
+        "industry": "宏观"
+      },
+      {
+        "title": "宏观专题报告：超强厄尔尼诺的宏观“预警”",
+        "url": "https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/macro/rptid/851274490370/index.phtml",
+        "publishedAt": "2026-12-22",
+        "org": "上海申银万国证券研究所有限公司",
+        "researchers": "赵伟/屠强/耿佩璇",
+        "industry": "宏观"
+      },
+      {
+        "title": "11月财政收支数据解读：11月财政收支同比双双转降",
+        "url": "https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/macro/rptid/851265981497/index.phtml",
+        "publishedAt": "2026-12-22",
+        "org": "国新证券股份有限公司",
+        "researchers": "郝大明",
+        "industry": "宏观"
+      },
+      {
+        "title": "宏观经济点评：技术的1997 信用的2000 周期的2019",
+        "url": "https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/macro/rptid/851251396715/index.phtml",
+        "publishedAt": "2026-12-22",
+        "org": "国金证券股份有限公司",
+        "researchers": "钟天/宋雪涛",
+        "industry": "宏观"
+      },
+      {
+        "title": "2027年宏观投资策略报告：稳中向新 与时偕行",
+        "url": "https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/macro/rptid/851266004208/index.phtml",
+        "publishedAt": "2026-12-21",
+        "org": "万联证券股份有限公司",
+        "researchers": "于天旭/刘俊言",
+        "industry": "宏观"
+      },
+      {
+        "title": "固定收益点评：退税加速 收支乏力",
+        "url": "https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/macro/rptid/851251936452/index.phtml",
+        "publishedAt": "2026-12-21",
+        "org": "国盛证券股份有限公司",
+        "researchers": "杨业伟/李美雍",
+        "industry": "宏观"
+      },
+      {
+        "title": "2026年11月物价数据点评：价格双双回落",
+        "url": "https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/macro/rptid/851251343689/index.phtml",
+        "publishedAt": "2026-12-21",
+        "org": "上海证券有限责任公司",
+        "researchers": "陈彦利/王伟力",
+        "industry": "宏观"
+      },
+      {
+        "title": "关于近期中央化债政策相关表态的解读：从财政化债到金融化债",
+        "url": "https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/macro/rptid/851251287282/index.phtml",
+        "publishedAt": "2026-12-21",
+        "org": "浙商证券股份有限公司",
+        "researchers": "李超/林成炜/尹豪",
+        "industry": "宏观"
+      },
+      {
+        "title": "2027年财政展望系列二：2027年 财政如何兼顾“稳”与“进”？",
+        "url": "https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/macro/rptid/851249025712/index.phtml",
+        "publishedAt": "2026-12-21",
+        "org": "上海申银万国证券研究所有限公司",
+        "researchers": "赵伟/贾东旭/侯倩楠",
+        "industry": "宏观"
+      }
+    ],
+    "scanned": 15,
+    "windowDays": 3,
+    "capturedAt": "2026-12-22T23:12:57.854Z"
+  },
+  "brief": {
+    "core_judgment": "今日主线在「300147：每10股转增14股，重整引进广州国」与「2026全年LPR按兵不动，明年有望全面降息」：广州本地、流动性与货币两类变化牵动客群需求与产品供给，其余事项以官方口径与数据更新为准。",
+    "core_takeaway": "业务落点集中在300147：每10股转增14股，…与2026全年LPR按兵不动，明年有…相关方向，…",
+    "priorities": [
+      {
+        "title": "300147：每10股转增14股，重整引进广州国资",
+        "url": "https://www.stcn.com/article/detail/4391938.html",
+        "short": "300147：每10股转增14股，…",
+        "what": "300147每10股转增14股并重整引进广州国资，提示关注本地国资重整项目对相关客群与资产质量的影响。",
+        "impact": "基建与地产相关零售信贷需求走弱，按揭与经营贷投放环境偏冷，相关客群的融资意愿下降。",
+        "clusterId": "c1"
+      },
+      {
+        "title": "2026全年LPR按兵不动，明年有望全面降息",
+        "url": "https://finance.cctv.com/2026/12/22/ARTIikocjtWr1zlgM9W5G2y9261222.shtml",
+        "short": "2026全年LPR按兵不动，明年有…",
+        "what": "2026全年LPR按兵不动、明年有望全面降息，提示零售条线提前评估房贷定价与客户利率预期沟通。",
+        "impact": "该簇涉及policy_market方向，可能影响对应客群的需求结构与渠道服务体验。",
+        "clusterId": "c2"
+      },
+      {
+        "title": "八部门发文完善民企参与国家重大项目建设长效机制",
+        "url": "https://www.cnfin.com/hg-lb/detail/20261223/4512637_1.html",
+        "short": "八部门发文完善民企参与国家重大项目…",
+        "what": "八部门发文完善民企参与国家重大项目长效机制，提示可关注民企项目配套融资与结算服务机会。",
+        "impact": "该簇涉及policy_market方向，可能影响对应客群的需求结构与渠道服务体验。",
+        "clusterId": "c4"
+      },
+      {
+        "title": "两大理财公司落地标准利率互换，资管机构精细化利率风险管理再进一步",
+        "url": "https://finance.sina.com.cn/money/lcxqs/2026-12-22/doc-inkeypka1962429.shtml",
+        "short": "两大理财公司落地标准利率互换，资管…",
+        "what": "理财公司开始用标准利率互换管理利率风险，产品净值波动有望更可控，可关注其对代销产品收益稳定性的影响。",
+        "impact": "理财公司开始用标准利率互换管理利率风险，产品净值波动有望更可控，代销产品收益稳定性出现变化。",
+        "clusterId": "c6"
+      }
+    ]
+  },
+  "sourceStats": [
+    {
+      "sourceId": "cnr-gd",
+      "inflow": 58,
+      "kept": 11,
+      "avgScore": 25
+    },
+    {
+      "sourceId": "guancha",
+      "inflow": 53,
+      "kept": 11,
+      "avgScore": 41
+    },
+    {
+      "sourceId": "sina-bank",
+      "inflow": 46,
+      "kept": 7,
+      "avgScore": 50
+    },
+    {
+      "sourceId": "cnfin",
+      "inflow": 43,
+      "kept": 20,
+      "avgScore": 24
+    },
+    {
+      "sourceId": "sina-hk-stock",
+      "inflow": 31,
+      "kept": 10,
+      "avgScore": 64
+    },
+    {
+      "sourceId": "cnbc-top",
+      "inflow": 30,
+      "kept": 1,
+      "avgScore": 61
+    },
+    {
+      "sourceId": "yicai-news",
+      "inflow": 30,
+      "kept": 20,
+      "avgScore": 40
+    },
+    {
+      "sourceId": "stcn",
+      "inflow": 30,
+      "kept": 19,
+      "avgScore": 29
+    },
+    {
+      "sourceId": "dayoo-gz",
+      "inflow": 30,
+      "kept": 18,
+      "avgScore": 28
+    },
+    {
+      "sourceId": "cctv-finance",
+      "inflow": 22,
+      "kept": 2,
+      "avgScore": 52
+    },
+    {
+      "sourceId": "fed-press",
+      "inflow": 20,
+      "kept": 0,
+      "avgScore": null
+    },
+    {
+      "sourceId": "eastmoney-stock",
+      "inflow": 20,
+      "kept": 18,
+      "avgScore": 26
+    },
+    {
+      "sourceId": "southcn",
+      "inflow": 19,
+      "kept": 1,
+      "avgScore": 21
+    },
+    {
+      "sourceId": "sina-money",
+      "inflow": 18,
+      "kept": 7,
+      "avgScore": 70
+    },
+    {
+      "sourceId": "pbc-news",
+      "inflow": 15,
+      "kept": 0,
+      "avgScore": null
+    },
+    {
+      "sourceId": "sina-a-stock",
+      "inflow": 14,
+      "kept": 8,
+      "avgScore": 52
+    },
+    {
+      "sourceId": "investing-news",
+      "inflow": 10,
+      "kept": 9,
+      "avgScore": 21
+    },
+    {
+      "sourceId": "21jingji-finance",
+      "inflow": 10,
+      "kept": 4,
+      "avgScore": 42
+    },
+    {
+      "sourceId": "crunchbase-news",
+      "inflow": 10,
+      "kept": 1,
+      "avgScore": 21
+    },
+    {
+      "sourceId": "gd-csrc-tutoring",
+      "inflow": 9,
+      "kept": 9,
+      "avgScore": 25
+    },
+    {
+      "sourceId": "govcn-policy",
+      "inflow": 7,
+      "kept": 0,
+      "avgScore": null
+    },
+    {
+      "sourceId": "gd-szse-audit",
+      "inflow": 3,
+      "kept": 3,
+      "avgScore": 61
+    },
+    {
+      "sourceId": "gd-sse-audit",
+      "inflow": 1,
+      "kept": 1,
+      "avgScore": 61
+    },
+    {
+      "sourceId": "gd-bse-audit",
+      "inflow": 1,
+      "kept": 1,
+      "avgScore": 61
+    }
+  ],
+  "heroDelta": {
+    "state": "changed",
+    "issueNo": 12,
+    "highlights": [
+      "广州"
+    ],
+    "confidence": "high"
+  },
+  "productCoverage": [
+    {
+      "line": "按揭",
+      "count": 0,
+      "examples": []
+    },
+    {
+      "line": "信用卡",
+      "count": 0,
+      "examples": []
+    },
+    {
+      "line": "代发",
+      "count": 0,
+      "examples": []
+    }
+  ],
+  "focus": {
+    "version": "f-21bd17f2",
+    "items": [
+      {
+        "id": "a26_aum",
+        "name": "AUM 规模与结构优化",
+        "layer": "annual",
+        "grade": "S",
+        "count": 1,
+        "high": 0,
+        "domains": [
+          "wealth_aum",
+          "customer_growth"
+        ]
+      },
+      {
+        "id": "a26_private_banking",
+        "name": "高端客群与私行经营",
+        "layer": "annual",
+        "grade": "S",
+        "count": 0,
+        "high": 0,
+        "domains": [
+          "wealth_aum",
+          "customer_growth"
+        ]
+      },
+      {
+        "id": "a26_inclusive_sme",
+        "name": "小微普惠",
+        "layer": "annual",
+        "grade": "S",
+        "count": 0,
+        "high": 0,
+        "domains": [
+          "retail_credit",
+          "customer_growth"
+        ]
+      }
+    ]
+  },
+  "attention": []
+}
