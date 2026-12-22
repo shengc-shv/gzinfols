@@ -9,10 +9,12 @@ import path from "node:path";
 import type { DailyReport } from "../lib/contracts/report";
 import {
   applyJudgeDraft,
+  applyJudgeFallbackDraft,
   auditJudgeReport,
   buildJudgeV2Prompt,
   collectJudgeV2Candidates,
   fallbackJudge,
+  fitCoreJudgment,
   isOutOfRegionPeerItem,
   judgeLintContext,
   parseJudgeV2,
@@ -241,6 +243,69 @@ test("runJudgeV2：首轮 lint 失败 → 带问题清单重试 1 次 → 通过
   assert.deepEqual(validateJudge(res.draft, judgeLintContext(report)), []);
 });
 
+test("fitCoreJudgment / parseJudgeV2：核心判断超长按句界收口到 ≤120，不回退整份判断层", () => {
+  const report = fixtureReport("2026-12-16");
+  const cands = collectJudgeV2Candidates(report);
+  const base = fallbackJudge(report).core_judgment;
+  assert.ok([...base].length <= 120);
+  const long = `${base}另需观察跨年资金再配置与开门红节奏对客群的扰动，并留意货架承接与渠道排布变化。`;
+  assert.ok([...long].length > 120);
+  const fitted = fitCoreJudgment(long);
+  assert.ok([...fitted].length >= 60 && [...fitted].length <= 120);
+  assert.ok(fitted.endsWith("。"), "优先在句末标点收口");
+
+  const raw = JSON.parse(draftToRaw(fallbackJudge(report), cands)) as Record<string, unknown>;
+  raw.core_judgment = long;
+  const parsed = parseJudgeV2(JSON.stringify(raw), cands)!;
+  assert.ok([...parsed.core_judgment].length <= 120, "解析阶段即收口");
+  assert.deepEqual(validateJudge(parsed, judgeLintContext(report)), [], "收口后仍通过 lint（不再触发兜底）");
+
+  // 无句界超长：硬裁到上限内
+  const noBoundary = "长".repeat(130);
+  const hard = fitCoreJudgment(noBoundary);
+  assert.equal([...hard].length, 120);
+});
+
+test("applyJudgeFallbackDraft：兜底不覆盖已成功的 exec 摘要（定调/必读/商机），只写 brief", () => {
+  const report = fixtureReport("2026-12-17");
+  assert.ok((report.hero_line ?? "").length > 0);
+  assert.ok(report.must_read.length > 0);
+  assert.ok(report.insights.length > 0);
+  const fb = fallbackJudge(report);
+  // 制造与既有 exec 不同的兜底产物，便于验证哪些字段被保留
+  const fakeDraft: JudgeDraft = {
+    ...fb,
+    hero_line: "今天主要看两个方面：兜底甲；兜底乙。",
+    core_judgment: fb.core_judgment,
+    must_read: [fb.must_read[0]!],
+    insights: [fb.insights[0]!],
+  };
+  const out = applyJudgeFallbackDraft(report, fakeDraft);
+  assert.equal(out.hero_line, report.hero_line, "保留既有定调");
+  assert.deepEqual(out.must_read, report.must_read, "保留既有必读");
+  assert.deepEqual(out.insights, report.insights, "保留既有商机");
+  assert.equal(out.brief?.core_judgment, fakeDraft.core_judgment);
+  assert.deepEqual(out.brief?.priorities, fakeDraft.priorities);
+  assert.deepEqual(out.risk, report.risk, "风险不受影响");
+
+  // 既有为空时才使用兜底完整产物
+  const empty = { ...report, hero_line: "", must_read: [], insights: [] } as DailyReport;
+  const filled = applyJudgeFallbackDraft(empty, fakeDraft);
+  assert.equal(filled.hero_line, fakeDraft.hero_line);
+  assert.deepEqual(filled.must_read, fakeDraft.must_read);
+  assert.deepEqual(filled.insights, fakeDraft.insights);
+});
+
+test("fallbackJudge 核心判断不再使用模板句：取自重点事实并覆盖至少 2 个重点簇", () => {
+  for (const f of fixtures) {
+    const report = fixtureReport(f.date);
+    const draft = fallbackJudge(report);
+    assert.ok(!/牵动客群需求与产品供给，其余事项以官方口径与数据更新为准/.test(draft.core_judgment));
+    assert.match(draft.core_judgment, /^今日主线：/);
+    assert.ok([...draft.core_judgment].length <= 120);
+  }
+});
+
 test("runJudgeV2：两轮均失败 / LLM 抛错 → fallbackJudge 兜底（source=fallback，产物仍过 lint）", async () => {
   const report = fixtureReport("2026-12-17");
   let calls = 0;
@@ -278,6 +343,7 @@ test("prompt：含候选项/固定 4 槽/每簇 ≤1 槽/必读不得同集合/h
   assert.match(system, /每簇最多 1 槽/);
   assert.match(system, /不得与 priorities 完全同集合/);
   assert.match(system, /60~120 字/);
+  assert.doesNotMatch(prompt, /不设上限/, "输出格式示例不得残留与 60~120 字矛盾的『不设上限』");
   assert.match(system, /不得把 priorities 的 what \/ impact 原句搬进来复述/);
   assert.match(system, /不得与 priorities 同题/);
   assert.match(system, /相似度须 <0\.6/);

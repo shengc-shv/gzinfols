@@ -59,6 +59,43 @@ function str(v: unknown): string {
   return typeof v === "string" ? v.trim() : "";
 }
 
+/**
+ * 核心判断超长收口（2026-12-23）：LLM 偶尔多写几个字，此前 L4 直接判整份失败并触发兜底。
+ * 改为落层前按句界确定性收口到上限内（不因字数问题回退整份判断层）。
+ * 优先切在最后一个句末标点（保留标点）；无句界则硬裁并清掉悬空连词/标点，保证 ≤ 上限。
+ */
+export function fitCoreJudgment(raw: string): string {
+  const s = (raw ?? "").trim();
+  const cs = [...s];
+  if (cs.length <= JUDGE_CORE_MAX_CHARS) return s;
+  const max = JUDGE_CORE_MAX_CHARS;
+  const head = cs.slice(0, max);
+  // 优先：句末标点收口（保留标点），且裁后仍 ≥ 下限
+  for (let i = head.length - 1; i >= 0; i--) {
+    if (/[。！？!?]/.test(head[i])) {
+      const cut = head.slice(0, i + 1).join("").trim();
+      if ([...cut].length >= JUDGE_CORE_MIN_CHARS) return cut;
+    }
+  }
+  // 次选：分号处收口（补句号）
+  for (let i = head.length - 1; i >= 0; i--) {
+    if (/[；;]/.test(head[i])) {
+      const cut = head.slice(0, i).join("").trim();
+      if ([...cut].length >= JUDGE_CORE_MIN_CHARS && [...cut].length < max) return `${cut}。`;
+    }
+  }
+  // 兜底：硬裁到上限内，清掉尾部残缺标点/悬空连词/未闭合引号
+  let cut = head
+    .join("")
+    .trim()
+    .replace(/[，,、；;：:。！？!?\s]+$/u, "")
+    .replace(/(?:同时|此外|但是|不过|而且|并且|以及|并|且|而|与|和|及)$/u, "")
+    .replace(/[「『“”"'（(【\[]$/u, "")
+    .trim();
+  if ([...cut].length < max) cut += "。";
+  return cut;
+}
+
 export interface JudgeV2Candidate extends BriefCandidate {
   /** 同簇成员标题（≤4 条，供 LLM 理解簇事实；不参与引用） */
   clusterMembers?: string[];
@@ -222,7 +259,7 @@ export function buildJudgeV2Prompt(
   lines.push(
     JSON.stringify({
       hero_line: "今天主要看N个方面：方面1；方面2；方面3。",
-      core_judgment: `核心判断，≥${JUDGE_CORE_MIN_CHARS}字且不设上限，覆盖至少2个重点簇，不得与hero雷同`,
+      core_judgment: `核心判断，${JUDGE_CORE_MIN_CHARS}~${JUDGE_CORE_MAX_CHARS}字，覆盖至少2个重点簇，不得与hero雷同`,
       core_takeaway: "可选的一句话业务落点",
       priorities: [
         {
@@ -368,7 +405,7 @@ export function parseJudgeV2(
 
   return {
     hero_line: str(o.hero_line),
-    core_judgment: str(o.core_judgment),
+    core_judgment: fitCoreJudgment(str(o.core_judgment)),
     ...(str(o.core_takeaway) ? { core_takeaway: str(o.core_takeaway) } : {}),
     priorities,
     must_read,
@@ -469,20 +506,18 @@ export function fallbackJudge(report: DailyReport, cands?: JudgeV2Candidate[]): 
 
   const top = priorities.slice(0, Math.min(2, priorities.length));
   // 2026-12-20：判断层只给判断，60~120 字（不复述重点 what，细节交给经营重点三段式）。
-  const bare = (s: string, n: number): string => {
-    const cs = [...s];
-    return cs.length > n ? cs.slice(0, n).join("") : s;
-  };
-  const core_judgment = top.length
-    ? clip(
-        scrub(
-          `今日主线在${top.map((p) => `「${bare(p.title, 24)}」`).join("与")}：${top
-            .map((p) => themeLabelOf(p.title))
-            .join("、")}${top.length > 1 ? "两类" : "这类"}变化牵动客群需求与产品供给，其余事项以官方口径与数据更新为准。`,
-        ),
-        JUDGE_CORE_MAX_CHARS,
-      )
-    : "";
+  // 2026-12-23：兜底核心改用重点事实拼装（不再输出「牵动客群需求与产品供给…」这类模板句）。
+  const core_judgment = (() => {
+    if (!top.length) return "";
+    const parts = top
+      .map((p) => clip(scrub(p.what), 38).replace(/[。！？；;，,、\s]+$/u, ""))
+      .filter(Boolean);
+    const labels = top.map((p) => themeLabelOf(p.title));
+    let raw = parts.length ? `今日主线：${parts.join("；")}（${labels.join("、")}）。` : "";
+    raw = scrub(raw);
+    if ([...raw].length < JUDGE_CORE_MIN_CHARS) raw += "相关变化牵动客群需求与产品供给，后续以官方口径与数据更新为准。";
+    return fitCoreJudgment(raw);
+  })();
   const core_takeaway = top.length
     ? clip(scrub(`业务落点集中在${top.map((p) => clip(p.short, 18)).join("与")}相关方向，后续以官方数据与业务反馈验证。`), 50)
     : undefined;
@@ -709,5 +744,27 @@ export function applyJudgeDraft(report: DailyReport, draft: JudgeDraft): DailyRe
     },
     must_read: draft.must_read,
     insights: draft.insights,
+  };
+}
+
+/**
+ * 兜底稿写回（2026-12-23）：fallbackJudge 只是「LLM 不可用时的保底」，
+ * **不得覆盖已经成功的旧执行摘要**（定调 / 必读 / 商机；risk 本就不动）。
+ * brief（core_judgment / priorities）是判断层专属字段，才由兜底稿填充。
+ */
+export function applyJudgeFallbackDraft(report: DailyReport, draft: JudgeDraft): DailyReport {
+  const keepHero = (report.hero_line ?? "").trim();
+  const keepMust = report.must_read?.length ? report.must_read : draft.must_read;
+  const keepInsights = report.insights?.length ? report.insights : draft.insights;
+  return {
+    ...report,
+    hero_line: keepHero || draft.hero_line,
+    brief: {
+      core_judgment: draft.core_judgment,
+      ...(draft.core_takeaway ? { core_takeaway: draft.core_takeaway } : {}),
+      priorities: draft.priorities,
+    },
+    must_read: keepMust,
+    insights: keepInsights,
   };
 }

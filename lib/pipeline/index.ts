@@ -21,7 +21,7 @@ import { applyCrossDayGate, type CrossDayHistoryDay } from "../services/enrich/c
 import { attachInsightAudit, auditInsights } from "../services/assemble/insight-consistency";
 import { buildAttention } from "../services/assemble/attention";
 import { buildBrief, promoteCriticalRisk } from "../services/assemble/brief";
-import { applyJudgeDraft, auditJudgeReport, runJudgeV2 } from "../services/assemble/judge-v2";
+import { applyJudgeDraft, applyJudgeFallbackDraft, auditJudgeReport, runJudgeV2 } from "../services/assemble/judge-v2";
 import { generateCoreTakeaway } from "../services/assemble/takeaway";
 import { recalibrateImportance } from "../services/assemble/importance";
 import { stripSelfOrgRefsInReport } from "../services/assemble/self-ref";
@@ -153,7 +153,17 @@ export async function runPipeline(
           : {}),
       });
       if (res.draft.core_judgment || res.draft.priorities.length) {
-        capped = applyJudgeDraft(capped, res.draft);
+        if (res.source === "fallback") {
+          // 2026-12-23：兜底不得覆盖已成功的旧 exec 摘要（定调/必读/商机），并打醒目告警
+          const keepExec = !!((capped.hero_line ?? "").trim() || capped.must_read?.length || capped.insights?.length);
+          ctx.log.warn(
+            "judge-v2",
+            `⚠️ 判断层 v2 触发确定性兜底（${res.issues.length} 个 lint 问题）：` +
+              `${keepExec ? "保留既有 exec 摘要（定调/必读/商机），仅 brief 由兜底填充" : "既有 exec 摘要为空，使用兜底完整产物"}；` +
+              `问题：${res.issues.slice(0, 4).map((x) => `${x.rule}:${x.where}`).join(" / ") || "无"}`,
+          );
+        }
+        capped = res.source === "fallback" ? applyJudgeFallbackDraft(capped, res.draft) : applyJudgeDraft(capped, res.draft);
         if (res.carry) {
           const baseFunnel = capped.insightFunnel ?? {
             candidates: capped.insights.length,
