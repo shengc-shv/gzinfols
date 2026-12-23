@@ -194,14 +194,13 @@ export * from "./markdown";
 export { stripCssComments } from "./css";
 
 /**
- * 播放器徽章的「合成后端」文案映射（2026-09-21）。
+ * 播放器徽章的「合成后端」文案映射。
  *
- * ⚠️ 此前是 `backend === "tencent" ? "腾讯合成" : "开源合成"` —— 二元判断，
- * 新增第三个后端（百炼 cosyvoice）会**静默落进 else**、在公开页面上被标成「开源合成」。
- * 这里改为查表，键取自契约类型 `AudioMeta["backend"]`：
- * 将来往 `TtsBackendName` 里加后端而漏配文案，`tsc` 会直接报缺键。
+ * 2026-12-23：百炼 / Piper 已下线，新产物只有 tencent；但历史归档的 audioMeta
+ * 仍可能带 `cosyvoice` / `piper` 旧值，故保留旧文案按键（字符串键表），
+ * 未知值回退「合成语音」。
  */
-const TTS_BACKEND_LABEL: Record<NonNullable<AudioMeta["backend"]>, string> = {
+const TTS_BACKEND_LABEL: Record<string, string> = {
   tencent: "腾讯合成",
   cosyvoice: "百炼合成",
   piper: "开源合成",

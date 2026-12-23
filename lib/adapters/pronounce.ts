@@ -38,7 +38,7 @@ export type PronounceMode =
   | "punct"
   /** 「A·U·M」——用间隔号。 */
   | "interpunct"
-  /** 「诶优艾姆」——汉字音译，任何 TTS 后端（含 Piper 兜底）都必然逐字读。 */
+  /** 「诶优艾姆」——汉字音译，任何 TTS 后端都必然逐字读。 */
   | "translit"
   /** SSML：`<say-as interpret-as="characters">AUM</say-as>`（官方文档明确逐字符读）。 */
   | "ssml-say-as"

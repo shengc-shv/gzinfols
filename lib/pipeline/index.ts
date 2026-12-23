@@ -706,7 +706,7 @@ export async function runPipeline(
 
   // —— C8.5 新版「重点经营情报」独立语音（2026-11-30 sc）——
   // 🔴 与旧版彻底分开：稿子只读新版 brief/priorities（确定性改写、零新增 LLM），
-  //    音频只走腾讯（backendChain="tencent"，不声明百炼/开源兜底），腾讯失败 → 本期不出播放器、
+  //    音频只走腾讯（百炼/Piper 已于 2026-12-23 下线），腾讯三级音色全失败 → 本期不出播放器、
   //    不阻断发布；文件名独立 decision-briefing-<date>.mp3，旧版 briefing-<date>.mp3 原样保留。
   //    读 annotated（含 brief / promotedRisk）而非 capped，保证「听到的」与页面三段式同源。
   const decisionBriefing = assembleDecisionBriefingScript(annotated, {
@@ -723,7 +723,6 @@ export async function runPipeline(
     if (deps.tts) {
       try {
         const r = await deps.tts.synthesize(decisionBriefing.script, ctx.date, {
-          backendChain: "tencent",
           fileBase: `decision-briefing-${ctx.date}`,
         });
         decisionAudio = {

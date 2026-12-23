@@ -37,7 +37,6 @@ async function main() {
 
   const tts = new TtsAdapter();
   const r = await tts.synthesize(briefing.script, date, {
-    backendChain: "tencent",
     fileBase: `decision-briefing-${date}`,
   });
   console.log(

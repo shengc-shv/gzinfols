@@ -10,7 +10,7 @@
  *   最小闭环来证明：ffmpeg 就绪 → 腾讯多片合成 → mp3 落盘，全程不碰主流程。
  *
  * 用法（CI 由 .github/workflows/tts-smoke.yml 调用）：
- *   TTS_BACKEND=tencent TENCENTCLOUD_SECRET_ID=xxx TENCENTCLOUD_SECRET_KEY=yyy \
+ *   TENCENTCLOUD_SECRET_ID=xxx TENCENTCLOUD_SECRET_KEY=yyy \
  *     npx tsx scripts/tts-smoke.ts [YYYY-MM-DD]
  *
  * ⏰ 时区：默认日期走 `todayKey()`（北京日历日），**不用 toISOString**（那是 UTC）。
@@ -33,7 +33,7 @@ async function main(): Promise<void> {
   const outPath = path.join(outDir, `briefing-${date}-smoke.mp3`);
 
   console.log("=".repeat(60));
-  console.log(`TTS 冒烟：date=${date} · backend=${process.env.TTS_BACKEND ?? "(默认链)"}`);
+  console.log(`TTS 冒烟：date=${date} · backend=tencent`);
   console.log("=".repeat(60));
 
   // ---- 前置条件逐条报，失败点必须一眼可见 ----

@@ -10,7 +10,7 @@ name: TTS Smoke (Manual)
 #   5 分钟内就能确认可行，失败也只影响这一条，不动生产数据。
 #
 # 手动触发：Actions → TTS Smoke (Manual) → Run workflow
-#   date 留空 = 北京今天；tts_backend 默认 tencent（当前线上口径）。
+#   date 留空 = 北京今天（2026-12-23 起只有腾讯后端；百炼/Piper 已下线）。
 #
 # 第一次运行：ffmpeg 缓存未命中 → 下载 41MB 静态二进制（限时 280s）
 # 第二次运行：缓存命中 → 零网络、秒级就绪
@@ -23,14 +23,6 @@ on:
         description: "报告日期 YYYY-MM-DD（留空 = 北京今天）"
         required: false
         default: ""
-      tts_backend:
-        description: "TTS 后端"
-        required: false
-        default: "tencent"
-        type: choice
-        options:
-          - tencent
-          - cosyvoice
 
 concurrency:
   group: tts-smoke
@@ -121,14 +113,13 @@ jobs:
       # ---------- 合成今日口播稿（线上同一路径：腾讯分片 → mergeMp3 重编码）----------
       - name: Synthesize today's briefing
         env:
-          TTS_BACKEND: ${{ inputs.tts_backend }}
           TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
           TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENTCLOUD_SECRET_KEY }}
-          DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
+          TTS_VOICE_TYPE: ${{ vars.TTS_VOICE_TYPE }}
         run: |
           set -euo pipefail
           DATE="${{ steps.rd.outputs.date }}"
-          echo "### 合成结果（${DATE} / ${{ inputs.tts_backend }}）" >> "$GITHUB_STEP_SUMMARY"
+          echo "### 合成结果（${DATE} / tencent）" >> "$GITHUB_STEP_SUMMARY"
           npx tsx scripts/tts-smoke.ts "$DATE" 2>&1 | tee /tmp/smoke.log
           {
             echo '```'
