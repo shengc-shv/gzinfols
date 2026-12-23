@@ -16,6 +16,7 @@
     "mark-delivered": "tsx scripts/mark-delivered.ts",
     "record-publish": "tsx scripts/record-publish.ts",
     "architecture:check": "tsx scripts/architecture-check.ts",
+    "quality:gate": "tsx scripts/quality-gate.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
     "build-site": "node scripts/build-site.mjs",

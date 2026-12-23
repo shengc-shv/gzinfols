@@ -21,6 +21,8 @@ import {
   runJudgeV2,
 } from "../lib/services/assemble/judge-v2";
 import {
+  JUDGE_CORE_MAX_CHARS,
+  JUDGE_CORE_MIN_CHARS,
   bigramDice,
   formatJudgeFeedback,
   validateJudge,
@@ -395,4 +397,72 @@ test("外省区域性同业个案（如青海银行合并重组）不进判断�
     false,
     "其他领域不按外省同业拦截",
   );
+});
+
+// —— 2026-12-23 事故回查补测：prompt/lint 漂移 + 超长字段 clip 反触发 L8 + 兜底文案去毒 ——
+test("buildJudgeV2Prompt：核心判断区间与 lint 常量一致，不再出现「不设上限」；禁用词清单覆盖 L7", () => {
+  const report = fixtureReport("2026-12-16");
+  const cands = collectJudgeV2Candidates(report);
+  const { system, prompt } = buildJudgeV2Prompt(cands, { date: "2026-12-16" });
+  const all = `${system}\n${prompt}`;
+  assert.ok(!all.includes("不设上限"), "prompt 不得再写「不设上限」（L4 上限 120 会反判不过）");
+  assert.ok(
+    all.includes(`${JUDGE_CORE_MIN_CHARS}~${JUDGE_CORE_MAX_CHARS}`),
+    "核心判断字数区间的示例必须与 lint 常量同源",
+  );
+  // 示例 JSON 里的 core_judgment 不得再是旧的无上限口径
+  assert.ok(!/core_judgment[^\n]*不设上限/.test(all));
+  // L7 禁用词：prompt 明示禁止「建议」（priorities[].impact 除外），避免模型写「建议」直接触发兜底
+  assert.match(system, /禁止「建议」/);
+});
+
+test("parseJudgeV2：what/impact 超长按句界收口（无省略号）→ 不再被 L8 误判截断而整份兜底", () => {
+  const report = fixtureReport("2026-12-16");
+  const cands = collectJudgeV2Candidates(report);
+  const raw = JSON.parse(draftToRaw(fallbackJudge(report), cands)) as Record<string, unknown>;
+  const ps = raw.priorities as Array<Record<string, unknown>>;
+  ps[0].what = "某银行发布经营数据并披露区域信贷投放结构变化的最新情况说明".repeat(5);
+  ps[0].impact = "建议结合客户结构变化梳理年末信贷储备并提前沟通客户预期与产品衔接安排".repeat(4);
+  const parsed = parseJudgeV2(JSON.stringify(raw), cands)!;
+  const p0 = parsed.priorities[0];
+  assert.ok([...p0.what].length <= 110 && !/…$/.test(p0.what), "what 收口 ≤110 且不带省略号");
+  assert.ok([...p0.impact].length <= 130 && !/…$/.test(p0.impact), "impact 收口 ≤130 且不带省略号");
+  assert.ok(!parsed.priorities.some((p) => /…/.test(p.what + p.impact)));
+  const issues = validateJudge(parsed, judgeLintContext(report));
+  assert.deepEqual(issues, [], "超长收口后仍过 L1~L8，不触发整份兜底");
+});
+
+test("fallbackJudge 文案去毒：不泄漏内部枚举、不产出省略号截断、必读理由用事实而非模板句", () => {
+  const report = fixtureReport("2026-12-16");
+  const cands = collectJudgeV2Candidates(report).map((c) => ({
+    ...c,
+    why: "",
+    impact: "",
+    fact: "某条可读的事实由头，说明事件与区域零售经营相关。",
+    clusterTabs: ["policy_market"],
+  }));
+  const draft = fallbackJudge(report, cands);
+  const s = JSON.stringify(draft);
+  assert.ok(!/policy_market|biz_insight|gz_local/.test(s), "兜底文案不得出现内部枚举 id");
+  assert.ok(!/…/.test(s), "兜底文案不得出现省略号截断");
+  assert.ok(draft.priorities.every((p) => !/…/.test(p.short + p.what + p.impact)));
+  assert.ok(draft.must_read.every((m) => !/簇内 \d+ 条材料指向/.test(m.why)), "必读理由不得再用「簇内 N 条材料指向」模板句");
+  assert.ok(draft.must_read.some((m) => m.why.includes("事实由头")), "缺省 why 应回退到候选事实");
+  assert.ok(draft.priorities.some((p) => p.impact.includes("政策与市场")), "簇板块用中文标签");
+});
+
+test("parseJudgeV2：候选无 why 时必读理由回退到事实，不再产出「簇内 N 条材料指向…」模板句", () => {
+  const report = fixtureReport("2026-12-16");
+  const cands = collectJudgeV2Candidates(report).map((c) => ({
+    ...c,
+    why: "",
+    fact: "某条可读的事实由头，说明事件与区域零售经营相关。",
+  }));
+  const raw = draftToRaw(fallbackJudge(report, cands), cands);
+  const parsed = parseJudgeV2(raw, cands)!;
+  assert.ok(parsed.must_read.length > 0);
+  for (const m of parsed.must_read) {
+    assert.ok(!/簇内 \d+ 条材料指向/.test(m.why), "不得回退旧模板句");
+    assert.match(m.why, /事实由头|政策|信贷|理财|市场|经/);
+  }
 });

@@ -19,7 +19,9 @@ import type {
   ReportInsight,
   ReportItem,
   ReportMustRead,
+  ReportSectionKey,
 } from "../../contracts/report";
+import { SECTION_LABELS } from "../../contracts/report";
 import type { LlmPort, Logger } from "../../contracts/pipeline";
 import { extractJson } from "../enrich/json-util";
 import { clusterSections, type ReportCluster } from "./cluster";
@@ -53,6 +55,44 @@ const CN_NUM = ["", "一", "两", "三", "四", "五", "六"] as const;
 function clip(s: string, n: number): string {
   const t = (s ?? "").trim();
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;
+}
+
+/**
+ * 去尾截断（无省略号，2026-12-23）：LLM 字段超长时按句界收口到 ≤max 并补句号，
+ * 不再像 clip() 那样在末尾加「…」——否则会被 L8「疑似截断」判定，反把整份判断层打回兜底。
+ * 用户可见字段（what / impact / why / takeaway 等）统一走这里。
+ */
+function cutClean(raw: string, max: number): string {
+  const cs = [...(raw ?? "").trim()];
+  if (cs.length <= max) return cs.join("");
+  const head = cs.slice(0, Math.max(1, max - 1));
+  // 优先在句末/分号收口（保留原标点）
+  for (let i = head.length - 1; i >= Math.floor(head.length / 2); i--) {
+    if (/[。！？!?；;]/.test(head[i])) return head.slice(0, i + 1).join("");
+  }
+  const cut = head
+    .join("")
+    .replace(/[，,、；;：:。！？!?\s]+$/u, "")
+    .replace(/(?:同时|此外|但是|不过|而且|并且|以及|并|且|而|与|和|及)$/u, "");
+  return cut ? `${cut}。` : "";
+}
+
+/** 标题级短句截断（无省略号、去尾标点；short / topic 这类不带句号的字段用）。 */
+function cutPlain(raw: string, max: number): string {
+  const cs = [...(raw ?? "").trim()];
+  if (cs.length <= max) return cs.join("");
+  return cs
+    .slice(0, max)
+    .join("")
+    .replace(/[，,、；;：:。！？!?\s]+$/u, "");
+}
+
+/** 簇板块枚举 → 中文板块名（兜底文案不得把 policy_market 等内部枚举念给用户/口播）。 */
+function tabsLabelOf(tabs?: readonly string[]): string {
+  const labels = (tabs ?? [])
+    .map((t) => SECTION_LABELS[t as ReportSectionKey])
+    .filter((x): x is string => !!x);
+  return labels.length ? labels.join("、") : "相关";
 }
 
 function str(v: unknown): string {
@@ -206,7 +246,7 @@ export function buildJudgeV2Prompt(
     "",
     "硬性要求：",
     "1. 只能使用给定候选里的事实，不得引入外部信息，不得编造数字、机构或政策条款；不得虚构本行经营数据。",
-    "2. 除 priorities[].impact（「经营应对建议」，可写「建议…」「接下来可…」等应对措辞）外，全篇只写事实、判断与影响，**不写操作建议/行动指令**（禁止「应当」「应该」「尽快」「务必」「抓紧」「重点推进」等），不得出现「值得关注」「详见报告」「持续跟踪」这类空转句。",
+    "2. 除 priorities[].impact（「经营应对建议」，可写「建议…」「接下来可…」等应对措辞）外，全篇只写事实、判断与影响，**不写操作建议/行动指令**（禁止「建议」「应当」「应该」「尽快」「需尽快」「需要尽快」「务必」「抓紧」「重点推进」「应立即」等），不得出现「值得关注」「值得重视」「详见报告」「持续跟踪」这类空转句。",
     "3. 所有引用只能用候选的 ref（mN），不得输出 URL，不得自造 ref。",
     `4. priorities（今日经营重点）：固定 ${target} 条（候选簇少于 4 时按实际簇数）；按簇分从高到低排序；**每簇最多 1 槽**（同一候选 ref/clusterId 不得出现两条）；**两段式**：what = 发生了什么（主体/事件/关键数字，不复述 short），impact = 经营应对建议（对广州分行零售经营意味着什么 + 建议如何应对、接下来重点看什么；合并原「影响」与「关注点」，不再单独输出 watch）；short 是标题级短句（≤18字，只留事实主干，不写完整句、不带标点结尾、不展开）。**经营重点必须与广东/广州分行零售经营相关**（本地政策、本地同业、全国性政策或市场变化）；外省区域性同业个案（如某省城商行合并重组）与广州经营无直接关系，只能当普通信息留在板块列表，不得进入 priorities / must_read / insights。`,
     "5. 每簇同簇材料只作事实参考，不得另占一槽。",
@@ -319,11 +359,11 @@ export function parseJudgeV2(
     const p = x as Record<string, unknown>;
     const c = byRef.get(str(p.ref));
     if (!c) continue;
-    const short = clip(str(p.short), 18);
-    const what = clip(str(p.what), 110);
-    const impact = clip(str(p.impact), 130);
+    const short = cutPlain(str(p.short), 18);
+    const what = cutClean(str(p.what), 110);
+    const impact = cutClean(str(p.impact), 130);
     // watch 已合并进 impact（2026-12-20 两段式）；旧模型若仍输出则保留在字段里兼容，不参与校验必填
-    const watch = clip(str(p.watch), 80);
+    const watch = cutPlain(str(p.watch), 80);
     if (!short || !what || !impact) continue;
     if (c.url && seenUrl.has(c.url)) continue;
     if (c.url) seenUrl.add(c.url);
@@ -345,10 +385,9 @@ export function parseJudgeV2(
     const c = byRef.get(str((x as Record<string, unknown>).ref));
     if (!c || !c.url || seenMr.has(c.url)) continue;
     seenMr.add(c.url);
-    const why = clip(
-      (c.why || `簇内 ${c.clusterCount ?? 1} 条材料指向「${clip(c.title, 26)}」；关注其后续落地与影响面。`).trim(),
-      120,
-    );
+    // 2026-12-23：c.why 缺省时用候选事实（c.fact），不再用「簇内 N 条材料指向「<截断标题>」」
+    // 模板句（旧模板生硬且带「…」截断；12-21~12-23 每期必读理由都在漏）。
+    const why = cutClean((c.why || c.fact || c.title || "").trim(), 120);
     must_read.push({ title: c.title, url: c.url, why });
   }
 
@@ -389,7 +428,7 @@ export function parseJudgeV2(
       topic,
       tags,
       impact,
-      ...(str(it.basis) ? { basis: clip(str(it.basis), 60) } : {}),
+      ...(str(it.basis) ? { basis: cutClean(str(it.basis), 60) } : {}),
       ...(segments.length ? { segments } : {}),
       ...(str(it.group) ? { group: str(it.group) } : {}),
       sources,
@@ -447,18 +486,19 @@ const FALLBACK_THEME_LABELS: ReadonlyArray<readonly [RegExp, string]> = [
 
 function themeLabelOf(title: string): string {
   for (const [re, label] of FALLBACK_THEME_LABELS) if (re.test(title)) return label;
-  return clip(title, 8);
+  return cutPlain(title, 8);
 }
 
 function fallbackPriority(c: JudgeV2Candidate): ReportBriefPriority {
-  const short = clip(scrub(c.title), 18);
-  const what = clip(scrub((c.fact || c.title).trim()), 100);
-  const tabs = (c.clusterTabs ?? []).join("、");
-  const impact = clip(
+  // 2026-12-23：用户可见字段一律去省略号截断；模板不得泄漏内部枚举（policy_market / biz_insight）
+  const short = cutPlain(scrub(c.title), 18);
+  const what = cutClean(scrub((c.fact || c.title).trim()), 100);
+  const tabs = tabsLabelOf(c.clusterTabs);
+  const impact = cutClean(
     scrub(
       c.impact && !/值得关注|值得重视|详见报告|持续跟踪/.test(c.impact)
         ? c.impact
-        : `该簇涉及${tabs || "相关"}方向，可能影响对应客群的需求结构与渠道服务体验。`,
+        : `该事项涉及${tabs}板块，可能影响对应客群的需求结构与渠道服务体验。`,
     ).trim(),
     120,
   );
@@ -477,17 +517,25 @@ function fallbackHero(priorities: ReportBriefPriority[]): string {
   const labels = priorities.map((p) => themeLabelOf(p.title));
   const text = `今天主要看${CN_NUM[priorities.length] ?? priorities.length}个方面：${labels.join("；")}。`;
   if (text.length >= JUDGE_HERO_MIN_CHARS && text.length <= JUDGE_HERO_MAX_CHARS) return text;
-  // 过短（如单簇标签仅 2 字）或过长：补/裁标题片段
+  // 过短（如单簇标签仅 2 字）或过长：补/裁标题片段（不产生「…」）
   if (text.length < JUDGE_HERO_MIN_CHARS) {
     const withTitles = `今天主要看${CN_NUM[priorities.length] ?? priorities.length}个方面：${priorities
-      .map((p) => `${themeLabelOf(p.title)}（${clip(p.title, 8)}）`)
+      .map((p) => `${themeLabelOf(p.title)}（${cutPlain(p.title, 8)}）`)
       .join("；")}。`;
-    return clip(withTitles, JUDGE_HERO_MAX_CHARS);
+    return endWithPeriod(cutClean(withTitles, JUDGE_HERO_MAX_CHARS));
   }
-  return clip(
-    `今天主要看${CN_NUM[priorities.length] ?? priorities.length}个方面：${labels.join("；")}。`,
-    JUDGE_HERO_MAX_CHARS,
+  return endWithPeriod(
+    cutClean(
+      `今天主要看${CN_NUM[priorities.length] ?? priorities.length}个方面：${labels.join("；")}。`,
+      JUDGE_HERO_MAX_CHARS,
+    ),
   );
+}
+
+function endWithPeriod(s: string): string {
+  const t = (s ?? "").trim();
+  if (!t) return t;
+  return /[。！？!?]$/.test(t) ? t : `${t}。`;
 }
 
 /**
@@ -510,7 +558,7 @@ export function fallbackJudge(report: DailyReport, cands?: JudgeV2Candidate[]): 
   const core_judgment = (() => {
     if (!top.length) return "";
     const parts = top
-      .map((p) => clip(scrub(p.what), 38).replace(/[。！？；;，,、\s]+$/u, ""))
+      .map((p) => cutClean(scrub(p.what), 38).replace(/[。！？；;，,、\s]+$/u, ""))
       .filter(Boolean);
     const labels = top.map((p) => themeLabelOf(p.title));
     let raw = parts.length ? `今日主线：${parts.join("；")}（${labels.join("、")}）。` : "";
@@ -519,7 +567,10 @@ export function fallbackJudge(report: DailyReport, cands?: JudgeV2Candidate[]): 
     return fitCoreJudgment(raw);
   })();
   const core_takeaway = top.length
-    ? clip(scrub(`业务落点集中在${top.map((p) => clip(p.short, 18)).join("与")}相关方向，后续以官方数据与业务反馈验证。`), 50)
+    ? cutClean(
+        scrub(`业务落点集中在${top.map((p) => cutPlain(p.short, 18)).join("与")}相关方向，后续以官方数据与业务反馈验证。`),
+        50,
+      )
     : undefined;
 
   const rest = pool.slice(pCands.length);
@@ -533,12 +584,8 @@ export function fallbackJudge(report: DailyReport, cands?: JudgeV2Candidate[]): 
     must_read.push({
       title: c.title,
       url: c.url,
-      why: clip(
-        scrub(
-          (c.why || `簇内 ${c.clusterCount ?? 1} 条材料指向「${clip(c.title, 26)}」；后续观察其落地节奏与影响面。`).trim(),
-        ),
-        120,
-      ),
+      // 2026-12-23：用候选事实（c.fact）替代「簇内 N 条材料指向「…」」模板句（去省略号）
+      why: cutClean(scrub((c.why || c.fact || c.title || "").trim()), 120),
     });
   }
   // K5 守卫：若恰好同集合，去掉最低簇分一条（保持非空由 L3 校验；候选≥2 时不会同集合）
@@ -555,19 +602,23 @@ export function fallbackJudge(report: DailyReport, cands?: JudgeV2Candidate[]): 
   const pushInsight = (c: JudgeV2Candidate): void => {
     if (!c.url) return;
     if (insights.some((x) => (x.sources ?? []).some((s) => s.url === c.url))) return;
-    const topic = clip(c.title.trim(), 40);
+    const topic = cutPlain(c.title.trim(), 40);
     if (topic.length < 4) return;
-    const tabs = (c.clusterTabs ?? []).join("、");
+    const tabs = tabsLabelOf(c.clusterTabs);
     insights.push({
       topic: scrub(topic),
-      tags: (c.clusterTabs ?? []).slice(0, 2),
-      impact: clip(
+      // 2026-12-23：tags 会渲染到页面（洞见卡标签），兜底不得直出 clusterTabs 内部枚举
+      tags: (c.clusterTabs ?? [])
+        .slice(0, 2)
+        .map((t) => SECTION_LABELS[t as ReportSectionKey] ?? "")
+        .filter(Boolean),
+      impact: cutClean(
         scrub(
-          (c.impact || `该事项涉及${tabs || "相关"}方向，可能影响对应客群的需求与渠道服务体验。`).trim(),
+          (c.impact || `该事项涉及${tabs}板块，可能影响对应客群的需求与渠道服务体验。`).trim(),
         ),
         90,
       ),
-      basis: clip(scrub((c.fact || c.title).trim()), 60),
+      basis: cutClean(scrub((c.fact || c.title).trim()), 60),
       sources: [{ title: c.title, url: c.url }],
     });
   };

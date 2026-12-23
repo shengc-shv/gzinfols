@@ -503,6 +503,12 @@ export interface DailyReport {
    * （规格 7.3「历史日报不重新计算」）。空 = 本期无生效重点或引擎降级。
    */
   focus?: ReportFocusSummary;
+  /**
+   * 质量降级标记（2026-12-23 事故后新增）：如 `judge-fallback`（判断层 v2 走确定性兜底）、
+   * `judge-v2-error`（判断层接线异常）。正常 LLM 路径不带；由 `npm run quality:gate` 发布前拦截，
+   * 避免模板稿静默上线（12-23 第一版事故：兜底模板+截断+内部枚举漏到页面/口播）。
+   */
+  qualityWarnings?: string[];
 }
 
 /** 单条资讯命中的经营重点（见 `ReportItem.focus_hits`）。 */

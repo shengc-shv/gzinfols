@@ -162,6 +162,8 @@ export async function runPipeline(
               `${keepExec ? "保留既有 exec 摘要（定调/必读/商机），仅 brief 由兜底填充" : "既有 exec 摘要为空，使用兜底完整产物"}；` +
               `问题：${res.issues.slice(0, 4).map((x) => `${x.rule}:${x.where}`).join(" / ") || "无"}`,
           );
+          // 质量降级标记（2026-12-23）：落盘到 report.qualityWarnings → `npm run quality:gate` 发布前拦截
+          capped = { ...capped, qualityWarnings: [...(capped.qualityWarnings ?? []), "judge-fallback"] };
         }
         capped = res.source === "fallback" ? applyJudgeFallbackDraft(capped, res.draft) : applyJudgeDraft(capped, res.draft);
         if (res.carry) {
@@ -190,6 +192,8 @@ export async function runPipeline(
         "judge-v2",
         `判断层 v2 接线异常（保持旧判断层，不影响发布）：${e instanceof Error ? e.message : String(e)}`,
       );
+      // 质量降级标记（2026-12-23）：接线异常同样落标记，交给发布前质量门判断
+      capped = { ...capped, qualityWarnings: [...(capped.qualityWarnings ?? []), "judge-v2-error"] };
     }
   }
   // A5（2026-09-16 数据戳颗粒度）：把 select 算出的「每源 抓取 → 收录」带进报告，

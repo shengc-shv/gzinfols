@@ -315,6 +315,14 @@ jobs:
           # ⛔ 不再向渲染注入任何凭证（VIEW_USAGE_TOKEN / VIEW_USAGE_REPO 已废弃，
           #    仓库 secret/variable 请自行删除）。需要统计时只做服务端接收端。
 
+      # ---------- 报告质量门禁（2026-12-23 事故后新增）----------
+      # 12-23 第一版：judge-v2 核心判断超长 → 两轮 lint 未过 → fallbackJudge 模板稿整份覆盖
+      # （模板句/截断省略号/内部枚举 policy_market 漏到页面与口播），当时只 log.warn 照常发布。
+      # 现在：report.qualityWarnings 非空 或 用户可见字段出现内部枚举/省略号收尾 → exit 1，
+      # 阻断后续 gh-pages 发布（本次 run 红，修好后 workflow_dispatch 重跑）。
+      - name: 报告质量门禁（降级稿不得发布）
+        run: npm run -s quality:gate
+
       # ---------- 核心落点判断（2026-12-04 sc 授权突破零 LLM）----------
       # 30 秒核心 = 核心判断 + 一句业务落点判断（core_takeaway，≤50 字）。
       # 2026-12-06 起**正常路径已在管线内、TTS 之前生成**（pipeline ⑦.16）——
