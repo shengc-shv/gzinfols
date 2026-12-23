@@ -1,0 +1,846 @@
+{
+  "date": "2026-12-24",
+  "updatedAt": "2026-12-23T23:11:15.428Z",
+  "executive": {
+    "hero_line": "今天主要看三个方面：海外通胀与加息预期，黄金急跌、1月加息概率85%；理财与基金货架，募集失败近翻倍、新品缩量；跨境与本地场景，外汇便利化9项、岁末新商圈开业。",
+    "spoken_hero": "今天主要看三个方面：海外通胀爆表，黄金急跌，1月加息概率升到85%；理财货架有变化，募集失败产品接近翻倍，新基金数量多但单只规模缩水；跨境和本地场景，外汇便利化9项新举措，广州岁末两个新商圈开业。",
+    "must_read": [
+      {
+        "title": "美联储通胀指标创三年新高",
+        "why": "1月加息概率升至85%，黄金急跌，全球利率预期重定价，外币与贵金属客户波动加大。",
+        "url": "https://www.yicai.com/news/103504138.html"
+      },
+      {
+        "title": "2027年养老金上调信号明确",
+        "why": "养老客群收入预期改善，个人养老金与养老理财的配置意愿具备中期支撑。",
+        "url": "https://www.guancha.cn/GuanJinRong/2026_12_23_913594.shtml"
+      },
+      {
+        "title": "宽基ETF连续14天净流入",
+        "why": "稳市资金托底力度加大，权益类客户情绪与资金流向出现结构性变化，影响财富货架配置。",
+        "url": "https://finance.eastmoney.com/a/202612233962137794.html"
+      }
+    ],
+    "spoken_must_read": "美联储通胀指标创三年新高。1月加息概率升至85%，黄金急跌，全球利率预期重定价，外币与贵金属客户波动加大。其次，2027年养老金上调信号明确。养老客群收入预期改善，个人养老金与养老理财的配置意愿具备中期支撑。此外，宽基ETF连续14天净流入。稳市资金托底力度加大，权益类客户情绪与资金流向出现结构性变化，影响财富货架配置。",
+    "insights": [
+      {
+        "topic": "武汉公积金生育上浮30%",
+        "impact": "住房金融政策工具向生育支持延伸，广州同类客群的公积金贷款额度预期出现参照。",
+        "tag": [
+          "住房金融"
+        ],
+        "group": "住房金融",
+        "sources": [
+          {
+            "title": "最高上浮30%，武汉升级住房公积金生育支持政策",
+            "url": "https://m.21jingji.com/article/20261223/herald/21d63957062de671221aade292690a1b.html"
+          }
+        ]
+      },
+      {
+        "topic": "理财募集失败增多",
+        "impact": "客户资金向短期限稳健产品集中，理财货架的长短期结构面临再平衡，稳健型客户的持有体验出现分化。",
+        "tag": [
+          "财富"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "12月募集失败理财产品数量接近翻倍，短期产品承接稳健资金",
+            "url": "https://m.21jingji.com/article/20261223/herald/4d5579089e91f7c498d2df011bbb7c89.html"
+          }
+        ]
+      },
+      {
+        "topic": "券商网点一年减200多家",
+        "impact": "线下财富服务供给减少，部分中高端客户的线下服务需求向银行网点与线上渠道转移。",
+        "tag": [
+          "竞对动态"
+        ],
+        "segments": [
+          "中高端客群(过亿资产)"
+        ],
+        "group": "高端客户",
+        "sources": [
+          {
+            "title": "一年“消失”200多家，券商网点瘦身进入“下半场”",
+            "url": "https://www.stcn.com/article/detail/4393736.html"
+          }
+        ]
+      },
+      {
+        "topic": "五金行业转型金融标准",
+        "impact": "五金制品小微客户获得新的转型融资口径，制造业小微的授信依据与绿色转型需求同步明确。",
+        "tag": [
+          "信贷"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "全国首份！广东发布五金制品行业转型金融标准，三项创新抢先看",
+            "url": "https://m.21jingji.com/article/20261223/herald/caa11d0ab8cfc9d9e89534cee25119c4.html"
+          }
+        ]
+      },
+      {
+        "topic": "江门车位可提公积金",
+        "impact": "临近截止，住房金融客户的公积金提取需求集中，车位类消费信贷与公积金业务出现短期窗口。",
+        "tag": [
+          "住房金融"
+        ],
+        "group": "住房金融",
+        "sources": [
+          {
+            "title": "江门购买一手车位年底前可提取公积金",
+            "url": "https://m.21jingji.com/article/20261223/herald/c414ea51d0343f5a3afccf9eebf9b6e8.html"
+          }
+        ]
+      },
+      {
+        "topic": "广州政务智能体52个",
+        "impact": "政银合作场景向政务智能体延伸，政务客群的账户与结算对接出现新的入口。",
+        "tag": [
+          "政银合作"
+        ],
+        "group": "本地消费场景",
+        "sources": [
+          {
+            "title": "广州打造“穗智政”中枢 已建成政务智能体52个丨广州为AI立法",
+            "url": "https://news.dayoo.com/guangzhou/202612/23/139995_55036323.htm"
+          }
+        ]
+      }
+    ],
+    "spoken_insights": "第一，住房金融方面，武汉公积金生育上浮30%、江门车位可提公积金，住房金融政策工具向生育支持延伸。第二，零售AUM方面，理财募集失败增多，客户资金向短期限稳健产品集中。第三，高端客户方面，券商网点一年减200多家，线下财富服务供给减少。第四，普惠小微方面，五金行业转型金融标准，五金制品小微客户获得新的转型融资口径。第五，本地消费场景方面，广州政务智能体52个，政银合作场景向政务智能体延伸。",
+    "guangdong_ipo": {
+      "spoken": "广东东岛IPO已获受理，拟登陆创业板，注册地广东，保荐机构兴业证券，昨日更新为已受理状态。",
+      "push_line": "硕成科技辅导备案、松湖塑料机械辅导备案、拓普泰克技术辅导备案"
+    }
+  },
+  "stock_recap": {
+    "us": {
+      "overview": "三大指数集体收涨，纳指涨1.14%领涨，科技股走强。",
+      "sectors": [
+        "英伟达相关ETF季度涨约40%，反向ETF四季度走高，芯片股受关注。",
+        "高盛、摩根大通、德银看好2027年光伏反弹，并给出选股建议。",
+        "有交易员押注标普500进一步上行，此前曾精准抄底3月低点。",
+        "Chewy期权交易活跃，消费股动能出现明显变化。"
+      ],
+      "spoken": "美股三大指数集体收涨，纳指涨1.14%领涨，道指涨0.65%，标普500涨0.82%。板块方面，英伟达相关ETF季度涨约40%，反向ETF四季度走高；高盛、摩根大通、德银看好2027年光伏反弹；另有交易员押注标普500继续上行。",
+      "meta": {
+        "source": "CNBC Investing",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-24"
+      },
+      "indices": [
+        {
+          "name": "道琼斯",
+          "value": "50106.46",
+          "changePct": "+0.65%"
+        },
+        {
+          "name": "纳斯达克",
+          "value": "25028.96",
+          "changePct": "+1.14%"
+        },
+        {
+          "name": "标普500",
+          "value": "7378.44",
+          "changePct": "+0.82%"
+        }
+      ]
+    },
+    "aShare": {
+      "overview": "双创业板指数均跌超2%。",
+      "sectors": [
+        "CPO概念大跌",
+        "4800只个股飘绿"
+      ],
+      "meta": {
+        "source": "东方财富",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-24"
+      },
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": "3578.63",
+          "changePct": "-0.68%"
+        },
+        {
+          "name": "深证成指",
+          "value": "10437.28",
+          "changePct": "-1.73%"
+        },
+        {
+          "name": "创业板指",
+          "value": "2227.33",
+          "changePct": "-2.52%"
+        }
+      ]
+    },
+    "hk": {
+      "overview": "恒生指数收报22593.49点（+1.63%）；恒生科技收报3592.58点（+1.32%）。",
+      "sectors": [
+        "科网股普涨",
+        "AI应用股活跃",
+        "腾讯涨超4%"
+      ],
+      "meta": {
+        "source": "新浪财经·港股",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-24"
+      },
+      "sourceReport": {
+        "title": "港股收评：恒指涨1.63% 科指涨1.32% 科网股普涨 AI应用股活跃 腾讯涨超4%",
+        "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-23/doc-inkfciem6683729.shtml"
+      },
+      "indices": [
+        {
+          "name": "恒生指数",
+          "value": "22593.49",
+          "changePct": "+1.63%"
+        },
+        {
+          "name": "恒生科技",
+          "value": "3592.58",
+          "changePct": "+1.32%"
+        }
+      ]
+    },
+    "quoteChannel": "新浪行情",
+    "quoteDate": "2026-12-23",
+    "marketStatus": {
+      "reportDate": "2026-12-24",
+      "markets": {
+        "aShare": {
+          "fresh": true,
+          "dataDate": "2026-12-23"
+        },
+        "hk": {
+          "fresh": true,
+          "dataDate": "2026-12-23"
+        },
+        "us": {
+          "fresh": true,
+          "dataDate": "2026-12-23"
+        }
+      },
+      "allStale": false,
+      "note": "",
+      "spokenNote": "A股为 12月23日 周三 收盘；港股为 12月23日 周三 收盘；美股为 12月23日 周三 收盘"
+    }
+  },
+  "stock_news": [
+    {
+      "url": "https://finance.eastmoney.com/a/202612233962272774.html",
+      "title_cn": "特朗普称仍在考虑是否否决美国芯片出口管制法案中方回应",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "特朗普表示仍在考虑是否否决美国芯片出口管制法案，中方对此作出回应。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "半导体",
+        "政策",
+        "中美关系"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612233962137794.html",
+      "title_cn": "稳市资金托底力度有多大？宽基ETF放量50%连续14天净流入",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "宽基ETF成交放量50%，并连续14天净流入，市场关注稳市资金托底力度。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "ETF",
+        "资金流向",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612233962261155.html",
+      "title_cn": "A股三大指数收跌成交额仅1.32万亿银行与保险板块逆市上涨",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "A股三大指数收跌，全天成交额仅1.32万亿元，银行与保险板块逆市上涨。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "银行",
+        "保险"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612233962178860.html",
+      "title_cn": "多股封死涨停！光刻机赛道迎来重磅催化",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "光刻机赛道迎来重磅催化，多只相关个股封死涨停。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "半导体",
+        "光刻机",
+        "国产替代"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612233962174265.html",
+      "title_cn": "一则大消息！光刻机概念逆势走强国产替代逻辑再强化(附股)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "受一则消息影响，光刻机概念逆势走强，市场再度强化国产替代逻辑。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "半导体",
+        "光刻机",
+        "国产替代"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612233962445012.html",
+      "title_cn": "12月23日晚间沪深上市公司重大事项公告最新快递",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "汇总12月23日晚间沪深上市公司披露的重大事项公告。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "公告",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612233961670889.html",
+      "title_cn": "美股突传重磅！大摩、小摩、高盛、富国银行集体发声",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "摩根士丹利、摩根大通、高盛、富国银行集体发声，美股市场传出重磅消息。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "投行观点"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612233962243924.html",
+      "title_cn": "多只宽基ETF午后显著放量沪深300ETF易方达10分钟成交超20亿",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "多只宽基ETF午后显著放量，沪深300ETF易方达10分钟成交超20亿元。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "ETF",
+        "资金流向",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612233962159913.html",
+      "title_cn": "氧化镨钕两连涨！稀土永磁反复活跃11股融资净买入超千万(名单)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "氧化镨钕价格两连涨，稀土永磁板块反复活跃，11只个股融资净买入超千万元。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "稀土",
+        "融资",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612233962483387.html",
+      "title_cn": "深交所：凝聚共识、汇聚合力全力维护市场平稳运行",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "深交所表示将凝聚共识、汇聚合力，全力维护市场平稳运行。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "监管",
+        "政策",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612243962710478.html",
+      "title_cn": "每经热评|再评上海出租汽车新规引争议：公共政策落地实施，能否不要那么“陡”",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/24",
+      "summary": "每经热评再评上海出租汽车新规引发的争议，讨论公共政策落地实施的节奏问题。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "出行"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612243962712717.html",
+      "title_cn": "21专访丨中国社会科学院经济研究所研究员黄群慧：明年结构分化或减缓，整治“内卷式”竞争要畅通企业退出通道",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/24",
+      "summary": "中国社科院经济研究所研究员黄群慧在专访中表示，明年结构分化或减缓，整治“内卷式”竞争需畅通企业退出通道。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "宏观",
+        "政策",
+        "产业"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-23/doc-inkfciem6683729.shtml",
+      "title_cn": "港股收评：恒指涨1.63% 科指涨1.32% 科网股普涨 AI应用股活跃 腾讯涨超4%",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "港股收评：恒指涨1.63%，恒生科技指数涨1.32%，科网股普涨、AI应用股活跃，腾讯涨超4%。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "科技股",
+        "AI"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-24/doc-inkfeqyt7111408.shtml",
+      "title_cn": "恒指牛熊街货比(36:64)︱12月24日",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/24",
+      "summary": "12月24日恒指牛熊街货比为36:64。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "衍生品"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-23/doc-inkfaftp1266497.shtml",
+      "title_cn": "恒生科技指数扩容逾两周：新成分股表现活跃 科技资产结构进一步丰富",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "恒生科技指数扩容逾两周，新成分股表现活跃，科技资产结构进一步丰富。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "指数",
+        "科技股"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-23/doc-inkfaftp1266489.shtml",
+      "title_cn": "德勤中国发布港股IPO年度回顾及展望报告：新经济重塑港股融资生态 市场等待流动性拐点",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "德勤中国发布港股IPO年度回顾及展望报告，指出新经济重塑港股融资生态，市场等待流动性拐点。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO",
+        "新经济"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkzmt/2026-12-23/doc-inkfamzm1200972.shtml",
+      "title_cn": "国内视频桥接芯片龙头，完成港股上市备案",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "国内视频桥接芯片龙头企业完成港股上市备案。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO",
+        "半导体"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/roll/2026-12-23/doc-inkfamze1592726.shtml",
+      "title_cn": "2026年圣诞节假期港股通暂停提示",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "发布2026年圣诞节假期港股通暂停交易提示。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股通",
+        "交易安排"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkstocknews/2026-12-23/doc-inkfamze1545733.shtml",
+      "title_cn": "港股概念追踪 | PCB价格大涨！业内料供应紧张局面最少维持到2027年上半年(附概念股)",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "PCB价格大涨，业内预计供应紧张局面至少维持到2027年上半年，港股相关概念股受关注。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "PCB",
+        "供应链"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-23/doc-inkfcifh0823752.shtml",
+      "title_cn": "大摩：维持金蝶国际(00268)“增持”评级 目标价12.8港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "摩根士丹利维持金蝶国际“增持”评级，目标价12.8港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "投行评级",
+        "软件"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-23/doc-inkfcifh0823728.shtml",
+      "title_cn": "交银国际：重申科伦博泰生物(06990)“买入”评级 目标价642港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "交银国际重申科伦博泰生物“买入”评级，目标价642港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "投行评级",
+        "医药"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-23/doc-inkfcieu1528703.shtml",
+      "title_cn": "交银国际：维持康诺亚-B(02162)“买入”评级 目标价110港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "交银国际维持康诺亚-B“买入”评级，目标价110港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "投行评级",
+        "医药"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-23/doc-inkfcaxh4290322.shtml",
+      "title_cn": "招银国际：港股有望温和反弹且弹性高于A股 恒指明年底目标26100点",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "招银国际预计港股有望温和反弹且弹性高于A股，恒指明年底目标26100点。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "投行观点",
+        "指数"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-23/doc-inkfcaxh4269060.shtml",
+      "title_cn": "花旗：禾赛(02525)新续订关联交易框架上限超预期",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "花旗指出禾赛新续订关联交易框架上限超出预期。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "投行观点",
+        "激光雷达"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/23/this-consumer-stocks-just-went-through-a-dramatic-momentum-shift-how-to-trade-it-from-here.html",
+      "title_cn": "This consumer stock just went through a dramatic momentum shift. How to trade it from here",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "CNBC Investing栏目讨论一只消费股近期动量发生显著转变，并探讨后续交易思路。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "消费",
+        "交易策略"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/22/nvidia-inverse-etf-performance-and-risks.html",
+      "title_cn": "This Nvidia ETF is up about 40% in the quarter. Think twice before you hop in",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/22",
+      "summary": "CNBC Investing栏目指出一只英伟达相关ETF本季度上涨约40%，并提示入场前需谨慎考虑。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "ETF",
+        "AI"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/21/solar-rebound-2027-favorite-stocks.html",
+      "title_cn": "Goldman and two other banks see a solar rebound in 2027. Here are their stock picks",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/21",
+      "summary": "高盛等三家银行预计太阳能行业将在2027年迎来反弹，并给出相关股票选择。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "太阳能",
+        "投行观点"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/21/trader-who-made-300-million-timing-march-low-makes-sp-500-rally-bet.html",
+      "title_cn": "Trader who made $300 million timing March low makes new bullish S&P 500 bet",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/21",
+      "summary": "一位曾精准择时3月低点、获利3亿美元的交易员对美股标普500指数做出新的看涨押注。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "指数",
+        "交易策略"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/amplitech-group-issues-418218-shares-to-complete-asset-purchase-payment-93CH-5103278",
+      "title_cn": "AmpliTech Group issues 418,218 shares to complete asset purchase payment",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "AmpliTech Group发行418,218股股票，用于完成资产收购付款。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公司公告",
+        "并购"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/iqvia-officer-sells-over-35m-in-company-stock-93CH-5103277",
+      "title_cn": "iqvia officer sells over $3.5M in company stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "IQVIA一名高管出售公司股票，金额超过350万美元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易",
+        "医药"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/quantumsi-cfo-sells-9032-in-common-stock-93CH-5103276",
+      "title_cn": "Quantum-Si CFO sells $9,032 in common stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "Quantum-Si首席财务官出售9,032美元普通股。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/mediaalpha-ceo-steven-yi-sells-912240-in-company-stock-93CH-5103275",
+      "title_cn": "MediaAlpha CEO Steven Yi sells $912,240 in company stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "MediaAlpha首席执行官Steven Yi出售公司股票，金额为912,240美元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/prelude-therapeutics-director-david-bonita-buys-8m-in-stock-93CH-5103272",
+      "title_cn": "Prelude Therapeutics director David Bonita buys $8M in stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "Prelude Therapeutics董事David Bonita买入800万美元公司股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易",
+        "医药"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/fuelcell-energy-director-sells-399-in-common-stock-93CH-5103273",
+      "title_cn": "FuelCell Energy director sells $399 in common stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "FuelCell Energy一名董事出售399美元普通股。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易",
+        "能源"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/soundhound-ai-director-diana-sroka-sells-4268-in-stock-93CH-5103271",
+      "title_cn": "SoundHound AI director Diana Sroka sells $4,268 in stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "SoundHound AI董事Diana Sroka出售4,268美元公司股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易",
+        "AI"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/mediaalpha-chief-revenue-officer-sells-169345-in-company-stock-93CH-5103270",
+      "title_cn": "MediaAlpha chief revenue officer sells $169,345 in company stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/23",
+      "summary": "MediaAlpha首席营收官出售公司股票，金额为169,345美元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    }
+  ]
+}
