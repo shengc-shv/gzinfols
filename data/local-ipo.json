@@ -1,15 +1,58 @@
 {
   "version": 1,
-  "fetchedAt": "2026-12-23T07:09:28+08:00",
+  "fetchedAt": "2026-12-24T07:07:38+08:00",
   "generator": "local-ipo-sync",
   "windowDays": 7,
   "sourceCounts": {
-    "gd-bse-audit": 1,
     "gd-csrc-tutoring": 9,
     "gd-sse-audit": 1,
-    "gd-szse-audit": 3
+    "gd-szse-audit": 4
   },
   "items": [
+    {
+      "title": "广东硕成科技股份有限公司 (辅导备案) [广东证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/24/PREIPO_F0101_V01_20261224_37692_Q/9C6AEAE515B74525975E7A4394D6E3E0/关于广东硕成科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 招商证券股份有限公司 | 备案时间: 2026-12-23 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-24",
+      "publishedAt": "2026-12-24",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-tutoring"
+    },
+    {
+      "title": "深圳市拓普泰克技术股份有限公司 (辅导备案) [深圳证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/24/PREIPO_F0101_V01_20261224_37693_Q/46259CC682554AF78BCEF8BEB3AFDD42/关于深圳市拓普泰克技术股份有限公司 向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 广发证券股份有限公司 | 备案时间: 2026-12-23 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-24",
+      "publishedAt": "2026-12-24",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-tutoring"
+    },
+    {
+      "title": "珠海趣印科技股份有限公司 (辅导验收) [广东证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/24/PREIPO_F0101_V01_20261224_37694_Q/DC2B70CD522A4624AC01030C462C5A56/关于珠海趣印科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 中信证券股份有限公司 | 备案时间: 2026-05-13 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-24",
+      "publishedAt": "2026-12-24",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-coach-done"
+    },
+    {
+      "title": "东莞市松湖塑料机械股份有限公司 (辅导备案) [广东证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/24/PREIPO_F0101_V01_20261224_37695_Q/87A96574DC634B14A0BB967E24F39CFA/关于东莞市松湖塑料机械股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 申万宏源证券承销保荐有限责任公司 | 备案时间: 2026-12-23 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-24",
+      "publishedAt": "2026-12-24",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-tutoring"
+    },
     {
       "title": "广东伊莱特科技股份有限公司 (辅导备案) [广东证监局]",
       "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/23/PREIPO_F0101_V01_20261223_37681_Q/32D2A9A613E44D65B5154E26AD21E97C/关于广东伊莱特科技股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
@@ -22,9 +65,9 @@
       "ipoStage": "stage-tutoring"
     },
     {
-      "title": "广东松田科技股份有限公司 (辅导验收) [广东证监局]",
+      "title": "广东松田科技股份有限公司 (辅导工作完成) [广东证监局]",
       "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/23/PREIPO_F0101_V01_20261223_37685_Q/EE92D65106A94EDEBB732C752BB4EC78/关于广东松田科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 东方证券股份有限公司 | 备案时间: 2026-07-30 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-23",
+      "excerpt": "IPO辅导备案 | 辅导机构: 东方证券股份有限公司 | 备案时间: 2026-07-30 | 状态: 辅导工作完成 | 报告: 辅导工作完成报告 | 披露: 2026-12-23",
       "publishedAt": "2026-12-23",
       "source": "证监会辅导企业(csrcfd)",
       "sourceId": "gd-csrc-tutoring",
@@ -42,6 +85,17 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-coach-done"
+    },
+    {
+      "title": "广东东岛：IPO已受理（拟创业板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004681",
+      "excerpt": "注册地：广东｜保荐：兴业证券｜受理：2026-12-23｜状态：已受理｜更新：2026-12-23",
+      "publishedAt": "2026-12-23",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
     },
     {
       "title": "龙行天下：IPO注册生效（拟主板）",
@@ -108,61 +162,6 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-reviewing"
-    },
-    {
-      "title": "盛凌电子：IPO已受理（拟北交所）",
-      "url": "https://www.bse.cn/audit/project_news_select.html#875218@P01",
-      "excerpt": "注册地：广东省深圳市｜保荐：兴业证券股份有限公司｜代码：875218｜状态：IPO已受理｜更新：2026-12-17",
-      "publishedAt": "2026-12-17",
-      "source": "北交所IPO审核动态",
-      "sourceId": "gd-bse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-reviewing"
-    },
-    {
-      "title": "广东彩龙新材料股份有限公司 (辅导备案) [广东证监局]",
-      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37660_Q/EBD616387D084493AA3475A261114EC9/关于广东彩龙新材料股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 东莞证券股份有限公司 | 备案时间: 2026-12-16 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-17",
-      "publishedAt": "2026-12-17",
-      "source": "证监会辅导企业(csrcfd)",
-      "sourceId": "gd-csrc-tutoring",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-tutoring"
-    },
-    {
-      "title": "深圳硕日新能科技股份有限公司 (辅导验收) [深圳证监局]",
-      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37661_Q/649131F7316246F2824BB7D96419D3F1/关于深圳硕日新能科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 国泰海通证券股份有限公司 | 备案时间: 2026-01-23 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-17",
-      "publishedAt": "2026-12-17",
-      "source": "证监会辅导企业(csrcfd)",
-      "sourceId": "gd-csrc-tutoring",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-coach-done"
-    },
-    {
-      "title": "深圳市合川智能股份有限公司 (辅导备案) [深圳证监局]",
-      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37665_Q/F25C71AE6C8440F7BFBCC654500AE701/关于深圳市合川智能股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 国信证券股份有限公司 | 备案时间: 2026-12-16 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-17",
-      "publishedAt": "2026-12-17",
-      "source": "证监会辅导企业(csrcfd)",
-      "sourceId": "gd-csrc-tutoring",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-tutoring"
-    },
-    {
-      "title": "深圳市道元工业股份有限公司 (辅导验收) [深圳证监局]",
-      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/17/PREIPO_F0101_V01_20261217_37668_Q/0D009D77D9144E7C8D6E473FE902D9E8/关于深圳市道元工业股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导工作完成报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 国联民生证券承销保荐有限公司 | 备案时间: 2024-01-08 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-17",
-      "publishedAt": "2026-12-17",
-      "source": "证监会辅导企业(csrcfd)",
-      "sourceId": "gd-csrc-tutoring",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-coach-done"
     }
   ]
 }
