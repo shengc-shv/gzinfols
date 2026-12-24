@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "fetchedAt": "2026-12-24T07:07:38+08:00",
+  "fetchedAt": "2026-12-25T07:07:12+08:00",
   "generator": "local-ipo-sync",
   "windowDays": 7,
   "sourceCounts": {
@@ -52,6 +52,17 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-tutoring"
+    },
+    {
+      "title": "松田科技：IPO已受理（拟创业板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004741",
+      "excerpt": "注册地：广东｜保荐：东方证券｜受理：2026-12-24｜状态：已受理｜更新：2026-12-24",
+      "publishedAt": "2026-12-24",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
     },
     {
       "title": "广东伊莱特科技股份有限公司 (辅导备案) [广东证监局]",
@@ -151,17 +162,6 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-tutoring"
-    },
-    {
-      "title": "艾为电气：IPO问询中（拟创业板）",
-      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1003912",
-      "excerpt": "注册地：广东｜保荐：中金公司｜受理：2025-06-20｜状态：已问询｜更新：2026-12-18",
-      "publishedAt": "2026-12-18",
-      "source": "深交所IPO审核动态",
-      "sourceId": "gd-szse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-reviewing"
     }
   ]
 }
