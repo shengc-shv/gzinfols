@@ -2827,8 +2827,8 @@
       ],
       "kind": "generic",
       "firstBroadcastAt": "2026-09-19",
-      "lastBroadcastAt": "2026-12-25",
-      "broadcastCount": 16,
+      "lastBroadcastAt": "2026-12-26",
+      "broadcastCount": 17,
       "sections": [
         "insights",
         "must_read"
@@ -2842,17 +2842,6 @@
         "客户行动"
       ],
       "samples": [
-        {
-          "date": "2026-12-03",
-          "section": "insights",
-          "title": "村镇银行改革收官",
-          "text": "村镇银行改革收官 同业县域网点与客群格局生变，涉农与小微客户的服务渠道出现空档，客群承接窗口打开。",
-          "facts": [],
-          "broadcastAt": "2026-12-03T07:06:51+08:00",
-          "url": "https://finance.sina.com.cn/jinrong/yh/2026-12-02/doc-inkatvvi0931023.shtml",
-          "novelty": 0.31744186046511624,
-          "angle": "同业动作"
-        },
         {
           "date": "2026-12-04",
           "section": "insights",
@@ -2914,17 +2903,30 @@
           "url": "https://news.dayoo.com/guangzhou/202612/24/139995_55036593.htm",
           "novelty": 0.98,
           "angle": "政策变化"
+        },
+        {
+          "date": "2026-12-26",
+          "section": "insights",
+          "title": "广州外贸客群扩容",
+          "text": "广州外贸客群扩容 外贸客群的跨境结算与贸易融资需求随规模扩张而上升，跨境金融产品的对接面随之扩大。",
+          "facts": [
+            "@广州"
+          ],
+          "broadcastAt": "2026-12-26T07:08:25+08:00",
+          "url": "https://www.cnr.cn/gd/fxgz/20261225/t20261225_527915538.shtml",
+          "novelty": 0.774390243902439,
+          "angle": "市场反应"
         }
       ],
       "broadcastedTexts": [
-        "存单门槛下调客群扩容 存单门槛下调客群扩容 大额存单起点降至10万，原本被20万门槛挡在外面的客户进入存单客群，10万至20万档的资金归属发生变化。",
         "横琴入境医疗康养融合 横琴入境医疗康养融合 跨境康养与医疗旅游客群在横琴聚集，高净值客户的跨境服务与支付结算需求出现新的落地场景。",
         "村镇银行改革收官 村镇银行改革收官 同业县域网点与客群格局生变，涉农与小微客户的服务渠道出现空档，客群承接窗口打开。",
         "AI企业授信参考维度变化 AI企业授信参考维度变化 本地AI与算力企业客群的授信评价维度生变，科技型小微的融资可得性出现新通道。",
         "广州投顾生态加速成型 广州投顾生态加速成型 本地财富客群对买方投顾的关注度抬升，投顾服务能力成为高净值客户选择主办行的重要考量。",
         "广州政务智能体52个 广州政务智能体52个 政银合作场景向政务智能体延伸，政务客群的账户与结算对接出现新的入口。",
         "银行扎堆宠物卡面切入年轻客群 银行扎堆宠物卡面切入年轻客群 卡面营销同质化，细分场景获客的转化效果出现分化。",
-        "广州AI条例明年施行 广州AI条例明年施行 本地AI企业融资与政银合作窗口打开，科技客群清单面临扩容。"
+        "广州AI条例明年施行 广州AI条例明年施行 本地AI企业融资与政银合作窗口打开，科技客群清单面临扩容。",
+        "广州外贸客群扩容 广州外贸客群扩容 外贸客群的跨境结算与贸易融资需求随规模扩张而上升，跨境金融产品的对接面随之扩大。"
       ],
       "broadcastedFacts": [
         "!实施",
@@ -6206,8 +6208,8 @@
       ],
       "kind": "enforcement",
       "firstBroadcastAt": "2026-09-29",
-      "lastBroadcastAt": "2026-12-25",
-      "broadcastCount": 4,
+      "lastBroadcastAt": "2026-12-26",
+      "broadcastCount": 5,
       "sections": [
         "hero",
         "insights"
@@ -6262,13 +6264,25 @@
           "url": "https://www.cnfin.com/yw-lb/detail/20261224/4513586_1.html",
           "novelty": 0.30882352941176466,
           "angle": "政策变化"
+        },
+        {
+          "date": "2026-12-26",
+          "section": "insights",
+          "title": "公募代销转向回报导向",
+          "text": "公募代销转向回报导向 代销选品逻辑从规模导向转向客户回报导向，零售AUM客群对产品筛选标准与持有体验的要求同步提高。",
+          "facts": [],
+          "broadcastAt": "2026-12-26T07:08:25+08:00",
+          "url": "https://finance.eastmoney.com/a/202612263964702384.html",
+          "novelty": 0.2552083333333333,
+          "angle": "政策变化"
         }
       ],
       "broadcastedTexts": [
         "今天主要看四个方面：增量政策落地，稳楼市促增收；助贷中介整改，节前合规排查；养老营销纠偏，返现冲量刹车；节前财富排期，新基金超70只。 今天主要看四个方面：增量政策落地，稳楼市促增收；助贷中介整改，节前合规排查；养老营销纠偏，返现冲量刹车；节前财富排期，新基金超70只。",
         "社保基金投资范围拓宽 社保基金投资范围拓宽 长期资金入市导向明确，养老属性资金的配置偏好向权益与多元资产延伸，影响养老客群的产品选择。",
         "个人养老金年末配置升温 个人养老金年末配置升温 养老客群年末配置诉求向低波产品集中，货架上低波产品的供给与客户到期资金的衔接节奏成为关键。",
-        "医保目录上新，健康险保障需求变化 医保目录上新，健康险保障需求变化 健康险与养老客群的保障需求随之变化，产品衔接的诉求上升。"
+        "医保目录上新，健康险保障需求变化 医保目录上新，健康险保障需求变化 健康险与养老客群的保障需求随之变化，产品衔接的诉求上升。",
+        "公募代销转向回报导向 公募代销转向回报导向 代销选品逻辑从规模导向转向客户回报导向，零售AUM客群对产品筛选标准与持有体验的要求同步提高。"
       ],
       "broadcastedFacts": [
         "!落地",
@@ -14607,8 +14621,8 @@
       ],
       "kind": "generic",
       "firstBroadcastAt": "2026-11-19",
-      "lastBroadcastAt": "2026-12-16",
-      "broadcastCount": 4,
+      "lastBroadcastAt": "2026-12-26",
+      "broadcastCount": 5,
       "sections": [
         "insights"
       ],
@@ -14661,13 +14675,25 @@
           "url": "https://finance.sina.com.cn/roll/2026-12-15/doc-inkefhin7396495.shtml",
           "novelty": 0.4583333333333333,
           "angle": "政策变化"
+        },
+        {
+          "date": "2026-12-26",
+          "section": "insights",
+          "title": "理财发行端遇冷",
+          "text": "理财发行端遇冷 客户认购意愿偏弱叠加产品供给节奏调整，零售AUM客群的资金留存与货架配置诉求出现空档。",
+          "facts": [],
+          "broadcastAt": "2026-12-26T07:08:25+08:00",
+          "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-25/doc-inkfiepp6587604.shtml",
+          "novelty": 0.2531914893617021,
+          "angle": "政策变化"
         }
       ],
       "broadcastedTexts": [
         "涉房理财客户风险排查 涉房理财客户风险排查 碧桂园一周新增逾期债3.74亿，房企信用风险继续释放，持有涉房理财与地产链相关资产的客户面临估值下修，相关客群的资产质量压力延续。",
         "理财回撤客户情绪波动 理财回撤客户情绪波动 理财产品出现大面积回撤，中低风险偏好客群的持有体验转差，客户对净值波动的容忍度下降。",
         "低风险理财出现回撤 低风险理财出现回撤 低风险标签客群的赎回与投诉压力上升，净值解释口径与替代配置的沟通需求集中释放。",
-        "R2级理财破净率超17% R2级理财破净率超17% 低风险客群的产品适配与风险揭示需重新检视，客户对净值波动的敏感度上升。"
+        "R2级理财破净率超17% R2级理财破净率超17% 低风险客群的产品适配与风险揭示需重新检视，客户对净值波动的敏感度上升。",
+        "理财发行端遇冷 理财发行端遇冷 客户认购意愿偏弱叠加产品供给节奏调整，零售AUM客群的资金留存与货架配置诉求出现空档。"
       ],
       "broadcastedFacts": [
         "#17%"
@@ -16224,15 +16250,16 @@
       ],
       "kind": "market",
       "firstBroadcastAt": "2026-12-06",
-      "lastBroadcastAt": "2026-12-09",
-      "broadcastCount": 2,
+      "lastBroadcastAt": "2026-12-26",
+      "broadcastCount": 3,
       "sections": [
         "must_read",
         "insights"
       ],
       "anglesUsed": [
         "政策变化",
-        "市场反应"
+        "市场反应",
+        "受影响人群"
       ],
       "samples": [
         {
@@ -16270,18 +16297,31 @@
           "url": "https://www.cnfin.com/hg-lb/detail/20261208/4505803_1.html",
           "novelty": 0.31956521739130433,
           "angle": "市场反应"
+        },
+        {
+          "date": "2026-12-26",
+          "section": "must_read",
+          "title": "工行试水支付隔离卡",
+          "text": "工行试水支付隔离卡 工行以支付隔离卡争夺AI支付用户入口，支付场景的获客入口正在被重新划分，零售获客的入口格局生变。",
+          "facts": [],
+          "broadcastAt": "2026-12-26T07:08:25+08:00",
+          "url": "https://finance.sina.com.cn/roll/2026-12-25/doc-inkfhyfk7170920.shtml",
+          "score": 52,
+          "novelty": 0.3093023255813953,
+          "angle": "受影响人群"
         }
       ],
       "broadcastedTexts": [
         "11月大宗商品价格指数同比涨15.5% 11月大宗商品价格指数同比涨15.5% 上游价格压力延续，涉大宗行业的经营客户成本与周转同步承压，普惠资产质量需重新评估。",
         "大宗涨价挤压小微周转 大宗涨价挤压小微周转 涉大宗经营的小微客户采购成本抬升、周转周期拉长，经营贷客户的现金流压力在累积。",
-        "金融活水流向消费末梢 金融活水流向消费末梢 本地商圈小微商户的收单与经营贷联动场景增多，商户结算流水成为授信与获客的新入口。"
+        "金融活水流向消费末梢 金融活水流向消费末梢 本地商圈小微商户的收单与经营贷联动场景增多，商户结算流水成为授信与获客的新入口。",
+        "工行试水支付隔离卡 工行试水支付隔离卡 工行以支付隔离卡争夺AI支付用户入口，支付场景的获客入口正在被重新划分，零售获客的入口格局生变。"
       ],
       "broadcastedFacts": [
         "#11月",
         "#15.5%"
       ],
-      "peakScore": 19
+      "peakScore": 52
     },
     "ev-tnfcui": {
       "id": "ev-tnfcui",
@@ -16702,21 +16742,26 @@
       "id": "#10万亿|客群|广东",
       "topicTags": [
         "私行客群",
-        "广州本地"
+        "广州本地",
+        "资本市场"
       ],
       "anchors": [
         "广东",
         "#10万亿",
-        "客群"
+        "客群",
+        "IPO"
       ],
       "kind": "local",
       "firstBroadcastAt": "2026-12-12",
-      "lastBroadcastAt": "2026-12-12",
-      "broadcastCount": 1,
+      "lastBroadcastAt": "2026-12-26",
+      "broadcastCount": 2,
       "sections": [
-        "must_read"
+        "must_read",
+        "insights"
       ],
-      "anglesUsed": [],
+      "anglesUsed": [
+        "政策变化"
+      ],
       "samples": [
         {
           "date": "2026-12-12",
@@ -16732,10 +16777,24 @@
           "url": "https://www.stcn.com/article/detail/4376553.html",
           "score": 52,
           "novelty": 1
+        },
+        {
+          "date": "2026-12-26",
+          "section": "insights",
+          "title": "广东IPO企业持续新增",
+          "text": "广东IPO企业持续新增 广东在审与辅导企业密集推进，企业主客群的股权变现与家族财富管理诉求在积累，高端客群来源扩大。",
+          "facts": [
+            "@广东"
+          ],
+          "broadcastAt": "2026-12-26T07:08:25+08:00",
+          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/26/PREIPO_F0101_V01_20261226_37701_Q/B3C40BFDDBEC4226BA77FF8AA2E84BDA/关于广东邦科电子股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
+          "novelty": 0.32857142857142857,
+          "angle": "政策变化"
         }
       ],
       "broadcastedTexts": [
-        "广东外贸前11月首破10万亿 广东外贸前11月首破10万亿 历史同期首次突破十万亿元，跨境结算与结售汇需求活跃，外贸客群是广州分行今年最确定的增量来源之一。"
+        "广东外贸前11月首破10万亿 广东外贸前11月首破10万亿 历史同期首次突破十万亿元，跨境结算与结售汇需求活跃，外贸客群是广州分行今年最确定的增量来源之一。",
+        "广东IPO企业持续新增 广东IPO企业持续新增 广东在审与辅导企业密集推进，企业主客群的股权变现与家族财富管理诉求在积累，高端客群来源扩大。"
       ],
       "broadcastedFacts": [
         "#11月",
@@ -17017,14 +17076,16 @@
       ],
       "kind": "generic",
       "firstBroadcastAt": "2026-12-14",
-      "lastBroadcastAt": "2026-12-22",
-      "broadcastCount": 3,
+      "lastBroadcastAt": "2026-12-26",
+      "broadcastCount": 4,
       "sections": [
-        "insights"
+        "insights",
+        "must_read"
       ],
       "anglesUsed": [
         "政策变化",
-        "市场反应"
+        "市场反应",
+        "受影响人群"
       ],
       "samples": [
         {
@@ -17080,6 +17141,20 @@
           "url": "https://finance.sina.com.cn/roll/2026-12-21/doc-inkewkkt7647898.shtml",
           "novelty": 0.3053191489361702,
           "angle": "市场反应"
+        },
+        {
+          "date": "2026-12-26",
+          "section": "must_read",
+          "title": "22只理财产品不成立",
+          "text": "22只理财产品不成立 12月以来22只银行理财产品发行不成立，客户认购意愿与产品供给节奏同时走弱，财富货架的有效供给在收缩。",
+          "facts": [
+            "#12月"
+          ],
+          "broadcastAt": "2026-12-26T07:08:25+08:00",
+          "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-25/doc-inkfiepp6587604.shtml",
+          "score": 61,
+          "novelty": 0.73125,
+          "angle": "受影响人群"
         }
       ],
       "broadcastedTexts": [
@@ -17087,10 +17162,13 @@
         "债市收益率新低传导理财 债市收益率新低传导理财 债券类与固收理财收益中枢下移，客户对收益落差的敏感度上升，产品货架的收益预期需要重新校准。",
         "QDII限购至个位数 QDII限购至个位数 跨境配置通道收窄、溢价风险抬升，客户配置诉求向替代品转移，理财经理的沟通内容随之变化。",
         "保险代理人七年减700万 保险代理人七年减700万 代销保险的客户服务与合规话术面临复盘，代理渠道的服务供给结构在变。",
-        "理财配置转向问组合要收益 理财配置转向问组合要收益 代销选品逻辑从单一资产收益转向组合收益，客户对多资产配置的接受度在提升，货架结构面临调整。"
+        "理财配置转向问组合要收益 理财配置转向问组合要收益 代销选品逻辑从单一资产收益转向组合收益，客户对多资产配置的接受度在提升，货架结构面临调整。",
+        "22只理财产品不成立 22只理财产品不成立 12月以来22只银行理财产品发行不成立，客户认购意愿与产品供给节奏同时走弱，财富货架的有效供给在收缩。"
       ],
-      "broadcastedFacts": [],
-      "peakScore": 0
+      "broadcastedFacts": [
+        "#12月"
+      ],
+      "peakScore": 61
     },
     "ev-i6ue32": {
       "id": "ev-i6ue32",
@@ -17992,110 +18070,81 @@
       ],
       "broadcastedFacts": [],
       "peakScore": 73
+    },
+    "#2026年|基金": {
+      "id": "#2026年|基金",
+      "topicTags": [
+        "财富管理"
+      ],
+      "anchors": [
+        "基金",
+        "#2026年"
+      ],
+      "kind": "generic",
+      "firstBroadcastAt": "2026-12-26",
+      "lastBroadcastAt": "2026-12-26",
+      "broadcastCount": 1,
+      "sections": [
+        "must_read"
+      ],
+      "anglesUsed": [],
+      "samples": [
+        {
+          "date": "2026-12-26",
+          "section": "must_read",
+          "title": "公募从争规模转向重回报",
+          "text": "公募从争规模转向重回报 2026年公募基金行业从争规模转向重回报，代销选品逻辑随之变化，客户回报导向成为财富货架的新标尺。",
+          "facts": [
+            "#2026年"
+          ],
+          "broadcastAt": "2026-12-26T07:08:25+08:00",
+          "url": "https://finance.eastmoney.com/a/202612263964702384.html",
+          "score": 61,
+          "novelty": 1
+        }
+      ],
+      "broadcastedTexts": [
+        "公募从争规模转向重回报 公募从争规模转向重回报 2026年公募基金行业从争规模转向重回报，代销选品逻辑随之变化，客户回报导向成为财富货架的新标尺。"
+      ],
+      "broadcastedFacts": [
+        "#2026年"
+      ],
+      "peakScore": 61
+    },
+    "ev-c516kj": {
+      "id": "ev-c516kj",
+      "topicTags": [],
+      "anchors": [],
+      "kind": "generic",
+      "firstBroadcastAt": "2026-12-26",
+      "lastBroadcastAt": "2026-12-26",
+      "broadcastCount": 1,
+      "sections": [
+        "insights"
+      ],
+      "anglesUsed": [],
+      "samples": [
+        {
+          "date": "2026-12-26",
+          "section": "insights",
+          "title": "同业零售转向稳健",
+          "text": "同业零售转向稳健 同业零售策略取向趋于保守，规模扩张节奏放缓，客户争夺从增量转向存量维护。",
+          "facts": [],
+          "broadcastAt": "2026-12-26T07:08:25+08:00",
+          "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-25/doc-inkfhyfa0957121.shtml",
+          "novelty": 1
+        }
+      ],
+      "broadcastedTexts": [
+        "同业零售转向稳健 同业零售转向稳健 同业零售策略取向趋于保守，规模扩张节奏放缓，客户争夺从增量转向存量维护。"
+      ],
+      "broadcastedFacts": [],
+      "peakScore": 0
     }
   },
   "today": {
     "date": "2026-12-26",
-    "entries": [
-      {
-        "date": "2026-12-26",
-        "section": "must_read",
-        "title": "22只理财产品不成立",
-        "text": "22只理财产品不成立 12月以来22只银行理财产品发行不成立，客户认购意愿与产品供给节奏同时走弱，财富货架的有效供给在收缩。",
-        "facts": [
-          "#12月"
-        ],
-        "broadcastAt": "2026-12-26T07:08:25+08:00",
-        "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-25/doc-inkfiepp6587604.shtml",
-        "score": 61,
-        "novelty": 0.73125,
-        "angle": "受影响人群"
-      },
-      {
-        "date": "2026-12-26",
-        "section": "must_read",
-        "title": "公募从争规模转向重回报",
-        "text": "公募从争规模转向重回报 2026年公募基金行业从争规模转向重回报，代销选品逻辑随之变化，客户回报导向成为财富货架的新标尺。",
-        "facts": [
-          "#2026年"
-        ],
-        "broadcastAt": "2026-12-26T07:08:25+08:00",
-        "url": "https://finance.eastmoney.com/a/202612263964702384.html",
-        "score": 61,
-        "novelty": 1
-      },
-      {
-        "date": "2026-12-26",
-        "section": "must_read",
-        "title": "工行试水支付隔离卡",
-        "text": "工行试水支付隔离卡 工行以支付隔离卡争夺AI支付用户入口，支付场景的获客入口正在被重新划分，零售获客的入口格局生变。",
-        "facts": [],
-        "broadcastAt": "2026-12-26T07:08:25+08:00",
-        "url": "https://finance.sina.com.cn/roll/2026-12-25/doc-inkfhyfk7170920.shtml",
-        "score": 52,
-        "novelty": 0.3093023255813953,
-        "angle": "受影响人群"
-      },
-      {
-        "date": "2026-12-26",
-        "section": "insights",
-        "title": "公募代销转向回报导向",
-        "text": "公募代销转向回报导向 代销选品逻辑从规模导向转向客户回报导向，零售AUM客群对产品筛选标准与持有体验的要求同步提高。",
-        "facts": [],
-        "broadcastAt": "2026-12-26T07:08:25+08:00",
-        "url": "https://finance.eastmoney.com/a/202612263964702384.html",
-        "novelty": 0.2552083333333333,
-        "angle": "政策变化"
-      },
-      {
-        "date": "2026-12-26",
-        "section": "insights",
-        "title": "理财发行端遇冷",
-        "text": "理财发行端遇冷 客户认购意愿偏弱叠加产品供给节奏调整，零售AUM客群的资金留存与货架配置诉求出现空档。",
-        "facts": [],
-        "broadcastAt": "2026-12-26T07:08:25+08:00",
-        "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-25/doc-inkfiepp6587604.shtml",
-        "novelty": 0.2531914893617021,
-        "angle": "政策变化"
-      },
-      {
-        "date": "2026-12-26",
-        "section": "insights",
-        "title": "广东IPO企业持续新增",
-        "text": "广东IPO企业持续新增 广东在审与辅导企业密集推进，企业主客群的股权变现与家族财富管理诉求在积累，高端客群来源扩大。",
-        "facts": [
-          "@广东"
-        ],
-        "broadcastAt": "2026-12-26T07:08:25+08:00",
-        "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/26/PREIPO_F0101_V01_20261226_37701_Q/B3C40BFDDBEC4226BA77FF8AA2E84BDA/关于广东邦科电子股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
-        "novelty": 0.32857142857142857,
-        "angle": "政策变化"
-      },
-      {
-        "date": "2026-12-26",
-        "section": "insights",
-        "title": "广州外贸客群扩容",
-        "text": "广州外贸客群扩容 外贸客群的跨境结算与贸易融资需求随规模扩张而上升，跨境金融产品的对接面随之扩大。",
-        "facts": [
-          "@广州"
-        ],
-        "broadcastAt": "2026-12-26T07:08:25+08:00",
-        "url": "https://www.cnr.cn/gd/fxgz/20261225/t20261225_527915538.shtml",
-        "novelty": 0.774390243902439,
-        "angle": "市场反应"
-      },
-      {
-        "date": "2026-12-26",
-        "section": "insights",
-        "title": "同业零售转向稳健",
-        "text": "同业零售转向稳健 同业零售策略取向趋于保守，规模扩张节奏放缓，客户争夺从增量转向存量维护。",
-        "facts": [],
-        "broadcastAt": "2026-12-26T07:08:25+08:00",
-        "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-25/doc-inkfhyfa0957121.shtml",
-        "novelty": 1
-      }
-    ],
-    "runId": "51861903954"
+    "entries": []
   },
   "ipoVoicing": {
     "深圳技威时代科技股份有限公司": [
