@@ -1,14 +1,59 @@
 {
   "version": 1,
-  "fetchedAt": "2026-12-25T07:07:12+08:00",
+  "fetchedAt": "2026-12-26T07:06:36+08:00",
   "generator": "local-ipo-sync",
   "windowDays": 7,
   "sourceCounts": {
-    "gd-csrc-tutoring": 9,
-    "gd-sse-audit": 1,
-    "gd-szse-audit": 4
+    "gd-bse-audit": 1,
+    "gd-csrc-tutoring": 8,
+    "gd-sse-audit": 2,
+    "gd-szse-audit": 5
   },
   "items": [
+    {
+      "title": "广东邦科电子股份有限公司 (辅导备案) [广东证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/26/PREIPO_F0101_V01_20261226_37701_Q/B3C40BFDDBEC4226BA77FF8AA2E84BDA/关于广东邦科电子股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 广发证券股份有限公司 | 备案时间: 2026-12-25 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-26",
+      "publishedAt": "2026-12-26",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-tutoring"
+    },
+    {
+      "title": "风华股份：IPO问询中（拟北交所）",
+      "url": "https://www.bse.cn/audit/project_news_select.html#875018@P02",
+      "excerpt": "注册地：广东省肇庆市｜保荐：中信证券股份有限公司｜代码：875018｜状态：IPO问询中｜更新：2026-12-25",
+      "publishedAt": "2026-12-25",
+      "source": "北交所IPO审核动态",
+      "sourceId": "gd-bse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "中星微：IPO已受理（拟科创板）",
+      "url": "https://www.sse.com.cn/listing/renewal/ipo/#10039@1",
+      "excerpt": "注册地：广东珠海市｜保荐：中国银河证券股份有限公司｜受理：2026-12-25｜状态：IPO已受理｜更新：2026-12-25｜行业：计算机、通信和其他电子设备制造业",
+      "publishedAt": "2026-12-25",
+      "source": "上交所IPO审核动态",
+      "sourceId": "gd-sse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "华普微：IPO注册生效（拟创业板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004564",
+      "excerpt": "注册地：广东｜保荐：国泰海通｜受理：2026-06-30｜状态：注册生效｜更新：2026-12-25",
+      "publishedAt": "2026-12-25",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-registered"
+    },
     {
       "title": "广东硕成科技股份有限公司 (辅导备案) [广东证监局]",
       "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/24/PREIPO_F0101_V01_20261224_37692_Q/9C6AEAE515B74525975E7A4394D6E3E0/关于广东硕成科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
@@ -32,9 +77,9 @@
       "ipoStage": "stage-tutoring"
     },
     {
-      "title": "珠海趣印科技股份有限公司 (辅导验收) [广东证监局]",
+      "title": "珠海趣印科技股份有限公司 (辅导工作完成) [广东证监局]",
       "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/24/PREIPO_F0101_V01_20261224_37694_Q/DC2B70CD522A4624AC01030C462C5A56/关于珠海趣印科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 中信证券股份有限公司 | 备案时间: 2026-05-13 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-24",
+      "excerpt": "IPO辅导备案 | 辅导机构: 中信证券股份有限公司 | 备案时间: 2026-05-13 | 状态: 辅导工作完成 | 报告: 辅导工作完成报告 | 披露: 2026-12-24",
       "publishedAt": "2026-12-24",
       "source": "证监会辅导企业(csrcfd)",
       "sourceId": "gd-csrc-tutoring",
@@ -87,9 +132,9 @@
       "ipoStage": "stage-coach-done"
     },
     {
-      "title": "广东岚瑞技术集团股份有限公司 (辅导验收) [广东证监局]",
+      "title": "广东岚瑞技术集团股份有限公司 (辅导工作完成) [广东证监局]",
       "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/23/PREIPO_F0101_V01_20261223_37688_Q/D3E02D28FA684C86A64FA6F47E30E078/关于广东岚瑞技术集团股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 中信证券股份有限公司 | 备案时间: 2026-01-19 | 状态: 辅导验收 | 报告: 辅导工作完成报告 | 披露: 2026-12-23",
+      "excerpt": "IPO辅导备案 | 辅导机构: 中信证券股份有限公司 | 备案时间: 2026-01-19 | 状态: 辅导工作完成 | 报告: 辅导工作完成报告 | 披露: 2026-12-23",
       "publishedAt": "2026-12-23",
       "source": "证监会辅导企业(csrcfd)",
       "sourceId": "gd-csrc-tutoring",
@@ -140,28 +185,6 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-registered"
-    },
-    {
-      "title": "深圳技威时代科技股份有限公司 (辅导备案) [深圳证监局]",
-      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37675_Q/77D8CCAC198B4002802D3521EC15B593/关于深圳技威时代科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 浙商证券股份有限公司 | 备案时间: 2026-12-18 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-19",
-      "publishedAt": "2026-12-19",
-      "source": "证监会辅导企业(csrcfd)",
-      "sourceId": "gd-csrc-tutoring",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-tutoring"
-    },
-    {
-      "title": "深圳市航嘉驰源电气股份有限公司 (辅导备案) [深圳证监局]",
-      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/19/PREIPO_F0101_V01_20261219_37676_Q/4BBEB9E72A334D629DC4FB74254EC830/关于深圳市航嘉驰源电气股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 国泰海通证券股份有限公司 | 备案时间: 2026-12-18 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-19",
-      "publishedAt": "2026-12-19",
-      "source": "证监会辅导企业(csrcfd)",
-      "sourceId": "gd-csrc-tutoring",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-tutoring"
     }
   ]
 }
