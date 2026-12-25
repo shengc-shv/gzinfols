@@ -7,6 +7,15 @@
  * StockItem 来自 gzinfo lib/ai/stock-recap.ts，同理由此收敛。
  */
 
+/**
+ * 行情抓取失败时 `marketStatus.markets.<key>.reason` 的统一值（2026-12-25 事故）。
+ *
+ * 与「跨日过期（真休市）」严格区分：前者是**网络取数故障**，不得表述为「今日无隔夜行情」，
+ * 用户可见位置统一显示「因网络异常未获取成功」，不拦截发布。
+ * 契约层导出，供 services/market、render、voice、notify 共用单一真源。
+ */
+export const QUOTE_FETCH_FAILED_REASON = "因网络异常未获取成功";
+
 /** 单指数行情（收盘点位 + 涨跌幅）。 */
 export interface IndexQuote {
   /** 指数中文名（硬编码，避免 GBK 解码） */

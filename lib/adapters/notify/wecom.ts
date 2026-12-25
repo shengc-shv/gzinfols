@@ -14,6 +14,7 @@
  *   - fetch 可注入（fetchImpl），测试零 mock 全局
  */
 
+import { QUOTE_FETCH_FAILED_REASON } from "../../contracts/market";
 import { stripHeroPrefix } from "../../utils/hero-text";
 
 export interface WecomNotifyResult {
@@ -219,7 +220,8 @@ function shortDateOf(iso?: string): string {
 /**
  * 股市通报行（可选，2026-10-07 sc 口径）：**每个市场一行**，只给涨跌。
  *
- * 三种状态（口径来自数据本身，不自己造判据）：
+ * 四种状态（口径来自数据本身，不自己造判据）：
+ *   - `marketStatus.markets[key].reason === "因网络异常未获取成功"`（取数故障）→ 同文案；
  *   - `marketStatus.markets[key].fresh === false`（假期/无隔夜行情）→ 「未开市（最近 X月X日 收盘）」；
  *   - 有 `indices` → 拼结构化涨跌（最多 3 个指数，用 ▲/▼）；
  *   - 只有 `overview` → 用它（截 50 字）；都没有 → 「暂无数据」。
@@ -231,7 +233,7 @@ export function marketLinesOf(stockRecap?: unknown, style: WecomStyle = "text"):
   if (!stockRecap || typeof stockRecap !== "object") return [];
   const sr = stockRecap as Record<string, unknown>;
   const status = (sr.marketStatus ?? {}) as {
-    markets?: Record<string, { fresh?: boolean; dataDate?: string }>;
+    markets?: Record<string, { fresh?: boolean; dataDate?: string; reason?: string }>;
   };
   const out: string[] = [];
   for (const { key, label } of MARKET_SLOTS) {
@@ -240,13 +242,18 @@ export function marketLinesOf(stockRecap?: unknown, style: WecomStyle = "text"):
       | undefined;
     const st = status.markets?.[key];
     const prefix = `📈 ${label}｜`;
-    // ① 未开市 / 无隔夜行情（数据自身的 fresh 标记优先）
+    // ① 取数故障（2026-12-25）：必须显示网络异常，不得误报「未开市」
+    if (st?.reason === QUOTE_FETCH_FAILED_REASON) {
+      out.push(`${prefix}${QUOTE_FETCH_FAILED_REASON}`);
+      continue;
+    }
+    // ② 未开市 / 无隔夜行情（数据自身的 fresh 标记优先）
     if (st && st.fresh === false) {
       const d = shortDateOf(st.dataDate);
       out.push(`${prefix}未开市${d ? `（最近 ${d} 收盘）` : ""}`);
       continue;
     }
-    // ② 结构化涨跌（三角不着色，颜色落在数字上；由 arrowToken 按载体实现）
+    // ③ 结构化涨跌（三角不着色，颜色落在数字上；由 arrowToken 按载体实现）
     const idx = (m?.indices ?? []).filter((i) => i && (i.name || i.changePct)).slice(0, 3);
     if (idx.length > 0) {
       out.push(
@@ -257,13 +264,13 @@ export function marketLinesOf(stockRecap?: unknown, style: WecomStyle = "text"):
       );
       continue;
     }
-    // ③ 退到 overview（已有成文一句）
+    // ④ 退到 overview（已有成文一句）
     const ov = (m?.overview ?? "").replace(/\s+/g, " ").trim();
     if (ov) {
       out.push(`${prefix}${ov.length > 50 ? `${ov.slice(0, 50)}…` : ov}`);
       continue;
     }
-    // ④ 该市场完全没有数据（数据源缺失，≠ 休市，故与①文案区分）
+    // ⑤ 该市场完全没有数据（数据源缺失，≠ 休市，故与②文案区分）
     out.push(`${prefix}暂无数据`);
   }
   return out;
@@ -459,10 +466,12 @@ function digestBlocks(
   // ④ 落点：与页面/口播同源
   if (takeaway) out.push(`【落点】${takeaway}`, "");
 
-  // ⑤ 股市：三市全未开市 → 合并为一行；否则逐行（原口径）
+  // ⑤ 股市：三市全取数失败 / 全未开市 → 合并为一行；否则逐行（原口径）
   const markets = marketLinesOf(extra?.stockRecap, style);
   if (markets.length) {
-    if (markets.every((l) => l.includes("未开市"))) {
+    if (markets.every((l) => l.includes(QUOTE_FETCH_FAILED_REASON))) {
+      out.push(`📈 三市${QUOTE_FETCH_FAILED_REASON}`);
+    } else if (markets.every((l) => l.includes("未开市"))) {
       const d = (markets[0].match(/最近 (\d+月\d+日)/) ?? [])[1] ?? "";
       out.push(`📈 三市未开市${d ? `，沿用 ${d} 收盘` : ""}`);
     } else {

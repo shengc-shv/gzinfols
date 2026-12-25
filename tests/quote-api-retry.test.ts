@@ -35,15 +35,21 @@ const KLINE_JSON = JSON.stringify([
 function installHttp(opts: {
   hqFailTimes?: number;
   hqStatus?: number;
-}): { calls: { hq: number; kline: number }; http: HttpClient } {
-  const calls = { hq: 0, kline: 0 };
+  curlAlsoFails?: boolean;
+}): { calls: { hq: number; curl: number; kline: number }; http: HttpClient } {
+  const calls = { hq: 0, curl: 0, kline: 0 };
   const hqFailTimes = opts.hqFailTimes ?? 0;
   const hqStatus = opts.hqStatus ?? 200;
   const http: HttpClient = {
-    async getText(url: string): Promise<string> {
+    async getText(url: string, getOpts?: { useCurl?: boolean }): Promise<string> {
       if (url.includes("money.finance.sina.com.cn")) {
         calls.kline++;
         return KLINE_JSON;
+      }
+      if (getOpts?.useCurl) {
+        calls.curl++;
+        if (opts.curlAlsoFails) throw new Error("curl: fetch failed");
+        return HQ_TEXT;
       }
       calls.hq++;
       if (calls.hq <= hqFailTimes) {
@@ -79,6 +85,28 @@ test("4xx 不重试（配置类错误重试无意义）", async () => {
   const { calls, http } = installHttp({ hqFailTimes: 3, hqStatus: 404 });
   const res = await fetchMarketQuotes(TARGET_DAY, http);
   assert.equal(calls.hq, 1, "404 应立即放弃，不重试");
+  assert.equal(calls.curl, 0, "4xx 配置类错误不触发 curl 兜底");
   assert.equal(res?.channel, "新浪K线", "hq 不可用时走 A股 K线 fallback，不整区丢失");
   assert.equal(res?.quotes.hk.length, 0, "港股无 K线 fallback，符合预期");
+});
+
+test("hq fetch 连续 3 次失败 → curl 兜底成功，港美股指数不丢（2026-12-25 事故回查）", async () => {
+  const { calls, http } = installHttp({ hqFailTimes: 3 });
+  const res = await fetchMarketQuotes(TARGET_DAY, http);
+  assert.ok(res, "curl 兜底成功应返回结果");
+  assert.equal(calls.hq, 3, "fetch 路径尝试 3 次");
+  assert.equal(calls.curl, 1, "仅在 fetch 全失败后补 1 次 curl");
+  assert.equal(res!.channel, "新浪行情", "不应退化为 K线 渠道");
+  assert.equal(res!.quotes.hk.length, 1, "港股指数应取到");
+  assert.equal(res!.quotes.us.length, 1, "美股指数应取到");
+});
+
+test("hq fetch 与 curl 均失败 → 仍走 A股 K线 fallback（由失败文案提示，不误报休市）", async () => {
+  const { calls, http } = installHttp({ hqFailTimes: 3, curlAlsoFails: true });
+  const res = await fetchMarketQuotes(TARGET_DAY, http);
+  assert.equal(calls.curl, 1);
+  assert.equal(res?.channel, "新浪K线");
+  assert.equal(res?.quotes.hk.length, 0);
+  assert.equal(res?.quotes.us.length, 0);
+  assert.equal(res?.dates?.hk, undefined, "dates 缺项 → marketStatus 标为取数失败而非休市");
 });

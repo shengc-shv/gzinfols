@@ -22,7 +22,8 @@ import { buildStockRecap } from "../lib/pipeline/side-outputs/side-stock-recap";
 import { buildStockNews } from "../lib/pipeline/side-outputs/side-stock-news";
 import { assembleBriefingScript } from "../lib/services/voice";
 import { computeMarketStatus, formatCnDate } from "../lib/services/market/market-status";
-import { renderStockRecap } from "../lib/services/render/stock-block";
+import { renderStockCompact, renderStockRecap } from "../lib/services/render/stock-block";
+import { QUOTE_FETCH_FAILED_REASON } from "../lib/contracts/market";
 import type { HttpClient } from "../lib/contracts/pipeline";
 import type { ArticleInput, CrawledArticle } from "../lib/contracts/article";
 import type { DailyReport } from "../lib/contracts/report";
@@ -163,16 +164,52 @@ test("B4-1 行情解析：A股走K线、港股取 f[6]、美股取 f[1]；卡脚
   });
 });
 
-test("B4-2 marketStatus：有隔夜行情时 note 为空、spokenNote 带日期；无隔夜行情时给橙字警示", () => {
+test("B4-2 marketStatus：有隔夜行情时 note 为空、spokenNote 带日期；取数失败与真休市分开表述", () => {
   const tradeDay = computeMarketStatus(REPORT_DAY, { aShare: QUOTE_DAY, hk: QUOTE_DAY, us: QUOTE_DAY });
   assert.equal(tradeDay.allStale, false, "gap=1 → 三市场均有隔夜行情");
   assert.equal(tradeDay.note, "", "有隔夜行情时页面不显示警示");
   assert.ok(tradeDay.spokenNote?.includes(formatCnDate(QUOTE_DAY)), "口播带数据日期");
 
-  const closed = computeMarketStatus(CLOSED_DAY);
-  assert.equal(closed.allStale, true, "无数据 → 三市场均无隔夜行情");
-  assert.ok(closed.note?.includes("无隔夜行情"), "警示文案");
-  assert.ok(closed.spokenNote?.includes("无隔夜行情"), "口播口径");
+  // 2026-12-25 事故：无数据 = 取数失败，统一显示「因网络异常未获取成功」，不拦截发布
+  const fetchFailed = computeMarketStatus(CLOSED_DAY);
+  assert.equal(fetchFailed.allStale, true, "三市场均无数据");
+  assert.ok(fetchFailed.note?.includes("三地股市因网络异常未获取成功"), "页面警示明确是网络异常");
+  assert.ok(!fetchFailed.note?.includes("无隔夜行情"), "不得把故障包装成休市");
+  assert.ok(fetchFailed.spokenNote?.includes("三地股市因网络异常未获取成功"), "口播口径同步");
+
+  // 部分失败（12-25 实际形态）：A股新鲜、港美股取数失败
+  const partial = computeMarketStatus("2026-12-25", { aShare: "2026-12-24" });
+  assert.equal(partial.allStale, false);
+  assert.equal(partial.markets.aShare.fresh, true);
+  assert.equal(partial.markets.hk.reason, QUOTE_FETCH_FAILED_REASON);
+  assert.equal(partial.markets.us.reason, QUOTE_FETCH_FAILED_REASON);
+  assert.ok(partial.note?.includes("港股、美股因网络异常未获取成功"), "页面点名失败市场");
+  assert.ok(!partial.note?.includes("无隔夜行情"), "不得误报休市");
+  assert.ok(partial.spokenNote?.includes("港股、美股因网络异常未获取成功"));
+  assert.ok(partial.spokenNote?.includes("A股为 12月24日 周四 收盘"));
+
+  // 折叠卡头与内部空态同样不得写「今日未开市」
+  const compact = renderStockCompact({
+    stock_recap: {
+      aShare: { overview: "沪指收涨。", sectors: [], meta: {} },
+      hk: { overview: "", sectors: [], meta: {} },
+      us: { overview: "", sectors: [], meta: {} },
+      marketStatus: partial,
+    },
+  } as unknown as DailyReport);
+  assert.ok(compact.includes("港股因网络异常未获取成功"), "折叠头显示网络异常");
+  assert.ok(compact.includes("美股因网络异常未获取成功"), "折叠头显示网络异常");
+  assert.ok(!compact.includes("今日未开市"), "故障市场不得标成今日未开市");
+
+  // 真休市（有数据但跨日 >1）仍保留「今日无隔夜行情」口径
+  const holiday = computeMarketStatus("2026-12-28", {
+    aShare: "2026-12-24",
+    hk: "2026-12-24",
+    us: "2026-12-24",
+  });
+  assert.equal(holiday.allStale, true);
+  assert.match(holiday.note!, /无隔夜行情/);
+  assert.match(holiday.spokenNote!, /无隔夜行情/);
 });
 
 test("B4-3 store.json 字段级落盘：stock_recap 与 executive 共存互不覆盖", async () => {
@@ -346,4 +383,36 @@ test("B4-8 卡脚标注「行情来源」而非「交叉验证」；旧 store �
   );
   assert.ok(legacy.includes("行情来源：新浪行情"), "旧字段 crossCheck 应回退渲染为行情来源");
   assert.ok(!legacy.includes("交叉验证"), "旧数据渲染也不得出现「交叉验证」");
+});
+
+test("B4-9 口播：取数失败说「因网络异常未获取成功」，真休市才说「无隔夜行情」（2026-12-25）", async () => {
+  const exec: ExecutiveSummary = {
+    hero_line: "今日关注：零售信贷与财富管理",
+    spoken_hero: "零售信贷与财富管理成为今日焦点，建议关注客群经营窗口。",
+    spoken_insights: "存款结构优化，值得关注。",
+    must_read: [],
+    insights: [],
+  };
+  const partial = computeMarketStatus("2026-12-25", { aShare: "2026-12-24" });
+  const r1 = emptyReport();
+  r1.stock_recap = {
+    aShare: { overview: "沪指收涨0.14%", sectors: [], spoken: "" },
+    hk: { overview: "", sectors: [], spoken: "" },
+    us: { overview: "", sectors: [], spoken: "" },
+    marketStatus: partial,
+  };
+  const b1 = await assembleBriefingScript(r1, { exec });
+  assert.ok(b1?.script.includes("港股、美股因网络异常未获取成功。"), "部分失败口播点名网络异常");
+  assert.ok(!b1?.script.includes("港股、美股今日无隔夜行情"), "不得误报休市");
+
+  const failedAll = computeMarketStatus("2026-12-25");
+  const r2 = emptyReport();
+  r2.stock_recap = {
+    aShare: { overview: "", sectors: [], spoken: "" },
+    hk: { overview: "", sectors: [], spoken: "" },
+    us: { overview: "", sectors: [], spoken: "" },
+    marketStatus: failedAll,
+  };
+  const b2 = await assembleBriefingScript(r2, { exec });
+  assert.ok(b2?.script.includes("三地股市因网络异常未获取成功。"), "全失败口播明确网络异常");
 });

@@ -324,6 +324,37 @@ test("未开市 / 暂无数据 / 退 overview 的行不带任何颜色标记", (
   assert.ok(!/\|\|.*<font/.test(md));
 });
 
+test("行情取数失败 → 推送显示「因网络异常未获取成功」，不误报未开市（2026-12-25）", () => {
+  const failed = {
+    aShare: { overview: "沪指收涨。" },
+    marketStatus: {
+      markets: {
+        aShare: { fresh: true, dataDate: "2026-12-24" },
+        hk: { fresh: false, reason: "因网络异常未获取成功" },
+        us: { fresh: false, reason: "因网络异常未获取成功" },
+      },
+    },
+  };
+  const lines = marketLinesOf(failed);
+  assert.ok(lines.includes("📈 港股｜因网络异常未获取成功"));
+  assert.ok(lines.includes("📈 美股｜因网络异常未获取成功"));
+  assert.ok(!lines.some((l) => l.includes("未开市")), "故障市场不得标成未开市");
+
+  const allFailed = buildWecomText("定调A", "2026-12-25", "https://x", undefined, {
+    stockRecap: {
+      marketStatus: {
+        markets: {
+          aShare: { fresh: false, reason: "因网络异常未获取成功" },
+          hk: { fresh: false, reason: "因网络异常未获取成功" },
+          us: { fresh: false, reason: "因网络异常未获取成功" },
+        },
+      },
+    },
+  });
+  assert.ok(allFailed.includes("📈 三市因网络异常未获取成功"));
+  assert.ok(!allFailed.includes("三市未开市"));
+});
+
 // ---------------------------------------------------------------------------
 // 2026-12-01 sc 五段口径：红筹简讯（与页面/口播同源 redchipPanel）
 // ---------------------------------------------------------------------------

@@ -3,6 +3,7 @@
  * `renderStockIndexBlock`（指数条）· `renderStockRecap`（昨日三卡）·
  * `renderGdIpoStrip`（广东IPO 横滑卡，供 must/stock 两个位置复用）。
  */
+import { QUOTE_FETCH_FAILED_REASON } from "../../contracts/market";
 import type { DailyReport, MarketCard, ReportItem } from "../../contracts/report";
 import { STR } from "./i18n";
 import { escapeHtml, GD_IPO_STAGE_BIZ } from "./cards";
@@ -164,17 +165,23 @@ export function renderStockCompact(report: DailyReport): string {
 </article>`;
   };
 
-  // 当天开市且有数据 → 正常卡；未开市 → 保留卡位但折叠，展开后即当前 recap 里的
+  // 当天开市且有数据 → 正常卡；未开市 / 取数失败 → 保留卡位但折叠，展开后即当前 recap 里的
   // 最近一次开市数据（卡头日期即数据日，读者可自行核对是哪一天）。
+  // 2026-12-25：取数失败折叠头显示「因网络异常未获取成功」，不得写成「今日未开市」。
   const openCards = defs.filter((d) => freshOf(d.key) && hasData(d.card)).map(cardOf).join("");
   const closedCards = defs
     .filter((d) => !freshOf(d.key))
-    .map(
-      (d) => `<details class="dv-stock-fold dv-stock-fold--${d.cls}">
-  <summary>${d.label}今日未开市 · 点击查看上一开市日行情</summary>
-  ${hasData(d.card) ? cardOf(d) : '<p class="dv-stock-empty">上一开市日暂无行情数据</p>'}
-</details>`,
-    )
+    .map((d) => {
+      const failed = recap.marketStatus?.markets?.[d.key]?.reason === QUOTE_FETCH_FAILED_REASON;
+      const summary = failed
+        ? `${d.label}${QUOTE_FETCH_FAILED_REASON} · 点击查看最近一次收盘数据`
+        : `${d.label}今日未开市 · 点击查看上一开市日行情`;
+      const empty = failed ? QUOTE_FETCH_FAILED_REASON : "上一开市日暂无行情数据";
+      return `<details class="dv-stock-fold dv-stock-fold--${d.cls}">
+  <summary>${summary}</summary>
+  ${hasData(d.card) ? cardOf(d) : `<p class="dv-stock-empty">${empty}</p>`}
+</details>`;
+    })
     .join("");
   if (!openCards && !closedCards) return "";
 

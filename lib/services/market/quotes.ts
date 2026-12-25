@@ -82,8 +82,10 @@ async function fetchText(
   http: HttpClient,
   url: string,
   referer = "https://finance.sina.com.cn/",
+  opts?: { curlFallback?: boolean },
 ): Promise<string | null> {
   let lastMsg = "";
+  let retryable = false;
   for (let attempt = 0; attempt < FETCH_RETRIES; attempt++) {
     try {
       // 契约端口（适配器侧 fetch / curl 兜底二选一）；失败抛错，与 gzinfo 的
@@ -95,9 +97,29 @@ async function fetchText(
       lastMsg = (e as Error).message;
     }
     // 4xx（429 除外）不重试：URL/权限问题重试也必然失败
-    if (/^HTTP 4\d\d/.test(lastMsg) && !lastMsg.includes("429")) break;
+    if (/^HTTP 4\d\d/.test(lastMsg) && !lastMsg.includes("429")) {
+      retryable = false;
+      break;
+    }
+    retryable = true;
     if (attempt < FETCH_RETRIES - 1) {
       await sleep(FETCH_BASE_DELAY_MS * 2 ** attempt);
+    }
+  }
+  // 2026-12-25 事故：CI 上 hq.sinajs.cn 的 fetch 连续 3 次 `fetch failed`，
+  // 触发仅 A股 K线 fallback → 港美股指数整组丢失。FetchAdapter.once 本就支持
+  // useCurl（curl 与 Node fetch 走不同网络栈），故在可重试故障后补一次 curl 兜底；
+  // 4xx 配置类错误不兜底，且 curl 分支也失败时仍走既有 fallback，不阻断发布。
+  if (opts?.curlFallback && retryable) {
+    try {
+      const body = await http.getText(url, {
+        headers: { Referer: referer },
+        useCurl: true,
+      });
+      if (body && body.trim()) return body;
+      lastMsg = "curl empty body";
+    } catch (e) {
+      lastMsg = `${(e as Error).message}（含 curl 兜底）`;
     }
   }
   console.warn(`[quote] 抓取失败（已重试 ${FETCH_RETRIES} 次）${url}: ${lastMsg}`);
@@ -147,7 +169,9 @@ export async function fetchMarketQuotes(
   http: HttpClient,
 ): Promise<QuoteResult | null> {
   const allCodes = [...A_SHARE_DEFS, ...HK_DEFS, ...US_DEFS].map((d) => d.code).join(",");
-  const text = await fetchText(http, QUOTE_API + allCodes);
+  const text = await fetchText(http, QUOTE_API + allCodes, "https://finance.sina.com.cn/", {
+    curlFallback: true,
+  });
   if (!text) {
     // 即使新浪 hq 接口失败，也尝试 K 线（仅 A股）：K 线接口有自己独立的请求，
     // 至少 A股数据还能 fallback；港股/美股没 K 线 fallback → 返回 null

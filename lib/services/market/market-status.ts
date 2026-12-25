@@ -17,6 +17,7 @@
  * 纯函数；文案由本文件单一产出（页面与口播共用，避免口径漂移）。
  */
 
+import { QUOTE_FETCH_FAILED_REASON } from "../../contracts/market";
 import type { DailyReport } from "../../contracts/report";
 import { dayGap } from "../../utils/time";
 
@@ -62,7 +63,7 @@ export function computeMarketStatus(
   for (const k of MARKET_KEYS) {
     const d = dates?.[k];
     if (!d) {
-      markets[k] = { fresh: false, reason: "本次未取到该市场数据" };
+      markets[k] = { fresh: false, reason: QUOTE_FETCH_FAILED_REASON };
       continue;
     }
     // 基准日 = **报告日（北京）**，三市场统一（用户 2026-09-20 口径）。
@@ -78,22 +79,41 @@ export function computeMarketStatus(
       : { fresh: false, dataDate: d, reason: `数据为 ${formatCnDateShort(d)}（距今 ${gap} 天）` };
   }
 
-  const staleKeys = MARKET_KEYS.filter((k) => !markets[k].fresh);
+  // 2026-12-25 事故：把「取数故障」与「有数据但 gap>1（真休市）」分开表述。
+  // 此前两者都归为 fresh:false 并统一写「今日无隔夜行情」，导致 hq.sinajs.cn
+  // 抓取失败被误报成港股/美股休市。按用户口径：故障只显示「因网络异常未获取成功」，
+  // 照常发布、不拦截。
+  const staleKeys = MARKET_KEYS.filter(
+    (k) => !markets[k].fresh && markets[k].reason !== QUOTE_FETCH_FAILED_REASON,
+  );
+  const failedKeys = MARKET_KEYS.filter((k) => markets[k].reason === QUOTE_FETCH_FAILED_REASON);
   const freshKeys = MARKET_KEYS.filter((k) => markets[k].fresh);
   const allStale = freshKeys.length === 0;
+  const allFailed = failedKeys.length === MARKET_KEYS.length;
+  const stalePhrase = staleKeys.length
+    ? `${staleKeys.map((k) => MARKET_LABELS[k]).join("、")}今日无隔夜行情`
+    : "";
+  const failedPhrase = failedKeys.length
+    ? `${failedKeys.map((k) => MARKET_LABELS[k]).join("、")}${QUOTE_FETCH_FAILED_REASON}`
+    : "";
+  const phrases = [stalePhrase, failedPhrase].filter(Boolean);
 
   // 页面文案：仅在有市场非新鲜时给橙字警示（全新鲜则空串）
   const note = allStale
-    ? "三地股市均无隔夜行情（休市或数据未更新），以下为最近一次收盘数据"
-    : staleKeys.length > 0
-      ? `${staleKeys.map((k) => MARKET_LABELS[k]).join("、")}今日无隔夜行情，其余市场为最新收盘`
+    ? allFailed
+      ? `三地股市${QUOTE_FETCH_FAILED_REASON}，以下为最近一次收盘数据`
+      : phrases.join("；")
+    : phrases.length
+      ? `${phrases.join("；")}，其余市场为最新收盘`
       : "";
 
-  // 口播文案：明确「是否有隔夜行情」，供 voice 决定播 / 不播
+  // 口播文案：明确「是否有隔夜行情」/「因网络异常未获取成功」，供 voice 决定播 / 不播
   const spokenNote = allStale
-    ? "三地股市今日均无隔夜行情"
+    ? allFailed
+      ? `三地股市${QUOTE_FETCH_FAILED_REASON}`
+      : phrases.join("；")
     : [
-        ...(staleKeys.length ? [`${staleKeys.map((k) => MARKET_LABELS[k]).join("、")}今日无隔夜行情`] : []),
+        ...phrases,
         ...freshKeys.map((k) => `${MARKET_LABELS[k]}为 ${formatCnDate(markets[k].dataDate as string)} 收盘`),
       ].join("；");
 

@@ -15,6 +15,7 @@
  *    事件记忆库（同一企业 2 天口播去重）尚未移植，属 memory 差分项；
  *  - 股市段挂钩 StockRecap（C10 落地后自动接入），未产出时跳过该段（gzinfo 同款降级）。
  */
+import { QUOTE_FETCH_FAILED_REASON } from "../../contracts/market";
 import type { DailyReport, ReportItem, StockRecap } from "../../contracts/report";
 import type { TtsBackendName } from "../../contracts/pipeline";
 import type { ExecutiveSummary } from "../enrich/executive-summary";
@@ -503,11 +504,24 @@ export async function assembleBriefingScript(
       if (segs.length) {
         // 市场之间以「。」连接，末尾补「。」收句（buildStockSpoken 已按预算控制总量）
         const combined = truncateAtSentence(segs.join("。"), AUDIO_SPEAK_LIMITS.stock + 40) + "。";
-        // 有市场因无隔夜行情未播 → **直接点名**说明（不再引「请参见报告」）：
+        // 有市场因无隔夜行情 / 取数失败未播 → **直接点名**说明（不再引「请参见报告」）：
         // 听众在车上、看不见屏幕，只有把「哪个市场今天没行情」说出来才成立。
         // ⚠️ 2026-10-03 口播审查 P0-1（页面照常展示该市场的日期，不靠口播引导）。
+        // 2026-12-25：区分「取数失败」与「真休市」，前者口播「因网络异常未获取成功」。
         const missing = markets.filter((m) => !isFresh(m.key));
-        const tail = missing.length ? `${missing.map((m) => m.label).join("、")}今日无隔夜行情。` : "";
+        const failedTail = missing.filter(
+          (m) => ms?.markets?.[m.key]?.reason === QUOTE_FETCH_FAILED_REASON,
+        );
+        const closedTail = missing.filter(
+          (m) => ms?.markets?.[m.key]?.reason !== QUOTE_FETCH_FAILED_REASON,
+        );
+        const tailParts = [
+          failedTail.length
+            ? `${failedTail.map((m) => m.label).join("、")}${QUOTE_FETCH_FAILED_REASON}`
+            : "",
+          closedTail.length ? `${closedTail.map((m) => m.label).join("、")}今日无隔夜行情` : "",
+        ].filter(Boolean);
+        const tail = tailParts.length ? `${tailParts.join("；")}。` : "";
         const segText = `${stockIntro}${combined}${tail}`;
         parts.push(segText);
         partMap.stock_recap = combined;
