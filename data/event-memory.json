@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "events": {
     "信贷|利率|客群": {
       "id": "信贷|利率|客群",
@@ -5654,112 +5654,6 @@
         "!落地"
       ],
       "peakScore": 69
-    },
-    "开户": {
-      "id": "开户",
-      "topicTags": [
-        "私行客群",
-        "广州本地"
-      ],
-      "anchors": [
-        "开户"
-      ],
-      "kind": "policy",
-      "firstBroadcastAt": "2026-09-26",
-      "lastBroadcastAt": "2026-11-10",
-      "broadcastCount": 4,
-      "sections": [
-        "insights",
-        "must_read"
-      ],
-      "anglesUsed": [
-        "政策变化",
-        "市场反应",
-        "受影响人群",
-        "数据验证"
-      ],
-      "samples": [
-        {
-          "date": "2026-09-26",
-          "section": "insights",
-          "title": "银行AI对客流程自动化",
-          "text": "银行AI对客流程自动化 银行AI竞争从对话转向任务执行，对客流程自动化与运营提效成为比拼焦点，信息技术部可评估落地场景。 信息技术部可考虑本周梳理对客高频流程，选取开户、资料审核等场景试点AI任务执行，提升效率。",
-          "facts": [
-            "!落地",
-            "!试点"
-          ],
-          "broadcastAt": "2026-09-26T07:07:55+08:00",
-          "url": "https://www.cnfin.com/yw-lb/detail/20260925/4475085_1.html",
-          "novelty": 1
-        },
-        {
-          "date": "2026-10-02",
-          "section": "must_read",
-          "title": "10月起多项新规施行",
-          "text": "10月起多项新规施行 新规涉及开户、销售等零售环节的合规要点，业务流程与客户体验可能受到影响，需关注实际执行口径。",
-          "facts": [
-            "#10月",
-            "!施行"
-          ],
-          "broadcastAt": "2026-10-02T06:39:32+08:00",
-          "url": "https://finance.cctv.com/2026/10/01/ARTIPi6bitxs2PRafyxy8k3p261001.shtml",
-          "score": 29,
-          "novelty": 1,
-          "angle": "政策变化"
-        },
-        {
-          "date": "2026-10-02",
-          "section": "must_read",
-          "title": "在港机构加码清理非法交易",
-          "text": "在港机构加码清理非法交易 跨境资金合规审查趋严，涉及跨境开户与资金划转的客户面临更严格审查，跨境业务合规成本上升。",
-          "facts": [],
-          "broadcastAt": "2026-10-02T06:39:32+08:00",
-          "url": "https://finance.eastmoney.com/a/202610013888213077.html",
-          "score": 29,
-          "novelty": 0.31276595744680846,
-          "angle": "市场反应"
-        },
-        {
-          "date": "2026-10-10",
-          "section": "insights",
-          "title": "广交会通关便利化升级",
-          "text": "广交会通关便利化升级 第140届广交会12项通关便利措施落地，境外采购商与参展商的跨境结算、开户需求将集中释放，展馆周边网点承压。",
-          "facts": [
-            "!落地"
-          ],
-          "broadcastAt": "2026-10-10T06:28:59+08:00",
-          "url": "https://news.dayoo.com/guangzhou/202610/09/139995_55011077.htm",
-          "novelty": 0.33055555555555555,
-          "angle": "受影响人群"
-        },
-        {
-          "date": "2026-11-10",
-          "section": "insights",
-          "title": "湾区招商大会项目落地",
-          "text": "湾区招商大会项目落地 粤港澳大湾区全球招商大会举办，参会企业名单中的开户、结算与项目融资需求集中释放。",
-          "facts": [
-            "!落地"
-          ],
-          "broadcastAt": "2026-11-10T07:05:33+08:00",
-          "url": "https://www.cnr.cn/gd/zongtaiguanzhu/20261109/t20261109_527867010.shtml",
-          "novelty": 0.29024390243902437,
-          "angle": "数据验证"
-        }
-      ],
-      "broadcastedTexts": [
-        "银行AI对客流程自动化 银行AI对客流程自动化 银行AI竞争从对话转向任务执行，对客流程自动化与运营提效成为比拼焦点，信息技术部可评估落地场景。 信息技术部可考虑本周梳理对客高频流程，选取开户、资料审核等场景试点AI任务执行，提升效率。",
-        "10月起多项新规施行 10月起多项新规施行 新规涉及开户、销售等零售环节的合规要点，业务流程与客户体验可能受到影响，需关注实际执行口径。",
-        "在港机构加码清理非法交易 在港机构加码清理非法交易 跨境资金合规审查趋严，涉及跨境开户与资金划转的客户面临更严格审查，跨境业务合规成本上升。",
-        "广交会通关便利化升级 广交会通关便利化升级 第140届广交会12项通关便利措施落地，境外采购商与参展商的跨境结算、开户需求将集中释放，展馆周边网点承压。",
-        "湾区招商大会项目落地 湾区招商大会项目落地 粤港澳大湾区全球招商大会举办，参会企业名单中的开户、结算与项目融资需求集中释放。"
-      ],
-      "broadcastedFacts": [
-        "!落地",
-        "!试点",
-        "#10月",
-        "!施行"
-      ],
-      "peakScore": 29
     },
     "ev-bd93cm": {
       "id": "ev-bd93cm",
@@ -13075,80 +12969,6 @@
       ],
       "peakScore": 29
     },
-    "ev-bt41mk": {
-      "id": "ev-bt41mk",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "policy",
-      "firstBroadcastAt": "2026-11-10",
-      "lastBroadcastAt": "2026-11-10",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-10",
-          "section": "must_read",
-          "title": "国常会首提完善稳市机制",
-          "text": "国常会首提完善稳市机制 资本市场稳市机制首次进入国常会部署，权益类财富配置的政策预期与客户风险偏好同步变化。",
-          "facts": [],
-          "broadcastAt": "2026-11-10T07:05:33+08:00",
-          "url": "https://finance.cctv.com/2026/11/09/ARTI3269MVsloSYQnSa5FPSY261109.shtml",
-          "score": 43,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "国常会首提完善稳市机制 国常会首提完善稳市机制 资本市场稳市机制首次进入国常会部署，权益类财富配置的政策预期与客户风险偏好同步变化。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 43
-    },
-    "#0.7%|#5.7%|信贷": {
-      "id": "#0.7%|#5.7%|信贷",
-      "topicTags": [],
-      "anchors": [
-        "#0.7%",
-        "#5.7%",
-        "信贷"
-      ],
-      "kind": "market",
-      "firstBroadcastAt": "2026-11-10",
-      "lastBroadcastAt": "2026-11-10",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-10",
-          "section": "must_read",
-          "title": "10月CPI涨0.7%、PPI涨5.7%",
-          "text": "10月CPI涨0.7%、PPI涨5.7% 物价总水平平稳而工业品价格高位，对公客户成本与信贷定价环境出现结构性分化。",
-          "facts": [
-            "#10月",
-            "#0.7%",
-            "#5.7%"
-          ],
-          "broadcastAt": "2026-11-10T07:05:33+08:00",
-          "url": "https://finance.eastmoney.com/a/202611103926645451.html",
-          "score": 41,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "10月CPI涨0.7%、PPI涨5.7% 10月CPI涨0.7%、PPI涨5.7% 物价总水平平稳而工业品价格高位，对公客户成本与信贷定价环境出现结构性分化。"
-      ],
-      "broadcastedFacts": [
-        "#10月",
-        "#0.7%",
-        "#5.7%"
-      ],
-      "peakScore": 41
-    },
     "#2.7万亿|粤": {
       "id": "#2.7万亿|粤",
       "topicTags": [
@@ -13207,71 +13027,6 @@
         "!落地"
       ],
       "peakScore": 21
-    },
-    "ev-w9zyg9": {
-      "id": "ev-w9zyg9",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "market",
-      "firstBroadcastAt": "2026-11-10",
-      "lastBroadcastAt": "2026-11-10",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-10",
-          "section": "must_read",
-          "title": "第三批互换便利落地",
-          "text": "第三批互换便利落地 券商资金加速入场，市场流动性预期改善，权益类产品咨询热度与客户申赎行为可能同步抬升。",
-          "facts": [
-            "!落地"
-          ],
-          "broadcastAt": "2026-11-10T07:05:33+08:00",
-          "url": "https://finance.eastmoney.com/a/202611093925714745.html",
-          "score": 29,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "第三批互换便利落地 第三批互换便利落地 券商资金加速入场，市场流动性预期改善，权益类产品咨询热度与客户申赎行为可能同步抬升。"
-      ],
-      "broadcastedFacts": [
-        "!落地"
-      ],
-      "peakScore": 29
-    },
-    "ev-bflnly": {
-      "id": "ev-bflnly",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-11-10",
-      "lastBroadcastAt": "2026-11-10",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-10",
-          "section": "insights",
-          "title": "固收加净值受挫引发赎回咨询",
-          "text": "固收加净值受挫引发赎回咨询 重仓高波权益的固收加产品净值回撤，持有此类产品的客户赎回咨询与持有期诉求同步上升，稳健型货架关注度抬升。",
-          "facts": [],
-          "broadcastAt": "2026-11-10T07:05:33+08:00",
-          "url": "https://finance.sina.com.cn/jjxw/2026-11-09/doc-iniyacyk6761128.shtml",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "固收加净值受挫引发赎回咨询 固收加净值受挫引发赎回咨询 重仓高波权益的固收加产品净值回撤，持有此类产品的客户赎回咨询与持有期诉求同步上升，稳健型货架关注度抬升。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
     },
     "养老|发改委": {
       "id": "养老|发改委",
@@ -18240,19 +17995,109 @@
     }
   },
   "today": {
-    "date": "2026-12-25",
-    "entries": []
+    "date": "2026-12-26",
+    "entries": [
+      {
+        "date": "2026-12-26",
+        "section": "must_read",
+        "title": "22只理财产品不成立",
+        "text": "22只理财产品不成立 12月以来22只银行理财产品发行不成立，客户认购意愿与产品供给节奏同时走弱，财富货架的有效供给在收缩。",
+        "facts": [
+          "#12月"
+        ],
+        "broadcastAt": "2026-12-26T07:08:25+08:00",
+        "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-25/doc-inkfiepp6587604.shtml",
+        "score": 61,
+        "novelty": 0.73125,
+        "angle": "受影响人群"
+      },
+      {
+        "date": "2026-12-26",
+        "section": "must_read",
+        "title": "公募从争规模转向重回报",
+        "text": "公募从争规模转向重回报 2026年公募基金行业从争规模转向重回报，代销选品逻辑随之变化，客户回报导向成为财富货架的新标尺。",
+        "facts": [
+          "#2026年"
+        ],
+        "broadcastAt": "2026-12-26T07:08:25+08:00",
+        "url": "https://finance.eastmoney.com/a/202612263964702384.html",
+        "score": 61,
+        "novelty": 1
+      },
+      {
+        "date": "2026-12-26",
+        "section": "must_read",
+        "title": "工行试水支付隔离卡",
+        "text": "工行试水支付隔离卡 工行以支付隔离卡争夺AI支付用户入口，支付场景的获客入口正在被重新划分，零售获客的入口格局生变。",
+        "facts": [],
+        "broadcastAt": "2026-12-26T07:08:25+08:00",
+        "url": "https://finance.sina.com.cn/roll/2026-12-25/doc-inkfhyfk7170920.shtml",
+        "score": 52,
+        "novelty": 0.3093023255813953,
+        "angle": "受影响人群"
+      },
+      {
+        "date": "2026-12-26",
+        "section": "insights",
+        "title": "公募代销转向回报导向",
+        "text": "公募代销转向回报导向 代销选品逻辑从规模导向转向客户回报导向，零售AUM客群对产品筛选标准与持有体验的要求同步提高。",
+        "facts": [],
+        "broadcastAt": "2026-12-26T07:08:25+08:00",
+        "url": "https://finance.eastmoney.com/a/202612263964702384.html",
+        "novelty": 0.2552083333333333,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-26",
+        "section": "insights",
+        "title": "理财发行端遇冷",
+        "text": "理财发行端遇冷 客户认购意愿偏弱叠加产品供给节奏调整，零售AUM客群的资金留存与货架配置诉求出现空档。",
+        "facts": [],
+        "broadcastAt": "2026-12-26T07:08:25+08:00",
+        "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-25/doc-inkfiepp6587604.shtml",
+        "novelty": 0.2531914893617021,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-26",
+        "section": "insights",
+        "title": "广东IPO企业持续新增",
+        "text": "广东IPO企业持续新增 广东在审与辅导企业密集推进，企业主客群的股权变现与家族财富管理诉求在积累，高端客群来源扩大。",
+        "facts": [
+          "@广东"
+        ],
+        "broadcastAt": "2026-12-26T07:08:25+08:00",
+        "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/26/PREIPO_F0101_V01_20261226_37701_Q/B3C40BFDDBEC4226BA77FF8AA2E84BDA/关于广东邦科电子股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
+        "novelty": 0.32857142857142857,
+        "angle": "政策变化"
+      },
+      {
+        "date": "2026-12-26",
+        "section": "insights",
+        "title": "广州外贸客群扩容",
+        "text": "广州外贸客群扩容 外贸客群的跨境结算与贸易融资需求随规模扩张而上升，跨境金融产品的对接面随之扩大。",
+        "facts": [
+          "@广州"
+        ],
+        "broadcastAt": "2026-12-26T07:08:25+08:00",
+        "url": "https://www.cnr.cn/gd/fxgz/20261225/t20261225_527915538.shtml",
+        "novelty": 0.774390243902439,
+        "angle": "市场反应"
+      },
+      {
+        "date": "2026-12-26",
+        "section": "insights",
+        "title": "同业零售转向稳健",
+        "text": "同业零售转向稳健 同业零售策略取向趋于保守，规模扩张节奏放缓，客户争夺从增量转向存量维护。",
+        "facts": [],
+        "broadcastAt": "2026-12-26T07:08:25+08:00",
+        "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-25/doc-inkfhyfa0957121.shtml",
+        "novelty": 1
+      }
+    ],
+    "runId": "51861903954"
   },
   "ipoVoicing": {
-    "广东彩龙新材料股份有限公司": [
-      "2026-12-17"
-    ],
-    "深圳市合川智能股份有限公司": [
-      "2026-12-17"
-    ],
-    "深圳硕日新能科技股份有限公司": [
-      "2026-12-18"
-    ],
     "深圳技威时代科技股份有限公司": [
       "2026-12-19"
     ],
@@ -18293,6 +18138,24 @@
     "深圳市拓普泰克技术股份有限公司": [
       "2026-12-24"
     ],
+    "广东邦科电子股份有限公司": [
+      "2026-12-26"
+    ],
+    "华普微": [
+      "2026-12-04",
+      "2026-12-11",
+      "2026-12-14",
+      "2026-12-26"
+    ],
+    "广东彩龙新材料股份有限公司": [
+      "2026-12-17"
+    ],
+    "深圳市合川智能股份有限公司": [
+      "2026-12-17"
+    ],
+    "深圳硕日新能科技股份有限公司": [
+      "2026-12-18"
+    ],
     "深圳迅策科技股份有限公司": [
       "2026-12-16"
     ],
@@ -18304,11 +18167,6 @@
     ],
     "广东东岛新能源股份有限公司": [
       "2026-12-15"
-    ],
-    "华普微": [
-      "2026-12-04",
-      "2026-12-11",
-      "2026-12-14"
     ],
     "科金明": [
       "2026-12-12"
