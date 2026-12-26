@@ -1,68 +1,124 @@
 {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "report": {
-    "date": "2026-12-26",
-    "hero_line": "今天主要看3个方面：广州外贸进出口额突破1.3万亿元；公募基金转向重回报、理财发行端收缩；工行试水支付隔离卡争夺AI支付入口。",
+    "date": "2026-12-27",
+    "hero_line": "今天主要看三个方面：广州明年经济重点与项目融资窗口；监管加力稳市与增量政策预期；寿险保证利率压降下的财富配置再平衡。",
     "must_read": [
       {
-        "title": "2026年上市银行答卷：不搅动浪花，却托得住远航",
-        "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-25/doc-inkfhyfa0957121.shtml",
-        "why": "2026年上市银行答卷强调稳健经营，同业零售策略取向可作分行经营节奏参考。",
+        "title": "中共广州市委十二届十四次全会暨市委经济工作会议召开",
+        "url": "https://news.dayoo.com/guangzhou/202612/26/139995_55037193.htm",
+        "why": "市委全会暨经济工作会议明确明年重点，政银合作与项目融资窗口提前打开，本地项目储备节奏受影响。",
+        "delta": {
+          "state": "followup",
+          "issueNo": 4,
+          "confidence": "low"
+        }
+      },
+      {
+        "title": "证监会与央行、国资委等交流：加力发挥“国家队”稳市作用，谋划出台更多增量政策",
+        "url": "https://finance.eastmoney.com/a/202612263964720115.html",
+        "why": "监管层明确加力发挥国家队稳市作用，权益市场政策底进一步夯实，零售客户风险偏好与产品营销节奏将随之变化。",
         "delta": {
           "state": "changed",
           "issueNo": 4,
           "highlights": [
-            "2026年"
+            "出台"
           ],
           "confidence": "high"
         }
       },
       {
-        "title": "全国首个住建领域“安责绿通”平台上线",
-        "url": "https://news.dayoo.com/guangzhou/202612/25/139995_55037155.htm",
-        "why": "全国首个住建领域“安责绿通”平台上线，政银合作场景拓展值得关注，可考虑对接相关企业客群。",
+        "title": "头部寿险保证利率压降银保渠道高收益模式迎拐点",
+        "url": "https://finance.eastmoney.com/a/202612263964702456.html",
+        "why": "公募从争规模转向重回报，代销选品逻辑与客户回报导向的考核方式同步变化，财富条线产品结构受影响。",
         "delta": {
           "state": "followup",
-          "issueNo": 5,
-          "confidence": "medium"
-        }
-      },
-      {
-        "title": "437.7亿意向签约，金租涌入算力基建",
-        "url": "https://www.guancha.cn/GuanJinRong/2026_12_25_913957.shtml",
-        "why": "437.7亿意向签约，金租涌入算力基建",
-        "delta": {
-          "state": "new",
-          "confidence": "high"
-        }
-      },
-      {
-        "title": "“风采银龄 邮爱健康”系列康养公益活动即将暖心启动",
-        "url": "https://economy.southcn.com/node_71505a4d28/e4f47bbeb3.shtml",
-        "why": "“风采银龄 邮爱健康”康养公益活动即将启动，养老客群经营可借鉴活动化获客方式。",
-        "delta": {
-          "state": "followup",
-          "issueNo": 17,
+          "issueNo": 8,
           "confidence": "low"
+        }
+      },
+      {
+        "title": "扩内需促消费｜从“领航员”到“孝心生意”：银发消费万亿蓝海如何撬动",
+        "url": "https://www.yicai.com/news/103508106.html",
+        "why": "银发消费被作为扩内需重点方向，养老客群的产品与权益设计进入明年规划视野，养老金融权重上升。",
+        "delta": {
+          "state": "followup",
+          "issueNo": 6,
+          "confidence": "medium"
         }
       }
     ],
     "insights": [
       {
-        "topic": "上市银行零售策略转向存量维护",
+        "topic": "银发消费与养老客群经营",
         "tags": [
-          "同业"
+          "养老金融"
         ],
-        "impact": "同业规模扩张节奏放缓，客户争夺从增量转向存量维护，存量客群的深度经营成为竞争焦点。",
-        "basis": "2026年上市银行答卷强调稳健经营，同业零售策略取向趋于保守。",
+        "impact": "养老客群的产品与权益设计进入明年规划视野，养老金融权重上升，可围绕孝心消费场景做客群分层与权益组合。",
+        "basis": "扩内需促消费背景下，银发消费万亿蓝海被作为重点方向讨论。",
         "segments": [
+          "养老客群",
           "零售AUM"
         ],
-        "group": "同业观察",
+        "group": "财富管理",
         "sources": [
           {
-            "title": "2026年上市银行答卷：不搅动浪花，却托得住远航",
-            "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-25/doc-inkfhyfa0957121.shtml"
+            "title": "扩内需促消费｜从“领航员”到“孝心生意”：银发消费万亿蓝海如何撬动",
+            "url": "https://www.yicai.com/news/103508106.html"
+          }
+        ],
+        "delta": {
+          "state": "followup",
+          "issueNo": 6,
+          "confidence": "medium"
+        },
+        "maturity": {
+          "stage": "clue"
+        }
+      },
+      {
+        "topic": "民企投融资环境改善",
+        "tags": [
+          "对公联动"
+        ],
+        "impact": "民营客群授信需求与投融资活跃度有望回升，是明年客群经营的重要增量，可重新梳理民营客群授信与投融资需求。",
+        "basis": "民企投资迎重磅利好，多部门会商稳市机制并行推进。",
+        "segments": [
+          "民营客群",
+          "小微客群"
+        ],
+        "group": "客群经营",
+        "sources": [
+          {
+            "title": "民企投资迎重磅利好；多部门会商稳市机制｜一周热点回顾",
+            "url": "https://www.yicai.com/news/103508007.html"
+          }
+        ],
+        "delta": {
+          "state": "followup",
+          "issueNo": 5,
+          "confidence": "medium"
+        },
+        "maturity": {
+          "stage": "clue"
+        }
+      },
+      {
+        "topic": "海珠餐饮促消费场景",
+        "tags": [
+          "消费金融"
+        ],
+        "impact": "信用卡与商户收单可围绕餐饮场景做权益配套，带动本地消费客群活跃与收单商户拓展。",
+        "basis": "海珠区餐饮业促消费活动启动，本地消费场景活跃度提升。",
+        "segments": [
+          "信用卡客群",
+          "商户客群"
+        ],
+        "group": "消费金融",
+        "sources": [
+          {
+            "title": "海珠区餐饮业促消费活动启动",
+            "url": "https://news.dayoo.com/guangzhou/202612/26/139995_55037201.htm"
           }
         ],
         "delta": {
@@ -75,79 +131,29 @@
         }
       },
       {
-        "topic": "住建安责绿通平台拓展政银场景",
+        "topic": "2027年行业配置参考",
         "tags": [
-          "政银合作"
+          "财富"
         ],
-        "impact": "住建领域企业客群的对公与零售联动场景打开，可对接相关企业及其员工客群。",
-        "basis": "全国首个住建领域安责绿通平台上线，政银合作场景拓展。",
+        "impact": "可作为客群配置沟通的参考素材，用于高净值客户年度资产配置交流与产品组合讨论。",
+        "basis": "十大行业首席发布2027年观点合集，覆盖消费、银行、交运、电子、通信等方向。",
         "segments": [
-          "对公联动"
+          "高净值客群"
         ],
-        "group": "场景金融",
+        "group": "财富管理",
         "sources": [
           {
-            "title": "全国首个住建领域“安责绿通”平台上线",
-            "url": "https://news.dayoo.com/guangzhou/202612/25/139995_55037155.htm"
+            "title": "超十大行业第一名2027年观点合集：消费、银行、交运、电子、通信怎么配",
+            "url": "https://finance.eastmoney.com/a/202612263965128338.html"
           }
         ],
         "delta": {
-          "state": "followup",
-          "issueNo": 5,
-          "confidence": "medium"
-        },
-        "maturity": {
-          "stage": "clue"
-        }
-      },
-      {
-        "topic": "算力基建金租签约放量",
-        "tags": [
-          "产业金融"
-        ],
-        "impact": "算力基建相关企业的融资与结算需求上升，产业链上下游客群的对接面扩大。",
-        "basis": "金租涌入算力基建，意向签约规模达437.7亿元。",
-        "segments": [
-          "对公联动"
-        ],
-        "group": "产业金融",
-        "sources": [
-          {
-            "title": "437.7亿意向签约，金租涌入算力基建",
-            "url": "https://www.guancha.cn/GuanJinRong/2026_12_25_913957.shtml"
-          }
-        ],
-        "delta": {
-          "state": "followup",
-          "issueNo": 5,
-          "confidence": "medium"
-        },
-        "maturity": {
-          "stage": "progress",
-          "evidence": "签约"
-        }
-      },
-      {
-        "topic": "康养公益活动化获客",
-        "tags": [
-          "养老金融"
-        ],
-        "impact": "养老客群的活动化获客方式可借鉴，银龄客群的触达与转化路径更趋场景化。",
-        "basis": "风采银龄邮爱健康系列康养公益活动即将启动。",
-        "segments": [
-          "银龄客群"
-        ],
-        "group": "客群经营",
-        "sources": [
-          {
-            "title": "“风采银龄 邮爱健康”系列康养公益活动即将暖心启动",
-            "url": "https://economy.southcn.com/node_71505a4d28/e4f47bbeb3.shtml"
-          }
-        ],
-        "delta": {
-          "state": "followup",
-          "issueNo": 17,
-          "confidence": "low"
+          "state": "changed",
+          "issueNo": 18,
+          "highlights": [
+            "2027年"
+          ],
+          "confidence": "high"
         },
         "maturity": {
           "stage": "clue"
@@ -157,55 +163,97 @@
     "sections": {
       "gz_local": [
         {
-          "url": "https://www.cnr.cn/gd/fxgz/20261225/t20261225_527915538.shtml",
-          "title_cn": "创历史新高！广州外贸进出口额突破1.3万亿元",
-          "title_orig": "创历史新高！广州外贸进出口额突破1.3万亿元",
-          "source": "央广网·广东频道",
-          "source_type": "media",
-          "date": "12/25",
-          "summary": "广州外贸进出口额突破1.3万亿元创历史新高，外贸客群结算与融资需求值得关注，可考虑梳理跨境金融产品对接。",
-          "importance": 1,
-          "rank": 1,
-          "tags": [
-            "粤",
-            "市场",
-            "客群"
-          ],
-          "locale": "gz",
-          "locale_evidence": "创历史新高！广州外贸进出口额突破1.3万亿元",
-          "published_at": "2026-12-25T00:00:00.000Z",
-          "primary_domain": "customer_growth"
-        },
-        {
-          "url": "https://news.dayoo.com/guangzhou/202612/25/139995_55037181.htm",
-          "title_cn": "从六个关键词，看广州2027年如何拼经济",
-          "title_orig": "从六个关键词，看广州2027年如何拼经济",
+          "url": "https://news.dayoo.com/guangzhou/202612/26/139995_55037193.htm",
+          "title_cn": "中共广州市委十二届十四次全会暨市委经济工作会议召开",
+          "title_orig": "中共广州市委十二届十四次全会暨市委经济工作会议召开",
           "source": "广州日报·大洋网(广州频道)",
           "source_type": "media",
-          "date": "12/25",
-          "summary": "广州2027年拼经济聚焦六个关键词，政银合作与产业客群拓展方向可作分行明年零售布局参考。",
+          "date": "12/26",
+          "summary": "广州经济工作会议定调明年重点，政银合作与项目融资窗口值得提前对接。",
           "importance": 1,
-          "rank": 2,
+          "rank": 1,
           "tags": [
             "政银合作",
             "市场",
             "客群"
           ],
           "locale": "gz",
-          "locale_evidence": "从六个关键词，看广州2027年如何拼经济",
-          "published_at": "2026-12-25T00:00:00.000Z",
+          "locale_evidence": "中共广州市委十二届十四次全会暨市委经济工作会议召开",
+          "published_at": "2026-12-26T00:00:00.000Z",
+          "primary_domain": "customer_growth",
+          "related_domains": [
+            "regional_peer"
+          ]
+        },
+        {
+          "url": "https://news.dayoo.com/guangzhou/202612/26/139995_55037234.htm",
+          "title_cn": "广州最大公园式商业体云山Core Park开业",
+          "title_orig": "广州最大公园式商业体云山Core Park开业",
+          "source": "广州日报·大洋网(广州频道)",
+          "source_type": "media",
+          "date": "12/26",
+          "summary": "广州最大公园式商业体开业，商圈客流与商户结算、消费信贷需求值得关注。",
+          "importance": 1,
+          "rank": 2,
+          "tags": [
+            "客群"
+          ],
+          "locale": "gz",
+          "locale_evidence": "广州最大公园式商业体云山Core Park开业",
+          "published_at": "2026-12-26T00:00:00.000Z",
+          "primary_domain": "customer_growth"
+        },
+        {
+          "url": "https://news.dayoo.com/guangzhou/202612/26/139995_55037189.htm",
+          "title_cn": "把场景做成产业 把愿景变成现实 | 2026广州经济热词",
+          "title_orig": "把场景做成产业 把愿景变成现实 | 2026广州经济热词",
+          "source": "广州日报·大洋网(广州频道)",
+          "source_type": "media",
+          "date": "12/26",
+          "summary": "广州以场景产业化为主线，可据此梳理本地场景类客群与配套金融需求。",
+          "importance": 1,
+          "rank": 3,
+          "tags": [
+            "市场",
+            "客群"
+          ],
+          "locale": "gz",
+          "locale_evidence": "把场景做成产业 把愿景变成现实 | 2026广州经济热词",
+          "published_at": "2026-12-26T00:00:00.000Z",
+          "primary_domain": "customer_growth",
+          "related_domains": [
+            "regional_peer"
+          ]
+        },
+        {
+          "url": "https://news.dayoo.com/guangzhou/202612/26/139995_55037201.htm",
+          "title_cn": "海珠区餐饮业促消费活动启动",
+          "title_orig": "海珠区餐饮业促消费活动启动",
+          "source": "广州日报·大洋网(广州频道)",
+          "source_type": "media",
+          "date": "12/26",
+          "summary": "海珠餐饮促消费活动启动，信用卡与商户收单可考虑跟进配套权益。",
+          "importance": 1,
+          "rank": 4,
+          "tags": [
+            "客群",
+            "信用卡"
+          ],
+          "locale": "gz",
+          "locale_evidence": "海珠区餐饮业促消费活动启动",
+          "published_at": "2026-12-26T00:00:00.000Z",
           "primary_domain": "customer_growth"
         }
       ],
       "biz_insight": [
         {
-          "url": "https://economy.southcn.com/node_71505a4d28/e4f47bbeb3.shtml",
-          "title_cn": "“风采银龄 邮爱健康”系列康养公益活动即将暖心启动",
-          "title_orig": "“风采银龄 邮爱健康”系列康养公益活动即将暖心启动",
-          "source": "南方网·南方经济",
+          "url": "https://www.yicai.com/news/103508106.html",
+          "title_cn": "扩内需促消费｜从“领航员”到“孝心生意”：银发消费万亿蓝海如何撬动",
+          "title_orig": "扩内需促消费｜从“领航员”到“孝心生意”：银发消费万亿蓝海如何撬动",
+          "source": "第一财经·新闻",
           "source_type": "media",
-          "date": "12/25",
-          "summary": "“风采银龄 邮爱健康”康养公益活动即将启动，养老客群经营可借鉴活动化获客方式。",
+          "date": "12/26",
+          "summary": "银发消费万亿蓝海受关注，养老客群的产品与权益设计值得纳入明年规划。",
           "importance": 1,
           "rank": 1,
           "tags": [
@@ -213,156 +261,176 @@
             "客群"
           ],
           "locale": "national",
-          "published_at": "2026-12-25T10:12:00.000Z",
+          "published_at": "2026-12-26T00:00:00.000Z",
           "primary_domain": "customer_growth"
         },
         {
-          "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-25/doc-inkfiepp6587604.shtml",
-          "title_cn": "12月以来22只产品“不成立”，银行理财发行端怎么了？",
-          "title_orig": "12月以来22只产品“不成立”，银行理财发行端怎么了？",
-          "source": "新浪财经·理财保险",
-          "source_type": "media",
-          "date": "12/25",
-          "summary": "12月以来22只银行理财产品“不成立”，发行端遇冷，提示关注客户认购意愿与产品供给节奏。",
-          "importance": 3,
-          "rank": 2,
-          "tags": [
-            "财富"
-          ],
-          "locale": "national",
-          "published_at": "2026-12-25T00:00:00.000Z",
-          "primary_domain": "wealth_aum"
-        },
-        {
-          "url": "https://finance.sina.com.cn/jinrong/yh/2026-12-25/doc-inkfiztf7025554.shtml",
-          "title_cn": "13.7万件数字金融纠纷有何特点？上海金融法院：普惠类借贷案件显著增多，智能化信贷风险显现",
-          "title_orig": "13.7万件数字金融纠纷有何特点？上海金融法院：普惠类借贷案件显著增多，智能化信贷风险显现",
-          "source": "新浪财经·银行频道",
-          "source_type": "media",
-          "date": "12/25",
-          "summary": "上海金融法院13.7万件数字金融纠纷中普惠类借贷案件显著增多，智能化信贷风险显现，提示关注线上信贷风控。",
-          "importance": 3,
-          "rank": 3,
-          "tags": [
-            "信贷",
-            "消费贷",
-            "监管合规"
-          ],
-          "locale": "national",
-          "published_at": "2026-12-25T00:00:00.000Z",
-          "primary_domain": "retail_credit",
-          "related_domains": [
-            "risk_consumer"
-          ]
-        },
-        {
-          "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-25/doc-inkfhyfa0957121.shtml",
-          "title_cn": "2026年上市银行答卷：不搅动浪花，却托得住远航",
-          "title_orig": "不搅动浪花，却托得住远航——2026年上市银行答卷",
-          "source": "新浪财经·银行频道",
-          "source_type": "media",
-          "date": "12/25",
-          "summary": "2026年上市银行答卷强调稳健经营，同业零售策略取向可作分行经营节奏参考。",
-          "importance": 1,
-          "rank": 4,
-          "tags": [
-            "竞对动态",
-            "市场",
-            "客群"
-          ],
-          "locale": "national",
-          "published_at": "2026-12-25T00:00:00.000Z",
-          "primary_domain": "customer_growth",
-          "related_domains": [
-            "regional_peer"
-          ]
-        },
-        {
-          "url": "https://www.guancha.cn/GuanJinRong/2026_12_25_913957.shtml",
-          "title_cn": "437.7亿意向签约，金租涌入算力基建",
-          "title_orig": "437.7亿意向签约，金租涌入算力基建",
-          "source": "观察者网·金融",
-          "source_type": "media",
-          "date": "12/25",
-          "summary": "",
-          "importance": 1,
-          "rank": 5,
-          "tags": [
-            "科技金融",
-            "市场",
-            "客群"
-          ],
-          "locale": "national",
-          "summaryCleared": true,
-          "published_at": "2026-12-25T00:00:00.000Z",
-          "primary_domain": "customer_growth",
-          "related_domains": [
-            "channel_ai"
-          ]
-        },
-        {
-          "url": "https://finance.sina.com.cn/roll/2026-12-25/doc-inkfhyfk7170920.shtml",
-          "title_cn": "AI支付时代重新争夺用户入口，工行试水“支付隔离卡”，能带来哪些收益？",
-          "title_orig": "AI支付时代重新争夺用户入口，工行试水“支付隔离卡”，能带来哪些收益？",
-          "source": "新浪财经·银行频道",
-          "source_type": "media",
-          "date": "12/25",
-          "summary": "工行试水“支付隔离卡”争夺AI支付用户入口，竞对支付创新值得关注，提示评估支付场景获客策略。",
-          "importance": 2,
-          "rank": 6,
-          "tags": [
-            "竞对动态",
-            "客群"
-          ],
-          "locale": "national",
-          "published_at": "2026-12-25T00:00:00.000Z",
-          "primary_domain": "customer_growth"
-        },
-        {
-          "url": "https://finance.eastmoney.com/a/202612263964702384.html",
-          "title_cn": "从“争规模”到“重回报”——2026公募基金行业“破局之年”",
-          "title_orig": "从“争规模”到“重回报”——2026公募基金行业“破局之年”",
+          "url": "https://finance.eastmoney.com/a/202612263965128338.html",
+          "title_cn": "超十大行业第一名2027年观点合集：消费、银行、交运、电子、通信怎么配",
+          "title_orig": "超十大行业第一名2027年观点合集：消费、银行、交运、电子、通信怎么配",
           "source": "东方财富·A股股市新闻",
           "source_type": "media",
           "date": "12/26",
-          "summary": "公募基金行业从“争规模”转向“重回报”，代销选品逻辑可能变化，值得关注客户回报导向的产品筛选。",
-          "importance": 3,
-          "rank": 7,
+          "summary": "十大行业首席2027年观点合集，消费、电子、通信等方向可作客群配置参考。",
+          "importance": 1,
+          "rank": 2,
           "tags": [
-            "财富",
             "市场",
             "客群"
           ],
           "locale": "national",
           "published_at": "2026-12-26T00:00:00.000Z",
+          "primary_domain": "customer_growth"
+        },
+        {
+          "url": "https://finance.eastmoney.com/a/202612263964702384.html",
+          "title_cn": "从“争规模”到“重回报”——2026公募基金行业“破局之年”",
+          "source": "东方财富·A股股市新闻",
+          "source_type": "media",
+          "tier": "T2",
+          "date": "12/26",
+          "summary": "公募基金行业从“争规模”转向“重回报”，代销选品逻辑可能变化，值得关注客户回报导向的产品筛选。",
+          "importance": 3,
+          "rank": 3,
+          "tags": [
+            "财富"
+          ],
+          "locale": "national",
+          "delta": {
+            "state": "followup",
+            "confidence": "high"
+          },
+          "primary_domain": "wealth_aum"
+        }
+      ],
+      "policy_market": [
+        {
+          "url": "https://finance.eastmoney.com/a/202612263964720115.html",
+          "title_cn": "证监会与央行、国资委等交流：加力发挥“国家队”稳市作用，谋划出台更多增量政策",
+          "title_orig": "证监会与央行、国资委等交流：加力发挥“国家队”稳市作用谋划出台更多增量政策",
+          "source": "东方财富·A股股市新闻",
+          "source_type": "media",
+          "date": "12/26",
+          "summary": "监管层会商稳市并谋划增量政策，权益类产品营销与客户预期沟通可提前准备。",
+          "importance": 3,
+          "rank": 1,
+          "tags": [
+            "市场",
+            "监管合规",
+            "客群"
+          ],
+          "locale": "national",
+          "published_at": "2026-12-26T00:00:00.000Z",
+          "primary_domain": "customer_growth",
+          "related_domains": [
+            "risk_consumer"
+          ]
+        },
+        {
+          "url": "https://finance.eastmoney.com/a/202612273965146790.html",
+          "title_cn": "促进投资止跌回稳",
+          "title_orig": "促进投资止跌回稳",
+          "source": "东方财富·A股股市新闻",
+          "source_type": "media",
+          "date": "12/27",
+          "summary": "政策强调促进投资止跌回稳，基建与制造业项目储备可作明年投放抓手。",
+          "importance": 1,
+          "rank": 2,
+          "tags": [
+            "市场",
+            "客群"
+          ],
+          "locale": "national",
+          "published_at": "2026-12-27T00:00:00.000Z",
+          "primary_domain": "customer_growth"
+        },
+        {
+          "url": "https://www.yicai.com/news/103508007.html",
+          "title_cn": "民企投资迎重磅利好；多部门会商稳市机制｜一周热点回顾",
+          "title_orig": "民企投资迎重磅利好；多部门会商稳市机制｜一周热点回顾",
+          "source": "第一财经·新闻",
+          "source_type": "media",
+          "date": "12/26",
+          "summary": "民企投资利好与稳市机制并行，民营客群授信与投融资需求值得重新梳理。",
+          "importance": 1,
+          "rank": 3,
+          "tags": [
+            "市场",
+            "客群"
+          ],
+          "locale": "national",
+          "published_at": "2026-12-26T00:00:00.000Z",
+          "primary_domain": "customer_growth"
+        },
+        {
+          "url": "https://finance.eastmoney.com/a/202612263965140078.html",
+          "title_cn": "黑客借助AI攻击多家银企直联支付账户 有企业被盗划数百万元",
+          "title_orig": "黑客借助AI攻击多家银企直联支付账户有企业被盗划数百万元",
+          "source": "东方财富·A股股市新闻",
+          "source_type": "media",
+          "date": "12/26",
+          "summary": "AI攻击银企直联致企业被盗划数百万元，对公客户账户安全提示与排查需跟进。",
+          "importance": 1,
+          "rank": 4,
+          "tags": [
+            "监管合规",
+            "市场",
+            "客群"
+          ],
+          "locale": "national",
+          "published_at": "2026-12-26T00:00:00.000Z",
+          "primary_domain": "customer_growth",
+          "related_domains": [
+            "risk_consumer"
+          ]
+        },
+        {
+          "url": "https://finance.eastmoney.com/a/202612263964702456.html",
+          "title_cn": "头部寿险保证利率压降银保渠道高收益模式迎拐点",
+          "source": "东方财富·A股股市新闻",
+          "source_type": "media",
+          "tier": "T2",
+          "date": "12/26",
+          "summary": "头部寿险保证利率压降，银保渠道高收益模式迎拐点，财富客群产品配置逻辑可能变化，需关注代销策略调整。",
+          "importance": 3,
+          "rank": 5,
+          "tags": [
+            "信贷"
+          ],
+          "locale": "national",
           "primary_domain": "wealth_aum",
           "related_domains": [
             "customer_growth"
           ]
-        },
-        {
-          "url": "https://news.dayoo.com/guangzhou/202612/25/139995_55037155.htm",
-          "title_cn": "全国首个住建领域“安责绿通”平台上线",
-          "title_orig": "全国首个住建领域“安责绿通”平台上线",
-          "source": "广州日报·大洋网(广州频道)",
-          "source_type": "media",
-          "date": "12/25",
-          "summary": "全国首个住建领域“安责绿通”平台上线，政银合作场景拓展值得关注，可考虑对接相关企业客群。",
-          "importance": 1,
-          "rank": 8,
-          "tags": [
-            "政银合作",
-            "粤",
-            "客群"
-          ],
-          "locale": "national",
-          "published_at": "2026-12-25T00:00:00.000Z",
-          "primary_domain": "customer_growth"
         }
       ],
-      "policy_market": [],
       "tech": [],
       "ipo": [
+        {
+          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/23/PREIPO_F0101_V01_20261223_37681_Q/32D2A9A613E44D65B5154E26AD21E97C/关于广东伊莱特科技股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
+          "title_cn": "广东伊莱特科技股份有限公司北交所上市辅导备案",
+          "title_orig": "广东伊莱特科技股份有限公司 (辅导备案) [广东证监局]",
+          "source": "证监会辅导备案(官方csrcfd)",
+          "source_type": "official",
+          "date": "12/23",
+          "summary": "伊莱特科技完成北交所上市辅导备案，辅导机构中泰证券，可纳入拟上市企业储备名单。",
+          "importance": 3,
+          "rank": 1,
+          "tags": [
+            "粤",
+            "状态:上市"
+          ],
+          "locale": "national",
+          "delta": {
+            "state": "followup",
+            "confidence": "high"
+          },
+          "published_at": "2026-12-23T00:00:00.000Z",
+          "primary_domain": "customer_growth",
+          "related_domains": [
+            "wealth_aum"
+          ]
+        },
         {
           "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004564",
           "title_cn": "华普微：IPO注册生效（拟创业板）",
@@ -371,12 +439,20 @@
           "tier": "T1",
           "date": "12/25",
           "summary": "注册地：广东｜保荐：国泰海通｜受理：2026-06-30｜状态：注册生效｜更新：2026-12-25",
-          "importance": 3,
-          "rank": 1,
+          "ipoStage": "stage-registered",
+          "ipoMeta": "保荐 国泰海通 ｜ 拟上市创业板 ｜ 受理 2026-06-30",
+          "ipoCity": "广东",
+          "importance": 2,
+          "rank": 2,
           "tags": [
+            "粤",
             "状态:注册生效"
           ],
           "locale": "national",
+          "delta": {
+            "state": "followup",
+            "confidence": "high"
+          },
           "published_at": "2026-12-25T00:00:00.000Z",
           "primary_domain": "customer_growth",
           "related_domains": [
@@ -386,16 +462,13 @@
         {
           "url": "https://www.sse.com.cn/listing/renewal/ipo/#2193@5",
           "title_cn": "龙行天下：IPO注册生效（拟主板）",
+          "title_orig": "龙行天下：IPO注册生效（拟主板）",
           "source": "上交所审核项目动态(官方)",
           "source_type": "official",
-          "tier": "T1",
           "date": "12/21",
-          "summary": "注册地：广东东莞市｜保荐：招商证券股份有限公司｜受理：2026-05-29｜状态：IPO注册生效｜更新：2026-12-21｜行业：皮革、毛皮、羽毛及其制品和制鞋业",
-          "ipoStage": "stage-registered",
-          "ipoMeta": "保荐 招商证券股份有限公司 ｜ 拟上市主板 ｜ 受理 2026-05-29",
-          "ipoCity": "东莞市",
+          "summary": "龙行天下主板IPO注册生效，保荐招商证券，制鞋业客户发行期资金需求可跟进。",
           "importance": 2,
-          "rank": 2,
+          "rank": 3,
           "tags": [
             "粤",
             "状态:注册生效"
@@ -412,47 +485,24 @@
           ]
         },
         {
-          "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004431",
-          "title_cn": "柳鑫股份：IPO提交注册（拟创业板）",
-          "source": "深交所审核项目动态(官方)",
+          "url": "https://www.bse.cn/audit/project_news_select.html#875018@P02",
+          "title_cn": "风华股份：IPO问询中（拟北交所）",
+          "title_orig": "风华股份：IPO问询中（拟北交所）",
+          "source": "北交所审核项目动态(官方)",
           "source_type": "official",
-          "tier": "T1",
-          "date": "12/20",
-          "summary": "注册地：广东｜保荐：中信建投｜受理：2026-06-12｜状态：提交注册｜更新：2026-12-20",
-          "ipoStage": "stage-registered",
-          "ipoMeta": "保荐 中信建投 ｜ 拟上市创业板 ｜ 受理 2026-06-12",
-          "ipoCity": "广东",
+          "date": "12/25",
+          "summary": "风华股份北交所IPO问询中，保荐中信证券，代码875018，可跟踪其资金需求。",
           "importance": 2,
-          "rank": 3,
+          "rank": 4,
           "tags": [
             "粤",
-            "状态:提交注册"
+            "状态:问询中"
           ],
           "locale": "national",
           "delta": {
             "state": "followup",
             "confidence": "high"
           },
-          "published_at": "2026-12-20T00:00:00.000Z",
-          "primary_domain": "customer_growth",
-          "related_domains": [
-            "wealth_aum"
-          ]
-        },
-        {
-          "url": "https://www.bse.cn/audit/project_news_select.html#875018@P02",
-          "title_cn": "风华股份：IPO问询中（拟北交所）",
-          "source": "北交所审核项目动态(官方)",
-          "source_type": "official",
-          "tier": "T1",
-          "date": "12/25",
-          "summary": "注册地：广东省肇庆市｜保荐：中信证券股份有限公司｜代码：875018｜状态：IPO问询中｜更新：2026-12-25",
-          "importance": 2,
-          "rank": 4,
-          "tags": [
-            "状态:问询中"
-          ],
-          "locale": "national",
           "published_at": "2026-12-25T00:00:00.000Z",
           "primary_domain": "customer_growth",
           "related_domains": [
@@ -488,16 +538,13 @@
           ]
         },
         {
-          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/23/PREIPO_F0101_V01_20261223_37685_Q/EE92D65106A94EDEBB732C752BB4EC78/关于广东松田科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
-          "title_cn": "广东松田科技股份有限公司 (辅导工作完成) [广东证监局]",
+          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/23/PREIPO_F0101_V01_20261223_37688_Q/D3E02D28FA684C86A64FA6F47E30E078/关于广东岚瑞技术集团股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
+          "title_cn": "广东岚瑞技术集团股份有限公司辅导工作完成",
+          "title_orig": "广东岚瑞技术集团股份有限公司 (辅导工作完成) [广东证监局]",
           "source": "证监会辅导备案(官方csrcfd)",
           "source_type": "official",
-          "tier": "T1",
           "date": "12/23",
-          "summary": "IPO辅导备案 | 辅导机构: 东方证券股份有限公司 | 备案时间: 2026-07-30 | 状态: 辅导工作完成 | 报告: 辅导工作完成报告 | 披露: 2026-12-23",
-          "ipoStage": "stage-coach-done",
-          "ipoMeta": "",
-          "ipoCity": "广东",
+          "summary": "岚瑞技术集团辅导工作完成，辅导机构中信证券，可纳入拟上市企业储备名单。",
           "importance": 1,
           "rank": 6,
           "tags": [
@@ -516,16 +563,13 @@
           ]
         },
         {
-          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/23/PREIPO_F0101_V01_20261223_37688_Q/D3E02D28FA684C86A64FA6F47E30E078/关于广东岚瑞技术集团股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
-          "title_cn": "广东岚瑞技术集团股份有限公司 (辅导工作完成) [广东证监局]",
+          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/23/PREIPO_F0101_V01_20261223_37685_Q/EE92D65106A94EDEBB732C752BB4EC78/关于广东松田科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
+          "title_cn": "广东松田科技股份有限公司辅导工作完成",
+          "title_orig": "广东松田科技股份有限公司 (辅导工作完成) [广东证监局]",
           "source": "证监会辅导备案(官方csrcfd)",
           "source_type": "official",
-          "tier": "T1",
           "date": "12/23",
-          "summary": "IPO辅导备案 | 辅导机构: 中信证券股份有限公司 | 备案时间: 2026-01-19 | 状态: 辅导工作完成 | 报告: 辅导工作完成报告 | 披露: 2026-12-23",
-          "ipoStage": "stage-coach-done",
-          "ipoMeta": "",
-          "ipoCity": "广东",
+          "summary": "松田科技辅导工作完成，辅导机构东方证券，申报前资金与结算需求可跟进。",
           "importance": 1,
           "rank": 7,
           "tags": [
@@ -557,6 +601,10 @@
             "状态:辅导备案"
           ],
           "locale": "national",
+          "delta": {
+            "state": "followup",
+            "confidence": "high"
+          },
           "published_at": "2026-12-26T00:00:00.000Z",
           "primary_domain": "customer_growth",
           "related_domains": [
@@ -564,16 +612,13 @@
           ]
         },
         {
-          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/24/PREIPO_F0101_V01_20261224_37692_Q/9C6AEAE515B74525975E7A4394D6E3E0/关于广东硕成科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
-          "title_cn": "广东硕成科技股份有限公司 (辅导备案) [广东证监局]",
+          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/24/PREIPO_F0101_V01_20261224_37695_Q/87A96574DC634B14A0BB967E24F39CFA/关于东莞市松湖塑料机械股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
+          "title_cn": "东莞市松湖塑料机械股份有限公司辅导备案",
+          "title_orig": "东莞市松湖塑料机械股份有限公司 (辅导备案) [广东证监局]",
           "source": "证监会辅导备案(官方csrcfd)",
           "source_type": "official",
-          "tier": "T1",
           "date": "12/24",
-          "summary": "IPO辅导备案 | 辅导机构: 招商证券股份有限公司 | 备案时间: 2026-12-23 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-24",
-          "ipoStage": "stage-tutoring",
-          "ipoMeta": "",
-          "ipoCity": "广东",
+          "summary": "松湖塑料机械完成IPO辅导备案，辅导机构申万宏源，可纳入拟上市企业储备名单。",
           "importance": 1,
           "rank": 9,
           "tags": [
@@ -592,13 +637,13 @@
           ]
         },
         {
-          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/24/PREIPO_F0101_V01_20261224_37695_Q/87A96574DC634B14A0BB967E24F39CFA/关于东莞市松湖塑料机械股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
-          "title_cn": "东莞市松湖塑料机械股份有限公司 (辅导备案) [广东证监局]",
+          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/24/PREIPO_F0101_V01_20261224_37692_Q/9C6AEAE515B74525975E7A4394D6E3E0/关于广东硕成科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
+          "title_cn": "广东硕成科技股份有限公司 (辅导备案) [广东证监局]",
           "source": "证监会辅导备案(官方csrcfd)",
           "source_type": "official",
           "tier": "T1",
           "date": "12/24",
-          "summary": "IPO辅导备案 | 辅导机构: 申万宏源证券承销保荐有限责任公司 | 备案时间: 2026-12-23 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-",
+          "summary": "IPO辅导备案 | 辅导机构: 招商证券股份有限公司 | 备案时间: 2026-12-23 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-24",
           "ipoStage": "stage-tutoring",
           "ipoMeta": "",
           "ipoCity": "广东",
@@ -648,32 +693,21 @@
           ]
         },
         {
-          "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/23/PREIPO_F0101_V01_20261223_37681_Q/32D2A9A613E44D65B5154E26AD21E97C/关于广东伊莱特科技股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
-          "title_cn": "广东伊莱特科技股份有限公司 (辅导备案) [广东证监局]",
-          "source": "证监会辅导备案(官方csrcfd)",
-          "source_type": "official",
-          "tier": "T1",
-          "date": "12/23",
-          "summary": "IPO辅导备案 | 辅导机构: 中泰证券股份有限公司 | 备案时间: 2026-12-22 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-23",
-          "ipoStage": "stage-tutoring",
-          "ipoMeta": "",
-          "ipoCity": "广东",
+          "url": "https://www.stcn.com/article/detail/4397175.html",
+          "title_cn": "这家感知AI芯片企业，科创板IPO获受理！",
+          "title_orig": "这家感知AI芯片企业，科创板IPO获受理！",
+          "source": "证券时报",
+          "source_type": "media",
+          "date": "12/26",
+          "summary": "感知AI芯片企业科创板IPO获受理，硬科技客群的投行与资金需求值得关注。",
           "importance": 1,
           "rank": 12,
           "tags": [
-            "粤",
-            "状态:辅导备案"
+            "状态:已受理"
           ],
           "locale": "national",
-          "delta": {
-            "state": "followup",
-            "confidence": "high"
-          },
-          "published_at": "2026-12-23T00:00:00.000Z",
-          "primary_domain": "customer_growth",
-          "related_domains": [
-            "wealth_aum"
-          ]
+          "published_at": "2026-12-26T13:21:00.000Z",
+          "primary_domain": "customer_growth"
         },
         {
           "url": "https://www.sse.com.cn/listing/renewal/ipo/#10039@1",
@@ -683,12 +717,20 @@
           "tier": "T1",
           "date": "12/25",
           "summary": "注册地：广东珠海市｜保荐：中国银河证券股份有限公司｜受理：2026-12-25｜状态：IPO已受理｜更新：2026-12-25｜行业：计算机、通信和其他电子设备制造业",
+          "ipoStage": "stage-reviewing",
+          "ipoMeta": "保荐 中国银河证券股份有限公司 ｜ 拟上市科创板 ｜ 受理 2026-12-25",
+          "ipoCity": "珠海市",
           "importance": 1,
           "rank": 13,
           "tags": [
+            "粤",
             "状态:已受理"
           ],
           "locale": "national",
+          "delta": {
+            "state": "followup",
+            "confidence": "high"
+          },
           "published_at": "2026-12-25T00:00:00.000Z",
           "primary_domain": "customer_growth",
           "related_domains": [
@@ -726,14 +768,11 @@
         {
           "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004681",
           "title_cn": "广东东岛：IPO已受理（拟创业板）",
+          "title_orig": "广东东岛：IPO已受理（拟创业板）",
           "source": "深交所审核项目动态(官方)",
           "source_type": "official",
-          "tier": "T1",
           "date": "12/23",
-          "summary": "注册地：广东｜保荐：兴业证券｜受理：2026-12-23｜状态：已受理｜更新：2026-12-23",
-          "ipoStage": "stage-reviewing",
-          "ipoMeta": "保荐 兴业证券 ｜ 拟上市创业板 ｜ 受理 2026-12-23",
-          "ipoCity": "广东",
+          "summary": "广东东岛创业板IPO已受理，保荐兴业证券，拟上市企业名单可纳入营销储备。",
           "importance": 1,
           "rank": 15,
           "tags": [
@@ -783,13 +822,13 @@
     },
     "insightFunnel": {
       "candidates": 10,
-      "played": 5,
-      "skippedByMemory": 1,
-      "dualCandidates": 0,
+      "played": 2,
+      "skippedByMemory": 8,
+      "dualCandidates": 1,
       "sameAsMustRead": 2,
       "target": 5,
       "carry": {
-        "inStock": 3,
+        "inStock": 0,
         "candidates": 0,
         "prompted": 0,
         "quota": 2,
@@ -806,27 +845,27 @@
       }
     },
     "mustReadFunnel": {
-      "candidates": 8,
-      "played": 3,
-      "skippedByMemory": 4,
-      "gateRejected": 1,
+      "candidates": 9,
+      "played": 0,
+      "skippedByMemory": 7,
+      "gateRejected": 2,
       "baseTarget": 3,
       "extended": 0,
       "target": 5
     },
     "stock_recap": {
       "us": {
-        "overview": "三大指数集体收涨，道指涨0.86%领涨，标普涨0.71%，纳指涨0.63%。",
+        "overview": "三大指数集体收涨，道指涨0.86%领涨，伯克希尔增持航空股提振情绪。",
         "sectors": [
-          "伯克希尔增持逾500万股达美航空，持股比例升至10%以上，航空股获关注。",
-          "特朗普将签署限制中国获取AI芯片法案，北京威胁反制，芯片股承压。",
-          "伊拉克民兵称袭击科威特美军基地，中东地缘风险升温，能源板块受关注。"
+          "伯克希尔增持达美航空逾500万股，持股比例升至10%以上，航空股获资金关注。",
+          "巴菲特家族仍掌控伯克希尔近30%投票权，股权归属明确，市场解读为治理稳定。",
+          "雪佛龙等消费股出现动量反转，期权市场交易活跃度上升。"
         ],
-        "spoken": "美股三大指数集体收涨，道指涨0.86%领涨，标普涨0.71%，纳指涨0.63%。板块方面，伯克希尔增持达美航空至10%以上，航空股获关注；特朗普将签AI芯片限制法案，芯片股承压；中东地缘风险升温。",
+        "spoken": "美股三大指数集体收涨，道指涨0.86%领涨，纳指涨0.63%，标普涨0.71%。伯克希尔增持达美航空逾500万股，持股升至10%以上，航空股获资金关注。巴菲特家族仍掌控伯克希尔近30%投票权。",
         "meta": {
           "source": "CNBC Investing",
           "quoteSource": "新浪行情",
-          "date": "2026-12-26"
+          "date": "2026-12-27"
         },
         "indices": [
           {
@@ -847,14 +886,18 @@
         ]
       },
       "aShare": {
-        "overview": "双创业板指数均跌超2%。",
+        "overview": "三大指数集体收跌，创业板指跌2.18%领跌，监管加力稳市政策预期升温。",
         "sectors": [
-          "下跌个股超4700只"
+          "证监会与央行、国资委交流，加力发挥国家队稳市作用，谋划增量政策。",
+          "北京发布推动银行、证券机构高质量发展文件，金融板块获政策利好。",
+          "华夏幸福重整进入执行阶段，每10股转增15股全部用于偿债及引入投资人。",
+          "ST龙元退市风险解除，宁波国资出手，股民套利收益率或达45%。"
         ],
+        "spoken": "A股三大指数集体收跌，上证跌0.73%，深成指跌1.60%，创业板指跌2.18%领跌。证监会与央行、国资委交流，加力发挥国家队稳市作用，谋划增量政策。北京发布推动银行、证券机构高质量发展文件。华夏幸福重整进入执行阶段，ST龙元退市风险解除。",
         "meta": {
           "source": "东方财富",
           "quoteSource": "新浪行情",
-          "date": "2026-12-26"
+          "date": "2026-12-27"
         },
         "indices": [
           {
@@ -875,14 +918,15 @@
         ]
       },
       "hk": {
-        "overview": "恒指涨0.46%，恒生科技涨0.81%，科技股领涨带动大盘走高。",
+        "overview": "恒指收报22697.41点涨0.46%，恒生科技涨0.81%，交银国际看好港股潜在升幅。",
         "sectors": [
-          "铜价预期上行，智利Los Bronces铜矿再度延期停产，铜概念股受关注。",
-          "小米集团拟投资7.79亿港元入股中创新航，新能源产业链个股获资金关注。",
-          "复星医药获控股股东增持96.40万股，每股作价约15.84港元。",
-          "券商密集覆盖消费与汽车股，毛戈平、卫龙、吉利汽车均获买入评级。"
+          "交银国际称港股未来潜在升幅值得期待，机构对后市偏乐观。",
+          "智利Los Bronces铜矿再度延期停产，铜价预期上行，铜概念股受关注。",
+          "小米集团拟投资7.79亿港元入股中创新航，新能源产业链布局再落一子。",
+          "吉利汽车获浙商证券维持买入评级，欧洲本地化布局再落一子。",
+          "药明合联获国信证券维持优于大市评级，新加坡基地完成首批GMP交付。"
         ],
-        "spoken": "港股收涨，恒指涨0.46%，恒生科技涨0.81%，科技股领涨。板块方面，智利铜矿停产延期推升铜价预期，铜概念股受关注；小米拟7.79亿港元入股中创新航；复星医药获股东增持；毛戈平、卫龙、吉利汽车获券商买入评级。",
+        "spoken": "港股恒指涨0.46%，恒生科技涨0.81%。交银国际称港股未来潜在升幅值得期待。智利铜矿再度延期停产，铜价预期上行，铜概念股受关注。小米拟投资7.79亿港元入股中创新航。吉利汽车获浙商证券维持买入评级，欧洲本地化布局再落一子。",
         "meta": {
           "source": "新浪财经·港股",
           "quoteSource": "新浪行情",
@@ -904,76 +948,75 @@
       "quoteChannel": "新浪行情",
       "quoteDate": "2026-12-25",
       "marketStatus": {
-        "reportDate": "2026-12-26",
+        "reportDate": "2026-12-27",
         "markets": {
           "aShare": {
-            "fresh": true,
-            "dataDate": "2026-12-25"
+            "fresh": false,
+            "dataDate": "2026-12-25",
+            "reason": "数据为 12月25日（距今 2 天）"
           },
           "hk": {
             "fresh": false,
             "dataDate": "2026-12-24",
-            "reason": "数据为 12月24日（距今 2 天）"
+            "reason": "数据为 12月24日（距今 3 天）"
           },
           "us": {
             "fresh": false,
             "dataDate": "2026-12-24",
-            "reason": "数据为 12月24日（距今 2 天）"
+            "reason": "数据为 12月24日（距今 3 天）"
           }
         },
-        "allStale": false,
-        "note": "港股、美股今日无隔夜行情，其余市场为最新收盘",
-        "spokenNote": "港股、美股今日无隔夜行情；A股为 12月25日 周五 收盘"
+        "allStale": true,
+        "note": "A股、港股、美股今日无隔夜行情",
+        "spokenNote": "A股、港股、美股今日无隔夜行情"
       }
     },
     "stock_news": [
       {
-        "url": "https://finance.eastmoney.com/a/202612253964307781.html",
-        "title_cn": "A股三大指数收跌成交额仅1.23万亿稀土板块逆市大涨",
+        "url": "https://finance.eastmoney.com/a/202612263964720115.html",
+        "title_cn": "证监会与央行、国资委等交流：加力发挥“国家队”稳市作用谋划出台更多增量政策",
         "source": "东方财富",
         "source_type": "media",
-        "date": "12/25",
-        "summary": "A股三大指数收跌，两市成交额仅1.23万亿元，稀土板块逆市大涨。",
-        "importance": 2,
-        "rank": 0,
-        "tags": [
-          "A股",
-          "稀土",
-          "市场行情"
-        ],
-        "locale": "national",
-        "market": "a-share"
-      },
-      {
-        "url": "https://finance.eastmoney.com/a/202612253964318387.html",
-        "title_cn": "外交部：中方已敦促美方不得推动芯片法案落地生效否则中方必将坚决反制",
-        "source": "东方财富",
-        "source_type": "media",
-        "date": "12/25",
-        "summary": "外交部表示，中方已敦促美方不得推动芯片法案落地生效，否则中方必将坚决反制。",
+        "date": "12/26",
+        "summary": "证监会与央行、国资委等机构交流，提出加力发挥“国家队”稳市作用，并谋划出台更多增量政策。",
         "importance": 3,
         "rank": 0,
         "tags": [
-          "半导体",
-          "中美关系",
-          "政策"
+          "政策",
+          "A股",
+          "监管"
         ],
         "locale": "national",
         "market": "a-share"
       },
       {
-        "url": "https://finance.eastmoney.com/a/202612253964500855.html",
-        "title_cn": "证监会就资本市场改革发展稳定相关工作与央行、国资委、金融监管总局等交流",
+        "url": "https://finance.eastmoney.com/a/202612263964892179.html",
+        "title_cn": "华夏幸福重整进入执行阶段：每10股转增15股转增股票全部用于偿债及引入投资人",
         "source": "东方财富",
         "source_type": "media",
-        "date": "12/25",
-        "summary": "证监会就资本市场改革发展稳定相关工作与央行、国资委、金融监管总局等交流。",
+        "date": "12/26",
+        "summary": "华夏幸福重整进入执行阶段，方案为每10股转增15股，转增股票全部用于偿债及引入投资人。",
         "importance": 2,
         "rank": 0,
         "tags": [
-          "政策",
-          "资本市场",
-          "监管"
+          "地产",
+          "重整",
+          "A股"
+        ],
+        "locale": "national",
+        "market": "a-share"
+      },
+      {
+        "url": "https://finance.eastmoney.com/a/202612263964720879.html",
+        "title_cn": "重大变数！万亿赛道突传大消息",
+        "source": "东方财富",
+        "source_type": "media",
+        "date": "12/26",
+        "summary": "东方财富报道称某万亿级赛道传出重大消息，但标题未披露具体行业与内容。",
+        "importance": 1,
+        "rank": 0,
+        "tags": [
+          "市场"
         ],
         "locale": "national",
         "market": "a-share"
@@ -988,27 +1031,9 @@
         "importance": 2,
         "rank": 0,
         "tags": [
-          "小米",
-          "中创新航",
           "港股",
-          "投资"
-        ],
-        "locale": "national",
-        "market": "hk"
-      },
-      {
-        "url": "https://finance.sina.com.cn/stock/hkstock/ggscyd/2026-12-25/doc-inkfikvp7166931.shtml",
-        "title_cn": "复星医药获Shanghai Fosun Pharmaceutical (Group) Co., Ltd.增持96.40万股 每股作价约15.84港元",
-        "source": "新浪财经·港股",
-        "source_type": "media",
-        "date": "12/25",
-        "summary": "复星医药获Shanghai Fosun Pharmaceutical (Group) Co., Ltd.增持96.40万股，每股作价约15.84港元。",
-        "importance": 1,
-        "rank": 0,
-        "tags": [
-          "复星医药",
-          "港股",
-          "增持"
+          "新能源",
+          "公司"
         ],
         "locale": "national",
         "market": "hk"
@@ -1023,9 +1048,26 @@
         "importance": 1,
         "rank": 0,
         "tags": [
-          "卫龙美味",
           "港股",
-          "机构观点"
+          "消费",
+          "研报"
+        ],
+        "locale": "national",
+        "market": "hk"
+      },
+      {
+        "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-25/doc-inkfiepr7188832.shtml",
+        "title_cn": "中金：维持五谷磨房(01837)“跑赢行业”评级 目标价2.0港元",
+        "source": "新浪财经·港股",
+        "source_type": "media",
+        "date": "12/25",
+        "summary": "中金维持五谷磨房“跑赢行业”评级，目标价2.0港元。",
+        "importance": 1,
+        "rank": 0,
+        "tags": [
+          "港股",
+          "消费",
+          "研报"
         ],
         "locale": "national",
         "market": "hk"
@@ -1033,29 +1075,25 @@
     ],
     "redchipPanel": {
       "entries": [],
-      "capturedAt": "2026-12-26T07:06:56+08:00",
+      "capturedAt": "2026-12-27T07:07:26+08:00",
       "capturedSource": "snapshot",
       "ledgerCount": 40,
       "lastChangedAt": "2026-12-24T07:08:16+08:00",
       "ledgerByMarket": {
         "us": 2,
         "hk": 38
-      },
-      "gdAdjacent": [
-        {
-          "leadId": "108707",
-          "nameCn": "Guangzhou Haote Energy Saving Technology Co., Ltd.",
-          "nameEn": "",
-          "submitDate": "2026-12-14",
-          "domicile": "中国(境内)",
-          "gdCityHits": 10,
-          "market": "hk",
-          "sourceUrl": "https://www1.hkexnews.hk/app/sehk/2026/108707/documents/sehk26063003596.pdf"
-        }
-      ]
+      }
     },
     "researchPanel": {
       "items": [
+        {
+          "title": "CGS-NDI专题报告：人民币国际化如何进阶？-现实基础、功能强化与制度方向",
+          "url": "https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/macro/rptid/851625664147/index.phtml",
+          "publishedAt": "2026-12-26",
+          "org": "中国银河证券股份有限公司",
+          "researchers": "李沁蔓/田冀霖",
+          "industry": "宏观"
+        },
         {
           "title": "政策周解读：各部门各地方政策部署会议密集召开 四方面增量信息值得重点关注",
           "url": "https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/macro/rptid/851566444278/index.phtml",
@@ -1143,55 +1181,47 @@
           "org": "上海证券有限责任公司",
           "researchers": "陈彦利",
           "industry": "宏观"
-        },
-        {
-          "title": "2027年宏观经济与资本市场展望：众里寻他千百度",
-          "url": "https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/macro/rptid/851374676804/index.phtml",
-          "publishedAt": "2026-12-23",
-          "org": "长江证券股份有限公司",
-          "researchers": "宋筱筱/黄帅/敬成宇/张梁/龙歌",
-          "industry": "宏观"
         }
       ],
-      "scanned": 17,
+      "scanned": 14,
       "windowDays": 3,
-      "capturedAt": "2026-12-25T23:10:05.798Z"
+      "capturedAt": "2026-12-26T23:10:01.331Z"
     },
     "brief": {
-      "core_judgment": "广州外贸规模创历史新高，跨境结算与贸易融资客群基础随之扩大；财富端产品供给与客户认购意愿同步走弱，货架有效供给收缩；支付入口正被同业以新形态重新划分，零售获客的入口格局生变。",
-      "core_takeaway": "外贸客群扩面、财富货架收缩、支付入口重构，三条线同时影响零售经营节奏。",
+      "core_judgment": "广州明年经济重点已定调，本地项目储备与政银合作节奏将先于市场反应监管层加力稳市并谋划增量政策，权益类客户预期与营销节奏面临再校准；寿险保证利率压降叠加公募转向重回报，财富客群对收益确定性的诉求上升，配置结构进入再平衡窗口。",
+      "core_takeaway": "本地项目窗口、稳市预期与财富配置再平衡三条线并行，客群经营节奏需提前对齐。",
       "priorities": [
         {
-          "title": "创历史新高！广州外贸进出口额突破1.3万亿元",
-          "url": "https://www.cnr.cn/gd/fxgz/20261225/t20261225_527915538.shtml",
-          "short": "广州外贸额破1.3万亿元",
-          "what": "广州外贸进出口额突破1.3万亿元，创历史新高；同簇材料显示广州2027年拼经济路径已明确，外贸客群的结算与融资需求随规模扩张同步上升。",
-          "impact": "外贸客群基数扩大，跨境结算与贸易融资的对接面随之拓宽。建议梳理跨境金融产品与外贸客群的匹配清单，接下来重点看外贸企业开户与结算笔数的变化。",
+          "title": "中共广州市委十二届十四次全会暨市委经济工作会议召开",
+          "url": "https://news.dayoo.com/guangzhou/202612/26/139995_55037193.htm",
+          "short": "广州经济工作会议定调明年重点",
+          "what": "中共广州市委十二届十四次全会暨市委经济工作会议召开，明确明年经济重点方向，政银合作与项目融资窗口提前打开，本地项目储备节奏随之变化。",
+          "impact": "建议围绕明年重点项目清单梳理对公与零售联动机会，提前对接区级项目与政银合作场景，把项目落地节奏与代发、结算、按揭等零售获客节点对齐，接下来重点看各区项目储备释放时点。",
           "clusterId": "c1"
         },
         {
-          "title": "从“争规模”到“重回报”——2026公募基金行业“破局之年”",
-          "url": "https://finance.eastmoney.com/a/202612263964702384.html",
-          "short": "公募转向重回报、理财发行收缩",
-          "what": "公募基金行业从争规模转向重回报，代销选品逻辑可能变化；12月以来22只银行理财产品发行不成立，客户认购意愿与产品供给节奏同时走弱。",
-          "impact": "财富货架的有效供给在收缩，客户资金留存与配置诉求出现空档。建议按回报导向重排代销选品与货架结构，接下来重点看新发产品的成立率与客户资金留存情况。",
-          "clusterId": "c3"
+          "title": "证监会与央行、国资委等交流：加力发挥“国家队”稳市作用，谋划出台更多增量政策",
+          "url": "https://finance.eastmoney.com/a/202612263964720115.html",
+          "short": "监管加力稳市并谋划增量政策",
+          "what": "证监会与央行、国资委等交流，明确加力发挥“国家队”稳市作用，并谋划出台更多增量政策，权益市场政策底进一步夯实。",
+          "impact": "建议提前校准权益类产品营销节奏与客户预期沟通口径，对风险偏好回升客群做分层准备，避免政策落地前后节奏错配，接下来重点看增量政策出台时点与市场情绪修复幅度。",
+          "clusterId": "c4"
         },
         {
-          "title": "AI支付时代重新争夺用户入口，工行试水“支付隔离卡”，能带来哪些收益？",
-          "url": "https://finance.sina.com.cn/roll/2026-12-25/doc-inkfhyfk7170920.shtml",
-          "short": "工行试水支付隔离卡",
-          "what": "工行试水支付隔离卡，以新形态争夺AI支付用户入口，支付场景的获客入口正在被重新划分，零售获客的入口格局生变。",
-          "impact": "支付场景的入口归属直接影响零售获客效率。建议评估现有支付场景的获客策略与入口依赖度，接下来重点看同业支付创新对客户绑卡与活跃度的影响。",
-          "clusterId": "c9"
+          "title": "头部寿险保证利率压降银保渠道高收益模式迎拐点",
+          "url": "https://finance.eastmoney.com/a/202612263964702456.html",
+          "short": "头部寿险保证利率压降",
+          "what": "头部寿险保证利率压降，银保渠道高收益模式迎拐点；同期公募基金行业从争规模转向重回报，代销选品逻辑与客户回报导向考核同步变化。",
+          "impact": "建议重新评估代销产品结构与客户收益预期管理，保险与固收类产品的相对吸引力此消彼长，财富客群配置面临再平衡，接下来重点看代销选品标准与考核口径的调整落地。",
+          "clusterId": "c2"
         },
         {
-          "title": "13.7万件数字金融纠纷有何特点？上海金融法院：普惠类借贷案件显著增多，智能化信贷风险显现",
-          "url": "https://finance.sina.com.cn/jinrong/yh/2026-12-25/doc-inkfiztf7025554.shtml",
-          "short": "数字金融纠纷普惠借贷增多",
-          "what": "上海金融法院13.7万件数字金融纠纷中普惠类借贷案件显著增多，智能化信贷风险显现，线上信贷风控压力上升。",
-          "impact": "线上信贷的纠纷与风险暴露上升，普惠类客群的贷后管理压力加大。建议复核线上信贷的风控模型与贷后监测口径，接下来重点看普惠类借贷的逾期与纠纷变化。",
-          "clusterId": "c6"
+          "title": "促进投资止跌回稳",
+          "url": "https://finance.eastmoney.com/a/202612273965146790.html",
+          "short": "政策促投资止跌回稳",
+          "what": "政策强调促进投资止跌回稳，基建与制造业项目储备成为明年信贷投放的重要变量，对公与零售联动空间打开。",
+          "impact": "建议把基建与制造业项目储备作为明年投放抓手，同步梳理项目链条上的代发、结算与员工客群机会，形成对公带零售的联动清单，接下来重点看项目开工与资金到位节奏。",
+          "clusterId": "c10"
         }
       ]
     },
@@ -1199,62 +1229,62 @@
       {
         "sourceId": "cnr-gd",
         "inflow": 58,
-        "kept": 8,
-        "avgScore": 41
+        "kept": 5,
+        "avgScore": 26
       },
       {
         "sourceId": "guancha",
         "inflow": 52,
-        "kept": 8,
-        "avgScore": 48
-      },
-      {
-        "sourceId": "cnfin",
-        "inflow": 46,
-        "kept": 20,
-        "avgScore": 23
-      },
-      {
-        "sourceId": "sina-bank",
-        "inflow": 44,
-        "kept": 11,
-        "avgScore": 43
-      },
-      {
-        "sourceId": "sina-hk-stock",
-        "inflow": 38,
-        "kept": 3,
-        "avgScore": 65
-      },
-      {
-        "sourceId": "cnbc-top",
-        "inflow": 30,
         "kept": 0,
         "avgScore": null
       },
       {
+        "sourceId": "cnfin",
+        "inflow": 46,
+        "kept": 14,
+        "avgScore": 26
+      },
+      {
+        "sourceId": "sina-bank",
+        "inflow": 45,
+        "kept": 0,
+        "avgScore": null
+      },
+      {
+        "sourceId": "sina-hk-stock",
+        "inflow": 36,
+        "kept": 0,
+        "avgScore": null
+      },
+      {
+        "sourceId": "cnbc-top",
+        "inflow": 30,
+        "kept": 1,
+        "avgScore": 21
+      },
+      {
         "sourceId": "yicai-news",
         "inflow": 30,
-        "kept": 20,
-        "avgScore": 44
+        "kept": 8,
+        "avgScore": 26
       },
       {
         "sourceId": "stcn",
         "inflow": 30,
-        "kept": 20,
-        "avgScore": 28
+        "kept": 14,
+        "avgScore": 25
       },
       {
         "sourceId": "dayoo-gz",
         "inflow": 30,
-        "kept": 20,
+        "kept": 14,
         "avgScore": 29
       },
       {
         "sourceId": "cctv-finance",
         "inflow": 25,
-        "kept": 3,
-        "avgScore": 39
+        "kept": 0,
+        "avgScore": null
       },
       {
         "sourceId": "fed-press",
@@ -1263,34 +1293,34 @@
         "avgScore": null
       },
       {
+        "sourceId": "sina-money",
+        "inflow": 18,
+        "kept": 0,
+        "avgScore": null
+      },
+      {
         "sourceId": "southcn",
         "inflow": 18,
-        "kept": 1,
-        "avgScore": 15
+        "kept": 0,
+        "avgScore": null
       },
       {
         "sourceId": "eastmoney-stock",
         "inflow": 18,
-        "kept": 16,
-        "avgScore": 40
-      },
-      {
-        "sourceId": "sina-money",
-        "inflow": 17,
-        "kept": 5,
-        "avgScore": 68
-      },
-      {
-        "sourceId": "sina-a-stock",
-        "inflow": 16,
-        "kept": 7,
-        "avgScore": 50
+        "kept": 14,
+        "avgScore": 26
       },
       {
         "sourceId": "pbc-news",
         "inflow": 15,
         "kept": 0,
         "avgScore": null
+      },
+      {
+        "sourceId": "sina-a-stock",
+        "inflow": 15,
+        "kept": 5,
+        "avgScore": 49
       },
       {
         "sourceId": "investing-news",
@@ -1318,14 +1348,14 @@
       },
       {
         "sourceId": "21jingji-finance",
-        "inflow": 7,
-        "kept": 3,
-        "avgScore": 59
+        "inflow": 6,
+        "kept": 1,
+        "avgScore": 25
       },
       {
         "sourceId": "gd-szse-audit",
-        "inflow": 5,
-        "kept": 5,
+        "inflow": 4,
+        "kept": 4,
         "avgScore": 63
       },
       {
@@ -1342,12 +1372,7 @@
       }
     ],
     "heroDelta": {
-      "state": "changed",
-      "issueNo": 6,
-      "highlights": [
-        "1.3万亿",
-        "广州"
-      ],
+      "state": "new",
       "confidence": "high"
     },
     "productCoverage": [
@@ -1360,7 +1385,7 @@
         "line": "信用卡",
         "count": 1,
         "examples": [
-          "13.7万件数字金融纠纷有何特点？上海金融法院：普惠类借贷案件显著增多，智能化信贷风险显现"
+          "海珠餐饮促消费场景"
         ]
       },
       {
