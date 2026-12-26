@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "events": {
     "信贷|利率|客群": {
       "id": "信贷|利率|客群",
@@ -5656,41 +5656,6 @@
         "!落地"
       ],
       "peakScore": 69
-    },
-    "ev-bd93cm": {
-      "id": "ev-bd93cm",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-09-27",
-      "lastBroadcastAt": "2026-09-27",
-      "broadcastCount": 1,
-      "sections": [
-        "hero"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-09-27",
-          "section": "hero",
-          "title": "河南省首笔取水权质押贷款落地信阳",
-          "text": "河南省首笔取水权质押贷款落地信阳",
-          "facts": [
-            "!落地"
-          ],
-          "broadcastAt": "2026-09-27T07:29:02+08:00",
-          "url": "https://m.21jingji.com/article/20260926/herald/ed96576018687d9c16a278413ad23558.html",
-          "score": 74,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "河南省首笔取水权质押贷款落地信阳 河南省首笔取水权质押贷款落地信阳"
-      ],
-      "broadcastedFacts": [
-        "!落地"
-      ],
-      "peakScore": 74
     },
     "美联储": {
       "id": "美联储",
@@ -13042,44 +13007,6 @@
       ],
       "peakScore": 21
     },
-    "养老|发改委": {
-      "id": "养老|发改委",
-      "topicTags": [],
-      "anchors": [
-        "发改委",
-        "养老"
-      ],
-      "kind": "policy",
-      "firstBroadcastAt": "2026-11-11",
-      "lastBroadcastAt": "2026-11-11",
-      "broadcastCount": 1,
-      "sections": [
-        "must_read"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-11",
-          "section": "must_read",
-          "title": "发改委规范养老护理费加码",
-          "text": "发改委规范养老护理费加码 养老服务收费规则收紧，养老金融合作方的合规成本与产品定价逻辑随之变化。",
-          "facts": [
-            "@发改委"
-          ],
-          "broadcastAt": "2026-11-11T07:08:17+08:00",
-          "url": "https://www.guancha.cn/GuanJinRong/2026_11_10_907756.shtml",
-          "score": 48,
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "发改委规范养老护理费加码 发改委规范养老护理费加码 养老服务收费规则收紧，养老金融合作方的合规成本与产品定价逻辑随之变化。"
-      ],
-      "broadcastedFacts": [
-        "@发改委"
-      ],
-      "peakScore": 48
-    },
     "ev-qxi8xp": {
       "id": "ev-qxi8xp",
       "topicTags": [],
@@ -13129,66 +13056,6 @@
         "#29家"
       ],
       "peakScore": 21
-    },
-    "ev-qrwk9k": {
-      "id": "ev-qrwk9k",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "generic",
-      "firstBroadcastAt": "2026-11-11",
-      "lastBroadcastAt": "2026-11-11",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-11",
-          "section": "insights",
-          "title": "近500只固收加由盈转亏",
-          "text": "近500只固收加由盈转亏 持有固收加产品的客户账面收益转负，四季度赎回咨询与持仓检视需求同步抬升。",
-          "facts": [],
-          "broadcastAt": "2026-11-11T07:08:17+08:00",
-          "url": "https://finance.sina.com.cn/roll/2026-11-10/doc-iniyhfqv2549454.shtml",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "近500只固收加由盈转亏 近500只固收加由盈转亏 持有固收加产品的客户账面收益转负，四季度赎回咨询与持仓检视需求同步抬升。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
-    },
-    "ev-mrdvlq": {
-      "id": "ev-mrdvlq",
-      "topicTags": [],
-      "anchors": [],
-      "kind": "market",
-      "firstBroadcastAt": "2026-11-11",
-      "lastBroadcastAt": "2026-11-11",
-      "broadcastCount": 1,
-      "sections": [
-        "insights"
-      ],
-      "anglesUsed": [],
-      "samples": [
-        {
-          "date": "2026-11-11",
-          "section": "insights",
-          "title": "贵金属追涨杀跌风险提示",
-          "text": "贵金属追涨杀跌风险提示 金价高位回调叠加官方风险提示，持仓客户的适当性沟通与波动预期管理需求上升。",
-          "facts": [],
-          "broadcastAt": "2026-11-11T07:08:17+08:00",
-          "url": "https://finance.sina.com.cn/money/lczx/2026-11-10/doc-iniyfkme2776165.shtml",
-          "novelty": 1
-        }
-      ],
-      "broadcastedTexts": [
-        "贵金属追涨杀跌风险提示 贵金属追涨杀跌风险提示 金价高位回调叠加官方风险提示，持仓客户的适当性沟通与波动预期管理需求上升。"
-      ],
-      "broadcastedFacts": [],
-      "peakScore": 0
     },
     "理财|财政部|违规": {
       "id": "理财|财政部|违规",
@@ -18143,9 +18010,33 @@
     }
   },
   "today": {
-    "date": "2026-12-26",
-    "entries": []
+    "date": "2026-12-27",
+    "entries": [
+      {
+        "date": "2026-12-27",
+        "section": "insights",
+        "title": "寿险保证利率压降改变货架",
+        "text": "寿险保证利率压降改变货架 客户对收益确定性的诉求上升，保险与固收类产品的相对吸引力此消彼长，零售AUM的配置结构面临再平衡。",
+        "facts": [],
+        "broadcastAt": "2026-12-27T07:08:40+08:00",
+        "url": "https://finance.eastmoney.com/a/202612263964702456.html",
+        "novelty": 0.2763157894736842,
+        "angle": "数据验证"
+      },
+      {
+        "date": "2026-12-27",
+        "section": "insights",
+        "title": "AI攻击银企直联威胁对公账户",
+        "text": "AI攻击银企直联威胁对公账户 企业客户对账户安全的敏感度骤升，对公结算与代发客户的信任维护成本上升，风控排查压力加大。",
+        "facts": [],
+        "broadcastAt": "2026-12-27T07:08:40+08:00",
+        "url": "https://finance.eastmoney.com/a/202612263965140078.html",
+        "novelty": 1
+      }
+    ],
+    "runId": "52022640309"
   },
+  "lastHeroLine": "今天主要看三个方面：稳市增量政策，国家队加力；广州经济工作会议，明年项目窗口；寿险保证利率压降，财富货架生变。",
   "ipoVoicing": {
     "深圳技威时代科技股份有限公司": [
       "2026-12-19"
