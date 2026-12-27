@@ -2,15 +2,15 @@
  * TTS：腾讯云 TextToVoice（唯一后端）。
  *
  * 2026-12-23 sc：百炼 CosyVoice 与 Piper 已从流程下线（密钥/依赖已删），语音只走腾讯；
- * 失败不再有跨服务商兜底 —— 腾讯内三级音色全失败即抛错，由管线 catch 降级为
+ * 失败不再有跨服务商兜底 —— 腾讯内各级音色全失败即抛错，由管线 catch 降级为
  * 「本期不出播放器、不播放」（不阻断报告发布）。
  *
  * ## 链路
  *   synthesizeAudio() → 腾讯音色链 resolveTencentVoiceChain()：
- *     TTS_VOICE_TYPE（缺省 502004 智小满·超自然大模型音色）
- *       → 403001 云小和·超自然大模型 2.0（新领语音包）
+ *     TTS_VOICE_TYPE（缺省 403001 云小和·超自然大模型 2.0）
  *       → 501001 智兰·大模型音色（后付费；需控制台已开通后付费）
- *   某一级任一必需分片失败 → 换下一级**整篇重合成**（不混音色）；三级全失败 → 抛错。
+ *   某一级任一必需分片失败 → 换下一级**整篇重合成**（不混音色）；两级全失败 → 抛错。
+ *   （2026-12-27：主音色由 502004 智小满切换为 403001 云小和 2.0，502004 移出链路）
  *
  * ## 腾讯云要点（2026-08-24 实测 + 官方文档核实 https://cloud.tencent.com/document/api/1073/37995）
  *  - 手写 TC3-HMAC-SHA256 签名 + 原生 fetch 调 REST API（SDK 在运行时不导出请求模型类）。
@@ -23,7 +23,7 @@
  *   AUDIO_ENABLED（true 才启用；组合根装配）
  *   TENCENTCLOUD_SECRET_ID / TENCENTCLOUD_SECRET_KEY（无则跳过 tencent → 本轮无音频）
  *   TENCENTCLOUD_REGION（默认 ap-guangzhou）
- *   TTS_VOICE_TYPE（默认 502004 智小满·超自然大模型音色；失败自动降级 403001 → 501001）
+ *   TTS_VOICE_TYPE（默认 403001 云小和·超自然大模型 2.0；失败自动降级 501001）
  *   TTS_SPEED（默认 1，官方档位整数 -2~6）
  *   TTS_PRONOUNCE（默认 ssml-say-as；可选 translit / none）
  *   TTS_BACKEND（已废弃，仅兼容：只接受 tencent）
@@ -47,18 +47,18 @@ const TCE_HOST = "tts.tencentcloudapi.com";
 const TCE_SERVICE = "tts";
 const TCE_ACTION = "TextToVoice";
 const TCE_VERSION = "2019-08-23";
-const VOICE_TYPE = parseInt(process.env.TTS_VOICE_TYPE || "502004", 10); // 智小满·超自然大模型音色（2026-12-12 换）
+const VOICE_TYPE = parseInt(process.env.TTS_VOICE_TYPE || "403001", 10); // 云小和·超自然大模型 2.0（2026-12-27 换，原 502004 已移出）
 
 /**
- * 腾讯云音色兜底链（2026-12-23 sc）：主音色（`TTS_VOICE_TYPE`，缺省 502004）
- * → 403001 云小和·超自然大模型 2.0（新领语音包）
+ * 腾讯云音色兜底链：主音色（`TTS_VOICE_TYPE`，缺省 403001 云小和·超自然大模型 2.0）
  * → 501001 智兰·大模型音色（后付费；需控制台已开通后付费）。
+ * （2026-12-27：502004 智小满已移出链路，不再作为主音色或兜底级）
  *
- * 触发场景：超自然 1.0 语音包到期/余量用尽（腾讯返回 NoFreeAccount/PkgExhausted 等）——
+ * 触发场景：当前音色语音包到期/余量用尽（腾讯返回 NoFreeAccount/PkgExhausted 等）——
  * 某个音色任一必需分片合成失败即换下一级，**整篇重合成**（不混音色）；全失败才抛错，
  * 由管线 catch 降级为「本期不出播放器、不播放」。
  */
-export const TENCENT_VOICE_FALLBACKS: readonly number[] = [403001, 501001];
+export const TENCENT_VOICE_FALLBACKS: readonly number[] = [501001];
 
 /** 解析腾讯云音色尝试链：主音色 + 其后的兜底级；主音色已是兜底链某一级时从其位置开始。 */
 export function resolveTencentVoiceChain(primary: number = VOICE_TYPE): number[] {
@@ -329,7 +329,7 @@ export async function synthTencent(text: string, outPath: string, date: string):
 // ---------- 重试包装 ----------
 /**
  * 外层重试包装：同一后端最多尝试 `attempts` 次（瞬时网络/接口抖动）；全部失败返回 false。
- * 腾讯音色的三级降级在 `synthTencent` 内部完成，外层重试只是兜瞬时故障。
+ * 腾讯音色的多级降级在 `synthTencent` 内部完成，外层重试只是兜瞬时故障。
  */
 async function runBackend(
   name: TtsBackendName,
@@ -439,7 +439,7 @@ export function writeMp3Both(src: string, date: string, baseDir: string = proces
 /**
  * 合成口播音频：只走腾讯云（内部自带音色兜底链，见 `resolveTencentVoiceChain`）。
  *
- * 失败语义（2026-12-23 sc）：三级音色全失败 → 抛错，由调用方 catch 降级为
+ * 失败语义（2026-12-23 sc）：音色链全失败 → 抛错，由调用方 catch 降级为
  * 「本期不出播放器、不播放」（不阻断发布）；不再有百炼 / Piper 后端兜底。
  */
 export async function synthesizeAudio(

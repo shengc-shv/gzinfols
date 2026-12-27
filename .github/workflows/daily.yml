@@ -20,7 +20,7 @@ name: daily
 #     · 推送（notify.yml）仍为**人工触发**：出刊后可先在页面上核对内容，再点推送。
 #
 # 音频：AUDIO_ENABLED=true → 腾讯云 TTS（TENCENTCLOUD_* secrets；唯一后端）
-#       音色兜底链（代码内）：TTS_VOICE_TYPE（默认 502004 智小满）→ 403001 超自然2.0 → 501001 大模型·后付费；
+#       音色兜底链（代码内）：TTS_VOICE_TYPE（默认 403001 云小和 2.0）→ 501001 大模型·后付费；
 #       三级全失败 → 抛错，本轮降级为无播放器（不阻断发布）。
 #       （2026-12-23：百炼 CosyVoice / Piper 已下线，从流程移除）
 #       audio input=false 或 SKIP_TTS=true 可跳过合成（省 TTS 成本，仍拼口播稿）。

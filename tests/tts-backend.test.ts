@@ -109,13 +109,13 @@ test("播放器徽章：tencent=腾讯合成；历史归档的 cosyvoice/piper �
   assert.ok(!noBadge.includes('<span class="player-badge'), "无 backend → 不产出徽章元素");
 });
 
-// —— 2026-12-23 腾讯音色兜底链：502004（超自然1.0）→ 403001（超自然2.0）→ 501001（大模型·后付费）——
-test("resolveTencentVoiceChain：主音色 → 403001 → 501001，去重且过滤非法值", () => {
-  assert.deepEqual([...TENCENT_VOICE_FALLBACKS], [403001, 501001]);
-  assert.deepEqual(resolveTencentVoiceChain(502004), [502004, 403001, 501001]);
-  assert.deepEqual(resolveTencentVoiceChain(403001), [403001, 501001], "主音色已在兜底链内 → 从其位置开始");
+// —— 2026-12-27 腾讯音色链：403001（超自然2.0，主音色）→ 501001（大模型·后付费）；502004 已移出 ——
+test("resolveTencentVoiceChain：主音色 403001 → 501001，去重且过滤非法值", () => {
+  assert.deepEqual([...TENCENT_VOICE_FALLBACKS], [501001]);
+  assert.deepEqual(resolveTencentVoiceChain(403001), [403001, 501001]);
   assert.deepEqual(resolveTencentVoiceChain(501001), [501001], "主音色就是最后一级 → 不再兜底");
-  assert.deepEqual(resolveTencentVoiceChain(Number.NaN), [403001, 501001], "主音色非法 → 直接用兜底链");
+  assert.deepEqual(resolveTencentVoiceChain(Number.NaN), [501001], "主音色非法 → 直接用兜底链");
+  assert.ok(!resolveTencentVoiceChain(403001).includes(502004), "502004 不应再出现在链路中");
 });
 
 /** mock 腾讯 TextToVoice：按 VoiceType 返回失败/成功，并记录调用顺序。 */
@@ -141,32 +141,30 @@ function mockTencentSynth(failVoices: number[], okBytes = 2000) {
   return { calls, restore: () => (globalThis.fetch = origFetch) };
 }
 
-test("synthTencent：502004 失败 → 自动换 403001 超自然2.0 合成成功（整篇不混音色）", async () => {
+test("synthTencent：主音色 403001 一次成功，不触碰 501001", async () => {
   const tmp = fsSync.mkdtempSync(path.join(os.tmpdir(), "tts-voice-"));
   const out = path.join(tmp, "a.mp3");
-  const m = mockTencentSynth([502004]);
+  const m = mockTencentSynth([]);
   try {
-    await synthTencent("今日简报测试，一句话就够。", out, "2026-12-23");
-    assert.equal(fsSync.statSync(out).size, 2000, "产出应为 403001 的音频");
-    const voices = m.calls.map((c) => c.voice);
-    assert.ok(voices.includes(502004) && voices.includes(403001), "先试 502004 再降级 403001");
-    assert.ok(!voices.includes(501001), "403001 已成功，不应再调用 501001");
-    assert.equal(voices.filter((v) => v === 403001).length, 1);
+    await synthTencent("今日简报测试，一句话就够。", out, "2026-12-27");
+    assert.equal(fsSync.statSync(out).size, 2000);
+    const voices = new Set(m.calls.map((c) => c.voice));
+    assert.deepEqual([...voices], [403001], "默认即 403001，不再先试 502004");
   } finally {
     m.restore();
     fsSync.rmSync(tmp, { recursive: true, force: true });
   }
 });
 
-test("synthTencent：502004 与 403001 均失败 → 落到 501001 后付费大模型音色", async () => {
+test("synthTencent：403001 失败 → 自动落到 501001 后付费大模型音色", async () => {
   const tmp = fsSync.mkdtempSync(path.join(os.tmpdir(), "tts-voice-"));
   const out = path.join(tmp, "b.mp3");
-  const m = mockTencentSynth([502004, 403001]);
+  const m = mockTencentSynth([403001]);
   try {
-    await synthTencent("今日简报测试，一句话就够。", out, "2026-12-23");
+    await synthTencent("今日简报测试，一句话就够。", out, "2026-12-27");
     assert.equal(fsSync.statSync(out).size, 2000, "产出应为 501001 的音频");
-    const voices = new Set(m.calls.map((c) => c.voice));
-    assert.deepEqual([...voices], [502004, 403001, 501001], "按 1.0 → 2.0 → 后付费 顺序尝试");
+    const voices = [...new Set(m.calls.map((c) => c.voice))];
+    assert.deepEqual(voices, [403001, 501001], "按 2.0 → 后付费 顺序尝试");
     assert.equal(m.calls[m.calls.length - 1].voice, 501001);
   } finally {
     m.restore();
@@ -174,16 +172,16 @@ test("synthTencent：502004 与 403001 均失败 → 落到 501001 后付费大�
   }
 });
 
-test("synthTencent：三级音色全失败 → 抛错（管线 catch 降级为无音频、不播放）", async () => {
+test("synthTencent：音色链全失败 → 抛错（管线 catch 降级为无音频、不播放）", async () => {
   const tmp = fsSync.mkdtempSync(path.join(os.tmpdir(), "tts-voice-"));
   const out = path.join(tmp, "c.mp3");
-  const m = mockTencentSynth([502004, 403001, 501001]);
+  const m = mockTencentSynth([403001, 501001]);
   try {
-    await assert.rejects(() => synthTencent("今日简报测试，一句话就够。", out, "2026-12-23"), /腾讯云错误/);
+    await assert.rejects(() => synthTencent("今日简报测试，一句话就够。", out, "2026-12-27"), /腾讯云错误/);
     assert.deepEqual(
       [...new Set(m.calls.map((c) => c.voice))],
-      [502004, 403001, 501001],
-      "三级都试过才抛错",
+      [403001, 501001],
+      "链路各级都试过才抛错",
     );
   } finally {
     m.restore();
