@@ -1,0 +1,650 @@
+{
+  "date": "2026-12-28",
+  "updatedAt": "2026-12-27T23:11:53.366Z",
+  "executive": {
+    "hero_line": "今天主要看三个方面：经营贷严查与合规红线，看点存量资金流向核查；财富资金搬家，看点宽基ETF近万亿、上市公司理财降三成；本地城中村改造与跨境财富，看点头部项目落地。",
+    "spoken_hero": "今天主要看三个方面：经营贷严查，存量资金流向核查在收紧；财富资金搬家，宽基ETF近万亿、上市公司理财降三成；本地城中村改造与跨境财富，头部项目已落地。",
+    "must_read": [
+      {
+        "title": "上市公司理财规模降近三成",
+        "why": "结构性存款认购剧减超2200亿，对公存款与理财替代的资金流向出现结构性变化。",
+        "url": "https://www.yicai.com/news/103508393.html"
+      },
+      {
+        "title": "经营贷倒查十年传闻不实但严查属实",
+        "why": "经营贷贷后资金流向核查维持高压，存量经营贷客户的合规风险敞口正在显性化。",
+        "url": "https://www.yicai.com/news/103508499.html"
+      }
+    ],
+    "spoken_must_read": "上市公司理财规模降近三成。结构性存款认购剧减超2200亿，对公存款与理财替代的资金流向出现结构性变化。其次，经营贷倒查十年传闻不实但严查属实。经营贷贷后资金流向核查维持高压，存量经营贷客户的合规风险敞口正在显性化。",
+    "insights": [
+      {
+        "topic": "上市公司理财资金搬家",
+        "impact": "企业主与个人客户的闲置资金从结构性存款向指数化工具和存款替代品迁移，零售货架的配置诉求随之改变。",
+        "tag": [
+          "财富",
+          "客群"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "上市公司理财规模下降近三成，结构性存款认购剧减超2200亿",
+            "url": "https://www.yicai.com/news/103508393.html"
+          }
+        ]
+      },
+      {
+        "topic": "经营贷严查存量资金流向",
+        "impact": "存量小微客户的贷后资金流向核查压力上升，经营贷资金挪用与回流问题在合规检查中更易暴露。",
+        "tag": [
+          "信贷",
+          "监管"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "经营贷倒查十年？知情人士：没听说，但严查是真的",
+            "url": "https://www.yicai.com/news/103508499.html"
+          }
+        ]
+      },
+      {
+        "topic": "美联储加息扰动外币存款",
+        "impact": "外币存款与结售汇客户对汇率波动的咨询增多，跨境资金摆布与币种选择诉求在变化。",
+        "tag": [
+          "财富",
+          "客群"
+        ],
+        "group": "跨境客群",
+        "sources": [
+          {
+            "title": "加息大消息！美联储，重磅来袭！",
+            "url": "https://www.stcn.com/article/detail/4397494.html"
+          }
+        ]
+      },
+      {
+        "topic": "广州牛散家族举牌五家公司",
+        "impact": "超高净值客户的举牌类交易与一致行动人认定问题浮现，私行客户的合规交易审查与资产披露诉求上升。",
+        "tag": [
+          "私行",
+          "监管"
+        ],
+        "segments": [
+          "中高端客群(过亿资产)"
+        ],
+        "group": "高端客户",
+        "sources": [
+          {
+            "title": "广州牛散家族举牌疑云：同步进出5家上市公司，合计持股最高16.88%，规避一致行动人关系？",
+            "url": "https://www.stcn.com/article/detail/4397500.html"
+          }
+        ]
+      },
+      {
+        "topic": "电子产业链利润翻倍",
+        "impact": "电子产业链小微企业的经营贷与结算需求具备扩张基础，产业链上下游客户的资金周转活跃度上升。",
+        "tag": [
+          "信贷",
+          "科技金融"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "前11月规上工业利润增长14.8% 电子行业利润同比翻倍",
+            "url": "https://www.stcn.com/article/detail/4397506.html"
+          }
+        ]
+      }
+    ],
+    "spoken_insights": "第一，零售AUM方面，上市公司理财资金搬家，企业主与个人客户的闲置资金从结构性存款向指数化工具和存款替代品迁移。第二，普惠小微方面，经营贷严查存量资金流向、电子产业链利润翻倍，存量小微客户的贷后资金流向核查压力上升。第三，跨境客群方面，美联储加息扰动外币存款，外币存款与结售汇客户对汇率波动的咨询增多。第四，高端客户方面，广州牛散家族举牌五家公司，超高净值客户的举牌类交易与一致行动人认定问题浮现。",
+    "risk": {
+      "topic": "支付机构遭AI黑客攻击",
+      "evidence": "多家支付机构被AI黑客抄后门，机构紧急通知必要时关闭银企直联支付结算服务。",
+      "impact": "对公支付通道与客户资金安全需同步排查，公司条线结算服务连续性受影响，风控与科技条线面临通道切换压力。",
+      "source": "T2",
+      "sources": [
+        {
+          "title": "多家支付机构被AI黑客“抄后门”，机构紧急通知必要时关闭银企直联支付结算服务",
+          "url": "https://finance.eastmoney.com/a/202612273965269384.html"
+        }
+      ]
+    },
+    "spoken_risk": "今天有 1 个需要警惕：支付机构遭AI黑客攻击，对公支付通道与客户资金安全需同步排查，公司条线结算服务连续性受影响，风控与科技条线面临通道切换压力。",
+    "guangdong_ipo": {
+      "push_line": ""
+    }
+  },
+  "stock_recap": {
+    "us": {
+      "overview": "三大指数集体收涨，道指涨0.86%领涨，AI安全担忧缓和。",
+      "sectors": [
+        "伯克希尔增持达美航空逾500万股，持股比例升至10%以上。",
+        "谷歌推出Gemini加密防护措施，缓解华尔街对AI加密风险的担忧。",
+        "特朗普表示不会签署中国芯片法案，但将允许其自动成为法律。",
+        "以色列对黎巴嫩东部发动新一轮打击，地缘局势升温。"
+      ],
+      "spoken": "美股三大指数集体收涨，道指涨0.86%，纳指涨0.63%，标普涨0.71%。板块方面，伯克希尔增持达美航空，持股升至10%以上；谷歌推出Gemini加密防护措施，缓解AI安全担忧；特朗普称不会签署中国芯片法案但允许其生效。",
+      "meta": {
+        "source": "CNBC Investing",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-28"
+      },
+      "indices": [
+        {
+          "name": "道琼斯",
+          "value": "50539.15",
+          "changePct": "+0.86%"
+        },
+        {
+          "name": "纳斯达克",
+          "value": "25187.15",
+          "changePct": "+0.63%"
+        },
+        {
+          "name": "标普500",
+          "value": "7430.93",
+          "changePct": "+0.71%"
+        }
+      ]
+    },
+    "aShare": {
+      "overview": "三大指数集体收跌，创业板指跌2.18%领跌，AI安全事件扰动。",
+      "sectors": [
+        "ERP、财务软件与银行直连遭AI攻击，多家机构紧急提示风险。",
+        "人形机器人‘卖铲子’概念一周大涨近40%，资金关注度升温。",
+        "工信部部署2027年重点工作，推进光伏锂电池产能调控。",
+        "证监会与央行、国资委交流，谋划出台更多增量政策。"
+      ],
+      "spoken": "A股三大指数集体收跌，上证跌0.73%，深成指跌1.60%，创业板指跌2.18%。板块方面，ERP与银行直连遭AI攻击，多家机构提示风险；人形机器人‘卖铲子’概念一周大涨近40%；工信部部署光伏锂电池产能调控；证监会与央行、国资委谋划更多增量政策。",
+      "meta": {
+        "source": "东方财富",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-28"
+      },
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": "3557.74",
+          "changePct": "-0.73%"
+        },
+        {
+          "name": "深证成指",
+          "value": "10310.05",
+          "changePct": "-1.60%"
+        },
+        {
+          "name": "创业板指",
+          "value": "2189.33",
+          "changePct": "-2.18%"
+        }
+      ]
+    },
+    "hk": {
+      "overview": "恒指涨0.46%、恒生科技涨0.81%，科技股带动港股收涨。",
+      "sectors": [
+        "小米集团拟投资7.79亿港元入股中创新航，科技股获资金关注。",
+        "智利Los Bronces铜矿再度延期停产，铜价预期上行带动概念股。",
+        "交银国际称港股未来潜在升幅值得期待，机构情绪偏暖。",
+        "吉利汽车欧洲本地化布局再落一子，浙商证券维持买入评级。"
+      ],
+      "spoken": "港股收涨，恒指涨0.46%，恒生科技涨0.81%。板块方面，小米拟投资7.79亿港元入股中创新航；智利铜矿再度延期停产，铜价预期上行带动概念股；交银国际称港股未来潜在升幅值得期待；吉利汽车欧洲布局再落一子。",
+      "meta": {
+        "source": "新浪财经·港股",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-25"
+      },
+      "indices": [
+        {
+          "name": "恒生指数",
+          "value": "22697.41",
+          "changePct": "+0.46%"
+        },
+        {
+          "name": "恒生科技",
+          "value": "3621.78",
+          "changePct": "+0.81%"
+        }
+      ]
+    },
+    "quoteChannel": "新浪行情",
+    "quoteDate": "2026-12-25",
+    "marketStatus": {
+      "reportDate": "2026-12-28",
+      "markets": {
+        "aShare": {
+          "fresh": false,
+          "dataDate": "2026-12-25",
+          "reason": "数据为 12月25日（距今 3 天）"
+        },
+        "hk": {
+          "fresh": false,
+          "dataDate": "2026-12-24",
+          "reason": "数据为 12月24日（距今 4 天）"
+        },
+        "us": {
+          "fresh": false,
+          "dataDate": "2026-12-24",
+          "reason": "数据为 12月24日（距今 4 天）"
+        }
+      },
+      "allStale": true,
+      "note": "A股、港股、美股今日无隔夜行情",
+      "spokenNote": "A股、港股、美股今日无隔夜行情"
+    }
+  },
+  "stock_news": [
+    {
+      "url": "https://finance.eastmoney.com/a/202612273965154047.html",
+      "title_cn": "危险：ERP、财务软件与银行直连的安全被AI攻破了！",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "东方财富报道称，AI技术已攻破ERP、财务软件与银行直连系统的安全防护，相关风险引发关注。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "网络安全",
+        "金融科技"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612273965253897.html",
+      "title_cn": "12月27日晚间沪深上市公司重大事项公告最新快递",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "东方财富汇总12月27日晚间沪深上市公司发布的重大事项公告。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "公司公告"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612273965194558.html",
+      "title_cn": "周末要闻汇总：证监会与央行、国资委等交流谋划出台更多增量政策",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "周末要闻汇总显示，证监会与央行、国资委等就谋划出台更多增量政策进行交流。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "证监会",
+        "央行"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612273965161172.html",
+      "title_cn": "中证协最新报告！涉及“国家队”持仓",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "中证协发布最新报告，内容涉及“国家队”持仓情况。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "机构持仓",
+        "政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612273965166865.html",
+      "title_cn": "马斯克称巴菲特遗产安排令人不安",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "马斯克公开表示，巴菲特的遗产安排令人不安。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "人物",
+        "美股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612273965154597.html",
+      "title_cn": "SK海力士宣布完成HBM4E的研发并启动量产",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "SK海力士宣布已完成HBM4E的研发并启动量产。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "半导体",
+        "AI",
+        "存储芯片"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612273965154398.html",
+      "title_cn": "一周大涨近40%人形机器人“卖铲子”概念火了",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "人形机器人“卖铲子”概念一周大涨近40%，相关产业链受到市场关注。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "人形机器人",
+        "A股",
+        "概念股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612273965260667.html",
+      "title_cn": "AI黑客来袭银企直联遭攻击！多家机构紧急提示",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "AI黑客攻击银企直联系统，多家机构就此发布紧急风险提示。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "网络安全",
+        "金融科技"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612273965175284.html",
+      "title_cn": "2026年最后一批新股来了！",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "2026年最后一批新股发行安排公布。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "IPO",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612273965157792.html",
+      "title_cn": "做好光伏锂电池等产能调控工信部部署2027年重点工作",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "工信部部署2027年重点工作，提出做好光伏、锂电池等产能调控。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "光伏",
+        "锂电池",
+        "产能调控"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612283965354459.html",
+      "title_cn": "经济日报金观平：硬投资软建设服务“一老一小”",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/28",
+      "summary": "经济日报金观平评论提出，以硬投资和软建设服务“一老一小”群体。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "民生",
+        "投资"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612283965341556.html",
+      "title_cn": "校准新能源产业竞争逻辑",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/28",
+      "summary": "评论文章提出校准新能源产业的竞争逻辑。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "新能源",
+        "政策",
+        "产业"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/26/buffetts-children-remain-in-control-at-berkshire-for-now.html",
+      "title_cn": "Buffett's children remain in control at Berkshire... for now",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/26",
+      "summary": "CNBC报道称，巴菲特子女目前仍在伯克希尔保持控制地位。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "伯克希尔",
+        "美股",
+        "公司治理"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/20/new-berkshire-buys-push-its-delta-stake-above-10percent.html",
+      "title_cn": "New Berkshire buys push its Delta stake above 10%",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/24",
+      "summary": "伯克希尔新增买入推动其持有的达美航空股份比例升至10%以上。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "伯克希尔",
+        "航空",
+        "美股"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/economy-news/us-probed-susquehannas-copper-trades-closed-case-document-shows-5104215",
+      "title_cn": "US probed Susquehanna’s copper trades, closed case, document shows",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "文件显示，美国曾调查Susquehanna的铜交易，该案已结案。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "大宗商品",
+        "铜",
+        "监管"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/google-rolls-out-gemini-safeguards-as-ai-encryption-fears-rattle-wall-street-5104216",
+      "title_cn": "Google rolls out Gemini safeguards as AI encryption fears rattle Wall Street",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "谷歌推出Gemini安全防护措施，以应对AI加密风险引发的华尔街担忧。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "谷歌",
+        "网络安全"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/trump-says-he-wont-sign-china-chip-bill-but-will-let-it-become-law-5104214",
+      "title_cn": "Trump says he won’t sign China chip bill but will let it become law",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "特朗普表示不会签署中国芯片法案，但会允许其成为法律。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "半导体",
+        "政策",
+        "中美关系"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/google-rolls-out-gemini-safeguards-to-curb-cryptography-risks-5104213",
+      "title_cn": "Google rolls out Gemini safeguards to curb cryptography risks",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "谷歌推出Gemini安全防护措施，以降低密码学相关风险。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "谷歌",
+        "网络安全"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/russia-stocks-lower-at-close-of-trade-moex-russia-index-unchanged-5104211",
+      "title_cn": "Russia stocks lower at close of trade; MOEX Russia Index unchanged",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "俄罗斯股市收盘走低，MOEX俄罗斯指数持平。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "俄罗斯股市",
+        "海外市场"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/economy-news/israels-central-bank-governor-amir-yaron-announces-his-resignation-5104196",
+      "title_cn": "Israel central bank chief to step down nearly two years early",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "以色列央行行长将提前近两年卸任。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "央行",
+        "人事",
+        "海外市场"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/company-news/san-francisco-tribune-names-10-companies-powering-the-move-from-ai-experiments-to-production-5104209",
+      "title_cn": "San Francisco Tribune Names 10 Companies Powering the Move From AI Experiments to Production",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "《旧金山论坛报》列出10家推动AI从实验走向生产的企业。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "AI",
+        "科技公司"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/bofa-lists-5-market-opportunities-as-us-demographic-shifts-accelerate-5104206",
+      "title_cn": "BofA lists 5 market opportunities as U.S. demographic shifts accelerate",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "美银列出美国人口结构变化加速背景下的5个市场机会。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "人口结构",
+        "策略"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/why-piper-sandler-thinks-a-surprise-housing-rebound-could-play-out-in-2027-5104204",
+      "title_cn": "Why Piper Sandler thinks a surprise housing rebound could play out in 2027",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "Piper Sandler认为2027年可能出现意外的住房市场反弹。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "房地产",
+        "美股",
+        "宏观"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/commodities-news/israel-launches-wave-of-strikes-on-eastern-lebanon-after-killing-hezbollah-military-commander-5104191",
+      "title_cn": "Israel launches wave of strikes on eastern Lebanon, after killing Hezbollah military commander",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/27",
+      "summary": "以色列在击毙真主党军事指挥官后，对黎巴嫩东部发动多轮打击。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "地缘政治",
+        "中东"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    }
+  ]
+}
