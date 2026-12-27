@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "fetchedAt": "2026-12-27T07:06:52+08:00",
+  "fetchedAt": "2026-12-28T07:07:39+08:00",
   "generator": "local-ipo-sync",
   "windowDays": 7,
   "sourceCounts": {
     "gd-bse-audit": 1,
     "gd-csrc-tutoring": 8,
-    "gd-sse-audit": 2,
-    "gd-szse-audit": 4
+    "gd-sse-audit": 1,
+    "gd-szse-audit": 3
   },
   "items": [
     {
@@ -147,28 +147,6 @@
       "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004681",
       "excerpt": "注册地：广东｜保荐：兴业证券｜受理：2026-12-23｜状态：已受理｜更新：2026-12-23",
       "publishedAt": "2026-12-23",
-      "source": "深交所IPO审核动态",
-      "sourceId": "gd-szse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-reviewing"
-    },
-    {
-      "title": "龙行天下：IPO注册生效（拟主板）",
-      "url": "https://www.sse.com.cn/listing/renewal/ipo/#2193@5",
-      "excerpt": "注册地：广东东莞市｜保荐：招商证券股份有限公司｜受理：2026-05-29｜状态：IPO注册生效｜更新：2026-12-21｜行业：皮革、毛皮、羽毛及其制品和制鞋业",
-      "publishedAt": "2026-12-21",
-      "source": "上交所IPO审核动态",
-      "sourceId": "gd-sse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-registered"
-    },
-    {
-      "title": "博恩新材：IPO已受理（拟创业板）",
-      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004751",
-      "excerpt": "注册地：广东｜保荐：国泰海通｜受理：2026-12-21｜状态：已受理｜更新：2026-12-21",
-      "publishedAt": "2026-12-21",
       "source": "深交所IPO审核动态",
       "sourceId": "gd-szse-audit",
       "region": "gd",
