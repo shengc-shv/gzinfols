@@ -148,7 +148,7 @@ test("风险行：超长在分句边界截断，不硬切成半句", () => {
   assert.ok(!cut.includes("乙"), "标点后过长内容应整体丢弃，而不是硬切出半句「乙」");
 });
 
-test("股市行：三市场各一行，未开市状态取自数据自带的 fresh 标记", () => {
+test("股市行：未开市市场整行隐藏，仅输出开市市场（2026-12-28 sc）", () => {
   const lines = marketLinesOf({
     aShare: { indices: [{ name: "上证指数", value: "3842.20", changePct: "+0.31%" }] },
     hk: { indices: [{ name: "恒生指数", value: "24280.56", changePct: "+1.00%" }] },
@@ -161,11 +161,20 @@ test("股市行：三市场各一行，未开市状态取自数据自带的 fres
       },
     },
   });
-  assert.deepEqual(lines, [
-    "📈 A股｜未开市（最近 9月30日 收盘）",
-    "📈 港股｜恒指 🔴▲1.00%",
-    "📈 美股｜纳指 🔴▲0.45%",
-  ]);
+  assert.deepEqual(lines, ["📈 港股｜恒指 🔴▲1.00%", "📈 美股｜纳指 🔴▲0.45%"]);
+  // 三市全未开市 → 股市段整体消失
+  assert.deepEqual(
+    marketLinesOf({
+      marketStatus: {
+        markets: {
+          aShare: { fresh: false, dataDate: "2026-12-18" },
+          hk: { fresh: false, dataDate: "2026-12-18" },
+          us: { fresh: false, dataDate: "2026-12-18" },
+        },
+      },
+    }),
+    [],
+  );
 });
 
 test("股市行：text 版三角不着色，颜色用 🔴/🟢 圆点标在数字上（中国口径红涨绿跌）", () => {
@@ -203,7 +212,7 @@ test("组装顺序（无关注段时）：最该留意 → 今日核心兜底 �
   const iTop = full.indexOf("🚨 今日最该留意");
   const iIpo = full.indexOf("🏦 广东IPO");
   const iRedchip = full.indexOf("🚩 红筹简讯");
-  const iLink = full.indexOf("👉 点击查看完整经营情报");
+  const iLink = full.indexOf("👉 完整报告：");
   assert.ok(
     iTop < iHero && iHero < iMarket && iMarket < iIpo && iIpo < iRedchip && iRedchip < iLink,
     `顺序应为 最该留意 → 核心兜底 → 股市 → IPO → 红筹 → 链接：\n${full}`,
@@ -311,16 +320,15 @@ test("text 版不得出现 <font> 标签（微信端会原样显示成噪音）�
   assert.ok(!txt.includes("</font>"));
 });
 
-test("未开市 / 暂无数据 / 退 overview 的行不带任何颜色标记", () => {
+test("未开市行隐藏；退 overview 的行不带任何颜色标记", () => {
   const md = buildWecomMarkdown("定调A", "2026-10-08", "https://x", undefined, {
     stockRecap: {
       us: { overview: "三大指数集体收涨。" },
       marketStatus: { markets: { aShare: { fresh: false, dataDate: "2026-09-30" } } },
     },
   });
-  assert.ok(md.includes("📈 A股｜未开市（最近 9月30日 收盘）"));
+  assert.ok(!md.includes("未开市"), "未开市行隐藏");
   assert.ok(md.includes("📈 美股｜三大指数集体收涨。"));
-  assert.ok(!md.includes("未开市（最近 9月30日 收盘）<font"), "未开市行不着色");
   assert.ok(!/\|\|.*<font/.test(md));
 });
 
@@ -351,7 +359,9 @@ test("行情取数失败 → 推送显示「因网络异常未获取成功」，
       },
     },
   });
-  assert.ok(allFailed.includes("📈 三市因网络异常未获取成功"));
+  assert.ok(allFailed.includes("📈 A股｜因网络异常未获取成功"));
+  assert.ok(allFailed.includes("📈 港股｜因网络异常未获取成功"));
+  assert.ok(allFailed.includes("📈 美股｜因网络异常未获取成功"));
   assert.ok(!allFailed.includes("三市未开市"));
 });
 
@@ -407,15 +417,16 @@ test("红筹简讯只发真更新：存量台账/陈旧快照一律不出（2026
   assert.ok(longName.includes("…"));
 });
 
-// —— 2026-12-21 sc：推送=导读（方案3 只给信号），新结构与降级 ——
-test("导读结构：最该留意 → 今日焦点 → 值得一扫 → 落点 → 股市合并 → IPO → 其余（2026-12-21）", () => {
+// —— 2026-12-28 sc：推送=一屏导读（落点换商机洞察、未开市隐藏）——
+test("导读结构（2026-12-28 精简）：最该留意 → 今日焦点 → 商机洞察 → 简讯速览 → IPO → 其余 → 链接；未开市隐藏", () => {
   const stock = {
     marketStatus: { markets: { aShare: { fresh: false, dataDate: "2026-12-18" }, hk: { fresh: false, dataDate: "2026-12-18" }, us: { fresh: false, dataDate: "2026-12-18" } } },
   };
   for (const build of [buildWecomText, buildWecomMarkdown]) {
-    const full = build("定调A", "2026-12-21", "https://x", "柳鑫股份注册发行", {
+    const full = build("定调A", "2026-12-28", "https://x", "柳鑫股份注册发行", {
       riskHeadline: "私募停兑引发代销投诉风险",
       focusLines: ["年终奖代发争夺提前启动", "全球央行加息节奏分化"],
+      insightLines: ["宠物卡面切入年轻客群", "盗刷责任划分提示卡片风控留痕"],
       glanceLines: ["事关地方债、房地产、就业增收", "国有大行发力，银行ETF逆市收涨…"],
       takeawayLine: "年末窗口拼的是资金留存与配置口径。",
       stockRecap: stock,
@@ -423,20 +434,37 @@ test("导读结构：最该留意 → 今日焦点 → 值得一扫 → 落点 �
     });
     const iTop = full.indexOf("🚨 今日最该留意｜私募停兑");
     const iFocus = full.indexOf("【今日焦点】");
-    const iGlance = full.indexOf("【值得一扫】");
-    const iTake = full.indexOf("【落点】");
-    const iMarket = full.indexOf("📈 三市未开市");
+    const iInsight = full.indexOf("💡 商机洞察");
+    const iGlance = full.indexOf("【简讯速览】");
     const iIpo = full.indexOf("🏦 广东IPO");
     const iRest = full.indexOf("其余 20 条");
-    const iLink = full.indexOf("点击查看完整经营情报");
+    const iLink = full.lastIndexOf("https://x");
     assert.ok(
-      iTop >= 0 && iTop < iFocus && iFocus < iGlance && iGlance < iTake && iTake < iMarket && iMarket < iIpo && iIpo < iRest && iRest < iLink,
-      `导读顺序：最该留意→焦点→值得一扫→落点→股市→IPO→其余→链接：\n${full}`,
+      iTop >= 0 && iTop < iFocus && iFocus < iInsight && iInsight < iGlance && iGlance < iIpo && iIpo < iRest && iRest < iLink,
+      `导读顺序：最该留意→焦点→商机洞察→简讯速览→IPO→其余→链接：\n${full}`,
     );
+    assert.ok(full.includes("· 宠物卡面切入年轻客群"), "商机洞察条目进推送");
+    assert.ok(full.includes("· 事关地方债、房地产、就业增收"), "简讯速览条目进推送");
+    assert.ok(!full.includes("【落点】"), "落点已由商机洞察替代");
+    assert.ok(!full.includes("【值得一扫】"), "值得一扫已改名为简讯速览");
+    assert.ok(!full.includes("📈"), "三市未开市 → 股市段整段隐藏");
     assert.ok(!full.includes("今日核心"), "有焦点时不出【今日核心】兜底段");
     assert.ok(!full.includes("⚠️ 建议"), "方案3：不替读者判断看不看");
-    assert.equal(full.split("📈 ").length - 1, 1, "三市未开市只占一行");
   }
+});
+
+test("商机洞察/简讯速览：各最多 3 条、空值剔除；焦点最多 4 条", () => {
+  const txt = buildWecomText("定调A", "2026-12-28", "https://x", undefined, {
+    focusLines: ["1", "2", "3", "4", "5"],
+    insightLines: ["商机一", "  ", "商机二", "商机三", "商机四"],
+    glanceLines: ["速览一", " ", "速览二", "速览三", "速览四"],
+  });
+  assert.ok(!txt.includes("· 5"), "焦点最多 4 条");
+  assert.ok(txt.includes("· 商机一") && txt.includes("· 商机二") && txt.includes("· 商机三"));
+  assert.ok(!txt.includes("商机四"), "商机洞察最多 3 条");
+  assert.ok(txt.includes("· 速览一") && txt.includes("· 速览二") && txt.includes("· 速览三"));
+  assert.ok(!txt.includes("速览四"), "简讯速览最多 3 条");
+  assert.ok(txt.indexOf("💡 商机洞察") < txt.indexOf("【简讯速览】"), "简讯速览在商机洞察之后");
 });
 
 test("导读降级：无焦点时用核心判断兜底；无风险无落点无股市 → 整段消失不空转（2026-12-21）", () => {
@@ -468,21 +496,21 @@ test("最该留意：优先 riskHeadline 短主题；缺字段时回退 riskTopi
   assert.ok(head.endsWith("…"), "超长以省略号收口");
 });
 
-// —— 2026-12-22 sc：导读排版分段（组间空行，组内紧贴）——
-test("导读排版：各组之间有空行，组内条目紧贴（2026-12-22）", () => {
-  const full = buildWecomText("定调A", "2026-12-22", "https://x", "广东IPO一行", {
+// —— 2026-12-28 sc：导读排版精简（组间单空行、组内紧贴、链接单行）——
+test("导读排版：组间单空行、组内紧贴、链接与引导语合一行", () => {
+  const full = buildWecomText("定调A", "2026-12-28", "https://x", "广东IPO一行", {
     riskHeadline: "某风险主题",
     focusLines: ["焦点一", "焦点二"],
-    glanceLines: ["扫一扫一", "扫一扫二"],
-    takeawayLine: "落点一句。",
+    insightLines: ["商机一", "商机二"],
+    glanceLines: ["速览一", "速览二"],
     stockRecap: { aShare: { indices: [{ name: "上证指数", changePct: "+0.12%" }] } },
     remainingCount: 20,
   });
-  const lines = full.split("\n");
-  // 段间空行：【今日焦点】条目后、【值得一扫】条目后、【落点】后、股市后有空行
-  assert.ok(full.includes("· 焦点二\n\n【值得一扫】"), "焦点组与扫一扫组之间有空行");
-  assert.ok(full.includes("· 扫一扫二\n\n【落点】"), "扫一扫组与落点之间有空行");
-  assert.ok(full.includes("【落点】落点一句。\n\n📈"), "落点与股市之间有空行");
-  assert.ok(full.includes("· 焦点一\n· 焦点二"), "组内条目紧贴，不插空行");
-  assert.ok(lines.length > 10, "分段后行数增加");
+  assert.ok(full.startsWith("📢 今日重点经营情报 · 2026-12-28（周一）\n\n"), "标题与日期合并一行");
+  assert.ok(full.includes("· 焦点一\n· 焦点二"), "组内条目紧贴");
+  assert.ok(full.includes("· 焦点二\n\n💡 商机洞察"), "焦点组与商机洞察组之间有空行");
+  assert.ok(full.includes("· 商机二\n\n【简讯速览】"), "商机洞察与简讯速览组之间有空行");
+  assert.ok(full.includes("· 速览二\n\n📈"), "简讯速览与收口信息块之间有空行");
+  assert.ok(full.includes("其余 20 条见完整报告\n\n👉 完整报告：https://x"), "收口与链接间空行且链接单行");
+  assert.ok(!full.includes("\n\n\n"), "无连续多余空行");
 });

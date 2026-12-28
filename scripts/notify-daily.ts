@@ -18,12 +18,13 @@
  *     REPORT_BASE_URL        可选 报告根 URL，默认 https://shengc-shv.github.io/gzinfols
  *     REPORT_TZ              可选 报告时区，默认 Asia/Shanghai
  *
- * 数据源（2026-12-01 sc 五段口径；2026-12-20 加回管理层关注）：
- *   history/<date>/store.json       → executive.hero_line（核心缺省时的回退）/ risk / guangdong_ipo.push_line
- *   history/<date>/<date>.json      → brief.core_judgment（今日核心，优先）/ attention（管理层关注）/ redchipPanel（红筹简讯）
- *   推送六段：今日核心 → 管理层关注 → 股市讯息 → 风险简讯 → 广东IPO 简讯 → 红筹简讯 → 链接。
- *   各段缺失自动收缩：关注/风险/红筹为空整段不出现、股市无数据则各市场一行「暂无数据」、核心缺失回退定调。
- *   ⚠️ 企业微信 text 上限 2048 字节：当前六段实测约 1.1KB，余量仍足（关注最多 3 条，每条截 72 字）。
+ * 数据源（2026-12-28 sc 精简导读口径）：
+ *   history/<date>/store.json       → executive.hero_line（核心缺省时的回退）/ risk / stock_recap / guangdong_ipo.push_line
+ *   history/<date>/<date>.json      → brief.priorities（今日焦点）/ insights（商机洞察）/ attention / redchipPanel
+ *   推送结构：最该留意 → 今日焦点 → 商机洞察 → 简讯速览（原「值得一扫」）→ 管理层关注（可选）
+ *   → 股市（仅开市）→ 广东IPO → 其余收口 → 链接。
+ *   各段缺失自动收缩：未开市市场整行隐藏、取数失败显示「因网络异常未获取成功」、关注/红筹为空整段不出现。
+ *   ⚠️ 企业微信 text 上限 2048 字节：约 0.8~1.1KB，余量充足。
  *
  * ⚠️ guangdong_ipo.push_line 于 2026-11-10 起由组合根在口播拼装后写回：与口播同一批企业，
  *    但已压成「简称+阶段标签」的精简行（不带「今天的」/工商全称）。老 store 无该字段时
@@ -61,8 +62,8 @@ function log(msg: string) {
  *   空串则整行不出现；
  * - riskTopic：风险**一句话**（2026-10-20 sc：要「谁 + 什么事情 + 影响什么」，
  *   由 `riskBriefOf` 从 evidence + impact 落点提炼；此前只取 topic 15 字，读不出主体与影响）；
- * - stockRecap：股市复盘（2026-10-07 sc 口径，**可选**：A股/港股/美股各一行涨跌总结，
- *   未开市的市场由数据自带的 marketStatus.fresh 判定后写「未开市」）。
+ * - stockRecap：股市复盘（**可选**：仅输出 marketStatus.fresh=true 的开市市场行；
+ *   2026-12-28 sc：未开市市场整行隐藏，取数失败仍显示「因网络异常未获取成功」）。
  */
 function loadStoreDigest(storePath: string): {
   heroLine: string;
@@ -112,7 +113,7 @@ function loadStoreDigest(storePath: string): {
  * - `redchipPanel`        → 红筹简讯
  * 文件缺失/解析失败一律静默降级（推送不能因新字段挂掉）。
  */
-/** 值得一扫标题截断上限（2026-12-21 sc：原始标题截到 30 字，超出加省略号）。 */
+/** 简讯速览标题截断上限（2026-12-21 sc：原始标题截到 30 字，超出加省略号）。 */
 const GLANCE_TITLE_MAX = 30;
 
 interface ReportDigest {
@@ -121,7 +122,7 @@ interface ReportDigest {
   redchipLine: string;
   focusLines: string[];
   glanceLines: string[];
-  takeawayLine: string;
+  insightLines: string[];
   remainingCount: number;
 }
 
@@ -132,7 +133,7 @@ function loadReportDigest(reportPath: string, dateStr: string, riskHeadline = ""
     redchipLine: "",
     focusLines: [],
     glanceLines: [],
-    takeawayLine: "",
+    insightLines: [],
     remainingCount: 0,
   };
   if (!fs.existsSync(reportPath)) {
@@ -146,32 +147,44 @@ function loadReportDigest(reportPath: string, dateStr: string, riskHeadline = ""
     const attention = (Array.isArray(r.attention) ? r.attention : [])
       .filter((a) => (a?.topic ?? "").trim().length > 0)
       .slice(0, 3);
-    // 导读素材（2026-12-21）：焦点 = AI 标题级 short（已浓缩，不再截断）；
-    // 值得一扫 = 原始标题截 30 字；落点 = core_takeaway；其余 = 去重后的总条数 - 已展示条数。
-    // ① 焦点：去掉与「最该留意」同主题的（如今天罚单既置顶又在重点）
+    // 2026-12-28 sc：推送 = 一屏导读。焦点 = brief.priorities[].short（标题级）；
+    // 商机洞察 = insights[].topic（与页面「💡 商机洞察」同源，替代原【落点】）；
+    // 简讯速览 = 原「值得一扫」，补位原始标题截 30 字；其余 = 去重后的总条数 - 已展示条数。
+    // ① 焦点：去掉与「最该留意」同主题的（如 12-25 罚单既置顶又在重点）
     const focusLines = (r.brief?.priorities ?? [])
       .map((p) => (p.short ?? "").replace(/\s+/g, " ").trim())
       .filter(Boolean)
-      .filter((t) => !riskHeadline || !isSameDigestTopic(t, riskHeadline));
-    // ② 值得一扫：补位取更多候选，去掉与风险/焦点同主题的（如今天 LPR 在焦点和扫一扫各一次），
+      .filter(
+        (t) =>
+          !riskHeadline ||
+          !(isSameDigestTopic(t, riskHeadline) || t.includes(riskHeadline)),
+      )
+      .slice(0, 4);
+    // ② 简讯速览：补位取更多候选，去掉与风险/焦点同主题的（如今天 LPR 在焦点和速览各一次），
     //    再截 30 字、取前 3；不足 3 条就少列，不硬凑。
     const glanceRaw = selectGlanceItems(r, { limit: 8 })
       .map((it) => String(it.title_cn ?? "").replace(/\s+/g, " ").trim())
       .filter(Boolean)
       .filter(
         (t) =>
-          (!riskHeadline || !isSameDigestTopic(t, riskHeadline)) &&
+          (!riskHeadline ||
+            !(isSameDigestTopic(t, riskHeadline) || t.includes(riskHeadline))) &&
           !focusLines.some((f) => isSameDigestTopic(t, f)),
       )
       .slice(0, 3);
-    const glanceLines = glanceRaw.map((t) => (t.length > GLANCE_TITLE_MAX ? `${t.slice(0, GLANCE_TITLE_MAX)}…` : t));
-    const takeawayLine = (r.brief?.core_takeaway ?? "").replace(/\s+/g, " ").trim();
+    const glanceLines = glanceRaw.map((t) =>
+      t.length > GLANCE_TITLE_MAX ? `${t.slice(0, GLANCE_TITLE_MAX)}…` : t,
+    );
+    const insightLines = (r.insights ?? [])
+      .map((i) => String(i.topic ?? "").replace(/\s+/g, " ").trim())
+      .filter(Boolean)
+      .slice(0, 3);
     const allCount =
       (r.must_read?.length ?? 0) +
       (r.brief?.priorities?.length ?? 0) +
       (r.insights?.length ?? 0) +
       Object.values(r.sections ?? {}).reduce((n, arr) => n + (Array.isArray(arr) ? arr.length : 0), 0);
-    const shown = new Set([...focusLines, ...glanceLines]).size;
+    const shown = new Set([...focusLines, ...glanceLines, ...insightLines]).size;
     const remainingCount = Math.max(0, allCount - shown);
     return {
       coreLine: (r.brief?.core_judgment ?? "").trim(),
@@ -180,7 +193,7 @@ function loadReportDigest(reportPath: string, dateStr: string, riskHeadline = ""
       redchipLine: redchipBriefOf({ ...(r.redchipPanel ?? {}), today: dateStr }),
       focusLines,
       glanceLines,
-      takeawayLine,
+      insightLines,
       remainingCount,
     };
   } catch (e) {
@@ -201,7 +214,7 @@ async function pushWecomViaWebhook(cfg: {
   redchipLine?: string;
   focusLines?: string[];
   glanceLines?: string[];
-  takeawayLine?: string;
+  insightLines?: string[];
   remainingCount?: number;
   dateStr: string;
   reportUrl: string;
@@ -218,7 +231,7 @@ async function pushWecomViaWebhook(cfg: {
     redchipLine: cfg.redchipLine,
     focusLines: cfg.focusLines,
     glanceLines: cfg.glanceLines,
-    takeawayLine: cfg.takeawayLine,
+    insightLines: cfg.insightLines,
     remainingCount: cfg.remainingCount,
   };
   const content =
@@ -251,15 +264,15 @@ async function main(): Promise<void> {
 
   const storeDigest = loadStoreDigest(path.join("history", dateStr, "store.json"));
   const { heroLine, ipoLine, riskTopic, riskHeadline, stockRecap } = storeDigest;
-  // 新版六段口径（2026-12-20）：核心判断/管理层关注/红筹简讯来自报告 JSON，缺失则各自降级
-  const { coreLine, attention, redchipLine, focusLines, glanceLines, takeawayLine, remainingCount } =
+  // 2026-12-28 精简导读口径：焦点/简讯速览/商机洞察/管理层关注/红筹简讯来自报告 JSON，缺失则各自降级
+  const { coreLine, attention, redchipLine, focusLines, glanceLines, insightLines, remainingCount } =
     loadReportDigest(path.join("history", dateStr, `${dateStr}.json`), dateStr, riskHeadline);
   if (coreLine) {
     log(`读取今日核心: ${coreLine.slice(0, 40)}${coreLine.length > 40 ? "…" : ""}`);
   } else if (heroLine) {
     log(`今日核心缺失 → 回退定调: ${heroLine.slice(0, 40)}${heroLine.length > 40 ? "…" : ""}`);
   }
-  log(`导读素材：今日焦点 ${focusLines.length} 条 / 值得一扫 ${glanceLines.length} 条 / 落点 ${takeawayLine ? "有" : "无"} / 其余 ${remainingCount} 条`);
+  log(`导读素材：今日焦点 ${focusLines.length} 条 / 商机洞察 ${insightLines.length} 条 / 简讯速览 ${glanceLines.length} 条 / 其余 ${remainingCount} 条`);
   log(attention.length ? `读取管理层关注: ${attention.length} 条` : "管理层关注为空 → 不出该段（可选）");
   log(redchipLine ? `读取红筹简讯: ${redchipLine}` : "红筹简讯为空 → 不出该段（可选）");
   if (ipoLine) {
@@ -294,7 +307,7 @@ async function main(): Promise<void> {
     redchipLine,
     focusLines,
     glanceLines,
-    takeawayLine,
+    insightLines,
     remainingCount,
     dateStr,
     reportUrl,
