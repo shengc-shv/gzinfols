@@ -1,15 +1,37 @@
 {
   "version": 1,
-  "fetchedAt": "2026-12-28T07:07:39+08:00",
+  "fetchedAt": "2026-12-29T07:07:09+08:00",
   "generator": "local-ipo-sync",
   "windowDays": 7,
   "sourceCounts": {
     "gd-bse-audit": 1,
     "gd-csrc-tutoring": 8,
     "gd-sse-audit": 1,
-    "gd-szse-audit": 3
+    "gd-szse-audit": 4
   },
   "items": [
+    {
+      "title": "华普微：IPO注册生效（拟创业板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004564",
+      "excerpt": "注册地：广东｜保荐：国泰海通｜受理：2026-06-30｜状态：注册生效｜更新：2026-12-28",
+      "publishedAt": "2026-12-28",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-registered"
+    },
+    {
+      "title": "微步信息：IPO已受理（拟主板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004760",
+      "excerpt": "注册地：广东｜保荐：国联民生承销保荐｜受理：2026-12-28｜状态：已受理｜更新：2026-12-28",
+      "publishedAt": "2026-12-28",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
     {
       "title": "广东邦科电子股份有限公司 (辅导备案) [广东证监局]",
       "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/26/PREIPO_F0101_V01_20261226_37701_Q/B3C40BFDDBEC4226BA77FF8AA2E84BDA/关于广东邦科电子股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
@@ -42,17 +64,6 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-reviewing"
-    },
-    {
-      "title": "华普微：IPO注册生效（拟创业板）",
-      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004564",
-      "excerpt": "注册地：广东｜保荐：国泰海通｜受理：2026-06-30｜状态：注册生效｜更新：2026-12-25",
-      "publishedAt": "2026-12-25",
-      "source": "深交所IPO审核动态",
-      "sourceId": "gd-szse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-registered"
     },
     {
       "title": "广东硕成科技股份有限公司 (辅导备案) [广东证监局]",
