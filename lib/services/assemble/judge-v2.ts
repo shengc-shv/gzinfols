@@ -297,6 +297,7 @@ export function judgeLintContext(
   clusters?: ReportCluster[],
   carryUrls?: ReadonlySet<string>,
   freshUrls?: ReadonlySet<string>,
+  freshItems?: ReadonlyArray<{ url: string; title: string; clusterId?: string }>,
 ): JudgeLintContext {
   // IPO 只属于 IPO 板块：判断层只认非 IPO 簇（与 collectClusterBriefCandidates 同口径）
   const cs = (clusters ?? clusterSections(report)).filter((c) => !c.tabs.includes("ipo"));
@@ -306,6 +307,7 @@ export function judgeLintContext(
     sectionsUrls: sectionsUrlSet(report),
     ...(carryUrls && carryUrls.size ? { carryUrls } : {}),
     ...(freshUrls && freshUrls.size ? { freshUrls } : {}),
+    ...(freshItems && freshItems.length ? { freshItems } : {}),
     clusterByUrl,
     clusterCount: cs.length,
     targetPriorities: targetPrioritySlots(cs.length),
@@ -352,6 +354,16 @@ export function buildJudgeV2Prompt(
   const target = opts.targetPriorities ?? Math.min(4, Math.max(1, cands.length));
   const carry = opts.carry ?? [];
   const carryQuota = opts.carryQuota ?? 0;
+  const insightCandsForRule = opts.insightCands ?? [];
+  // 2026-12-30 口径：有新鲜用新鲜、没有不硬凑、要求条数 = min(2, 新鲜候选数)。
+  // 提示词必须与 lint 同口径，否则「本期 0 条新鲜却要求至少 2 条」会逼模型乱引 / 反复失败。
+  const freshCandCount = [...cands, ...insightCandsForRule].filter(
+    (c) => c.freshness === "fresh" && c.url,
+  ).length;
+  const freshRule =
+    freshCandCount === 0
+      ? "本期没有标「新」的当日新增候选，洞察不必凑新（全用标「已播」的续报也合规）"
+      : `本期标「新」的候选共 ${freshCandCount} 条：若 ≥2 条则至少 2 条洞察来自标「新」的候选；仅 1 条则至少 1 条来自它；若部分与经营重点同事件被占用，按剩余可用数有多少用多少`;
   const sys: string[] = [
     "你是股份制银行分行零售业务的情报总编辑，服务对象是分行经营管理者。",
     "你要把当天已定稿的候选簇，一次写成「30 秒总览 + 核心判断 + 经营重点 + 今日必读 + 商机洞察」同源稿件。",
@@ -366,7 +378,7 @@ export function buildJudgeV2Prompt(
     `7. hero_line（今日定调）：${JUDGE_HERO_MIN_CHARS}~${JUDGE_HERO_MAX_CHARS} 字，用「今天主要看N个方面：方面1；方面2；…」句式，用「；」分 2~4 个方面，**每个方面必须对应一个重点候选的主题**（至少覆盖 2 个重点簇）；不复述 core_judgment，不写建议。`,
     `8. core_judgment（核心判断）：只做今日主判断，**${JUDGE_CORE_MIN_CHARS}~${JUDGE_CORE_MAX_CHARS} 字**（30 秒能读完）；4 条重点时必须覆盖至少 3 个重点簇的主题，重点不足 4 条时至少覆盖 2 个重点簇的主题；不得与 hero_line 雷同（相似度须 <0.6，禁止把 hero 改几个字重复）；**不得把 priorities 的 what / impact 原句搬进来复述**（细节交给经营重点，判断层只说判断）；不要写成分点清单。`,
     "9. core_takeaway：一句话业务落点（≤50 字），主题必须是 core_judgment 里已经出现的，数字须在判断与重点里有出处，不得引入判断里没有的新主题、新数字，不编造统一主线；可留空。",
-    `10. insights（商机洞察）：4~${JUDGE_INSIGHTS_MAX} 条；每条 {topic, basis, impact, tag, segments, group, refs}；topic 一句话主题（≥4字），basis 交代事实由头（20~30字），impact 说明对客群/业务的影响；refs 至少 1 个候选 ref（来源链接由系统回填）；**不重事（2026-12-29 口径）**：洞察不得与 priorities 讲同一事件——不得与任一 priority 同 URL 或同一事件，禁止把重点事件换个说法再写一遍，不得从重点簇的代表条（mN）派生；同一重点簇最多 1 条洞察，且必须引用该簇内**另一篇材料**（商机候选 sN 里的同簇成员，另一个事实/事件），单条材料的簇不得出洞察；**优先从商机候选 sN 里选**（标「新」=当日新增/有进展，标「已播」=近几日已播续报）：至少 2 条来自标「新」的候选，标「已播」的续报最多占半数；也可选未进重点的 mN（标「新」的优先）；不得是纯市场观点（券商研判/估值/配置建议类）。`,
+    `10. insights（商机洞察）：4~${JUDGE_INSIGHTS_MAX} 条；每条 {topic, basis, impact, tag, segments, group, refs}；topic 一句话主题（≥4字），basis 交代事实由头（20~30字），impact 说明对客群/业务的影响；refs 至少 1 个候选 ref（来源链接由系统回填）；**不重事（2026-12-29 口径）**：洞察不得与 priorities 讲同一事件——不得与任一 priority 同 URL 或同一事件，禁止把重点事件换个说法再写一遍，不得从重点簇的代表条（mN）派生；同一重点簇最多 1 条洞察，且必须引用该簇内**另一篇材料**（商机候选 sN 里的同簇成员，另一个事实/事件），单条材料的簇不得出洞察；**优先从商机候选 sN 里选**（标「新」=当日新增/有进展，标「已播」=近几日已播续报）：${freshRule}；${freshCandCount === 0 ? "" : "标「已播」的续报最多占半数；"}也可选未进重点的 mN（标「新」的优先）；不得是纯市场观点（券商研判/估值/配置建议类）。`,
     "11. 只输出严格 JSON，不要解释文字；字段缺失或长度不符会被校验拒绝。",
     "12. **自指称谓零废话**：除引用外部同业机构名外，全文（尤其 priorities[].impact / short、insights、core_takeaway）不得出现「广州分行」「广州分行零售条线」「广州分行财富条线」「分行零售条线」「我行」「本行」这类自指称谓——读者就是本行零售条线，写了既耗字数又占口播时长。建议直接写动作：写「建议梳理…」而不是「建议广州分行零售条线梳理…」。涉及外部同业（如中行广东分行）仍须点名，不受此限。",
   ];
@@ -575,9 +587,46 @@ export function parseJudgeV2(
 
   // 落层校验（不靠 LLM 自觉）：遗珠只留配额内前 N 条，并统一挪到新鲜条目之后；
   // 只认真正喂过候选（含配额）的路径，未喂候选时不存在 k 引用，天然不放行。
-  const finalInsights = carryRefs.length
+  const afterCarry = carryRefs.length
     ? enforceCarryInsights(insights, { maxCarry: opts.carryQuota ?? 0, carryUrls }).insights
     : insights;
+  // 2026-12-30 结构化收口（不再把「LLM 多写 = 整份兜底」留给 lint）：
+  // ① 同一重点簇最多 1 条洞察（保留先出现者；与 L5 同口径）；
+  // ② 超过上限（6 条）时裁剪，优先保留引用当日新鲜候选的洞察。
+  const allCands = [...cands, ...(opts.insightCands ?? [])];
+  const urlCluster = new Map<string, string>();
+  const freshUrlSet = new Set<string>();
+  for (const c of allCands) {
+    if (!c.url) continue;
+    if (c.clusterId) urlCluster.set(c.url, c.clusterId);
+    if (c.freshness === "fresh") freshUrlSet.add(c.url);
+  }
+  const priorityClusterSet = new Set<string>();
+  for (const p of priorities) {
+    const cid = p.clusterId ?? (p.url ? urlCluster.get(p.url) : undefined);
+    if (cid) priorityClusterSet.add(cid);
+  }
+  const usedPriorityClusters = new Set<string>();
+  let finalInsights = afterCarry.filter((ins) => {
+    const hit = new Set<string>();
+    for (const src of ins.sources ?? []) {
+      const cid = src.url ? urlCluster.get(src.url) : undefined;
+      if (cid && priorityClusterSet.has(cid)) hit.add(cid);
+    }
+    if ([...hit].some((cid) => usedPriorityClusters.has(cid))) return false;
+    for (const cid of hit) usedPriorityClusters.add(cid);
+    return true;
+  });
+  if (finalInsights.length > JUDGE_INSIGHTS_MAX) {
+    const isFresh = (ins: ReportInsight): boolean =>
+      (ins.sources ?? []).some((src) => !!src.url && freshUrlSet.has(src.url));
+    const indexed = finalInsights.map((ins, i) => ({ ins, i, fresh: isFresh(ins) }));
+    const keep = new Set<number>();
+    let slots = JUDGE_INSIGHTS_MAX;
+    for (const x of indexed) if (slots > 0 && x.fresh) { keep.add(x.i); slots--; }
+    for (const x of indexed) if (slots > 0 && !x.fresh) { keep.add(x.i); slots--; }
+    finalInsights = indexed.filter((x) => keep.has(x.i)).map((x) => x.ins);
+  }
 
   const core = fitCoreJudgment(str(o.core_judgment));
   // 2026-12-29 方案 B：落点出处校验 —— 无出处（引入判断/重点都没出现的主题或数字）直接丢弃，
@@ -843,11 +892,14 @@ export async function runJudgeV2(
     ...(opts.eventMemory ? { eventMemory: opts.eventMemory } : {}),
     date: dateKey,
   });
-  const freshUrls = new Set<string>(
-    [...cands, ...insightCands]
-      .filter((c) => c.freshness === "fresh" && c.url)
-      .map((c) => c.url as string),
-  );
+  const freshPool = [...cands, ...insightCands].filter((c) => c.freshness === "fresh" && c.url);
+  const freshUrls = new Set<string>(freshPool.map((c) => c.url as string));
+  // 2026-12-30：可行性门槛需要候选明细（标题/簇），用于剔除与重点同事件、写不出合规洞察的 fresh 候选
+  const freshItems = freshPool.map((c) => ({
+    url: c.url as string,
+    title: c.title,
+    ...(c.clusterId ? { clusterId: c.clusterId } : {}),
+  }));
   // 遗珠计划：今日新鲜质量 → 配额；库存 T-1/T-2 未消费 → 候选（≤4）
   const carryPlan = planInsightCarry(report, opts.insightStock?.stock, {
     today: dateKey,
@@ -859,7 +911,7 @@ export async function runJudgeV2(
       ? carryPlan.candidates.map((cand, i) => ({ ref: `${JUDGE_CARRY_REF_PREFIX}${i + 1}`, cand }))
       : [];
   const carryUrls = new Set(carryFeed.map((k) => k.cand.entry.url));
-  const ctx = judgeLintContext(report, clusters, carryUrls, freshUrls);
+  const ctx = judgeLintContext(report, clusters, carryUrls, freshUrls, freshItems);
   const carryFunnel = (selected: number): InsightCarryFunnel => ({
     inStock: carryPlan.stats.inStock,
     candidates: carryPlan.stats.candidates,
@@ -929,7 +981,7 @@ export async function runJudgeV2(
         `第 ${attempt}/${maxAttempts} 次未通过 lint（${issues.length} 条）：` +
           issues
             .slice(0, 6)
-            .map((x) => `${x.rule}:${x.where}`)
+            .map((x) => `${x.rule}:${x.where}${x.reason ? `（${clip(x.reason, 90)}）` : ""}`)
             .join(" / "),
       );
     }

@@ -532,6 +532,134 @@ test("方案 A′：洞察与重点同事件被 L5 拦截；同簇最多 1 条�
   assert.ok(!parsed.insights.some((i) => i.topic === "换个说法的同一件事"), "同事件洞察解析阶段即丢弃");
 });
 
+// —— 2026-12-30 修复：L5 结构性失败的解析阶段收口 + 新鲜度可行性门槛 ——
+test("parseJudgeV2 结构化收口：同重点簇只留 1 条洞察、超上限按新鲜优先裁到 6 条", () => {
+  const report = fixtureReport("2026-12-16");
+  const cands = collectJudgeV2Candidates(report);
+  const ic = collectInsightCandidates(report, cands);
+  const base = fallbackJudge(report);
+  const pCluster = base.priorities[0]?.clusterId ?? "";
+  const sameCluster = ic.filter((c) => c.url && c.clusterId === pCluster);
+  assert.ok(sameCluster.length >= 2, "夹具应有同一重点簇的至少 2 个商机候选");
+  const mk = (ref: string, topic: string) => ({
+    topic,
+    basis: "当日披露的事实由头。",
+    impact: "对客群经营产生影响。",
+    tag: [],
+    segments: [],
+    group: "",
+    refs: [ref],
+  });
+  const raw = JSON.parse(draftToRaw(base, cands, ic)) as Record<string, unknown>;
+
+  // ① 同一重点簇 2 条 → 解析阶段只保留先出现者（与 L5 同口径，不再两轮必败）
+  raw.insights = [mk(sameCluster[0].ref, "同簇视角一：需求变化"), mk(sameCluster[1].ref, "同簇视角二：渠道变化")];
+  const d1 = parseJudgeV2(JSON.stringify(raw), cands, { insightCands: ic })!;
+  assert.equal(d1.insights.length, 1, "同一重点簇最多 1 条洞察");
+  assert.ok(d1.insights[0].sources?.[0]?.url === sameCluster[0].url, "保留先出现者");
+
+  // ② 7 条 → 裁到上限 6 条（优先保留引用当日新鲜候选的洞察）
+  const priClusters = new Set(base.priorities.map((p) => p.clusterId).filter((x): x is string => !!x));
+  const perPri = [...priClusters].map((cid) => ic.find((c) => c.url && c.clusterId === cid)).filter(Boolean) as typeof ic;
+  const nonPri = ic.filter((c) => c.url && !priClusters.has(c.clusterId ?? ""));
+  assert.ok(perPri.length >= 2 && nonPri.length >= 1, "夹具应同时有重点簇与非重点簇候选");
+  const freshOne = nonPri[0];
+  freshOne.freshness = "fresh";
+  const refsFor7 = [...perPri.slice(0, 4), freshOne, nonPri[Math.min(1, nonPri.length - 1)], nonPri[0]];
+  raw.insights = refsFor7.map((c, i) => mk(c.ref, `第七类洞察${i}：客群结构变化`));
+  const d2 = parseJudgeV2(JSON.stringify(raw), cands, { insightCands: ic })!;
+  assert.equal(d2.insights.length, 6, "超过上限 6 条应收口");
+  assert.ok(
+    d2.insights.some((i) => i.sources?.some((s) => s.url === freshOne.url)),
+    "裁剪后保留引用当日新鲜候选的洞察",
+  );
+});
+
+test("L5 fresh 可行性门槛：与重点同事件的 fresh 候选不计入可用数", () => {
+  const report = fixtureReport("2026-12-16");
+  const base = fallbackJudge(report);
+  const p0 = base.priorities[0];
+  assert.ok(p0?.url && p0.title);
+  const freshItems = [
+    { url: "https://fresh.example/ok", title: "独立的新线索" },
+    { url: "https://fresh.example/dup", title: p0.title },
+  ];
+  const ctx = judgeLintContext(
+    report,
+    undefined,
+    undefined,
+    new Set(freshItems.map((f) => f.url)),
+    freshItems,
+  );
+  const msg = validateJudge(base, ctx).find((x) => x.rule === "L5" && x.reason.includes("当日新增"));
+  assert.ok(msg, "无新鲜来源的洞察应被 L5 拦");
+  assert.ok(
+    msg!.reason.includes("≥1") && msg!.reason.includes("可用新鲜候选仅 1 条"),
+    `同事件 fresh 候选（不可用）不得抬高门槛：${msg!.reason}`,
+  );
+});
+
+// —— 2026-12-30 口径：有新鲜就必用、没有就不阻断；要求条数 = min(2, 可用新鲜数)，prompt 与 lint 同口径 ——
+test("L5 fresh 门槛：仅有 1 条可用新鲜候选时也要求 ≥1（不再因 freshUrls.size<2 整条规则被跳过）", () => {
+  const report = fixtureReport("2026-12-16");
+  const base = fallbackJudge(report);
+  const freshItem = { url: "https://fresh.example/only-one", title: "独立的新线索" };
+  const ctx = judgeLintContext(
+    report,
+    undefined,
+    undefined,
+    new Set([freshItem.url]),
+    [freshItem],
+  );
+  const msg = validateJudge(base, ctx).find((x) => x.reason.includes("当日新增"));
+  assert.ok(msg, "有 1 条可用新鲜候选但洞察未用 → 应提示");
+  assert.ok(msg!.reason.includes("≥1") && !msg!.reason.includes("≥2"), `要求应为 1 条：${msg!.reason}`);
+
+  const used = {
+    ...base,
+    insights: [
+      { topic: "新线索的客群变化", tags: [], impact: "影响客群经营。", sources: [{ title: freshItem.title, url: freshItem.url }] },
+      ...base.insights.slice(0, 3),
+    ],
+  };
+  assert.ok(
+    !validateJudge(used, ctx).some((x) => x.reason.includes("当日新增")),
+    "用了这 1 条即满足，不再追加要求",
+  );
+});
+
+test("L5 fresh 门槛：无可用新鲜候选（0 条）绝不阻断；prompt 不硬凑新", () => {
+  const report = fixtureReport("2026-12-16");
+  const cands = collectJudgeV2Candidates(report);
+  const base = fallbackJudge(report);
+  for (const c of cands) delete c.freshness;
+  const candsNoFresh = cands.map((c) => ({ ...c, freshness: "seen" as const }));
+  const ctx = judgeLintContext(
+    report,
+    undefined,
+    undefined,
+    new Set(["https://pri.only"]),
+    [{ url: "https://pri.only", title: base.priorities[0]?.title ?? "" }],
+  );
+  assert.ok(
+    !validateJudge(base, ctx).some((x) => x.reason.includes("当日新增")),
+    "可用新鲜候选 0 条 → 不产生 L5 当日新增问题",
+  );
+
+  const p0 = buildJudgeV2Prompt(candsNoFresh, { date: "2026-12-16" }).system;
+  assert.ok(!p0.includes("至少 2 条来自标「新」"), "无新鲜候选时不得再要求至少 2 条新鲜");
+  assert.ok(p0.includes("不必凑新"), "应明确告知无需凑新");
+
+  const oneFresh = candsNoFresh.map((c, i) => (i === 0 ? { ...c, freshness: "fresh" as const } : c));
+  const p1 = buildJudgeV2Prompt(oneFresh, { date: "2026-12-16" }).system;
+  assert.ok(p1.includes("至少 1 条来自它"), "仅 1 条新鲜候选时提示至少 1 条");
+  assert.ok(!p1.includes("至少 2 条来自标「新」"), "不得要求 2 条");
+
+  const twoFresh = candsNoFresh.map((c, i) => (i < 2 ? { ...c, freshness: "fresh" as const } : c));
+  const p2 = buildJudgeV2Prompt(twoFresh, { date: "2026-12-16" }).system;
+  assert.ok(p2.includes("至少 2 条洞察来自标「新」"), "≥2 条新鲜候选时要求至少 2 条");
+});
+
 // —— 2026-12-29 方案 B：核心判断覆盖 ≥3 簇（4 槽）+ 落点出处校验 ——
 test("方案 B：核心判断 4 槽时只覆盖 2 簇 → L4 拦截；覆盖 3 簇通过", () => {
   const report = fixtureReport("2026-12-16");

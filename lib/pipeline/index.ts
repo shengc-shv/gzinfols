@@ -163,7 +163,7 @@ export async function runPipeline(
             "judge-v2",
             `⚠️ 判断层 v2 触发确定性兜底（${res.issues.length} 个 lint 问题）：` +
               `${keepExec ? "保留既有 exec 摘要（定调/必读/商机），仅 brief 由兜底填充" : "既有 exec 摘要为空，使用兜底完整产物"}；` +
-              `问题：${res.issues.slice(0, 4).map((x) => `${x.rule}:${x.where}`).join(" / ") || "无"}`,
+              `问题：${res.issues.slice(0, 4).map((x) => `${x.rule}:${x.where}${x.reason ? `（${x.reason.slice(0, 90)}）` : ""}`).join(" / ") || "无"}`,
           );
           // 质量降级标记（2026-12-23）：落盘到 report.qualityWarnings → `npm run quality:gate` 发布前拦截
           capped = { ...capped, qualityWarnings: [...(capped.qualityWarnings ?? []), "judge-fallback"] };
