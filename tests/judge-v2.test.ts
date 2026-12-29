@@ -6,12 +6,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import type { DailyReport } from "../lib/contracts/report";
+import type { DailyReport, ReportInsight } from "../lib/contracts/report";
 import {
   applyJudgeDraft,
   applyJudgeFallbackDraft,
   auditJudgeReport,
   buildJudgeV2Prompt,
+  collectInsightCandidates,
   collectJudgeV2Candidates,
   fallbackJudge,
   fitCoreJudgment,
@@ -47,8 +48,12 @@ function fixtureReport(date: string): DailyReport {
 }
 
 /** 把 draft 转回 LLM JSON（ref 形式），用于重试/解析测试。 */
-function draftToRaw(draft: JudgeDraft, cands: ReturnType<typeof collectJudgeV2Candidates>): string {
-  const refOfUrl = new Map(cands.map((c) => [c.url, c.ref]));
+function draftToRaw(
+  draft: JudgeDraft,
+  cands: ReturnType<typeof collectJudgeV2Candidates>,
+  insightCands: ReturnType<typeof collectInsightCandidates> = [],
+): string {
+  const refOfUrl = new Map([...cands, ...insightCands].map((c) => [c.url, c.ref]));
   return JSON.stringify({
     hero_line: draft.hero_line,
     core_judgment: draft.core_judgment,
@@ -126,7 +131,7 @@ test("parseJudgeV2：ref 解析回填真实 title/url/why，越界与未知 ref 
     must_read: [{ ref: "m5" }, { ref: "m6" }, { ref: "https://evil.example/y" }],
     insights: [
       {
-        topic: "理财回撤压力向年末延续",
+        topic: "理财规模回撤",
         basis: "11月理财规模回撤约1万亿元，固收+产品失血明显。",
         impact: "财富客群的净值体验与赎回节奏将影响年末AUM稳定。",
         tag: ["财富"],
@@ -150,7 +155,7 @@ test("parseJudgeV2：ref 解析回填真实 title/url/why，越界与未知 ref 
   assert.equal(draft.priorities.length, 3, "未知 ref 应被丢弃（m999 / 外部链接）");
   assert.ok(draft.priorities.every((p) => p.url && !p.url.includes("evil.example")));
   assert.equal(draft.must_read.length, 2, "未知 ref 应被丢弃");
-  assert.equal(draft.insights.length, 1, "只引用已进重点候选的洞察（与重点同题）被丢弃");
+  assert.equal(draft.insights.length, 1, "复述经营重点同一事实的洞察被丢弃");
   assert.deepEqual(draft.insights[0].sources?.map((s) => s.url), [cands[4].url]);
   assert.ok(draft.must_read[0].why.length > 0, "why 由系统回填");
 });
@@ -220,7 +225,7 @@ test("validateJudge：L1~L8 逐条命中（同一份合法 draft 上做单点破
 test("runJudgeV2：首轮 lint 失败 → 带问题清单重试 1 次 → 通过（source=llm）", async () => {
   const report = fixtureReport("2026-12-16");
   const cands = collectJudgeV2Candidates(report);
-  const goodRaw = draftToRaw(fallbackJudge(report), cands);
+  const goodRaw = draftToRaw(fallbackJudge(report), cands, collectInsightCandidates(report, cands));
   const bad = JSON.parse(goodRaw);
   bad.core_judgment = "";
   const prompts: string[] = [];
@@ -256,9 +261,9 @@ test("fitCoreJudgment / parseJudgeV2：核心判断超长按句界收口到 ≤1
   assert.ok([...fitted].length >= 60 && [...fitted].length <= 120);
   assert.ok(fitted.endsWith("。"), "优先在句末标点收口");
 
-  const raw = JSON.parse(draftToRaw(fallbackJudge(report), cands)) as Record<string, unknown>;
+  const raw = JSON.parse(draftToRaw(fallbackJudge(report), cands, collectInsightCandidates(report, cands))) as Record<string, unknown>;
   raw.core_judgment = long;
-  const parsed = parseJudgeV2(JSON.stringify(raw), cands)!;
+  const parsed = parseJudgeV2(JSON.stringify(raw), cands, { insightCands: collectInsightCandidates(report, cands) })!;
   assert.ok([...parsed.core_judgment].length <= 120, "解析阶段即收口");
   assert.deepEqual(validateJudge(parsed, judgeLintContext(report)), [], "收口后仍通过 lint（不再触发兜底）");
 
@@ -347,7 +352,8 @@ test("prompt：含候选项/固定 4 槽/每簇 ≤1 槽/必读不得同集合/h
   assert.match(system, /60~120 字/);
   assert.doesNotMatch(prompt, /不设上限/, "输出格式示例不得残留与 60~120 字矛盾的『不设上限』");
   assert.match(system, /不得把 priorities 的 what \/ impact 原句搬进来复述/);
-  assert.match(system, /不得与 priorities 同题/);
+  assert.match(system, /不重事/);
+  assert.match(system, /不得与 priorities 讲同一事件/);
   assert.match(system, /相似度须 <0\.6/);
   assert.match(prompt, /\[m1\] 标题：/);
   assert.match(prompt, /"hero_line"/);
@@ -419,11 +425,11 @@ test("buildJudgeV2Prompt：核心判断区间与 lint 常量一致，不再出�
 test("parseJudgeV2：what/impact 超长按句界收口（无省略号）→ 不再被 L8 误判截断而整份兜底", () => {
   const report = fixtureReport("2026-12-16");
   const cands = collectJudgeV2Candidates(report);
-  const raw = JSON.parse(draftToRaw(fallbackJudge(report), cands)) as Record<string, unknown>;
+  const raw = JSON.parse(draftToRaw(fallbackJudge(report), cands, collectInsightCandidates(report, cands))) as Record<string, unknown>;
   const ps = raw.priorities as Array<Record<string, unknown>>;
   ps[0].what = "某银行发布经营数据并披露区域信贷投放结构变化的最新情况说明".repeat(5);
   ps[0].impact = "建议结合客户结构变化梳理年末信贷储备并提前沟通客户预期与产品衔接安排".repeat(4);
-  const parsed = parseJudgeV2(JSON.stringify(raw), cands)!;
+  const parsed = parseJudgeV2(JSON.stringify(raw), cands, { insightCands: collectInsightCandidates(report, cands) })!;
   const p0 = parsed.priorities[0];
   assert.ok([...p0.what].length <= 110 && !/…$/.test(p0.what), "what 收口 ≤110 且不带省略号");
   assert.ok([...p0.impact].length <= 130 && !/…$/.test(p0.impact), "impact 收口 ≤130 且不带省略号");
@@ -458,11 +464,65 @@ test("parseJudgeV2：候选无 why 时必读理由回退到事实，不再产出
     why: "",
     fact: "某条可读的事实由头，说明事件与区域零售经营相关。",
   }));
-  const raw = draftToRaw(fallbackJudge(report, cands), cands);
-  const parsed = parseJudgeV2(raw, cands)!;
+  const raw = draftToRaw(fallbackJudge(report, cands), cands, collectInsightCandidates(report, cands));
+  const parsed = parseJudgeV2(raw, cands, { insightCands: collectInsightCandidates(report, cands) })!;
   assert.ok(parsed.must_read.length > 0);
   for (const m of parsed.must_read) {
     assert.ok(!/簇内 \d+ 条材料指向/.test(m.why), "不得回退旧模板句");
     assert.match(m.why, /事实由头|政策|信贷|理财|市场|经/);
   }
+});
+
+// —— 2026-12-29 方案 A′「不重事」：洞察不得与重点同事件；同簇不同成员最多 1 条；至少 2 条当日新增 ——
+test("方案 A′：洞察与重点同事件被 L5 拦截；同簇最多 1 条；当日新增不足拦截", () => {
+  const report = fixtureReport("2026-12-16");
+  const cands = collectJudgeV2Candidates(report);
+  const base = fallbackJudge(report);
+  const ctx = judgeLintContext(report);
+  const [p0] = base.priorities;
+  assert.ok(p0?.url);
+
+  // ① 同事件（同 URL）→ L5 拦截
+  const sameEventDraft = {
+    ...base,
+    insights: [
+      { topic: "换个说法的同一件事", tags: [], impact: "影响客群判断。", sources: [{ title: p0.title, url: p0.url }] },
+      ...base.insights.slice(0, 3),
+    ],
+  };
+  assert.ok(
+    validateJudge(sameEventDraft, ctx).some((x) => x.rule === "L5" && x.reason.includes("同事件")),
+    "同 URL 的洞察必须被拦",
+  );
+
+  // ② 同簇不同成员：同一重点簇的 2 条洞察 → 触发「每个重点簇最多 1 条」
+  const ic = collectInsightCandidates(report, cands);
+  const pClusterIds = new Set(base.priorities.map((p) => p.clusterId).filter((x): x is string => !!x));
+  const members = ic.filter((c) => c.clusterId && pClusterIds.has(c.clusterId));
+  const sameClusterMembers = members.filter((c) => c.clusterId === members[0]?.clusterId);
+  assert.ok(sameClusterMembers.length >= 2, "夹具应有同一重点簇的至少 2 条成员条目");
+  const mkInsight = (c: (typeof members)[number]) => ({
+    topic: `视角：${c.title.slice(0, 10)}`,
+    tags: [],
+    impact: "影响客群与产品承接。",
+    sources: [{ title: c.title, url: c.url as string }],
+  });
+  const twoSameCluster = { ...base, insights: [mkInsight(sameClusterMembers[0]!), mkInsight(sameClusterMembers[1]!)] };
+  assert.ok(
+    validateJudge(twoSameCluster, ctx).some((x) => x.rule === "L5" && x.reason.includes("每个重点簇最多 1 条")),
+    "同一重点簇 2 条必须被拦",
+  );
+  assert.deepEqual(validateJudge(base, ctx), [], "默认兜底稿（各重点簇 ≤1 条、非重点补充）通过 L1~L8");
+
+  // ③ 有新鲜度基线且洞察全不在当日新增 → 拦
+  const freshCtx = judgeLintContext(report, undefined, undefined, new Set(["https://fresh.example/1", "https://fresh.example/2"]));
+  assert.ok(
+    validateJudge(base, freshCtx).some((x) => x.rule === "L5" && x.reason.includes("当日新增")),
+    "全为旧料时应被拦",
+  );
+
+  // ④ parseJudgeV2：同事件洞察解析阶段直接丢弃
+  const raw = JSON.parse(draftToRaw(sameEventDraft, cands, ic)) as Record<string, unknown>;
+  const parsed = parseJudgeV2(JSON.stringify(raw), cands, { insightCands: ic })!;
+  assert.ok(!parsed.insights.some((i) => i.topic === "换个说法的同一件事"), "同事件洞察解析阶段即丢弃");
 });

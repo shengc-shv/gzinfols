@@ -142,6 +142,8 @@ export async function runPipeline(
         llm: deps.llm,
         log: ctx.log,
         date: ctx.date,
+        // 2026-12-29 方案 A′：候选标「当日新增 / 近几日已播」，洞察优先当日新鲜线索
+        ...(deltaBaseline ? { eventMemory: deltaBaseline } : {}),
         ...(insightStockOn
           ? {
               insightStock: {

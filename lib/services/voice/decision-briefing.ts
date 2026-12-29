@@ -247,6 +247,8 @@ export function assembleDecisionBriefingScript(
   }
 
   // —— ⑤ 商机洞察：与页面商机同源（单一选择器）——
+  // 2026-12-29 方案 A′：与经营重点同事件的洞察已由选择器剔除（不重事），
+  // 此处每条都念完整「主题 + 事实由头 + 影响」，无需再按同簇省略 basis。
   const insightLines: string[] = [];
   const carryLines: string[] = [];
   for (const it of selectOpportunities(report)) {

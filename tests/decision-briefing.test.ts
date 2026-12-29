@@ -510,6 +510,61 @@ test("口播与页面商机同源：selectOpportunities 是唯一真源（sc 12-
   assert.ok(!seg.includes("独立商机6"), "第 6 条不播");
 });
 
+test("方案 A′：商机选择器剔除与重点同事件（同 URL / 标题互含）的洞察，不同事件放行", async () => {
+  const { selectOpportunities } = await import("../lib/services/assemble/opportunity-selection");
+  const r = report();
+  const first = r.brief!.priorities![0]!;
+  first.url = "https://x/p0";
+  r.insights = [
+    {
+      topic: first.short!,
+      impact: "复述重点",
+      sources: [{ title: "x", url: first.url }],
+    },
+    {
+      topic: "与重点同事件的另一说法",
+      impact: "同 URL 也算同事件",
+      sources: [{ title: "x", url: first.url }],
+    },
+    {
+      topic: "独立场景的经营线索",
+      impact: "新业务视角",
+      sources: [{ title: "独立", url: "https://x/indep" }],
+    },
+  ] as never;
+  const picked = selectOpportunities(r).map((x) => x.topic);
+  assert.deepEqual(picked, ["独立场景的经营线索"], "同事件（同 URL）全部剔除，不同事件放行");
+});
+
+test("方案 A′：口播商机段只播不与重点同事件的洞察，且完整念事实由头", () => {
+  const r = report();
+  const p0 = r.brief!.priorities![0]!;
+  p0.url = "https://x/p0";
+  r.insights = [
+    {
+      topic: "同事件的商机复述",
+      basis: "重复由头",
+      impact: "影响。",
+      sources: [{ title: p0.title, url: p0.url }],
+    },
+    {
+      topic: "独立场景的经营线索",
+      basis: "独立事实由头一句",
+      impact: "影响独立场景。",
+      sources: [{ title: "独立", url: "https://x/indep" }],
+    },
+  ] as never;
+  const s = assembleDecisionBriefingScript(r)!.script;
+  const start = s.indexOf("商机线索方面");
+  const end = s.indexOf("值得一扫方面");
+  const seg = s.slice(start, end > start ? end : undefined);
+  assert.ok(!seg.includes("同事件的商机复述"), "同事件洞察不进商机段");
+  assert.ok(
+    seg.includes("独立场景的经营线索") && seg.includes("独立事实由头一句"),
+    "不同事件洞察完整念 topic + 由头",
+  );
+});
+
 // —— D6（2026-12-20）：管理层关注多条并列播报 + 去系统分级标签 ——
 test("D6 管理层关注：命中专题只以「专题名方面」带出，不念 S级/重点专题标签；attentionMulti=false 回退只念第一条", () => {
   const att = (over: Partial<ReportAttention>): ReportAttention => ({

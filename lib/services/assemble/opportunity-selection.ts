@@ -9,8 +9,9 @@
  * 本函数被 `voice/decision-briefing.ts` 与 `render/decision-view.ts` **共同调用**，
  * 保证「听到的 = 看到的」（口播四铁律的「顺序对齐 / 段粒度=卡片粒度」落地）。
  *
- * 规则（与旧口播实现一致，页面原先缺的去重在此补齐）：
- *   1. 按报告顺序遍历 insights，先剔除与 priorities 同事件者（URL 交集 or 标题包含）；
+ * 规则（2026-12-29 方案 A′：不重事）：
+ *   1. 按报告顺序遍历 insights，先剔除与 priorities 同事件者（URL 交集 or 标题互含，
+ *      判重统一用 `event-same.ts::sameEvent` 单一真源）；
  *   2. 结果之间也互相去重（同一事件只保留先出现的）；
  *   3. 取前 `limit` 条（默认 5）；缺失/空数组返回空，不造数。
  *
@@ -19,20 +20,7 @@
  */
 import type { DailyReport, ReportInsight } from "../../contracts/report";
 import { ipoSectionUrls } from "./ipo-isolation";
-
-/** 标题扁平化：只保留字母/数字/汉字与百分号，去掉标点空白。 */
-function flatTitle(s: string): string {
-  return (s ?? "").toLowerCase().replace(/[^\p{L}\p{N}%]+/gu, "");
-}
-
-/** 同一事件判定：URL 有交集，或标题互为子串（两边至少 6 字，避免短词误判）。 */
-function sameEvent(title: string, urls: string[], otherTitle: string, otherUrls: string[]): boolean {
-  if (urls.some((u) => u && otherUrls.includes(u))) return true;
-  const a = flatTitle(title);
-  const b = flatTitle(otherTitle);
-  if (a.length < 6 || b.length < 6) return false;
-  return a === b || a.includes(b) || b.includes(a);
-}
+import { sameEvent } from "./event-same";
 
 export interface OpportunitySelectionOptions {
   /** 上限，默认 5（2026-12-03 sc：3 → 5）。 */

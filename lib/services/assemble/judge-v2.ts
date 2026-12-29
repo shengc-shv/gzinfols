@@ -27,6 +27,9 @@ import { extractJson } from "../enrich/json-util";
 import { clusterSections, type ReportCluster } from "./cluster";
 import { collectClusterBriefCandidates, type BriefCandidate } from "./brief";
 import { sectionsUrlSet } from "./judge-trace";
+import { sameEvent } from "./event-same";
+import { deltaOf } from "./delta";
+import type { EventMemoryStore } from "../memory/event-types";
 import {
   enforceCarryInsights,
   planInsightCarry,
@@ -139,7 +142,19 @@ export function fitCoreJudgment(raw: string): string {
 export interface JudgeV2Candidate extends BriefCandidate {
   /** 同簇成员标题（≤4 条，供 LLM 理解簇事实；不参与引用） */
   clusterMembers?: string[];
+  /** 当日新鲜度：fresh = 当日新增/有进展；seen = 近几日已播续报（缺省 = 无记忆基线，不标注） */
+  freshness?: "fresh" | "seen";
 }
+
+/** 商机候选（sN）：当日终稿里未进重点/同簇其他成员事件的条目，专供 insights 选用。 */
+export interface InsightCandidate extends JudgeV2Candidate {
+  /** 商机候选固定引用前缀 s */
+  ref: string;
+  freshness?: "fresh" | "seen";
+}
+
+/** 商机候选引用前缀（s = side/商机）。 */
+export const JUDGE_INSIGHT_REF_PREFIX = "s";
 
 /** 库存遗珠候选引用（2026-12-20「新鲜优先，遗珠补位」）：与今日候选 mN 区分，统一用 kN。 */
 export interface JudgeCarryRef {
@@ -183,11 +198,86 @@ export function collectJudgeV2Candidates(report: DailyReport): JudgeV2Candidate[
   );
 }
 
+/** 当日新鲜度：new/changed → fresh；followup → seen；无事件记忆基线 → undefined。 */
+function freshnessOf(
+  it: { title: string; summary?: string; url?: string },
+  store: EventMemoryStore | undefined,
+  date: string,
+): "fresh" | "seen" | undefined {
+  if (!store) return undefined;
+  const d = deltaOf(
+    { title: it.title, text: `${it.title} ${it.summary ?? ""}`, ...(it.url ? { url: it.url } : {}) },
+    store,
+    { excludeDate: date },
+  );
+  return d.state === "new" || d.state === "changed" ? "fresh" : "seen";
+}
+
+/**
+ * 商机候选（sN，2026-12-29 方案 A′）：当日终稿里「簇代表之外」的条目 ——
+ * 包括同簇内其他成员（不同事件）与未进 top8 簇的条目，专供 insights 选用。
+ * 每条标注当日新鲜度（有事件记忆基线时），供 LLM 遵守「至少 2 条当日新增」。
+ */
+export function collectInsightCandidates(
+  report: DailyReport,
+  mCands: readonly JudgeV2Candidate[],
+  opts: { eventMemory?: EventMemoryStore; date?: string; limit?: number } = {},
+): InsightCandidate[] {
+  const mUrls = new Set(mCands.map((c) => c.url).filter((u): u is string => !!u));
+  const clusters = clusterSections(report).filter((c) => !c.tabs.includes("ipo"));
+  const date = opts.date ?? report.date;
+  const limit = opts.limit ?? 10;
+  const rows: Array<{
+    it: ReportItem;
+    clusterId: string;
+    count: number;
+    tabs: string[];
+    imp: number;
+    order: number;
+  }> = [];
+  for (const c of clusters) {
+    for (const m of c.members) {
+      const title = (m.title_cn || m.title_orig || "").trim();
+      if (!title || !m.url) continue;
+      if (mUrls.has(m.url)) continue; // 簇代表已在 mN 候选里
+      if (isOutOfRegionPeerItem(m)) continue;
+      rows.push({
+        it: m,
+        clusterId: c.id,
+        count: c.count,
+        tabs: c.tabs,
+        imp: m.importance ?? 0,
+        order: rows.length,
+      });
+    }
+  }
+  rows.sort((a, b) => b.imp - a.imp || a.order - b.order);
+  const out: InsightCandidate[] = [];
+  for (const r of rows.slice(0, limit)) {
+    const title = (r.it.title_cn || r.it.title_orig || "").trim();
+    const fresh = freshnessOf({ title, summary: r.it.summary, url: r.it.url }, opts.eventMemory, date);
+    out.push({
+      ref: `${JUDGE_INSIGHT_REF_PREFIX}${out.length + 1}`,
+      title,
+      url: r.it.url,
+      why: "",
+      fact: clip((r.it.summary ?? "").trim(), 180),
+      impact: "",
+      clusterId: r.clusterId,
+      clusterCount: r.count,
+      clusterTabs: r.tabs,
+      ...(fresh ? { freshness: fresh } : {}),
+    });
+  }
+  return out;
+}
+
 /** 构造 lint 上下文（sections URL 集 + url→簇 id + 簇数）。 */
 export function judgeLintContext(
   report: DailyReport,
   clusters?: ReportCluster[],
   carryUrls?: ReadonlySet<string>,
+  freshUrls?: ReadonlySet<string>,
 ): JudgeLintContext {
   // IPO 只属于 IPO 板块：判断层只认非 IPO 簇（与 collectClusterBriefCandidates 同口径）
   const cs = (clusters ?? clusterSections(report)).filter((c) => !c.tabs.includes("ipo"));
@@ -196,6 +286,7 @@ export function judgeLintContext(
   return {
     sectionsUrls: sectionsUrlSet(report),
     ...(carryUrls && carryUrls.size ? { carryUrls } : {}),
+    ...(freshUrls && freshUrls.size ? { freshUrls } : {}),
     clusterByUrl,
     clusterCount: cs.length,
     targetPriorities: targetPrioritySlots(cs.length),
@@ -230,6 +321,8 @@ export interface BuildJudgePromptOpts {
   carry?: ReadonlyArray<JudgeCarryRef>;
   /** 本期遗珠补位配额（最多用几条） */
   carryQuota?: number;
+  /** 商机候选（sN，2026-12-29 方案 A′：未进重点的当日其他线索 / 同簇其他成员事件） */
+  insightCands?: ReadonlyArray<InsightCandidate>;
 }
 
 /** 同源生成提示词：一次输出 hero + core + priorities + must_read + insights。 */
@@ -247,14 +340,14 @@ export function buildJudgeV2Prompt(
     "硬性要求：",
     "1. 只能使用给定候选里的事实，不得引入外部信息，不得编造数字、机构或政策条款；不得虚构本行经营数据。",
     "2. 除 priorities[].impact（「经营应对建议」，可写「建议…」「接下来可…」等应对措辞）外，全篇只写事实、判断与影响，**不写操作建议/行动指令**（禁止「建议」「应当」「应该」「尽快」「需尽快」「需要尽快」「务必」「抓紧」「重点推进」「应立即」等），不得出现「值得关注」「值得重视」「详见报告」「持续跟踪」这类空转句。",
-    "3. 所有引用只能用候选的 ref（mN），不得输出 URL，不得自造 ref。",
+    "3. 所有引用只能用候选的 ref（mN / sN / kN），不得输出 URL，不得自造 ref；priorities 与 must_read 只能引用 mN，insights 可引用 mN 与 sN（及配额内的 kN）。",
     `4. priorities（今日经营重点）：固定 ${target} 条（候选簇少于 4 时按实际簇数）；按簇分从高到低排序；**每簇最多 1 槽**（同一候选 ref/clusterId 不得出现两条）；**两段式**：what = 发生了什么（主体/事件/关键数字，不复述 short），impact = 经营应对建议（对广州分行零售经营意味着什么 + 建议如何应对、接下来重点看什么；合并原「影响」与「关注点」，不再单独输出 watch）；short 是标题级短句（≤18字，只留事实主干，不写完整句、不带标点结尾、不展开）。**经营重点必须与广东/广州分行零售经营相关**（本地政策、本地同业、全国性政策或市场变化）；外省区域性同业个案（如某省城商行合并重组）与广州经营无直接关系，只能当普通信息留在板块列表，不得进入 priorities / must_read / insights。`,
     "5. 每簇同簇材料只作事实参考，不得另占一槽。",
     "6. must_read（今日必读）：选 1~4 条（优先 4 条），只能从候选 ref 选；**不得与 priorities 完全同集合**（至少 1 条来自不同候选）；只输出 ref，why 由系统回填。",
     `7. hero_line（今日定调）：${JUDGE_HERO_MIN_CHARS}~${JUDGE_HERO_MAX_CHARS} 字，用「今天主要看N个方面：方面1；方面2；…」句式，用「；」分 2~4 个方面，**每个方面必须对应一个重点候选的主题**（至少覆盖 2 个重点簇）；不复述 core_judgment，不写建议。`,
     `8. core_judgment（核心判断）：只做今日主判断，**${JUDGE_CORE_MIN_CHARS}~${JUDGE_CORE_MAX_CHARS} 字**（30 秒能读完）；必须覆盖至少 2 个重点簇的主题；不得与 hero_line 雷同（相似度须 <0.6，禁止把 hero 改几个字重复）；**不得把 priorities 的 what / impact 原句搬进来复述**（细节交给经营重点，判断层只说判断）；不要写成分点清单。`,
     "9. core_takeaway：一句话业务落点（≤50 字），只归纳重点里的真实关联，不编造统一主线；可留空。",
-    `10. insights（商机洞察）：4~${JUDGE_INSIGHTS_MAX} 条；每条 {topic, basis, impact, tag, segments, group, refs}；topic 一句话主题（≥4字），basis 交代事实由头（20~30字），impact 说明对客群/业务的影响；refs 至少 1 个候选 ref（来源链接由系统回填）；**不得与 priorities 同题**——refs 不得全部落在已进入 priorities 的候选上（同一事件不在判断层写两遍）；不得是纯市场观点（券商研判/估值/配置建议类）。`,
+    `10. insights（商机洞察）：4~${JUDGE_INSIGHTS_MAX} 条；每条 {topic, basis, impact, tag, segments, group, refs}；topic 一句话主题（≥4字），basis 交代事实由头（20~30字），impact 说明对客群/业务的影响；refs 至少 1 个候选 ref（来源链接由系统回填）；**不重事（2026-12-29 口径）**：洞察不得与 priorities 讲同一事件——不得与任一 priority 同 URL 或同一事件，禁止把重点事件换个说法再写一遍，不得从重点簇的代表条（mN）派生；同一重点簇最多 1 条洞察，且必须引用该簇内**另一篇材料**（商机候选 sN 里的同簇成员，另一个事实/事件），单条材料的簇不得出洞察；**优先从商机候选 sN 里选**（标「新」=当日新增/有进展，标「已播」=近几日已播续报）：至少 2 条来自标「新」的候选，标「已播」的续报最多占半数；也可选未进重点的 mN（标「新」的优先）；不得是纯市场观点（券商研判/估值/配置建议类）。`,
     "11. 只输出严格 JSON，不要解释文字；字段缺失或长度不符会被校验拒绝。",
     "12. **自指称谓零废话**：除引用外部同业机构名外，全文（尤其 priorities[].impact / short、insights、core_takeaway）不得出现「广州分行」「广州分行零售条线」「广州分行财富条线」「分行零售条线」「我行」「本行」这类自指称谓——读者就是本行零售条线，写了既耗字数又占口播时长。建议直接写动作：写「建议梳理…」而不是「建议广州分行零售条线梳理…」。涉及外部同业（如中行广东分行）仍须点名，不受此限。",
   ];
@@ -267,6 +360,7 @@ export function buildJudgeV2Prompt(
 
   const lines: string[] = [];
   if (opts.date) lines.push(`【报告日期】${opts.date}`);
+  const freshTag = (f?: "fresh" | "seen"): string => (f === "fresh" ? "〔新〕" : f === "seen" ? "〔已播〕" : "");
   lines.push("【今日候选（按簇分降序，一簇一条；引用写 mN）】");
   for (const c of cands) {
     const meta = c.clusterId
@@ -274,8 +368,19 @@ export function buildJudgeV2Prompt(
         (c.clusterMembers?.length ? `｜同簇材料：${c.clusterMembers.join("；")}` : "")
       : "";
     lines.push(
-      `[${c.ref}] 标题：${c.title}${meta}｜必读理由：${c.why || "无"}｜正文事实：${c.fact || "无"}｜商机影响：${c.impact || "无"}`,
+      `[${c.ref}]${freshTag(c.freshness)} 标题：${c.title}${meta}｜必读理由：${c.why || "无"}｜正文事实：${c.fact || "无"}｜商机影响：${c.impact || "无"}`,
     );
+  }
+  const insightCands = opts.insightCands ?? [];
+  if (insightCands.length) {
+    lines.push("");
+    lines.push(
+      "【商机候选（一条目一 ref，引用写 sN；专供 insights 选用：避开与 priorities 同事件者；「新」=当日新增/有进展，「已播」=近几日已播续报）】",
+    );
+    for (const c of insightCands) {
+      const cl = c.clusterId ? `｜簇:${c.clusterId}` : "";
+      lines.push(`[${c.ref}]${freshTag(c.freshness)} 标题：${c.title}${cl}｜正文事实：${c.fact || "无"}`);
+    }
   }
   if (carry.length && carryQuota > 0) {
     lines.push("");
@@ -318,7 +423,7 @@ export function buildJudgeV2Prompt(
           tag: ["财富"],
           segments: ["零售AUM"],
           group: "财富管理",
-          refs: ["m2"],
+          refs: ["s1"],
         },
       ],
     }),
@@ -337,7 +442,12 @@ export function buildJudgeV2Prompt(
 export function parseJudgeV2(
   raw: string,
   cands: JudgeV2Candidate[],
-  opts: { carry?: ReadonlyArray<JudgeCarryRef>; carryQuota?: number } = {},
+  opts: {
+    carry?: ReadonlyArray<JudgeCarryRef>;
+    carryQuota?: number;
+    /** 商机候选（sN）：仅 insights 可引用，priorities/must_read 仍只能 mN */
+    insightCands?: ReadonlyArray<InsightCandidate>;
+  } = {},
 ): JudgeDraft | undefined {
   let parsed: unknown;
   try {
@@ -348,6 +458,10 @@ export function parseJudgeV2(
   if (!parsed || typeof parsed !== "object") return undefined;
   const o = parsed as Record<string, unknown>;
   const byRef = new Map(cands.map((c) => [c.ref, c]));
+  // insights 可引用 mN + sN（商机候选）；priorities/must_read 仍只认 mN
+  const insightByRef = new Map<string, JudgeV2Candidate>(
+    [...cands, ...(opts.insightCands ?? [])].map((c) => [c.ref, c]),
+  );
   const carryRefs = opts.carry ?? [];
   const carryByRef = new Map(carryRefs.map((k) => [k.ref, k.cand]));
   const carryUrls = new Set(carryRefs.map((k) => k.cand.entry.url));
@@ -391,9 +505,8 @@ export function parseJudgeV2(
     must_read.push({ title: c.title, url: c.url, why });
   }
 
-  // 2026-12-20：洞察不得与经营重点同题（来源全部落在 priorities 候选上的视为复述，丢弃）。
-  const priorityUrls = new Set(priorities.map((p) => p.url).filter((u): u is string => Boolean(u)));
-
+  // 2026-12-29 方案 A′「不重事」：洞察不得与任一 priority 同事件（同 URL / 标题互含，
+  // 统一走 event-same::sameEvent）；与重点同簇但引用簇内另一篇材料（不同事件）允许。
   const insights: ReportInsight[] = [];
   for (const x of Array.isArray(o.insights) ? o.insights : []) {
     if (!x || typeof x !== "object") continue;
@@ -406,7 +519,7 @@ export function parseJudgeV2(
     let carriedFrom: string | undefined;
     for (const r of refs) {
       const key = str(r);
-      const c = byRef.get(key);
+      const c = insightByRef.get(key);
       if (c?.url) {
         if (!sources.some((s) => s.url === c.url)) sources.push({ title: c.title, url: c.url });
         continue;
@@ -421,7 +534,12 @@ export function parseJudgeV2(
       }
     }
     if (!sources.length) continue;
-    if (!carriedFrom && priorityUrls.size && sources.every((s) => priorityUrls.has(s.url))) continue;
+    const srcUrls = sources.map((s) => s.url);
+    if (
+      priorities.some((p) => sameEvent(topic, srcUrls, p.title ?? "", p.url ? [p.url] : []))
+    ) {
+      continue;
+    }
     const tags = Array.isArray(it.tag) ? it.tag.map(str).filter(Boolean).slice(0, 2) : [];
     const segments = Array.isArray(it.segments) ? it.segments.map(str).filter(Boolean) : [];
     insights.push({
@@ -542,10 +660,16 @@ function endWithPeriod(s: string): string {
  * 确定性兜底：按簇分选 4 槽 + 必读（不与重点同集合）+ 模板 hero/core + 簇来源洞察。
  * 永不为空、永不复读 hero（core 由重点事实另行拼装，相似度 <0.6）。
  */
-export function fallbackJudge(report: DailyReport, cands?: JudgeV2Candidate[]): JudgeDraft {
+export function fallbackJudge(
+  report: DailyReport,
+  cands?: JudgeV2Candidate[],
+  insightCandsArg?: readonly InsightCandidate[],
+): JudgeDraft {
   // 过滤残缺候选（标题 <4 码点/无 url 的条目由 D4 素材门禁最终拦截；兜底先保证不选它）
   const rawPool = cands ?? collectJudgeV2Candidates(report);
   const pool = rawPool.filter((c) => !!c.url && [...(c.title ?? "").trim()].length >= 4);
+  // 未由 runJudgeV2 传入时自行构造商机候选（单测/离线兜底路径）
+  const insightCands = insightCandsArg ?? collectInsightCandidates(report, pool);
   const clusters = clusterSections(report).filter((c) => !c.tabs.includes("ipo"));
   const target = targetPrioritySlots(clusters.length, 4);
   const pCands = pool.slice(0, Math.min(target, pool.length));
@@ -596,14 +720,24 @@ export function fallbackJudge(report: DailyReport, cands?: JudgeV2Candidate[]): 
     }
   }
 
-  // 2026-12-20：兜底洞察优先取未进重点的候选（不与经营重点同题）；
-  // 仅当剩余候选不足 4 条（个别候选残缺）时，才从已进重点的候选中补齐到 4 条。
+  // 2026-12-29 方案 A′「不重事」：兜底洞察取自商机候选 sN（当日新增优先）与非重点 mN，
+  // 不从重点簇代表派生、不与任一重点同事件；与重点同簇的洞察合计最多 1 条。
   const insights: ReportInsight[] = [];
+  const priorityUrls = new Set(pCands.map((c) => c.url).filter((u): u is string => !!u));
+  const priorityClusters = new Set(pCands.map((c) => c.clusterId).filter((x): x is string => !!x));
+  const usedPriorityCluster = new Set<string>();
   const pushInsight = (c: JudgeV2Candidate): void => {
     if (!c.url) return;
+    if (priorityUrls.has(c.url)) return;
     if (insights.some((x) => (x.sources ?? []).some((s) => s.url === c.url))) return;
     const topic = cutPlain(c.title.trim(), 40);
     if (topic.length < 4) return;
+    if (priorities.some((p) => sameEvent(topic, [c.url as string], p.title ?? "", p.url ? [p.url] : []))) return;
+    // 每个重点簇最多 1 条洞察（且须为簇内另一篇材料的不同事件，不同 URL 已由上面保证）
+    if (c.clusterId && priorityClusters.has(c.clusterId)) {
+      if (usedPriorityCluster.has(c.clusterId)) return;
+    }
+    if (c.clusterId && priorityClusters.has(c.clusterId)) usedPriorityCluster.add(c.clusterId);
     const tabs = tabsLabelOf(c.clusterTabs);
     insights.push({
       topic: scrub(topic),
@@ -622,15 +756,11 @@ export function fallbackJudge(report: DailyReport, cands?: JudgeV2Candidate[]): 
       sources: [{ title: c.title, url: c.url }],
     });
   };
-  for (const c of rest.length ? rest : pool) {
+  const sFresh = insightCands.filter((c) => c.freshness !== "seen");
+  const sSeen = insightCands.filter((c) => c.freshness === "seen");
+  for (const c of [...sFresh, ...rest, ...sSeen]) {
     if (insights.length >= JUDGE_INSIGHTS_MAX) break;
     pushInsight(c);
-  }
-  if (rest.length && insights.length < 4) {
-    for (const c of pCands) {
-      if (insights.length >= 4) break;
-      pushInsight(c);
-    }
   }
 
   return {
@@ -670,11 +800,29 @@ export async function runJudgeV2(
       deliveries?: readonly DeliveryLike[];
       excerptByUrl?: ReadonlyMap<string, string> | Record<string, string>;
     };
+    /**
+     * 事件记忆库（2026-12-29 方案 A′）：用于给候选标「当日新增 / 近几日已播」，
+     * 让洞察优先选当日新鲜线索，避免全盘落回续报旧料。组合根读盘传入。
+     */
+    eventMemory?: EventMemoryStore;
   },
 ): Promise<JudgeV2Result> {
   const clusters = clusterSections(report);
-  const cands = collectJudgeV2Candidates(report);
   const dateKey = opts.date ?? report.date;
+  const cands: JudgeV2Candidate[] = collectJudgeV2Candidates(report).map((c) => {
+    const fresh = freshnessOf({ title: c.title, summary: c.fact, url: c.url }, opts.eventMemory, dateKey);
+    return fresh ? { ...c, freshness: fresh } : c;
+  });
+  // 商机候选（sN）：当日终稿里簇代表之外的条目（同簇其他成员 / 未进 top8 簇）
+  const insightCands = collectInsightCandidates(report, cands, {
+    ...(opts.eventMemory ? { eventMemory: opts.eventMemory } : {}),
+    date: dateKey,
+  });
+  const freshUrls = new Set<string>(
+    [...cands, ...insightCands]
+      .filter((c) => c.freshness === "fresh" && c.url)
+      .map((c) => c.url as string),
+  );
   // 遗珠计划：今日新鲜质量 → 配额；库存 T-1/T-2 未消费 → 候选（≤4）
   const carryPlan = planInsightCarry(report, opts.insightStock?.stock, {
     today: dateKey,
@@ -686,7 +834,7 @@ export async function runJudgeV2(
       ? carryPlan.candidates.map((cand, i) => ({ ref: `${JUDGE_CARRY_REF_PREFIX}${i + 1}`, cand }))
       : [];
   const carryUrls = new Set(carryFeed.map((k) => k.cand.entry.url));
-  const ctx = judgeLintContext(report, clusters, carryUrls);
+  const ctx = judgeLintContext(report, clusters, carryUrls, freshUrls);
   const carryFunnel = (selected: number): InsightCarryFunnel => ({
     inStock: carryPlan.stats.inStock,
     candidates: carryPlan.stats.candidates,
@@ -707,6 +855,7 @@ export async function runJudgeV2(
         ...(attempt > 1 && lastIssues.length ? { feedback: formatJudgeFeedback(lastIssues) } : {}),
         targetPriorities: targetPrioritySlots(clusters.length, 4),
         ...(carryFeed.length ? { carry: carryFeed, carryQuota: carryPlan.quota } : {}),
+        ...(insightCands.length ? { insightCands } : {}),
       });
       let raw = "";
       try {
@@ -727,6 +876,7 @@ export async function runJudgeV2(
       }
       const draft = parseJudgeV2(raw, cands, {
         ...(carryFeed.length ? { carry: carryFeed, carryQuota: carryPlan.quota } : {}),
+        ...(insightCands.length ? { insightCands } : {}),
       });
       if (!draft) {
         lastIssues = [{ rule: "PARSE", where: "json", reason: "输出不是可解析的 JSON（或结构不符）" }];
@@ -758,7 +908,7 @@ export async function runJudgeV2(
             .join(" / "),
       );
     }
-    const fb = fallbackJudge(report, cands);
+    const fb = fallbackJudge(report, cands, insightCands);
     const fbIssues = validateJudge(fb, ctx);
     opts.log?.warn(
       "judge-v2",
@@ -768,7 +918,7 @@ export async function runJudgeV2(
     return { draft: fb, source: "fallback", attempts: maxAttempts, issues: lastIssues, carry: carryFunnel(0) };
   }
 
-  const fb = fallbackJudge(report, cands);
+  const fb = fallbackJudge(report, cands, insightCands);
   const fbIssues = validateJudge(fb, ctx);
   opts.log?.warn(
     "judge-v2",

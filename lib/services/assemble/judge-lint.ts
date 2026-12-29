@@ -17,6 +17,7 @@
  */
 import type { ReportBriefPriority, ReportInsight, ReportMustRead } from "../../contracts/report";
 import { isMarketViewInsight } from "../enrich/executive-summary";
+import { sameEvent } from "./event-same";
 
 export type JudgeLintRule = "L1" | "L2" | "L3" | "L4" | "L5" | "L6" | "L7" | "L8" | "PARSE";
 
@@ -45,6 +46,11 @@ export interface JudgeLintContext {
   /** 终稿簇数（决定固定槽位 target = min(4, 簇数)）；缺省按 4。 */
   clusterCount?: number;
   targetPriorities?: number;
+  /**
+   * 当日新增/有进展候选的 URL 集（2026-12-29 方案 A′：洞察至少 2 条来自当日新增）。
+   * 缺省（无事件记忆基线）时不强制，避免单测/离线场景误杀。
+   */
+  freshUrls?: ReadonlySet<string>;
 }
 
 export const JUDGE_CORE_MIN_CHARS = 60;
@@ -262,15 +268,60 @@ export function validateJudge(draft: JudgeDraft, ctx: JudgeLintContext): JudgeLi
     }
   }
 
-  // ── L5 洞察来源 ──
+  // ── L5 洞察来源 + 同题不同视角（2026-12-29 方案 A）──
   if (insights.length > JUDGE_INSIGHTS_MAX) {
     push("L5", "insights", `洞察条数 ${insights.length} 超过上限 ${JUDGE_INSIGHTS_MAX}`);
   }
   if (insights.length === 0) push("L5", "insights", "洞察不得为空");
+  // ── L5 洞察来源 + 「不重事」（2026-12-29 方案 A′）──
+  // ① 洞察不得与经营重点同事件（同 URL / 标题互含，统一走 event-same::sameEvent）；
+  // ② 同一重点簇最多 1 条洞察，且必须是簇内另一篇材料的不同事件；
+  // ③ 有当日新鲜度基线时，至少 2 条来自当日新增/有进展（不得全是近几日已播续报）。
+  const clusterOf = (u?: string): string | undefined =>
+    u ? ctx.clusterByUrl?.get(u) ?? u : undefined;
+  const priorityClusters = new Set(
+    priorities
+      .map((p) => clusterOf(p.url) ?? p.clusterId)
+      .filter((x): x is string => !!x),
+  );
+  const sameClusterCounts = new Map<string, number>();
   insights.forEach((ins, i) => {
     const srcs = ins.sources ?? [];
     if (srcs.length < 1) push("L5", `insights[${i}]:${ins.topic ?? ""}`, "洞察缺少来源（至少 1 条且 ∈ sections）");
+    const urls = srcs.map((s) => s?.url ?? "").filter(Boolean);
+    const hit = priorities.find((p) =>
+      sameEvent(ins.topic ?? "", urls, p.title ?? "", p.url ? [p.url] : []),
+    );
+    if (hit) {
+      push(
+        "L5",
+        `insights[${i}]:${ins.topic ?? ""}`,
+        `与经营重点同事件「${hit.short ?? hit.title ?? ""}」（不得把同一件事在重点与商机各讲一遍）`,
+      );
+    }
+    const hitClusters = new Set(
+      srcs
+        .map((s) => clusterOf(s?.url))
+        .filter((cid): cid is string => !!cid && priorityClusters.has(cid)),
+    );
+    for (const cid of hitClusters) sameClusterCounts.set(cid, (sameClusterCounts.get(cid) ?? 0) + 1);
   });
+  const overClusters = [...sameClusterCounts.entries()].filter(([, n]) => n > 1);
+  if (overClusters.length) {
+    push(
+      "L5",
+      "insights",
+      `重点簇 ${overClusters.map(([cid, n]) => `${cid}×${n}`).join("、")} 的洞察超过 1 条（每个重点簇最多 1 条，且须为簇内另一篇材料的不同事件）`,
+    );
+  }
+  if (ctx.freshUrls && ctx.freshUrls.size >= 2) {
+    const freshCount = insights.filter((ins) =>
+      (ins.sources ?? []).some((s) => !!s?.url && ctx.freshUrls!.has(s.url)),
+    ).length;
+    if (freshCount < 2) {
+      push("L5", "insights", `来自当日新增/有进展的洞察仅 ${freshCount} 条（要求 ≥2，不得全是近几日已播续报）`);
+    }
+  }
 
   // ── L6 非市场观点 ──
   insights.forEach((ins, i) => {
