@@ -129,7 +129,7 @@ test("② 八模块结构：页头状态 + 定调 + 必读 + 商机 + 风险 + �
   assert.deepEqual(ids, ["dv-priorities", "dv-attention", "dv-risk", "dv-opportunity", "dv-glance", "dv-stock", "dv-domains", "dv-legacy"]);
   assert.ok(d.includes('id="dv-core"'), "核心判断不是 dv-mod，单独常驻");
   assert.ok(d.includes("生成日") && d.includes("资讯") && d.includes("重点 3"), "页头数据状态齐全且紧凑");
-  for (const title of ["核心判断", "今日经营重点", "管理层关注", "股市行情", "商机洞察", "风险预警", "值得一扫", "六大经营领域", "专业内容与深度阅读"]) {
+  for (const title of ["核心判断", "今日经营重点", "管理层关注", "股市行情", "商机洞察", "风险预警", "简讯速览", "六大经营领域", "专业内容与深度阅读"]) {
     assert.ok(d.includes(title), `缺模块：${title}`);
   }
   assert.ok(!d.includes('id="dv-key"') && !d.includes("三件重点变化"), "三件重点变化并入经营重点，不再单独成模块");

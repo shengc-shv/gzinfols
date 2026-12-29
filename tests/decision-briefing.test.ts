@@ -229,7 +229,7 @@ test("口播顺序对齐页面：核心→重点→管理关注→风险→商�
     "管理层关注方面",
     "风险方面",
     "商机线索方面",
-    "值得一扫方面",
+    "简讯速览方面",
     "股市方面",
     "IPO线索方面",
   ];
@@ -374,7 +374,7 @@ test("IPO 不泄漏到其他板块：经营重点/商机/管理层关注/风险/
   assert.ok(beforeIpo.includes("存款客户计息规则衔接空档"), "非 IPO 商机照常口播");
   assert.ok(!out.script.includes("管理层关注方面"), "仅引 IPO 的管理层关注不播");
   assert.ok(!out.script.includes("风险方面"), "仅引 IPO 的风险不播");
-  assert.ok(beforeIpo.includes("值得一扫方面") && beforeIpo.includes("某行下调存款利率加点上限"));
+  assert.ok(beforeIpo.includes("简讯速览方面") && beforeIpo.includes("某行下调存款利率加点上限"));
 });
 
 // —— 2026-12-01 sc：商机口播补事实由头 ——
@@ -556,7 +556,7 @@ test("方案 A′：口播商机段只播不与重点同事件的洞察，且完
   ] as never;
   const s = assembleDecisionBriefingScript(r)!.script;
   const start = s.indexOf("商机线索方面");
-  const end = s.indexOf("值得一扫方面");
+  const end = s.indexOf("简讯速览方面");
   const seg = s.slice(start, end > start ? end : undefined);
   assert.ok(!seg.includes("同事件的商机复述"), "同事件洞察不进商机段");
   assert.ok(
@@ -636,18 +636,18 @@ test("值得一扫标题进口播：与页面共用选择器，只念未进上�
   );
   const out = assembleDecisionBriefingScript(r)!;
   assert.ok(
-    out.script.includes("值得一扫方面，某行下调存款利率加点上限。"),
+    out.script.includes("简讯速览方面，某行下调存款利率加点上限。"),
     "口播念值得一扫标题",
   );
   assert.equal(out.parts.glance, "某行下调存款利率加点上限");
   assert.ok(
-    out.script.indexOf("值得一扫方面") > out.script.indexOf("贵金属持仓客户浮亏面扩大"),
+    out.script.indexOf("简讯速览方面") > out.script.indexOf("贵金属持仓客户浮亏面扩大"),
     "排在商机主体之后",
   );
-  assert.ok(out.script.indexOf("值得一扫方面") < out.script.indexOf("IPO线索方面"), "排在 IPO 线索之前（页面顺序）");
+  assert.ok(out.script.indexOf("简讯速览方面") < out.script.indexOf("IPO线索方面"), "排在 IPO 线索之前（页面顺序）");
   assert.ok(!out.script.includes("已进上方模块的旧闻"), "已在上方模块出现的不重复念");
   assert.ok(!out.script.includes("一般关注不进速览"), "importance<2 不进值得一扫");
-  const glanceLine = out.script.split("\n").find((l) => l.startsWith("值得一扫方面"))!;
+  const glanceLine = out.script.split("\n").find((l) => l.startsWith("简讯速览方面"))!;
   assert.ok(!glanceLine.includes("技威"), "IPO 板块条目不进值得一扫");
 });
 
@@ -679,7 +679,7 @@ test("值得一扫口径一致：重标定后的报告，页面选择器与口�
   const rep = recalibrateImportance(JSON.parse(fs.readFileSync(p, "utf8")) as DailyReport);
   const picked = selectGlanceItems(rep).map((it) => it.title_cn);
   const out = assembleDecisionBriefingScript(rep)!;
-  const spoken = out.script.split("\n").find((l) => l.startsWith("值得一扫方面")) ?? "";
+  const spoken = out.script.split("\n").find((l) => l.startsWith("简讯速览方面")) ?? "";
   assert.ok(picked.length > 0, "重标定后值得一扫应有内容");
   for (const t of picked) {
     // 口播会做 30 字截断/标点压缩，用前 10 字核同一批
@@ -776,9 +776,9 @@ test("同簇材料不进口播；值得一扫只念主标题且与经营重点�
   const script = assembleDecisionBriefingScript(r)!.script;
   assert.ok(!script.includes("同簇材料"), "内部聚类术语不得念出");
   assert.ok(!script.includes("东风路迈入地铁全覆盖"), "同簇事实参考不另占口播槽");
-  assert.ok(script.includes("值得一扫方面，2026银行理财更从容面对赎回潮。"), "只念｜前主标题");
+  assert.ok(script.includes("简讯速览方面，2026银行理财更从容面对赎回潮。"), "只念｜前主标题");
   assert.ok(!script.includes("｜") && !script.includes("中国经济年报"), "竖线及副标题不念");
-  const glanceLine = script.split("\n").find((l) => l.startsWith("值得一扫方面")) ?? "";
+  const glanceLine = script.split("\n").find((l) => l.startsWith("简讯速览方面")) ?? "";
   assert.ok(
     !glanceLine.includes("央行就个人存款发布重要内容"),
     "与经营重点同标题的条目不得在值得一扫重复",

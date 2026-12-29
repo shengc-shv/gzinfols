@@ -39,6 +39,7 @@ import {
 } from "../select/insight-stock";
 import {
   formatJudgeFeedback,
+  takeawayProblems,
   JUDGE_CORE_MAX_CHARS,
   JUDGE_CORE_MIN_CHARS,
   JUDGE_HERO_MAX_CHARS,
@@ -100,6 +101,24 @@ function tabsLabelOf(tabs?: readonly string[]): string {
 
 function str(v: unknown): string {
   return typeof v === "string" ? v.trim() : "";
+}
+
+/**
+ * 剥离「同簇材料…」内部参考句（2026-12-29 方案 C）：judge prompt 会把同簇其余材料
+ * 喂给 LLM 当事实参考，LLM 偶尔写进 what（12-29 页面/推送实际出现「同簇材料还显示…」）。
+ * 该话术对读者/听众是噪音，在解析落盘前确定性清掉（口播层 119266e 另有兜底）。
+ */
+export function stripClusterLeak(raw: string): string {
+  const s = (raw ?? "").trim();
+  if (!s) return s;
+  const stripped = s
+    .replace(/[，,；;、]?\s*同簇材料(?:还显示|还提到|显示|提到|包括)?\s*[:：]?[^。！？]*[。！？]?/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/[；;，,]+$/u, "")
+    .trim();
+  // 删除尾句时原句号会一并被吃掉 → 若原文本以句末标点结尾，补回句号保持可读
+  if (stripped && /[。！？!?]$/.test(s) && !/[。！？!?]$/.test(stripped)) return `${stripped}。`;
+  return stripped;
 }
 
 /**
@@ -342,11 +361,11 @@ export function buildJudgeV2Prompt(
     "2. 除 priorities[].impact（「经营应对建议」，可写「建议…」「接下来可…」等应对措辞）外，全篇只写事实、判断与影响，**不写操作建议/行动指令**（禁止「建议」「应当」「应该」「尽快」「需尽快」「需要尽快」「务必」「抓紧」「重点推进」「应立即」等），不得出现「值得关注」「值得重视」「详见报告」「持续跟踪」这类空转句。",
     "3. 所有引用只能用候选的 ref（mN / sN / kN），不得输出 URL，不得自造 ref；priorities 与 must_read 只能引用 mN，insights 可引用 mN 与 sN（及配额内的 kN）。",
     `4. priorities（今日经营重点）：固定 ${target} 条（候选簇少于 4 时按实际簇数）；按簇分从高到低排序；**每簇最多 1 槽**（同一候选 ref/clusterId 不得出现两条）；**两段式**：what = 发生了什么（主体/事件/关键数字，不复述 short），impact = 经营应对建议（对广州分行零售经营意味着什么 + 建议如何应对、接下来重点看什么；合并原「影响」与「关注点」，不再单独输出 watch）；short 是标题级短句（≤18字，只留事实主干，不写完整句、不带标点结尾、不展开）。**经营重点必须与广东/广州分行零售经营相关**（本地政策、本地同业、全国性政策或市场变化）；外省区域性同业个案（如某省城商行合并重组）与广州经营无直接关系，只能当普通信息留在板块列表，不得进入 priorities / must_read / insights。`,
-    "5. 每簇同簇材料只作事实参考，不得另占一槽。",
+    "5. 每簇同簇材料只作事实参考，不得另占一槽；**不得把「同簇材料还显示/还提到…」写进 what / impact / short / insights 文案**（那是给判断层的内部参考，写给读者/听众会变成旁支噪音）。",
     "6. must_read（今日必读）：选 1~4 条（优先 4 条），只能从候选 ref 选；**不得与 priorities 完全同集合**（至少 1 条来自不同候选）；只输出 ref，why 由系统回填。",
     `7. hero_line（今日定调）：${JUDGE_HERO_MIN_CHARS}~${JUDGE_HERO_MAX_CHARS} 字，用「今天主要看N个方面：方面1；方面2；…」句式，用「；」分 2~4 个方面，**每个方面必须对应一个重点候选的主题**（至少覆盖 2 个重点簇）；不复述 core_judgment，不写建议。`,
-    `8. core_judgment（核心判断）：只做今日主判断，**${JUDGE_CORE_MIN_CHARS}~${JUDGE_CORE_MAX_CHARS} 字**（30 秒能读完）；必须覆盖至少 2 个重点簇的主题；不得与 hero_line 雷同（相似度须 <0.6，禁止把 hero 改几个字重复）；**不得把 priorities 的 what / impact 原句搬进来复述**（细节交给经营重点，判断层只说判断）；不要写成分点清单。`,
-    "9. core_takeaway：一句话业务落点（≤50 字），只归纳重点里的真实关联，不编造统一主线；可留空。",
+    `8. core_judgment（核心判断）：只做今日主判断，**${JUDGE_CORE_MIN_CHARS}~${JUDGE_CORE_MAX_CHARS} 字**（30 秒能读完）；4 条重点时必须覆盖至少 3 个重点簇的主题，重点不足 4 条时至少覆盖 2 个重点簇的主题；不得与 hero_line 雷同（相似度须 <0.6，禁止把 hero 改几个字重复）；**不得把 priorities 的 what / impact 原句搬进来复述**（细节交给经营重点，判断层只说判断）；不要写成分点清单。`,
+    "9. core_takeaway：一句话业务落点（≤50 字），主题必须是 core_judgment 里已经出现的，数字须在判断与重点里有出处，不得引入判断里没有的新主题、新数字，不编造统一主线；可留空。",
     `10. insights（商机洞察）：4~${JUDGE_INSIGHTS_MAX} 条；每条 {topic, basis, impact, tag, segments, group, refs}；topic 一句话主题（≥4字），basis 交代事实由头（20~30字），impact 说明对客群/业务的影响；refs 至少 1 个候选 ref（来源链接由系统回填）；**不重事（2026-12-29 口径）**：洞察不得与 priorities 讲同一事件——不得与任一 priority 同 URL 或同一事件，禁止把重点事件换个说法再写一遍，不得从重点簇的代表条（mN）派生；同一重点簇最多 1 条洞察，且必须引用该簇内**另一篇材料**（商机候选 sN 里的同簇成员，另一个事实/事件），单条材料的簇不得出洞察；**优先从商机候选 sN 里选**（标「新」=当日新增/有进展，标「已播」=近几日已播续报）：至少 2 条来自标「新」的候选，标「已播」的续报最多占半数；也可选未进重点的 mN（标「新」的优先）；不得是纯市场观点（券商研判/估值/配置建议类）。`,
     "11. 只输出严格 JSON，不要解释文字；字段缺失或长度不符会被校验拒绝。",
     "12. **自指称谓零废话**：除引用外部同业机构名外，全文（尤其 priorities[].impact / short、insights、core_takeaway）不得出现「广州分行」「广州分行零售条线」「广州分行财富条线」「分行零售条线」「我行」「本行」这类自指称谓——读者就是本行零售条线，写了既耗字数又占口播时长。建议直接写动作：写「建议梳理…」而不是「建议广州分行零售条线梳理…」。涉及外部同业（如中行广东分行）仍须点名，不受此限。",
@@ -473,11 +492,11 @@ export function parseJudgeV2(
     const p = x as Record<string, unknown>;
     const c = byRef.get(str(p.ref));
     if (!c) continue;
-    const short = cutPlain(str(p.short), 18);
-    const what = cutClean(str(p.what), 110);
-    const impact = cutClean(str(p.impact), 130);
+    const short = cutPlain(stripClusterLeak(str(p.short)), 18);
+    const what = cutClean(stripClusterLeak(str(p.what)), 110);
+    const impact = cutClean(stripClusterLeak(str(p.impact)), 130);
     // watch 已合并进 impact（2026-12-20 两段式）；旧模型若仍输出则保留在字段里兼容，不参与校验必填
-    const watch = cutPlain(str(p.watch), 80);
+    const watch = cutPlain(stripClusterLeak(str(p.watch)), 80);
     if (!short || !what || !impact) continue;
     if (c.url && seenUrl.has(c.url)) continue;
     if (c.url) seenUrl.add(c.url);
@@ -511,8 +530,8 @@ export function parseJudgeV2(
   for (const x of Array.isArray(o.insights) ? o.insights : []) {
     if (!x || typeof x !== "object") continue;
     const it = x as Record<string, unknown>;
-    const topic = str(it.topic);
-    const impact = str(it.impact);
+    const topic = stripClusterLeak(str(it.topic));
+    const impact = stripClusterLeak(str(it.impact));
     if (!topic || !impact) continue;
     const refs = Array.isArray(it.refs) ? it.refs : [];
     const sources: Array<{ title: string; url: string }> = [];
@@ -546,7 +565,7 @@ export function parseJudgeV2(
       topic,
       tags,
       impact,
-      ...(str(it.basis) ? { basis: cutClean(str(it.basis), 60) } : {}),
+      ...(str(it.basis) ? { basis: cutClean(stripClusterLeak(str(it.basis)), 60) } : {}),
       ...(segments.length ? { segments } : {}),
       ...(str(it.group) ? { group: str(it.group) } : {}),
       sources,
@@ -560,10 +579,16 @@ export function parseJudgeV2(
     ? enforceCarryInsights(insights, { maxCarry: opts.carryQuota ?? 0, carryUrls }).insights
     : insights;
 
+  const core = fitCoreJudgment(str(o.core_judgment));
+  // 2026-12-29 方案 B：落点出处校验 —— 无出处（引入判断/重点都没出现的主题或数字）直接丢弃，
+  // 落点是可选字段，不因它整份判断层回退。
+  const rawTakeaway = str(o.core_takeaway);
+  const takeaway =
+    rawTakeaway && takeawayProblems(rawTakeaway, core, priorities).length === 0 ? rawTakeaway : "";
   return {
     hero_line: str(o.hero_line),
-    core_judgment: fitCoreJudgment(str(o.core_judgment)),
-    ...(str(o.core_takeaway) ? { core_takeaway: str(o.core_takeaway) } : {}),
+    core_judgment: core,
+    ...(takeaway ? { core_takeaway: takeaway } : {}),
     priorities,
     must_read,
     insights: finalInsights,
@@ -609,8 +634,8 @@ function themeLabelOf(title: string): string {
 
 function fallbackPriority(c: JudgeV2Candidate): ReportBriefPriority {
   // 2026-12-23：用户可见字段一律去省略号截断；模板不得泄漏内部枚举（policy_market / biz_insight）
-  const short = cutPlain(scrub(c.title), 18);
-  const what = cutClean(scrub((c.fact || c.title).trim()), 100);
+  const short = cutPlain(stripClusterLeak(scrub(c.title)), 18);
+  const what = cutClean(stripClusterLeak(scrub((c.fact || c.title).trim())), 100);
   const tabs = tabsLabelOf(c.clusterTabs);
   const impact = cutClean(
     scrub(
@@ -676,13 +701,13 @@ export function fallbackJudge(
   const priorities = pCands.map(fallbackPriority);
   const hero_line = fallbackHero(priorities);
 
-  const top = priorities.slice(0, Math.min(2, priorities.length));
-  // 2026-12-20：判断层只给判断，60~120 字（不复述重点 what，细节交给经营重点三段式）。
-  // 2026-12-23：兜底核心改用重点事实拼装（不再输出「牵动客群需求与产品供给…」这类模板句）。
+  // 2026-12-29 方案 B：兜底核心覆盖前 3 个重点簇（4 槽时 L4 要求 ≥3）；
+  // 用 short 原文拼装，既保证 mentionsPriority 命中，也把长度压在 120 字内。
+  const top = priorities.slice(0, Math.min(3, priorities.length));
   const core_judgment = (() => {
     if (!top.length) return "";
     const parts = top
-      .map((p) => cutClean(scrub(p.what), 38).replace(/[。！？；;，,、\s]+$/u, ""))
+      .map((p) => cutPlain(scrub(p.short || p.title || ""), 18).replace(/[，,、；;：:。！？\s]+$/u, ""))
       .filter(Boolean);
     const labels = top.map((p) => themeLabelOf(p.title));
     let raw = parts.length ? `今日主线：${parts.join("；")}（${labels.join("、")}）。` : "";
@@ -692,7 +717,7 @@ export function fallbackJudge(
   })();
   const core_takeaway = top.length
     ? cutClean(
-        scrub(`业务落点集中在${top.map((p) => cutPlain(p.short, 18)).join("与")}相关方向，后续以官方数据与业务反馈验证。`),
+        scrub(`业务落点集中在${top.map((p) => cutPlain(p.short, 18)).join("、")}相关方向。`),
         50,
       )
     : undefined;
@@ -730,7 +755,7 @@ export function fallbackJudge(
     if (!c.url) return;
     if (priorityUrls.has(c.url)) return;
     if (insights.some((x) => (x.sources ?? []).some((s) => s.url === c.url))) return;
-    const topic = cutPlain(c.title.trim(), 40);
+    const topic = cutPlain(stripClusterLeak(c.title.trim()), 40);
     if (topic.length < 4) return;
     if (priorities.some((p) => sameEvent(topic, [c.url as string], p.title ?? "", p.url ? [p.url] : []))) return;
     // 每个重点簇最多 1 条洞察（且须为簇内另一篇材料的不同事件，不同 URL 已由上面保证）
@@ -752,7 +777,7 @@ export function fallbackJudge(
         ),
         90,
       ),
-      basis: cutClean(scrub((c.fact || c.title).trim()), 60),
+      basis: cutClean(stripClusterLeak(scrub((c.fact || c.title).trim())), 60),
       sources: [{ title: c.title, url: c.url }],
     });
   };

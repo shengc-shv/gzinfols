@@ -92,8 +92,10 @@ function loadStoreDigest(storePath: string): {
       heroLine: store.executive?.hero_line ?? "",
       // 今日核心（2026-12-01）：取自报告 JSON 的 brief（见 mergeReportDigest），store 侧无值。
       coreLine: "",
-      // push_line 存在即优先（含空串 = 口播没念 IPO → 整行消失）；老 store 才回退 LLM 稿
-      ipoLine: store.executive?.guangdong_ipo?.push_line ?? store.executive?.guangdong_ipo?.spoken ?? "",
+      // 2026-12-29 方案 C：推送 IPO 行只认 push_line（与页面同白名单/同企业集生成；
+      // 空串 = 7 天去重后无可推行 → 整行消失）。不再回退旧 exec LLM 的 spoken
+      //（12-29 实测 spoken 含「微步信息」而页面按 isIpoDisplayFocus 不显示 → 三处口径不一致）。
+      ipoLine: store.executive?.guangdong_ipo?.push_line ?? "",
       riskTopic: riskBriefOf(store.executive?.risk),
       riskHeadline: (store.executive?.risk?.topic ?? "").trim(),
       stockRecap: store.stock_recap ?? null,
@@ -263,7 +265,22 @@ async function main(): Promise<void> {
   }).format(new Date());
 
   const storeDigest = loadStoreDigest(path.join("history", dateStr, "store.json"));
-  const { heroLine, ipoLine, riskTopic, riskHeadline, stockRecap } = storeDigest;
+  const { heroLine, ipoLine, stockRecap } = storeDigest;
+  // 2026-12-29 方案 C：风险以 report.risk 为准（含 pipeline 兜底），store 旧 exec risk 仅作回退
+  const reportPath = path.join("history", dateStr, `${dateStr}.json`);
+  const reportRisk = (() => {
+    try {
+      if (!fs.existsSync(reportPath)) return undefined;
+      const r = JSON.parse(fs.readFileSync(reportPath, "utf8")) as {
+        risk?: { topic?: string; evidence?: string; impact?: string };
+      };
+      return r?.risk && (r.risk.topic ?? "").trim() ? r.risk : undefined;
+    } catch {
+      return undefined;
+    }
+  })();
+  const riskHeadline = ((reportRisk?.topic ?? "") || storeDigest.riskHeadline).trim();
+  const riskTopic = reportRisk ? riskBriefOf(reportRisk) : storeDigest.riskTopic;
   // 2026-12-28 精简导读口径：焦点/简讯速览/商机洞察/管理层关注/红筹简讯来自报告 JSON，缺失则各自降级
   const { coreLine, attention, redchipLine, focusLines, glanceLines, insightLines, remainingCount } =
     loadReportDigest(path.join("history", dateStr, `${dateStr}.json`), dateStr, riskHeadline);

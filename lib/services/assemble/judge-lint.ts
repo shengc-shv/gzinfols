@@ -79,6 +79,8 @@ const THEME_RULES: ReadonlyArray<readonly [string, RegExp]> = [
 ];
 
 const ADVICE_RE = /(?:建议|应当|应该|尽快|务必|抓紧|需尽快|需要尽快|重点推进|应立即|值得关注|值得重视|详见报告|持续跟踪)/;
+/** 内部参考话术（2026-12-29 方案 C）：同簇材料只供判断层理解事实，不得进读者可见字段。 */
+const CLUSTER_LEAK_RE = /同簇材料/;
 const TRUNCATED_RE = /(?:[-—…]|\.{3}|（?\d{4}[-/]\d{1,2}[-/]?|[：:]\s*\d{4}-)$/;
 
 function textOf(v: unknown): string {
@@ -172,6 +174,34 @@ export function targetPrioritySlots(clusterCount?: number, configured = 4): numb
 }
 
 /**
+ * 落点（core_takeaway）出处校验（2026-12-29 方案 B）：
+ *  - 落点主题必须出现在 core_judgment 里（落点 = 判断的落点；12-29 事故：core 只说理财+降准，
+ *    落点却写「本地场景扩容」，属于判断里没有的新主线）；
+ *  - 落点里出现的数字必须在判断/重点里有出处。
+ * 返回问题列表（空 = 有出处）。纯函数，供 lint 与 parse 清洗共用。
+ */
+export function takeawayProblems(
+  takeaway: string,
+  core: string,
+  priorities: ReadonlyArray<ReportBriefPriority>,
+): string[] {
+  const tk = textOf(takeaway);
+  if (!tk) return [];
+  const issues: string[] = [];
+  const coreThemes = new Set(themesOf(core));
+  const missing = themesOf(tk).filter((t) => !coreThemes.has(t));
+  if (missing.length) issues.push(`落点引入了核心判断里没有的主题：${missing.join("、")}`);
+  const numberCorpus = [
+    core,
+    ...priorities.map((p) => `${p.title ?? ""} ${p.short ?? ""} ${p.what ?? ""} ${p.impact ?? ""}`),
+  ].join(" ");
+  const nums = (tk.match(/\d+(?:\.\d+)?%?/g) ?? []).filter((n) => n.length >= 2 || n.includes("%"));
+  const badNums = nums.filter((n) => !numberCorpus.includes(n));
+  if (badNums.length) issues.push(`落点数字无出处：${badNums.join("、")}`);
+  return issues;
+}
+
+/**
  * 判断层 v2 确定性校验：返回问题清单（空 = 通过）。
  */
 export function validateJudge(draft: JudgeDraft, ctx: JudgeLintContext): JudgeLintIssue[] {
@@ -262,10 +292,15 @@ export function validateJudge(draft: JudgeDraft, ctx: JudgeLintContext): JudgeLi
       push("L4", "core_judgment", `核心判断与导语相似度 ${sim.toFixed(2)}（要求 <${JUDGE_CORE_MAX_SIMILARITY}，防复读）`);
     }
     const cover = coreCoveredPriorities(core, priorities);
-    const need = Math.min(2, priorities.length);
+    // 2026-12-29 方案 B：4 槽时要求覆盖 ≥3 个重点簇（此前 ≥2，12-29 判断漏掉第 1 车指标与第 4 银企直连）
+    const need = priorities.length >= 4 ? 3 : Math.min(2, priorities.length);
     if (priorities.length > 0 && cover < need) {
       push("L4", "core_judgment", `核心判断仅覆盖 ${cover} 个重点簇（要求 ≥${need}）`);
     }
+  }
+  {
+    const tk = textOf(draft.core_takeaway);
+    if (tk) for (const reason of takeawayProblems(tk, core, priorities)) push("L4", "core_takeaway", reason);
   }
 
   // ── L5 洞察来源 + 同题不同视角（2026-12-29 方案 A）──
@@ -350,6 +385,9 @@ export function validateJudge(draft: JudgeDraft, ctx: JudgeLintContext): JudgeLi
   for (const [where, text] of adviceFields) {
     const m = ADVICE_RE.exec(text);
     if (m) push("L7", where, `出现禁止表述「${m[0]}」（经营应对建议字段以外不给操作建议 / 空转句）`);
+    if (CLUSTER_LEAK_RE.test(text)) {
+      push("L7", where, "出现内部参考话术「同簇材料」（不得写进读者可见文案）");
+    }
   }
 
   // ── L8 残缺（空/单字/截断） ──

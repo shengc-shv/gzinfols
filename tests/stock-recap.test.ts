@@ -14,6 +14,7 @@ import assert from "node:assert/strict";
 import {
   dedupSectorPrefix,
   rankHkStockItems,
+  sanitizeOverview,
   synthesizeRecapFromQuotes,
   type StockItem,
 } from "../lib/services/market/recap";
@@ -120,4 +121,23 @@ test("dedupSectorPrefix：去掉二字叠词前缀但不误伤正常叠词", () 
   assert.equal(dedupSectorPrefix("沪深沪深两市成交额仅1.13万亿"), "沪深两市成交额仅1.13万亿");
   assert.equal(dedupSectorPrefix("科网股、汽车股普跌"), "科网股、汽车股普跌");
   assert.equal(dedupSectorPrefix("高高兴兴"), "高高兴兴");
+});
+
+// 2026-12-29 方案 C：overview 无锚主观尾句剥离（12-29 美股「市场对牛市持续性存疑」）
+test("sanitizeOverview：剥离无数字/无素材锚的主观尾句，保留首句与数字句与原文分隔符", () => {
+  const anchors = "Under Armour获Fairfax披露2330万美元增持，股价走强。伯克希尔近30%投票权股份转入巴菲特家族遗产。";
+  assert.equal(
+    sanitizeOverview("三大指数小幅收跌，纳指跌0.38%领跌，市场对牛市持续性存疑。", anchors),
+    "三大指数小幅收跌，纳指跌0.38%领跌。",
+  );
+  // 有素材锚的主观句保留
+  assert.equal(
+    sanitizeOverview("纳指跌0.38%，受AI财报超预期拖累。", "AI财报超预期，多家科技股回落。"),
+    "纳指跌0.38%，受AI财报超预期拖累。",
+  );
+  // 正常事实句（分号结构）不被改写
+  assert.equal(
+    sanitizeOverview("上证指数收报3553.67点（-0.11%）；深证成指收报10274.88点（-0.34%）。", ""),
+    "上证指数收报3553.67点（-0.11%）；深证成指收报10274.88点（-0.34%）。",
+  );
 });

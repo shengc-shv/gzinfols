@@ -141,15 +141,68 @@ export function dedupSectorPrefix(s: string): string {
   return s.replace(/^([\u4e00-\u9fff]{2})\1/, "$1");
 }
 
+const SUBJECTIVE_RE = /存疑|看好|看空|担忧|有望|或将|预计|预期|认为|料将|牛市|熊市|后市|机构/;
+
+function bigramSet(s: string): Set<string> {
+  const c = (s ?? "").toLowerCase().replace(/[\s，。！？、；：“”‘’（）()《》\-—·.,:;!?%]/g, "");
+  const out = new Set<string>();
+  for (let i = 0; i + 1 < c.length; i++) out.add(c.slice(i, i + 2));
+  return out;
+}
+
+/**
+ * overview 事实锚清洗（2026-12-29 方案 C）：
+ * 12-29 美股 overview「…市场对牛市持续性存疑。」在页面/口播都被念出，但当日输入
+ * （sectors/指数）没有任何事实支撑。
+ * 规则：首句保留（通常是涨跌事实）；后续分句只有「含数字」或「与输入素材有 ≥2 个
+ * bigram 重合」才保留，无数字、无素材锚且带主观词的尾句剥离。
+ */
+export function sanitizeOverview(overview: string, anchors = ""): string {
+  const s = (overview ?? "").trim();
+  if (!s) return s;
+  const re = /([^，,；;。]+)([，,；;。]?)/g;
+  const clauses: string[] = [];
+  const seps: string[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(s))) {
+    const c = m[1].trim();
+    if (!c) continue;
+    clauses.push(c);
+    seps.push(m[2] || "");
+  }
+  if (clauses.length <= 1) return s;
+  const anchorGrams = bigramSet(anchors);
+  const kept = clauses.filter((c, i) => {
+    if (i === 0) return true;
+    if (/\d/.test(c)) return true;
+    let hit = 0;
+    for (const g of bigramSet(c)) if (anchorGrams.has(g)) hit++;
+    if (hit >= 2) return true;
+    return !SUBJECTIVE_RE.test(c);
+  });
+  const out: string[] = [];
+  kept.forEach((c, idx) => {
+    if (idx === kept.length - 1) out.push(c);
+    else {
+      const i = clauses.indexOf(c);
+      const sep = seps[i] ?? "";
+      out.push(c + (/[，,；;。]/.test(sep) ? sep : "，"));
+    }
+  });
+  let joined = out.join("");
+  if (!/[。！？!?]$/.test(joined) && /[。！？!?]$/.test(s)) joined += "。";
+  return joined;
+}
+
 function normalizeCard(parsed: unknown): MarketCard {
   const p = (parsed ?? {}) as Partial<MarketCard>;
-  const overview = typeof p.overview === "string" ? p.overview.trim() : "";
   const sectors = Array.isArray(p.sectors)
     ? p.sectors
         .filter((s) => typeof s === "string" && s.trim())
         .map((s) => dedupSectorPrefix(s.trim()))
         .slice(0, 5)
     : [];
+  const overview = sanitizeOverview(typeof p.overview === "string" ? p.overview.trim() : "", sectors.join(" "));
   const spoken = typeof p.spoken === "string" && p.spoken.trim() ? p.spoken.trim() : undefined;
   return { overview, sectors, spoken };
 }

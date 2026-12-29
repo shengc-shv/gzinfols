@@ -21,6 +21,7 @@ import { applyCrossDayGate, type CrossDayHistoryDay } from "../services/enrich/c
 import { attachInsightAudit, auditInsights } from "../services/assemble/insight-consistency";
 import { buildAttention } from "../services/assemble/attention";
 import { buildBrief, promoteCriticalRisk } from "../services/assemble/brief";
+import { fallbackRiskOf } from "../services/assemble/risk-fallback";
 import { applyJudgeDraft, applyJudgeFallbackDraft, auditJudgeReport, runJudgeV2 } from "../services/assemble/judge-v2";
 import { generateCoreTakeaway } from "../services/assemble/takeaway";
 import { recalibrateImportance } from "../services/assemble/importance";
@@ -47,7 +48,7 @@ import {
   buildGdIpoPushLine,
   isIpoDisplayFocus,
 } from "../services/classify/gd-ipo-spoken";
-import { loadHistoryStore, loadExecStore, loadEventMemory, saveEventMemory, writeIpoPushLineStore, loadRecentReportSections, loadInsightStock, saveInsightStock } from "../adapters/persistence";
+import { loadHistoryStore, loadExecStore, loadEventMemory, saveEventMemory, writeExecStore, writeIpoPushLineStore, loadRecentReportSections, loadInsightStock, saveInsightStock } from "../adapters/persistence";
 import { INSIGHT_STOCK_DAYS, INSIGHT_STOCK_MIN_SCORE, updateInsightStock } from "../services/select/insight-stock";
 import { selectGlanceItems } from "../services/assemble/glance";
 import { llmCallStats } from "../adapters/llm-log";
@@ -180,6 +181,16 @@ export async function runPipeline(
           capped = { ...capped, insightFunnel: { ...baseFunnel, carry: res.carry } };
         }
         judgeV2Applied = true;
+        // 2026-12-29 方案 B · 定调单一真源：判断层定调落盘后同步回 store.executive.hero_line，
+        // 消除「report.hero_line ≠ store.executive.hero_line」两套定调并存（12-22~12-29 连续 8 天不一致）。
+        try {
+          const prevExec = loadExecStore(ctx.date);
+          if (prevExec && prevExec.hero_line !== capped.hero_line) {
+            writeExecStore(ctx.date, { ...prevExec, hero_line: capped.hero_line });
+          }
+        } catch {
+          // 回填失败不阻断主流程；发布前质量门会兜底拦 HERO_SPLIT
+        }
         ctx.log.info(
           "judge-v2",
           `判断层 v2 已写入（${res.source === "llm" ? "LLM 同源" : "确定性兜底"}，尝试 ${res.attempts} 次）：` +
@@ -484,6 +495,16 @@ export async function runPipeline(
           ctx.log.warn("judge", `判断层引用越界 ${dropped.length} 条（shadow：仅记录，未改动）：${detail}`);
         }
       }
+    }
+  }
+
+  // —— ⑦.14a 风险栏兜底（2026-12-29 方案 C）：exec 未产出 risk 时从当日终稿确定性回填 1 条，
+  //    避免页面「今日暂无重大风险预警」与当日罚单/漏洞类素材矛盾（12-29 实测：22家银行被罚却无风险）。
+  if (!annotated.risk) {
+    const fbRisk = fallbackRiskOf(annotated);
+    if (fbRisk) {
+      annotated = { ...annotated, risk: fbRisk };
+      ctx.log.info("risk", `exec 未产出风险 → 从终稿兜底回填「${fbRisk.topic}」`);
     }
   }
 

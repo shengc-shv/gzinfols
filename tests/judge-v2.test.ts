@@ -20,6 +20,7 @@ import {
   judgeLintContext,
   parseJudgeV2,
   runJudgeV2,
+  stripClusterLeak,
 } from "../lib/services/assemble/judge-v2";
 import {
   JUDGE_CORE_MAX_CHARS,
@@ -255,7 +256,8 @@ test("fitCoreJudgment / parseJudgeV2：核心判断超长按句界收口到 ≤1
   const cands = collectJudgeV2Candidates(report);
   const base = fallbackJudge(report).core_judgment;
   assert.ok([...base].length <= 120);
-  const long = `${base}另需观察跨年资金再配置与开门红节奏对客群的扰动，并留意货架承接与渠道排布变化。`;
+  const tail = "另需观察跨年资金再配置与开门红节奏对客群的扰动，并留意货架承接与渠道排布变化。";
+  const long = `${base}${tail}${tail}`;
   assert.ok([...long].length > 120);
   const fitted = fitCoreJudgment(long);
   assert.ok([...fitted].length >= 60 && [...fitted].length <= 120);
@@ -354,6 +356,9 @@ test("prompt：含候选项/固定 4 槽/每簇 ≤1 槽/必读不得同集合/h
   assert.match(system, /不得把 priorities 的 what \/ impact 原句搬进来复述/);
   assert.match(system, /不重事/);
   assert.match(system, /不得与 priorities 讲同一事件/);
+  assert.match(system, /4 条重点时必须覆盖至少 3 个重点簇/);
+  assert.match(system, /不得把「同簇材料还显示\/还提到…」写进/);
+  assert.match(system, /主题必须是 core_judgment 里已经出现的/);
   assert.match(system, /相似度须 <0\.6/);
   assert.match(prompt, /\[m1\] 标题：/);
   assert.match(prompt, /"hero_line"/);
@@ -525,4 +530,89 @@ test("方案 A′：洞察与重点同事件被 L5 拦截；同簇最多 1 条�
   const raw = JSON.parse(draftToRaw(sameEventDraft, cands, ic)) as Record<string, unknown>;
   const parsed = parseJudgeV2(JSON.stringify(raw), cands, { insightCands: ic })!;
   assert.ok(!parsed.insights.some((i) => i.topic === "换个说法的同一件事"), "同事件洞察解析阶段即丢弃");
+});
+
+// —— 2026-12-29 方案 B：核心判断覆盖 ≥3 簇（4 槽）+ 落点出处校验 ——
+test("方案 B：核心判断 4 槽时只覆盖 2 簇 → L4 拦截；覆盖 3 簇通过", () => {
+  const report = fixtureReport("2026-12-16");
+  const base = fallbackJudge(report);
+  const ctx = judgeLintContext(report);
+  const mkP = (title: string, short: string) => ({
+    title,
+    short,
+    what: `${short}已经公布，相关情况在当日披露。`,
+    impact: `${short}对客群经营带来新的变化。`,
+  });
+  const priorities = [
+    mkP("甲事件发布会", "甲事件发布"),
+    mkP("乙项目开工仪式", "乙项目开工"),
+    mkP("丙政策正式落地", "丙政策落地"),
+    mkP("丁数据对外公布", "丁数据公布"),
+  ];
+  const tail = "整体节奏与客户结构随之变化，相关变化牵动客群需求与产品供给，后续以官方口径与数据更新为准。";
+  const ok = {
+    ...base,
+    priorities,
+    core_judgment: `今日判断聚焦甲事件发布、乙项目开工与丙政策落地三条线，${tail}`,
+  };
+  assert.deepEqual(
+    validateJudge(ok, ctx).filter((x) => x.where === "core_judgment"),
+    [],
+    "覆盖 3 个重点簇应通过 L4",
+  );
+  const bad = { ...base, priorities, core_judgment: `今日判断聚焦甲事件发布与乙项目开工两条线，${tail}` };
+  assert.ok(
+    validateJudge(bad, ctx).some((x) => x.rule === "L4" && x.where === "core_judgment" && x.reason.includes("≥3")),
+    "只覆盖 2 个重点簇必须被拦",
+  );
+});
+
+test("方案 B：落点无出处（新主题 / 新数字）→ L4 拦截且解析阶段丢弃", () => {
+  const report = fixtureReport("2026-12-16");
+  const cands = collectJudgeV2Candidates(report);
+  const base = fallbackJudge(report);
+  const ctx = judgeLintContext(report);
+  const badTheme = { ...base, core_takeaway: "跨境电商与养老金融是年末两条主线。" };
+  assert.ok(
+    validateJudge(badTheme, ctx).some((x) => x.rule === "L4" && x.where === "core_takeaway" && x.reason.includes("主题")),
+    "引入判断/重点都没有的主题必须被拦",
+  );
+  const badNum = { ...base, core_takeaway: "年末资金承接与896%增速是主线。" };
+  assert.ok(
+    validateJudge(badNum, ctx).some((x) => x.rule === "L4" && x.where === "core_takeaway" && x.reason.includes("数字")),
+    "引入无出处数字必须被拦",
+  );
+  // 解析阶段直接丢弃（落点可选，不让整份判断层回退）
+  const raw = JSON.parse(draftToRaw({ ...base, core_takeaway: "跨境电商与养老金融是年末两条主线。" }, cands, collectInsightCandidates(report, cands))) as Record<string, unknown>;
+  const parsed = parseJudgeV2(JSON.stringify(raw), cands, { insightCands: collectInsightCandidates(report, cands) })!;
+  assert.equal(parsed.core_takeaway, undefined, "无出处落点在解析阶段被丢弃");
+});
+
+// —— 2026-12-29 方案 C：同簇材料不得进读者可见文案 ——
+test("方案 C：what 里的「同簇材料…」句在解析阶段剥离；lint L7 兜底拦截", () => {
+  const report = fixtureReport("2026-12-16");
+  const cands = collectJudgeV2Candidates(report);
+  const ic = collectInsightCandidates(report, cands);
+  const base = fallbackJudge(report);
+  const ctx = judgeLintContext(report);
+  assert.equal(
+    stripClusterLeak(
+      "广州2027年增12万个车指标，购车需求有望释放；同簇材料还显示前11月广州外贸进出口超1.2万亿、东风路迈入地铁全覆盖。",
+    ),
+    "广州2027年增12万个车指标，购车需求有望释放。",
+  );
+  const raw = JSON.parse(draftToRaw(base, cands, ic)) as Record<string, unknown>;
+  const ps = raw.priorities as Array<Record<string, unknown>>;
+  ps[0].what = "广州2027年增12万个车指标，购车需求有望释放；同簇材料还显示前11月广州外贸进出口超1.2万亿、东风路迈入地铁全覆盖。";
+  const parsed = parseJudgeV2(JSON.stringify(raw), cands, { insightCands: ic })!;
+  assert.ok(!/同簇材料/.test(parsed.priorities[0].what), "解析阶段剥离同簇材料");
+  assert.ok(parsed.priorities[0].what.includes("购车需求有望释放"), "保留事实主干");
+  const bad = {
+    ...parsed,
+    priorities: parsed.priorities.map((p, i) => (i === 0 ? { ...p, what: `${p.what}同簇材料还提到旁支。` } : p)),
+  };
+  assert.ok(
+    validateJudge(bad, ctx).some((x) => x.rule === "L7" && x.reason.includes("同簇材料")),
+    "lint L7 兜底拦截同簇材料泄漏",
+  );
 });

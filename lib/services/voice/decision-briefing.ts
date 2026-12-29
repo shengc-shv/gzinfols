@@ -297,7 +297,7 @@ export function assembleDecisionBriefingScript(
       .map((it) => clip((it.title_cn || "").split(/[｜|]/)[0], 30))
       .filter(Boolean);
     if (titles.length) {
-      parts.push(`值得一扫方面，${titles.join("；")}。`);
+      parts.push(`简讯速览方面，${titles.join("；")}。`);
       partMap.glance = titles.join("；");
     }
   }

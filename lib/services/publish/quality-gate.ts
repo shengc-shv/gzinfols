@@ -13,7 +13,7 @@
 import type { DailyReport } from "../../contracts/report";
 
 export interface QualityGateIssue {
-  code: "DEGRADED" | "ENUM_LEAK" | "ELLIPSIS";
+  code: "DEGRADED" | "ENUM_LEAK" | "ELLIPSIS" | "HERO_SPLIT";
   where: string;
   detail: string;
 }
@@ -51,10 +51,27 @@ function visibleFields(report: DailyReport): Array<[string, string]> {
 }
 
 /** 返回质量问题清单（空 = 可发布）。 */
-export function qualityGateIssues(report: DailyReport): QualityGateIssue[] {
+export function qualityGateIssues(
+  report: DailyReport,
+  opts: {
+    /** `history/<date>/store.json` 的 `executive.hero_line`（2026-12-29 方案 B：两套定调不得并存） */
+    storeHeroLine?: string;
+  } = {},
+): QualityGateIssue[] {
   const issues: QualityGateIssue[] = [];
   for (const w of report.qualityWarnings ?? []) {
     issues.push({ code: "DEGRADED", where: "qualityWarnings", detail: `报告带质量降级标记：${w}` });
+  }
+  {
+    const storeHero = text(opts.storeHeroLine);
+    const reportHero = text(report.hero_line);
+    if (storeHero && reportHero && storeHero !== reportHero) {
+      issues.push({
+        code: "HERO_SPLIT",
+        where: "hero_line",
+        detail: `report.hero_line 与 store.executive.hero_line 不一致（两套定调并存）：report=「${reportHero.slice(0, 30)}」 store=「${storeHero.slice(0, 30)}」`,
+      });
+    }
   }
   for (const [where, t] of visibleFields(report)) {
     if (!t) continue;

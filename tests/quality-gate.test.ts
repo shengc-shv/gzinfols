@@ -70,3 +70,15 @@ test("qualityGateIssues：用户可见字段出现内部枚举 / 省略号截断
   assert.ok(codes.includes("ELLIPSIS@must_read[0].why"));
   assert.ok(codes.includes("ELLIPSIS@brief.priorities[0].short"));
 });
+
+test("qualityGateIssues：两套定调并存（store.executive.hero_line ≠ report.hero_line）→ HERO_SPLIT 拦截", () => {
+  const r = report();
+  assert.equal(
+    qualityGateIssues(r, { storeHeroLine: r.hero_line }).length,
+    0,
+    "两处一致时不报",
+  );
+  assert.equal(qualityGateIssues(r).length, 0, "未传 store 定调时不检查（离线回放兼容）");
+  const issues = qualityGateIssues(r, { storeHeroLine: "今天主要看三个方面：另一个版本的定调。" });
+  assert.ok(issues.some((x) => x.code === "HERO_SPLIT" && x.where === "hero_line"));
+});

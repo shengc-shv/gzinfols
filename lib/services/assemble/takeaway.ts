@@ -14,6 +14,7 @@
  */
 import type { DailyReport } from "../../contracts/report";
 import type { LlmPort, Logger } from "../../contracts/pipeline";
+import { takeawayProblems } from "./judge-lint";
 
 export const MAX_TAKEAWAY = 80;
 
@@ -89,6 +90,12 @@ export async function generateCoreTakeaway(
         "takeaway",
         `LLM 输出未通过校验（空/超长/含建议词），跳过：${(raw ?? "").slice(0, 120)}`,
       );
+      return null;
+    }
+    // 2026-12-29 方案 B：出处校验与判断层同一真源（主题须在 core_judgment 出现、数字须有出处）
+    const problems = takeawayProblems(takeaway, report.brief?.core_judgment ?? "", report.brief?.priorities ?? []);
+    if (problems.length) {
+      deps.log?.warn("takeaway", `落点出处校验未通过（${problems.join("；")}），跳过：${takeaway}`);
       return null;
     }
     deps.log?.info("takeaway", `业务落点判断已生成：${takeaway}`);

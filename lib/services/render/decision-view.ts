@@ -66,7 +66,7 @@ export const DV_MODULE_NAV: ReadonlyArray<{ id: string; label: string }> = [
   { id: "dv-attention", label: "管理关注" },
   { id: "dv-risk", label: "风险预警" },
   { id: "dv-opportunity", label: "商机洞察" },
-  { id: "dv-glance", label: "值得一扫" },
+  { id: "dv-glance", label: "简讯速览" },
   { id: "dv-stock", label: "股市行情" },
   { id: "dv-ipo", label: "IPO线索" },
   { id: "dv-focus", label: "年度重点" },
@@ -849,7 +849,7 @@ export function renderDecisionView(
   };
   const glanceSection = glanceItems.length
     ? `<section class="dv-mod" id="dv-glance">
-  <div class="dv-mod-head"><h2>值得一扫</h2><span class="dv-mod-sub">未进入上方模块的当日要闻 · 一句话速览 · ${glanceItems.length} 条</span></div>
+  <div class="dv-mod-head"><h2>简讯速览</h2><span class="dv-mod-sub">未进入上方模块的当日要闻 · 一句话速览 · ${glanceItems.length} 条</span></div>
   <ul class="dv-glance">${glanceItems
     .map((it) => {
       const title = escapeHtml(clipGlance(it.title_cn || it.url || ""));

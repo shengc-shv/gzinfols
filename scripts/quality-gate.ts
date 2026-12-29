@@ -22,7 +22,15 @@ async function main() {
     console.error(`[quality-gate] ✗ 找不到产物 ${p}（生成步骤未产出/日期不对）`);
     process.exit(1);
   }
-  const issues = qualityGateIssues(report);
+  // 2026-12-29 方案 B：两套定调不得并存 —— 读同目录/历史 store 的 executive.hero_line 做比对
+  let storeHeroLine: string | undefined;
+  try {
+    const store = await fs.readJson<{ executive?: { hero_line?: string } }>(`history/${date}/store.json`);
+    storeHeroLine = store?.executive?.hero_line;
+  } catch {
+    // store 缺失（离线回放/旧产物）时不阻断
+  }
+  const issues = qualityGateIssues(report, { ...(storeHeroLine ? { storeHeroLine } : {}) });
   if (issues.length) {
     console.error(`[quality-gate] ✗ ${date} 报告未过质量门（${issues.length} 项）：`);
     for (const x of issues.slice(0, 12)) {
