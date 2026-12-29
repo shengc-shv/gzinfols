@@ -588,6 +588,61 @@ test("方案 B：落点无出处（新主题 / 新数字）→ L4 拦截且解�
   assert.equal(parsed.core_takeaway, undefined, "无出处落点在解析阶段被丢弃");
 });
 
+// —— 2026-12-29 可行性门槛：可用新鲜候选不足 2 时按 min(2, 可用数) 要求（12-27 素材少场景）——
+test("L5 fresh 门槛：可用新鲜候选 0 条不强制、1 条要求 ≥1、≥2 条仍要求 ≥2", () => {
+  const report = fixtureReport("2026-12-16");
+  const cands = collectJudgeV2Candidates(report);
+  const base = fallbackJudge(report);
+  const ic = collectInsightCandidates(report, cands);
+  const priUrls = base.priorities.map((p) => p.url).filter((u): u is string => !!u);
+  const priClusters = new Set(base.priorities.map((p) => p.clusterId).filter((x): x is string => !!x));
+  const nonPri = ic.filter((c) => c.url && !priUrls.includes(c.url) && !(c.clusterId && priClusters.has(c.clusterId)));
+
+  // ① 可用新鲜候选 0 条 → 不强制
+  const ctx0 = judgeLintContext(report, undefined, undefined, new Set(priUrls));
+  assert.ok(
+    !validateJudge(base, ctx0).some((x) => x.reason.includes("当日新增")),
+    "可用新鲜候选 0 条时不得因「当日新增」拦（素材不足不误杀）",
+  );
+
+  // ② 可用新鲜候选 1 条 → 要求 ≥1
+  if (nonPri[0]?.url) {
+    const ctx1 = judgeLintContext(report, undefined, undefined, new Set([...priUrls, nonPri[0].url]));
+    const noFresh = {
+      ...base,
+      insights: base.insights.filter((i) => !(i.sources ?? []).some((s) => s.url === nonPri[0].url)),
+    };
+    const msg = validateJudge(noFresh, ctx1).find((x) => x.reason.includes("当日新增"));
+    assert.ok(msg && msg.reason.includes("≥1"), "可用 1 条时要求 ≥1");
+    const withFresh = {
+      ...base,
+      insights: [
+        { topic: "新线索的客群变化", tags: [], impact: "影响客群经营。", sources: [{ title: nonPri[0].title, url: nonPri[0].url }] },
+        ...noFresh.insights.slice(0, 3),
+      ],
+    };
+    assert.ok(
+      !validateJudge(withFresh, ctx1).some((x) => x.reason.includes("当日新增")),
+      "1 条 fresh 洞察即可满足（needFresh=1）",
+    );
+  }
+
+  // ③ 可用新鲜候选 ≥2 → 仍要求 ≥2
+  if (nonPri[0]?.url && nonPri[1]?.url) {
+    const freshSet = new Set([...priUrls, nonPri[0].url, nonPri[1].url]);
+    const ctx2 = judgeLintContext(report, undefined, undefined, freshSet);
+    const noFresh2 = {
+      ...base,
+      insights: base.insights
+        .map((i) => ({ ...i, sources: (i.sources ?? []).filter((s) => !freshSet.has(s.url ?? "")) }))
+        .filter((i) => (i.sources ?? []).length > 0),
+    };
+    assert.ok(noFresh2.insights.length > 0, "构造无 fresh 的洞察集合");
+    const msg = validateJudge(noFresh2, ctx2).find((x) => x.reason.includes("当日新增"));
+    assert.ok(msg && msg.reason.includes("≥2"), "可用 ≥2 条时仍要求 ≥2（规则不放水）");
+  }
+});
+
 // —— 2026-12-29 方案 C：同簇材料不得进读者可见文案 ——
 test("方案 C：what 里的「同簇材料…」句在解析阶段剥离；lint L7 兜底拦截", () => {
   const report = fixtureReport("2026-12-16");

@@ -311,12 +311,15 @@ export function validateJudge(draft: JudgeDraft, ctx: JudgeLintContext): JudgeLi
   // ── L5 洞察来源 + 「不重事」（2026-12-29 方案 A′）──
   // ① 洞察不得与经营重点同事件（同 URL / 标题互含，统一走 event-same::sameEvent）；
   // ② 同一重点簇最多 1 条洞察，且必须是簇内另一篇材料的不同事件；
-  // ③ 有当日新鲜度基线时，至少 2 条来自当日新增/有进展（不得全是近几日已播续报）。
+  // ③ 有当日新鲜度基线时，至少 min(2, 可用新鲜候选数) 条来自当日新增/有进展
+  //   （→ 见下方可行性门槛：素材不足时降为 ≥1，素材为 0 时不强制）。
+  // clusterOf：有 clusterByUrl 映射时找不到即视为 undefined（不能把 URL 当簇 id，
+  // 否则「不在映射里的重点 URL」会伪造簇 id，把同簇 fresh 成员误判成非重点）。
   const clusterOf = (u?: string): string | undefined =>
-    u ? ctx.clusterByUrl?.get(u) ?? u : undefined;
+    u ? (ctx.clusterByUrl ? ctx.clusterByUrl.get(u) : u) : undefined;
   const priorityClusters = new Set(
     priorities
-      .map((p) => clusterOf(p.url) ?? p.clusterId)
+      .map((p) => p.clusterId ?? clusterOf(p.url))
       .filter((x): x is string => !!x),
   );
   const sameClusterCounts = new Map<string, number>();
@@ -349,12 +352,36 @@ export function validateJudge(draft: JudgeDraft, ctx: JudgeLintContext): JudgeLi
       `重点簇 ${overClusters.map(([cid, n]) => `${cid}×${n}`).join("、")} 的洞察超过 1 条（每个重点簇最多 1 条，且须为簇内另一篇材料的不同事件）`,
     );
   }
+  // 2026-12-29 可行性门槛：`≥2 条当日新增` 只在候选池真能凑出 2 条时才硬性要求 ——
+  // 可用新鲜候选 = 非重点簇的 fresh 候选数 + 每个重点簇的 fresh 成员各 1 个名额
+  //（排除与 priorities 同 URL 的候选、按簇上限 1 条折算）。素材不足（如 12-27 仅 1 条）
+  // 时降为 `min(2, 可用数)`，避免规则无解 → 两轮 lint 失败 → fallback → 质量门拦发布。
   if (ctx.freshUrls && ctx.freshUrls.size >= 2) {
+    const priUrlSet = new Set(priorities.map((p) => p.url).filter((u): u is string => !!u));
+    let availableFresh = 0;
+    if (ctx.clusterByUrl) {
+      const freshMemberClusters = new Set<string>();
+      for (const u of ctx.freshUrls) {
+        if (priUrlSet.has(u)) continue;
+        const cid = ctx.clusterByUrl.get(u);
+        if (!cid || !priorityClusters.has(cid)) availableFresh++;
+        else freshMemberClusters.add(cid); // 同一重点簇最多贡献 1 条
+      }
+      availableFresh += freshMemberClusters.size;
+    } else {
+      availableFresh = [...ctx.freshUrls].filter((u) => !priUrlSet.has(u)).length;
+    }
+    const needFresh = Math.min(2, availableFresh);
     const freshCount = insights.filter((ins) =>
       (ins.sources ?? []).some((s) => !!s?.url && ctx.freshUrls!.has(s.url)),
     ).length;
-    if (freshCount < 2) {
-      push("L5", "insights", `来自当日新增/有进展的洞察仅 ${freshCount} 条（要求 ≥2，不得全是近几日已播续报）`);
+    if (freshCount < needFresh) {
+      push(
+        "L5",
+        "insights",
+        `来自当日新增/有进展的洞察仅 ${freshCount} 条（要求 ≥${needFresh}` +
+          `${availableFresh < 2 ? `，可用新鲜候选仅 ${availableFresh} 条` : ""}，不得全是近几日已播续报）`,
+      );
     }
   }
 
