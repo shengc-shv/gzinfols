@@ -30,7 +30,8 @@ import { DOMAIN_IDS } from "../lib/services/vocab/business-domains";
 const quiet = { info: () => {}, warn: () => {}, error: () => {} };
 
 function loadReport(date: string): DailyReport {
-  const p = fileURLToPath(new URL(`../history/${date}/${date}.json`, import.meta.url));
+  // 2026-12-29：改读固定夹具（原读 history/<date>；CI 清理历史目录后 ②④⑦⑧ 四例 ENOENT）
+  const p = fileURLToPath(new URL(`./fixtures/focus-attention/${date}.json`, import.meta.url));
   return JSON.parse(readFileSync(p, "utf8")) as DailyReport;
 }
 
