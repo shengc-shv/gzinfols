@@ -12,6 +12,8 @@ import {
   scoreBranchRelevance,
   rankByRelevance,
   timelinessFactor,
+  isNationalPolicyText,
+  isPolicyFirstRelease,
 } from "../lib/services/select/filters/relevance-score";
 
 // 真实同题报道（2026-08-28 央行、金监总局联合发文）
@@ -417,5 +419,28 @@ test("软资讯补「评选」：评奖通稿下沉，但「…揭晓」类正�
   ]) {
     const r = scoreBranchRelevance({ title: t });
     assert.notEqual(r.actionability, 0.2, `不得被当软资讯：${t}`);
+  }
+});
+
+test("P0（2026-12-29）政策首发强加权：部委联合发文/草案三审/司法解释不得被挤出 LLM 视野", () => {
+  const cases = [
+    "八部门印发《关于金融支持服务业扩能提质的指导意见》",
+    "银行业监督管理法修订草案三审稿提请审议",
+    "最高法：人身险保单价值可成为执行标的",
+    "理财公司现金管理类理财产品自律准则落地",
+    "国家发展改革委、国家数据局关于开展数据赋能服务业扩能提质行动的通知",
+  ];
+  for (const title of cases) {
+    const r = scoreBranchRelevance({ title, subcategory: "cn-policy" });
+    assert.equal(isPolicyFirstRelease(title), true, `应识别为政策首发：${title}`);
+    assert.equal(isNationalPolicyText(title), true, `应进 exec 池硬优先：${title}`);
+    assert.ok(r.authority >= 0.9, `权威度应≥0.9：${title}`);
+    assert.ok(r.actionability >= 0.85, `可行动性应≥0.85：${title}`);
+    assert.ok(r.score >= 68, `应进入必读候选线：${title}，实际 ${r.score}`);
+  }
+  // 反向守卫：地方活动/单家机构不得蹭政策首发
+  for (const title of ["某商场发布消费节活动实施方案", "某农商行印发内部管理办法"]) {
+    assert.equal(isPolicyFirstRelease(title), false, `不得误抬：${title}`);
+    assert.equal(isNationalPolicyText(title), false, `不得进 exec 政策硬优先：${title}`);
   }
 });

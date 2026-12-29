@@ -21,7 +21,7 @@ const execFileP = promisify(execFile);
 
 /** 总尝试次数（含首次）。 */
 const HTTP_ATTEMPTS = 3;
-/** 单次请求超时（两条路径统一）。 */
+/** 单次请求超时兜底（两条路径统一）；实际按源由 opts.timeoutMs 覆盖（2026-12-29）。 */
 const HTTP_TIMEOUT_MS = 30_000;
 /** 第 n 次失败后的退避时长（ms）。 */
 const BACKOFF_MS = [800, 2000];
@@ -45,7 +45,7 @@ function statusOf(err: unknown): number | null {
 export class FetchAdapter implements HttpClient {
   async getText(
     url: string,
-    opts?: { useCurl?: boolean; headers?: Record<string, string> },
+    opts?: { useCurl?: boolean; headers?: Record<string, string>; timeoutMs?: number },
   ): Promise<string> {
     let lastErr: unknown;
     for (let attempt = 1; attempt <= HTTP_ATTEMPTS; attempt++) {
@@ -66,10 +66,14 @@ export class FetchAdapter implements HttpClient {
   /** 单次请求（内部不重试）。 */
   private async once(
     url: string,
-    opts?: { useCurl?: boolean; headers?: Record<string, string> },
+    opts?: { useCurl?: boolean; headers?: Record<string, string>; timeoutMs?: number },
   ): Promise<string> {
+    // 2026-12-29：按源超时（sources.config.json 的 timeoutMs → providers → 此处），
+    // 不再让所有源共用 30s；未配置时回退 HTTP_TIMEOUT_MS。
+    const timeoutMs = opts?.timeoutMs && opts.timeoutMs > 0 ? opts.timeoutMs : HTTP_TIMEOUT_MS;
     if (opts?.useCurl) {
-      const args = ["-sL", "--max-time", String(HTTP_TIMEOUT_MS / 1000)];
+      // curl --max-time 支持小数秒，避免毫秒值被截断成 0
+      const args = ["-sL", "--max-time", String(timeoutMs / 1000)];
       for (const [k, v] of Object.entries(opts.headers ?? {})) {
         args.push("-H", `${k}: ${v}`);
       }
@@ -77,10 +81,9 @@ export class FetchAdapter implements HttpClient {
       const { stdout } = await execFileP("curl", args, { maxBuffer: 32 * 1024 * 1024 });
       return stdout;
     }
-    // 此前无超时 → 挂起的源会占住整轮；与 curl 分支统一到 30s
     const res = await fetch(url, {
       headers: opts?.headers,
-      signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
     return await res.text();

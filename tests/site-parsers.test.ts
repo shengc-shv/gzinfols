@@ -11,6 +11,9 @@ import {
   parseCctvFinance,
   parseGovCnPolicy,
   parsePbcNews,
+  parseNfraPolicy,
+  parseNdrcNotice,
+  parseCsTop,
   parseYicai,
   parseSinaMoney,
   parse21jingji,
@@ -89,11 +92,15 @@ test("21jingji：理财稿可过采集期过滤，湾区泛资讯稿不得混入
   assert.equal(parse21jingji(crossBorderHtml, "金融", src("21jingji-finance")).length, 1);
 });
 
-test("SITE_PLANS：6 个 enabled scrape 源全部有专用计划", () => {
-  for (const id of ["cctv-finance", "govcn-policy", "pbc-news", "yicai-news", "sina-money", "21jingji-finance"]) {
+test("SITE_PLANS：全部 enabled scrape 源都有专用计划", () => {
+  for (const id of [
+    "cctv-finance", "govcn-policy", "pbc-news", "yicai-news", "sina-money", "21jingji-finance",
+    "nfra-policy", "ndrc-tzgg", "cs-top",
+  ]) {
     assert.ok(SITE_PLANS[id], `${id} 缺少专用抓取计划`);
   }
   assert.equal(SITE_PLANS["21jingji-finance"].urls.length, 2, "21jingji 应含金融+粤港澳双频道");
+  assert.equal(SITE_PLANS["pbc-news"].urls.length, 2, "pbc-news 应含新闻发布+条法司双栏目");
   // 计划必须带浏览器头（这些源有 UA 校验）
   assert.ok(SITE_PLANS["cctv-finance"].headers["User-Agent"].includes("Mozilla"));
 });
@@ -121,6 +128,50 @@ test("pbc-news：非新闻发布路径 / 短标题 / 无日期 → 不产出（�
   assert.equal(parsePbcNews(html, src("pbc-news")).length, 0);
 });
 
+
+// —— 2026-12-29 P0 新增一手政策源 ——
+test("pbc-news：条法司规范性文件栏目同样按 URL 内嵌日期解析", () => {
+  const html =
+    '<a href="/tiaofasi/144941/3581332/2026122515150399328/index.html" title="中国人民银行公告〔2026〕第34号" istitle="true">中国人民银行公告〔2026〕第34号</a></font><span class="hui12">2026-12-25</span>';
+  const out = parsePbcNews(html, src("pbc-news"));
+  assert.equal(out.length, 1);
+  assert.equal(out[0].publishedAt?.toISOString().slice(0, 10), "2026-12-25");
+  assert.equal(out[0].title, "中国人民银行公告〔2026〕第34号");
+});
+
+test("nfra-policy：金管总局服务端 JSON，publishDate 精确到秒（R6）", () => {
+  const text = JSON.stringify({
+    data: {
+      rows: [
+        { docId: "1284152", docSubtitle: "国家金融监督管理总局行政复议办法", publishDate: "2026-12-25 16:40:28" },
+        { docId: "1283386", docTitle: "银行保险机构金融消费投诉处理管理办法", publishDate: "2026-12-18 17:05:00" },
+        { docId: "1", docTitle: "缺时间稿", publishDate: "" },
+      ],
+    },
+  });
+  const out = parseNfraPolicy(text, src("nfra-policy"));
+  assert.equal(out.length, 2);
+  assert.equal(out[0].publishedAt?.toISOString(), "2026-12-25T08:40:28.000Z");
+  assert.equal(out[0].url, "https://www.nfra.gov.cn/cn/view/pages/ItemDetail.html?docId=1284152&itemId=928");
+  assert.equal(out[1].title, "银行保险机构金融消费投诉处理管理办法");
+});
+
+test("ndrc-tzgg：发改委通知从 tYYYYMMDD 取真实发布日", () => {
+  const html = '<li><a href="./202612/t20261223_1410782.html" target="_blank" title="关于深入贯彻民营经济促进法实施“法治护航民营经济”行动若干重点举措的通知(发改民营〔2026〕1730号)">标题</a></li>';
+  const out = parseNdrcNotice(html, src("ndrc-tzgg"));
+  assert.equal(out.length, 1);
+  assert.equal(out[0].publishedAt?.toISOString().slice(0, 10), "2026-12-23");
+  assert.ok(out[0].title.includes("发改民营〔2026〕1730号"));
+  assert.equal(out[0].url, "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202612/t20261223_1410782.html");
+});
+
+test("cs-top：中证报从 detail_YYYYMMDD 取真实发布日 + URL 去重", () => {
+  const a = '<a href="https://www.cs.com.cn/qs/2026/12/29/detail_2026122910062737.html" target="_blank" title="中泰证券董事、总经理冯艺东：券商与私募是资本链条同行者">标题</a>';
+  const html = `${a}${a}`;
+  const out = parseCsTop(html, src("cs-top"));
+  assert.equal(out.length, 1);
+  assert.equal(out[0].publishedAt?.toISOString().slice(0, 10), "2026-12-29");
+});
 
 // —— 2026-12-17 补源：第一财经（内嵌 JSON，CreateDate 真实时间）——
 test("yicai-news：从内嵌 JSON 的 CreateDate 取真实发布时间，无日期即丢弃", () => {

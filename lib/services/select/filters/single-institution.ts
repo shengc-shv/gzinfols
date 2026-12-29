@@ -61,6 +61,18 @@ const NORMALIZE: Array<[RegExp, string]> = [
   [/广州农村商业银行|广州农商银行|广州农商行/g, "广州农商行"],
 ];
 
+/**
+ * 政策发布主体（2026-12-29 P0 修复）：监管/货币当局/宏观部委/立法司法机关出场即视为
+ * 宏观/政策稿，不适用「单家非白名单金融机构」规则。
+ *
+ * 背景：INST_RE 把「中国人民银行」按后缀「银行」抽成机构名，而白名单只收商业银行 →
+ * 央行新闻发布页 15 条/天里 8 条含「中国人民银行」的一手政策（Q4 货币政策委员会例会、
+ * 预付卡办法答记者问、央行公告等）被整批误杀。在入口处直接放行政策主体，
+ * 比泛称掩码更准确（不会让「中国人民银行与哈萨克斯坦国家银行…」这类双边央行稿反被误判）。
+ */
+const POLICY_ISSUER_RE =
+  /中国人民银行|国家金融监督管理总局|中国证券监督管理委员会|中国证监会|国家外汇管理局|国家发展和改革委员会|国家发展改革委|国家数据局|财政部|最高人民法院|最高人民检察院|全国人民代表大会|全国人大|国务院/;
+
 /** 泛称（不视为具体机构，命中即跳过该匹配） */
 const GENERIC_PATTERNS = [
   /多家银行/g,
@@ -222,6 +234,7 @@ function normalize(name: string): string {
 /** 单机构过滤：返回是否保留 */
 export function shouldKeepSingleInstitution(a: SingleInstitutionInput): boolean {
   const text = `${a.title ?? ""} ${a.excerpt ?? ""}`;
+  if (POLICY_ISSUER_RE.test(text)) return true; // 政策发布主体出场 → 宏观/政策稿，直接保留
   const raw = extractInstitutions(text);
   if (raw.length === 0) return true; // 无机构（宏观/政策）→ 保留
 

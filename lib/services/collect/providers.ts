@@ -13,7 +13,7 @@ import { SITE_PLANS } from "./site-parsers";
 
 /** RSS 源：标准 RSS/Atom 解析。 */
 export async function fetchRss(source: SourceDef, http: HttpClient, now: Date): Promise<RawArticle[]> {
-  const xml = await http.getText(source.url, { useCurl: source.useCurl });
+  const xml = await http.getText(source.url, { useCurl: source.useCurl, timeoutMs: source.timeoutMs });
   const parser = new Parser();
   const feed = await parser.parseString(xml);
   return (feed.items ?? []).map((it) => ({
@@ -43,6 +43,7 @@ export async function fetchScrape(source: SourceDef, http: HttpClient, now: Date
         const html = await http.getText(url, {
           useCurl: plan.useCurl ?? source.useCurl,
           headers: plan.headers,
+          timeoutMs: plan.timeoutMs ?? source.timeoutMs,
         });
         out.push(...plan.parse(html, url, source));
       } catch (e) {
@@ -52,7 +53,7 @@ export async function fetchScrape(source: SourceDef, http: HttpClient, now: Date
     }
     return out;
   }
-  const html = await http.getText(source.url, { useCurl: source.useCurl });
+  const html = await http.getText(source.url, { useCurl: source.useCurl, timeoutMs: source.timeoutMs });
   const $ = cheerio.load(html);
   const out: RawArticle[] = [];
   $("a[href]").each((_, el) => {
@@ -84,7 +85,7 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 
 /** API 源：拉 JSON 后由调用方按字段映射；此处做最小通用提取。 */
 export async function fetchApi(source: SourceDef, http: HttpClient, now: Date): Promise<RawArticle[]> {
-  const text = await http.getText(source.url);
+  const text = await http.getText(source.url, { useCurl: source.useCurl, timeoutMs: source.timeoutMs });
   try {
     const json: unknown = JSON.parse(text);
     // 结构未知（可能是数组 / {items} / {data} / 其他）→ 一律显式窄化，不做 `as any` 逃逸

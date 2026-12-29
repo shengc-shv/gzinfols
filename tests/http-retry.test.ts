@@ -90,3 +90,29 @@ test("第 2 次成功：共 2 次后成功（不继续重试）", async () => {
     s.restore();
   }
 });
+
+test("单源 timeoutMs（2026-12-29）：按源超时透传到 fetch 的 AbortSignal，而非全局 30s", async () => {
+  const orig = globalThis.fetch;
+  const t0 = Date.now();
+  let signal: AbortSignal | undefined;
+  let abortedAt = -1;
+  globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+    signal = init?.signal ?? undefined;
+    signal?.addEventListener("abort", () => {
+      abortedAt = Date.now() - t0;
+    });
+    return res(200, "OK");
+  }) as unknown as typeof fetch;
+  try {
+    const out = await new FetchAdapter().getText("https://x.test/timeout", { timeoutMs: 60 });
+    assert.equal(out, "OK");
+    assert.ok(signal, "应透传 AbortSignal");
+    await new Promise((r) => setTimeout(r, 120));
+    assert.ok(
+      abortedAt >= 40 && abortedAt < 200,
+      `应在 ~60ms 后按源超时 abort，实际 ${abortedAt}ms（若 ≈30000 说明退回全局默认）`,
+    );
+  } finally {
+    globalThis.fetch = orig;
+  }
+});

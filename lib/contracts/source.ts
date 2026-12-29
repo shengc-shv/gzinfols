@@ -39,6 +39,13 @@ export interface SourceDef {
   subcategory?: string;
   /** 用 curl 而非 fetch（规避 TLS 指纹挑战的主机）。 */
   useCurl?: boolean;
+  /**
+   * 单源单次请求超时（毫秒；2026-12-29 加）。
+   * 由 FetchAdapter.getText 透传，fetch 的 AbortSignal.timeout 与 curl 的 --max-time 统一使用；
+   * 缺省回退全局 30s。慢源/政务站给短超时，避免单个挂起源拖住整轮采集。
+   * role=crawled-input 的源由各自爬虫类 timeout 控制，此处登记同值便于审计。
+   */
+  timeoutMs?: number;
   enabled?: boolean;
   /** 内容语言；等于活跃 REPORT_LOCALE 时跳过摘要翻译。 */
   lang?: "zh" | "en";

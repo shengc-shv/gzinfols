@@ -294,14 +294,34 @@ const NATIONAL_POLICY_STRICT_RE = /政策性金融工具|特别国债|两重两�
 const NATIONAL_POLICY_GUARDED_RE = /以旧换新/;
 /** 发文主体守卫：宽泛政策词须与国家级/省市级发文主体同现。 */
 const POLICY_ISSUER_GUARD_RE =
-  /国务院|国常会|商务部|发改委|国家发展改革委|财政部|人民银行|央行|金融监管总局|金监总局|证监会|住建部|工业和信息化部|工信部|省级|省政府|市政府/;
+  /国务院|国常会|商务部|发改委|国家发展改革委|国家数据局|财政部|人民银行|央行|金融监管总局|金监总局|证监会|住建部|工业和信息化部|工信部|最高人民法院|最高法|全国人大|法工委|国家外汇管理局|省级|省政府|市政府/;
+
+// ---------------------------------------------------------------------------
+// P0（2026-12-29）：政策首发强加权（10 天冠军/挑战者反推）
+// ---------------------------------------------------------------------------
+// 背景：12-23~12-28 多部门联合发文、法律草案三审、最高法司法解释、现金管理类理财
+// 自律准则等首发政策，标题常不含「信贷/房贷/存款」等业务线词，或发文方不在
+// TOP_ISSUER_RE（八部门/最高法/全国人大法工委）→ 分数落进 context，被 exec 池 40 条
+// 截断挡在 LLM 视野外，导致重大政策迟到 2~4 天、同业活动反倒占必读位。
+// ① 特异词（联合发文、草案三审、司法解释、自律准则…）：直接判政策首发；
+// ② 正式文种（管理办法/指导意见/实施方案…）：须与国家级发文主体同现，不误抬地方活动。
+const POLICY_FIRST_RELEASE_STRICT_RE =
+  /联合发文|联合印发|[一二三四五六七八九十\d]+部门|货币政策委员会|法律草案|修订草案|草案三审|三审稿|提请审议|司法解释|最高人民法院|最高法|全国人大常委会法工委|自律准则|发改[\u4e00-\u9fa5]{0,4}〔20\d{2}〕\d+号/;
+const POLICY_FIRST_RELEASE_GUARDED_RE =
+  /管理办法|监管办法|实施细则|指导意见|实施方案|关于开展[^，。；]{0,30}行动|行动方案/;
+
+/** 是否 P0 口径的「政策首发」（exec 池硬优先 + 权威/可行动性下限）。 */
+export function isPolicyFirstRelease(text: string): boolean {
+  if (POLICY_FIRST_RELEASE_STRICT_RE.test(text)) return true;
+  return POLICY_FIRST_RELEASE_GUARDED_RE.test(text) && POLICY_ISSUER_GUARD_RE.test(text);
+}
 
 /**
  * 是否「国家级政策动作」文本。
  * 供 exec 池排序用：兜底保证这类条目不会被分数门槛挤出 LLM 视野。
  */
 export function isNationalPolicyText(text: string): boolean {
-  if (NATIONAL_POLICY_STRICT_RE.test(text)) return true;
+  if (NATIONAL_POLICY_STRICT_RE.test(text) || isPolicyFirstRelease(text)) return true;
   return NATIONAL_POLICY_GUARDED_RE.test(text) && POLICY_ISSUER_GUARD_RE.test(text);
 }
 // 🔴 2026-10-19 修正（sc：「市局这个要生效」）。
@@ -515,8 +535,17 @@ export function scoreBranchRelevance(
   }
   if (matched.length) signals.push(`业务线[${businessLines.join("/")}] 权重${lineW}`);
 
+  // P0 政策首发强加权：部委联合发文 / 监管办法 / 法律草案审议 / 司法解释
+  // 给业务线、权威度与可行动性下限，避免「业务线词表认不出」而落进 context 被挤出 LLM 视野
+  const policyFirst = isPolicyFirstRelease(lineMatchText);
+  if (policyFirst) lineW = Math.max(lineW, 0.9);
+
   // 权威度
-  const authW = Math.max(issuerScore(text), sourceScore(article.sourceId, article.subcategory));
+  let authW = Math.max(issuerScore(text), sourceScore(article.sourceId, article.subcategory));
+  if (policyFirst) {
+    authW = Math.max(authW, 0.9);
+    signals.push("【P0 政策首发强加权】权威≥0.9 / 可行动≥0.85");
+  }
   if (authW >= 0.95) signals.push("权威发文方(央行/金监总局/国务院级) +0.95");
   else if (authW >= 0.8) signals.push("地方政府/监管局级 +0.8");
   else if (authW >= 0.6) signals.push("权威媒体/政策源 +0.6");
@@ -528,7 +557,8 @@ export function scoreBranchRelevance(
     issuerTop && baseAct.type === "policy_action" ? Math.max(baseAct.score, 0.8) : baseAct.score;
   // 外国央行（非美联储）：他国利率动作只是市场信号，不构成分行可执行动作 → 封顶 0.5
   const foreignCb = FOREIGN_CB_RE.test(text);
-  const actW = foreignCb ? Math.min(rawAct, FOREIGN_CB_ACTION_CAP) : rawAct;
+  let actW = foreignCb ? Math.min(rawAct, FOREIGN_CB_ACTION_CAP) : rawAct;
+  if (policyFirst && !foreignCb) actW = Math.max(actW, 0.85);
   if (foreignCb) signals.push("外国央行(非美联储) → 权威压至媒体档以下、可行动封顶 0.5");
   if (baseAct.type === "policy_action") signals.push("政策/新规动作 +0.9");
   else if (baseAct.type === "risk_action") signals.push("风险/违规动作 +0.85");
@@ -587,7 +617,7 @@ export function scoreBranchRelevance(
 
   // 营销活动 / PR 通告（soft）对分行无执行关联 → 最高只到 context，不进必读与商机
   // （2026-08-29 用户：「工银财富季」这类活动启动通告对广州分行无逻辑/执行关联，不配进必读）
-  if (baseAct.type === "soft" && (tier === "must_read" || tier === "insight")) {
+  if (baseAct.type === "soft" && !policyFirst && (tier === "must_read" || tier === "insight")) {
     tier = "context";
     signals.push("营销/活动类通告 → 不进必读与商机");
   }

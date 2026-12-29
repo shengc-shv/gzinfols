@@ -64,7 +64,10 @@ export interface LlmRequest {
 
 /** HTTP 端口（唯一网络出口，除采集专用 fetch 外）。 */
 export interface HttpClient {
-  getText(url: string, opts?: { useCurl?: boolean; headers?: Record<string, string> }): Promise<string>;
+  getText(
+    url: string,
+    opts?: { useCurl?: boolean; headers?: Record<string, string>; timeoutMs?: number },
+  ): Promise<string>;
 }
 
 /**

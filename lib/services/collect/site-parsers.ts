@@ -91,26 +91,25 @@ export function parseGovCnPolicy(html: string, source: SourceDef, limit = 25): R
   return out;
 }
 
-/* ───────── 中国人民银行·新闻发布（pbc-news，2026-12-14 新增）───────── */
+/* ───────── 中国人民银行·新闻发布/规范性文件（pbc-news，2026-12-14 新增，12-29 扩栏目）───────── */
 
 /**
- * 央行新闻发布页解析（T1 权威源）。
+ * 央行栏目页解析（T1 权威源）。
  *
- * 页面结构（服务端渲染，实测 2026-12-14）：
+ * 页面结构（服务端渲染，实测 2026-12-14 / 12-29）：
  *   <a href="/goutongjiaoliu/113456/113469/2026121415432414320/index.html"
  *      title="2026年11月金融统计数据报告" istitle="true">…</a><span class="hui12">2026-12-14</span>
  *
  * 时间真实性红线（R6）：publishedAt **从 URL 内嵌 YYYYMMDD 取**，页面 span 只作一致性旁证，
  * 绝不拿抓取日兜底。实测 15/15 条 URL 日期与页面标注一致（见 tests/site-parsers.test.ts）。
  *
- * 为什么补这个源：gov.cn/zhengce 只收国务院政策，央行规章/公告（如《大额存单管理办法》）
- * 在 pbc.gov.cn 发布，原 sources.config.json 注释里承诺的「媒体解读覆盖」实测不稳
- * （12-13/14 央视 0 条、新浪 3/1 条且无相关政策）→ 一手源补位。
+ * 2026-12-29 P0 扩栏目：除新闻发布外，增补条法司「规范性文件」（/tiaofasi/144941/3581332/）
+ * 与货币政策司（/zhengcehuobisi/125207/125213/）—— 央行规章/公告正文首发在这两栏。
  * ⚠️ 本源仍走既有 2 天采集窗；「发布早、生效远」的政策（大额存单 11-27）不在本次范围。
  */
 export function parsePbcNews(html: string, source: SourceDef, limit = 25): RawArticle[] {
   const re =
-    /<a href="(\/goutongjiaoliu\/113456\/113469\/(20\d{2})(\d{2})(\d{2})\d+\/index\.html)"[^>]*?title="([^"]+)" istitle="true">([^<]+)<\/a><\/font><span class="hui12">(20\d{2}-\d{2}-\d{2})<\/span>/g;
+    /<a href="(\/(?:goutongjiaoliu\/113456\/113469|tiaofasi\/144941\/3581332|zhengcehuobisi\/125207\/125213)\/(20\d{2})(\d{2})(\d{2})\d+\/index\.html)"[^>]*?title="([^"]+)" istitle="true">([^<]+)<\/a><\/font><span class="hui12">(20\d{2}-\d{2}-\d{2})<\/span>/g;
   const out: RawArticle[] = [];
   let m: RegExpExecArray | null;
   while ((m = re.exec(html)) !== null && out.length < limit) {
@@ -125,6 +124,112 @@ export function parsePbcNews(html: string, source: SourceDef, limit = 25): RawAr
       url,
       excerpt: `【央行发布】${title}`,
       ...(publishedAt ? { publishedAt } : {}),
+      category: source.category,
+      ...(source.subcategory ? { subcategory: source.subcategory } : {}),
+    });
+  }
+  return out;
+}
+
+/* ───────── 国家金融监督管理总局·政策规章（nfra-policy，2026-12-29 P0 新增）───────── */
+
+function isJsonRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+/**
+ * 金管总局政策规章接口（服务端 JSON，实测 2026-12-29）：
+ *   https://www.nfra.gov.cn/cbircweb/DocInfo/SelectDocByItemIdAndChild?itemId=928&pageSize=18&pageIndex=1
+ * 返回 `{ data: { rows: [{ docId, docTitle, docSubtitle, publishDate }] } }`。
+ * publishDate 形如 "2026-12-25 16:40:28"（北京时间）→ 真实发布时间，R6 合规。
+ * 官网前端是 SPA，直接抓首页只得到 1.4KB 壳；本接口是它的数据来源。
+ */
+export function parseNfraPolicy(text: string, source: SourceDef, limit = 20): RawArticle[] {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    return [];
+  }
+  const data = isJsonRecord(json) ? json.data : undefined;
+  const rows = isJsonRecord(data) ? data.rows : undefined;
+  if (!Array.isArray(rows)) return [];
+  const out: RawArticle[] = [];
+  for (const row of rows) {
+    if (out.length >= limit) break;
+    if (!isJsonRecord(row)) continue;
+    const title = clean(String(row.docSubtitle ?? row.docTitle ?? ""));
+    const docId = String(row.docId ?? "");
+    const dateStr = String(row.publishDate ?? "");
+    if (title.length < 8 || !/^\d+$/.test(docId)) continue;
+    const m = /^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}:\d{2})/.exec(dateStr);
+    if (!m) continue; // 红线#1：无真实发布时间即丢弃
+    out.push({
+      sourceId: source.id,
+      title,
+      url: `https://www.nfra.gov.cn/cn/view/pages/ItemDetail.html?docId=${docId}&itemId=928`,
+      excerpt: `【金管总局政策】${title}`,
+      publishedAt: new Date(`${m[1]}T${m[2]}+08:00`),
+      category: source.category,
+      ...(source.subcategory ? { subcategory: source.subcategory } : {}),
+    });
+  }
+  return out;
+}
+
+/* ───────── 国家发展改革委·通知发布（ndrc-tzgg，2026-12-29 P0 新增）───────── */
+
+/**
+ * 发改委通知发布页（服务端渲染，实测 2026-12-29）：
+ *   <li><a href="./202612/t20261223_1410782.html" target="_blank" title="关于深入贯彻民营经济促进法…">
+ * 日期从 URL 中 `tYYYYMMDD` 提取（真实发布日，R6）。
+ */
+export function parseNdrcNotice(html: string, source: SourceDef, limit = 25): RawArticle[] {
+  const re =
+    /<li>\s*<a href="(\.\/\d{6}\/t(20\d{2})(\d{2})(\d{2})_\d+\.html)"[^>]*title="([^"]+)"[^>]*>/g;
+  const out: RawArticle[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html)) !== null && out.length < limit) {
+    const title = clean(m[5]);
+    if (title.length < 8) continue;
+    out.push({
+      sourceId: source.id,
+      title,
+      url: `https://www.ndrc.gov.cn/xxgk/zcfb/tz/${m[1].replace(/^\.\//, "")}`,
+      excerpt: `【发改委通知】${title}`,
+      publishedAt: dateAt(`${m[2]}-${m[3]}-${m[4]}`),
+      category: source.category,
+      ...(source.subcategory ? { subcategory: source.subcategory } : {}),
+    });
+  }
+  return out;
+}
+
+/* ───────── 中国证券报（cs-top，2026-12-29 P0 新增）───────── */
+
+/**
+ * 中国证券报首页快讯列表（实测 2026-12-29）：
+ *   <a href="https://www.cs.com.cn/qs/2026/12/29/detail_2026122910062737.html"
+ *      target="_blank" title="...">
+ * 日期从 detail_YYYYMMDD 取（真实发布日，R6）。补「现金管理类理财自律准则」等中证报首发稿。
+ */
+export function parseCsTop(html: string, source: SourceDef, limit = 30): RawArticle[] {
+  const re =
+    /<a href="(https:\/\/www\.cs\.com\.cn\/[^"]*?\/detail_(20\d{2})(\d{2})(\d{2})\d+\.html)"[^>]*title="([^"]+)"[^>]*>/g;
+  const seen = new Set<string>();
+  const out: RawArticle[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html)) !== null && out.length < limit) {
+    const url = m[1];
+    const title = clean(m[5]);
+    if (seen.has(url) || title.length < 8) continue;
+    seen.add(url);
+    out.push({
+      sourceId: source.id,
+      title,
+      url,
+      excerpt: `【中国证券报】${title}`,
+      publishedAt: dateAt(`${m[2]}-${m[3]}-${m[4]}`),
       category: source.category,
       ...(source.subcategory ? { subcategory: source.subcategory } : {}),
     });
@@ -297,6 +402,8 @@ export interface SitePlan {
   headers: Record<string, string>;
   /** 是否强制走 curl 子进程（WAF 站点）。 */
   useCurl?: boolean;
+  /** 单频道超时覆盖（毫秒）；缺省继承 source.timeoutMs。 */
+  timeoutMs?: number;
   parse: (html: string, url: string, source: SourceDef) => RawArticle[];
 }
 
@@ -319,9 +426,29 @@ export const SITE_PLANS: Record<string, SitePlan> = {
     parse: (html, _url, source) => parseGovCnPolicy(html, source),
   },
   "pbc-news": {
-    urls: ["http://www.pbc.gov.cn/goutongjiaoliu/113456/113469/index.html"],
+    urls: [
+      "http://www.pbc.gov.cn/goutongjiaoliu/113456/113469/index.html",
+      "http://www.pbc.gov.cn/tiaofasi/144941/3581332/index.html",
+    ],
     headers: BROWSER_HEADERS,
     parse: (html, _url, source) => parsePbcNews(html, source),
+  },
+  "nfra-policy": {
+    urls: [
+      "https://www.nfra.gov.cn/cbircweb/DocInfo/SelectDocByItemIdAndChild?itemId=928&pageSize=18&pageIndex=1",
+    ],
+    headers: BROWSER_HEADERS,
+    parse: (text, _url, source) => parseNfraPolicy(text, source),
+  },
+  "ndrc-tzgg": {
+    urls: ["https://www.ndrc.gov.cn/xxgk/zcfb/tz/"],
+    headers: BROWSER_HEADERS,
+    parse: (html, _url, source) => parseNdrcNotice(html, source),
+  },
+  "cs-top": {
+    urls: ["https://www.cs.com.cn/"],
+    headers: BROWSER_HEADERS,
+    parse: (html, _url, source) => parseCsTop(html, source),
   },
   "yicai-news": {
     urls: ["https://www.yicai.com/news/"],
