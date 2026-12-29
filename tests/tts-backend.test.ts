@@ -23,6 +23,7 @@ import {
   synthTencent,
 } from "../lib/adapters/tts";
 import { renderHtml } from "../lib/services/render";
+import { integerToChinese, numberToChinese, spokenNumbers, toSpeechText } from "../lib/adapters/pronounce";
 import type { DailyReport } from "../lib/contracts/report";
 
 /** 临时改 env 并在回调后恢复。 */
@@ -187,4 +188,34 @@ test("synthTencent：音色链全失败 → 抛错（管线 catch 降级为无�
     m.restore();
     fsSync.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+// —— 2026-12-29：403001 音色把长行情点位读错，送 TTS 前转确定性中文读法 ——
+test("长数字口语化：≥4 位带小数转中文逐位读，年份/百分比/万亿等量级不动", () => {
+  assert.equal(integerToChinese(22383), "二万二千三百八十三");
+  assert.equal(integerToChinese(10274), "一万零二百七十四");
+  assert.equal(integerToChinese(10001), "一万零一");
+  assert.equal(integerToChinese(50481), "五万零四百八十一");
+  assert.equal(numberToChinese("22383.55"), "二万二千三百八十三点五五");
+  assert.equal(numberToChinese("3495.72"), "三千四百九十五点七二");
+  assert.equal(numberToChinese("2194.40"), "二千一百九十四点四零");
+
+  const spoken = spokenNumbers("恒生指数收报22383.55，跌1.38%；恒生科技收报3495.72，跌3.48%");
+  assert.equal(
+    spoken,
+    "恒生指数收报二万二千三百八十三点五五，跌1.38%；恒生科技收报三千四百九十五点七二，跌3.48%",
+  );
+  assert.equal(
+    spokenNumbers("2027年新增12万个指标，外贸超1.2万亿，跌0.11%"),
+    "2027年新增12万个指标，外贸超1.2万亿，跌0.11%",
+    "年份/量级/百分比不变",
+  );
+  const ssml = toSpeechText("收报22383.55，跌1.38%", "ssml-say-as");
+  assert.ok(ssml.includes("二万二千三百八十三点五五"));
+  assert.ok(!ssml.includes("22383.55"));
+  assert.equal(
+    toSpeechText("收报22383.55", "asis"),
+    "收报22383.55",
+    "asis 对照模式保持原样",
+  );
 });

@@ -136,6 +136,72 @@ export function escapeXml(text: string): string {
     .replace(/>/g, "&gt;");
 }
 
+// ---------- 长数字口语化（2026-12-29） ----------
+// 根因：403001 云小和 2.0 会把长小数串读错（实测 12-29「恒生指数收报22383.55点」
+// 被读成「二万一千三百八十三点五五」，3495.72 亦不稳）。稿件与页面仍保留阿拉伯数字便于核对，
+// 只在送 TTS 之前把 ≥4 位整数带小数的**行情点位**转成确定性中文读法，避开模型对数串的二次解析。
+const CN_DIGITS = "零一二三四五六七八九";
+const CN_UNITS = ["", "十", "百", "千"];
+const CN_BIG_UNITS = ["", "万", "亿"];
+
+function sectionToCn(v: number): string {
+  const s = String(v).padStart(4, "0");
+  let out = "";
+  let pendingZero = false;
+  for (let i = 0; i < 4; i += 1) {
+    const d = Number(s[i]);
+    const unit = CN_UNITS[3 - i];
+    if (d === 0) {
+      pendingZero = true;
+      continue;
+    }
+    if (pendingZero && out) out += "零";
+    pendingZero = false;
+    out += CN_DIGITS[d] + unit;
+  }
+  return out;
+}
+
+/** 非负整数 → 中文读法（支持到亿位，正确处理中间零）。 */
+export function integerToChinese(n: number): string {
+  if (!Number.isFinite(n) || n < 0) return "";
+  if (n === 0) return "零";
+  const sections: Array<{ val: number; unit: string }> = [];
+  let rest = n;
+  for (let i = 0; rest > 0; i += 1) {
+    sections.unshift({ val: rest % 10000, unit: CN_BIG_UNITS[i] ?? "" });
+    rest = Math.floor(rest / 10000);
+  }
+  let out = "";
+  for (let i = 0; i < sections.length; i += 1) {
+    const { val, unit } = sections[i];
+    if (val === 0) {
+      if (out && i < sections.length - 1) out += "零";
+      continue;
+    }
+    const needZero = Boolean(out) && val < 1000 && !out.endsWith("零");
+    out += (needZero ? "零" : "") + sectionToCn(val) + unit;
+  }
+  return out;
+}
+
+/** 「22383.55」→「二万二千三百八十三点五五」（小数逐位读）。 */
+export function numberToChinese(raw: string): string {
+  const [intPart, fracPart] = raw.split(".");
+  const intCn = integerToChinese(Number(intPart));
+  if (!intCn) return raw;
+  const fracCn = (fracPart ?? "")
+    .split("")
+    .map((c) => CN_DIGITS[Number(c)] ?? "")
+    .join("");
+  return fracCn ? `${intCn}点${fracCn}` : intCn;
+}
+
+/** 仅转换 ≥4 位整数且带小数的长数字（行情点位），不动年份/百分比/万亿等量级。 */
+export function spokenNumbers(text: string): string {
+  return text.replace(/(?<![\d.])(\d{4,}\.\d+)(?![\d.])/g, (_, m: string) => numberToChinese(m));
+}
+
 /** 按模式生成单个缩写的替换片段。 */
 function renderEntry(entry: PronounceEntry, mode: PronounceMode): string {
   switch (mode) {
@@ -168,9 +234,9 @@ export function toSpeechText(text: string, mode: PronounceMode): string {
   if (!text) return "";
   if (mode === "asis") return text;
 
-  // 先归一到规范形（吃掉上游冗余分隔、消掉中文字与缩写间的空格），再渲染，
+  // 先归一长数字（行情点位改中文读法），再归一缩写（吃掉上游冗余分隔、消掉中文字与缩写间的空格），
   // 保证「上游已拆的 A U M」与「裸连写的 AUM」最终送出完全一致的文本。
-  const canon = canonicalizeAbbr(text);
+  const canon = canonicalizeAbbr(spokenNumbers(text));
 
   // 先占位、后转义、再回填：避免转义（如 `&` → `&amp;`）污染缩写匹配，
   // 也避免替换片段里的 `<` `>` 被二次转义。

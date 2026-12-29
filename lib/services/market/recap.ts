@@ -136,11 +136,19 @@ function buildMeta(
   };
 }
 
+/** 去掉 LLM 偶发的二字前缀重复，如「沪深沪深两市成交额」→「沪深两市成交额」（2026-12-29 实测）。 */
+export function dedupSectorPrefix(s: string): string {
+  return s.replace(/^([\u4e00-\u9fff]{2})\1/, "$1");
+}
+
 function normalizeCard(parsed: unknown): MarketCard {
   const p = (parsed ?? {}) as Partial<MarketCard>;
   const overview = typeof p.overview === "string" ? p.overview.trim() : "";
   const sectors = Array.isArray(p.sectors)
-    ? p.sectors.filter((s) => typeof s === "string" && s.trim()).map((s) => s.trim()).slice(0, 5)
+    ? p.sectors
+        .filter((s) => typeof s === "string" && s.trim())
+        .map((s) => dedupSectorPrefix(s.trim()))
+        .slice(0, 5)
     : [];
   const spoken = typeof p.spoken === "string" && p.spoken.trim() ? p.spoken.trim() : undefined;
   return { overview, sectors, spoken };

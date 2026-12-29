@@ -52,6 +52,8 @@ function clean(s: string): string {
   return (s ?? "")
     .replace(/https?:\/\/\S+/g, "")
     .replace(/`|\*|#|>|↑|↓/g, "")
+    // 2026-12-29：全角/半角竖线会被 TTS 误读成「数线」，统一换成逗号
+    .replace(/[｜|]/g, "，")
     .replace(/\s+/g, "")
     .replace(/[。．.]{2,}/g, "。")
     .replace(/[，,]{2,}/g, "，")
@@ -85,9 +87,28 @@ function adviceOf(p: ReportBriefPriority): string {
   );
 }
 
-/** 发生了什么：直接取 what（两段式的事实段）；缺省退回 short/title。 */
+/**
+ * 发生了什么：直接取 what（两段式的事实段）；缺省退回 short/title。
+ * 2026-12-29：确定性剥离句尾「同簇材料…」——它是给判断层的内部事实参考，
+ * 曾被 LLM 写进 what 并念成「同促材料」，车上听众无法理解，且会把同簇旧闻重复播一遍。
+ */
 function whatOf(p: ReportBriefPriority): string {
-  return clip(stripSelfOrgRefs(p.what || p.short || p.title || ""), 90);
+  const raw = p.what || p.short || p.title || "";
+  const main = raw.replace(/[，,；;。]?\s*同簇材料[^。]*。?$/g, "");
+  return clip(stripSelfOrgRefs(main), 90);
+}
+
+/** 股市段口语化（2026-12-29）：去指数单位「点」与括号正负号，改「跌/涨x%」，杜绝「点 负百分之」。 */
+function spokenStockBody(body: string): string {
+  return clean(body)
+    .replace(
+      /(\d+(?:\.\d+)?)点\s*[（(]\s*([+-])(\d+(?:\.\d+)?)%\s*[）)]/g,
+      (_, v: string, sign: string, pct: string) => `${v}，${sign === "-" ? "跌" : "涨"}${pct}%`,
+    )
+    .replace(
+      /[（(]\s*([+-])(\d+(?:\.\d+)?)%\s*[）)]/g,
+      (_, sign: string, pct: string) => `，${sign === "-" ? "跌" : "涨"}${pct}%`,
+    );
 }
 
 /** 管理关注口播行（2026-12-20）：去掉系统分级标签；命中重点专题只以「{专题名}方面」带出。 */
@@ -260,10 +281,18 @@ export function assembleDecisionBriefingScript(
   }
 
   // —— ⑥ 值得一扫：页面在商机之后、股市之前；只念标题，与页面共用单一选择器 ——
-  const glanceItems = selectGlanceItems(report);
+  // 2026-12-29：① 主副标题以「｜」分隔时只念主标题（竖线曾被 TTS 读成「数线」）；
+  // ② 标题级去重：与经营重点/商机同主题的条目不念第二遍（URL 去重由选择器负责，此处补标题维度）。
+  const spokenHeads = [
+    ...priorities.map((p) => p.title),
+    ...selectOpportunities(report).map((it) => it.topic),
+  ];
+  const glanceItems = selectGlanceItems(report).filter(
+    (it) => !spokenHeads.some((h) => sameEvent(it.title_cn, [it.url], h, [])),
+  );
   if (glanceItems.length) {
     const titles = glanceItems
-      .map((it) => clip(it.title_cn || "", 30))
+      .map((it) => clip((it.title_cn || "").split(/[｜|]/)[0], 30))
       .filter(Boolean);
     if (titles.length) {
       parts.push(`值得一扫方面，${titles.join("；")}。`);
@@ -283,14 +312,26 @@ export function assembleDecisionBriefingScript(
     !ms?.markets ? true : !!ms.markets[m.key]?.fresh,
   );
   if (recap && freshMarkets.length) {
+    // 2026-12-29：带上真实收盘日期（与 marketStatus.spokenNote 同源），避免听众误当今日收盘；
+    // 括号正负号交 spokenStockBody 口语化，长点位数字交 TTS 边界 spokenNumbers 转中文读法。
+    const dates = freshMarkets
+      .map((m) => ms?.markets?.[m.key]?.dataDate)
+      .filter((d): d is string => Boolean(d));
+    const sameDate = dates.length > 0 && dates.every((d) => d === dates[0]);
+    const lead = sameDate ? `${formatCnDateShort(dates[0]!)}收盘，` : "";
     const lines: string[] = [];
     for (const m of freshMarkets) {
       const card = recap[m.key];
-      const body = clip(card?.overview || card?.spoken || card?.sectors?.[0] || "", 86);
-      if (body) lines.push(`${m.label}${body}`);
+      const body = spokenStockBody(
+        clip(card?.overview || card?.spoken || card?.sectors?.[0] || "", 86),
+      );
+      if (!body) continue;
+      const d = ms?.markets?.[m.key]?.dataDate;
+      const perMarketDate = !sameDate && d ? `${formatCnDateShort(d)}收盘，` : "";
+      lines.push(`${perMarketDate}${m.label}${body}`);
     }
     if (lines.length) {
-      parts.push(`股市方面，${lines.join("；")}。`);
+      parts.push(`股市方面，${lead}${lines.join("；")}。`);
       partMap.stock_recap = lines.join("；");
     }
   }

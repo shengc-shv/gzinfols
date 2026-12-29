@@ -176,7 +176,7 @@ test("股市三地全 stale 整段不播；有 fresh 市场才播", () => {
   };
   const fresh = assembleDecisionBriefingScript(r);
   assert.ok(fresh);
-  assert.match(fresh.script, /股市方面，A股上次收盘数据。/);
+  assert.match(fresh.script, /股市方面，11月28日收盘，A股上次收盘数据。/);
 });
 
 test("风险缺失不播；无 brief 时用 hero_line 兜底；同输入同输出", () => {
@@ -670,4 +670,62 @@ test("核心判断超过 120 字历史长文：截断收口不得悬停在「同
   assert.ok(!line.includes("同时"), `不得留下悬空连词，实际：${line.slice(-20)}`);
   assert.ok(line.startsWith("前前前"), "保留正文");
   assert.ok(line.endsWith("。"), "以句号收口");
+});
+
+// —— 2026-12-29 语音准确性修复守护 ——
+test("股市段口语化：带真实收盘日期、去括号正负号与重复「点」（12-29 实测 TTS 读错回归）", () => {
+  const r = report();
+  r.stock_recap = {
+    ...freshStock,
+    marketStatus: {
+      ...freshStock.marketStatus!,
+      markets: {
+        aShare: { fresh: true, dataDate: "2026-12-28" },
+        hk: { fresh: true, dataDate: "2026-12-28" },
+        us: { fresh: true, dataDate: "2026-12-28" },
+      },
+    },
+    hk: {
+      overview: "恒生指数收报22383.55点（-1.38%）；恒生科技收报3495.72点（-3.48%）。",
+      sectors: [],
+    },
+  };
+  const script = assembleDecisionBriefingScript(r)!.script;
+  assert.match(script, /股市方面，12月28日收盘，A股沪指放量上行；/);
+  assert.match(script, /港股恒生指数收报22383\.55，跌1\.38%；恒生科技收报3495\.72，跌3\.48%/);
+  assert.ok(!script.includes("点（-"), "不得把括号负号原样送 TTS");
+  assert.ok(!script.includes("负百分之"), "不得念出「负百分之」");
+});
+
+test("同簇材料不进口播；值得一扫只念主标题且与经营重点标题级去重", () => {
+  const r = report();
+  r.brief!.priorities![0].what =
+    "广州2027年额外增加12万个普通车摇号增量指标，购车需求有望释放；同簇材料还显示前11月广州外贸进出口超1.2万亿、东风路迈入地铁全覆盖。";
+  r.sections = {
+    ...(r.sections ?? {}),
+    biz_insight: [
+      makeItem({
+        url: "https://example.test/main-title",
+        title_cn: "2026银行理财更从容面对赎回潮｜2026中国经济年报",
+        summary: "银行理财流动性管理能力提升。",
+        importance: 3,
+      }),
+      makeItem({
+        url: "https://example.test/dup-title",
+        title_cn: "央行就个人存款发布重要内容",
+        summary: "与经营重点同主题。",
+        importance: 3,
+      }),
+    ],
+  };
+  const script = assembleDecisionBriefingScript(r)!.script;
+  assert.ok(!script.includes("同簇材料"), "内部聚类术语不得念出");
+  assert.ok(!script.includes("东风路迈入地铁全覆盖"), "同簇事实参考不另占口播槽");
+  assert.ok(script.includes("值得一扫方面，2026银行理财更从容面对赎回潮。"), "只念｜前主标题");
+  assert.ok(!script.includes("｜") && !script.includes("中国经济年报"), "竖线及副标题不念");
+  const glanceLine = script.split("\n").find((l) => l.startsWith("值得一扫方面")) ?? "";
+  assert.ok(
+    !glanceLine.includes("央行就个人存款发布重要内容"),
+    "与经营重点同标题的条目不得在值得一扫重复",
+  );
 });

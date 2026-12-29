@@ -12,6 +12,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  dedupSectorPrefix,
   rankHkStockItems,
   synthesizeRecapFromQuotes,
   type StockItem,
@@ -112,4 +113,11 @@ test("synthesizeRecapFromQuotes：某市场无指数 → 该卡为空卡但不�
   assert.equal(recap.hk.overview, "");
   assert.equal(recap.us.overview, "");
   assert.equal(recap.quoteChannel, "新浪K线");
+});
+
+// 2026-12-29：LLM 偶发「沪深沪深两市成交额」叠词前缀，落盘前确定性去掉
+test("dedupSectorPrefix：去掉二字叠词前缀但不误伤正常叠词", () => {
+  assert.equal(dedupSectorPrefix("沪深沪深两市成交额仅1.13万亿"), "沪深两市成交额仅1.13万亿");
+  assert.equal(dedupSectorPrefix("科网股、汽车股普跌"), "科网股、汽车股普跌");
+  assert.equal(dedupSectorPrefix("高高兴兴"), "高高兴兴");
 });
