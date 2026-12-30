@@ -1,0 +1,839 @@
+{
+  "date": "2026-12-31",
+  "updatedAt": "2026-12-30T23:10:42.585Z",
+  "executive": {
+    "hero_line": "今天主要看4个方面：南沙深化粤港澳合作规划获批；金价退守3500美元关口；楼市政策红利持续释放；个人养老金年末缴存战。",
+    "spoken_hero": "今天主要看三个方面：南沙规划获批，跨境金融与政银合作空间打开；贴息政策延续，消费贷与设备更新客群窗口拉长；美联储鹰派信号，美元资产与黄金客户风险沟通需求上升。",
+    "must_read": [
+      {
+        "title": "南沙深化粤港澳合作规划获批",
+        "why": "国务院办公厅同意南沙规划，跨境金融与政银合作条线迎来国家级政策窗口，南沙客群与项目清单的梳理有了顶层依据。",
+        "url": "https://www.gov.cn/zhengce/content/202612/content_7090037.htm"
+      },
+      {
+        "title": "现货黄金退守3500美元关口",
+        "why": "加息预期叠加年末挤兑，金价回落至3500美元，贵金属持仓客户的波动感知增强，风险提示与持仓沟通需求集中释放。",
+        "url": "https://www.yicai.com/news/103514104.html"
+      },
+      {
+        "title": "年末重点城市楼市暖意浓",
+        "why": "房企冲刺成交翘尾窗口，重点城市楼市年末回暖，按揭投放节奏与开发商合作项目进度进入关键观察期。",
+        "url": "https://www.stcn.com/article/detail/4402926.html"
+      }
+    ],
+    "spoken_must_read": "南沙深化粤港澳合作规划获批。国务院办公厅同意南沙规划，跨境金融与政银合作条线迎来国家级政策窗口，南沙客群与项目清单的梳理有了顶层依据。其次，现货黄金退守3500美元关口。加息预期叠加年末挤兑，金价回落至3500美元，贵金属持仓客户的波动感知增强，风险提示与持仓沟通需求集中释放。此外，年末重点城市楼市暖意浓。房企冲刺成交翘尾窗口，重点城市楼市年末回暖，按揭投放节奏与开发商合作项目进度进入关键观察期。",
+    "insights": [
+      {
+        "topic": "基金投顾试点扩容 T类份额落地",
+        "impact": "存量客户的投顾服务与复购衔接成为财富条线留客关键，投顾能力不足的客户面临被同业分流的压力。",
+        "tag": [
+          "财富"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "试点扩容、T类份额落地，基金投顾从“拿牌”走向“留客”",
+            "url": "https://www.yicai.com/news/103514109.html"
+          }
+        ]
+      },
+      {
+        "topic": "个人养老金年末缴存战升级",
+        "impact": "同业权益力度加大，存量客户的缴存提醒触达节奏直接影响留存，缴存窗口期的客户注意力成为争夺焦点。",
+        "tag": [
+          "财富",
+          "客群"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "最高可得千元立减金，银行打响个人养老金年末“缴存战”！",
+            "url": "https://finance.cctv.com/2026/12/30/ARTInsjkPhvtFpg8hftwV9ma261230.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "年终决算日多家银行业务短暂暂停",
+        "impact": "跨年资金到账时点若未提前告知，易出现收益空档与投诉，客户对资金到账时间的敏感度上升。",
+        "tag": [
+          "客群",
+          "科技金融"
+        ],
+        "group": "本地消费场景",
+        "sources": [
+          {
+            "title": "注意！年终决算日将至，多家银行大额汇款、贷款等业务将短暂暂停",
+            "url": "https://m.21jingji.com/article/20261230/herald/36714d6e934e39f1d0c0af075d3a8e75.html"
+          }
+        ]
+      },
+      {
+        "topic": "外汇业务强调融资融智融商并举",
+        "impact": "跨境客户的结售汇与避险服务需求变化，人民币升值背景下客户对汇率锁定的关注度上升。",
+        "tag": [
+          "客群",
+          "科技金融"
+        ],
+        "group": "本地消费场景",
+        "sources": [
+          {
+            "title": "融资融智融商并举，助力外汇业务高质量发展",
+            "url": "https://www.cnr.cn/gd/guangdonglueying/20261230/t20261230_527920049.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "广州2027年第一批配售房亮相",
+        "impact": "配售房按揭与公积金组合贷需求提前显现，住房金融条线的项目对接窗口打开。",
+        "tag": [
+          "住房金融"
+        ],
+        "group": "本地消费场景",
+        "sources": [
+          {
+            "title": "广州2027年第一批配售房亮相，地铁十三号线直达家门口",
+            "url": "https://news.dayoo.com/guangzhou/202612/30/139995_55038128.htm"
+          }
+        ]
+      },
+      {
+        "topic": "广州248家企业入选独角兽梯度培育名单",
+        "impact": "科技金融客群拓展有了现成名单，对公与零售联动逐户摸排的空间明确，企业主个人金融需求同步显现。",
+        "tag": [
+          "科技金融",
+          "客群"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "发现广州“独角兽”，248家企业入选梯度培育名单",
+            "url": "https://news.dayoo.com/guangzhou/202612/30/139995_55038071.htm"
+          }
+        ]
+      }
+    ],
+    "spoken_insights": "第一，零售AUM方面，基金投顾试点扩容 T类份额落地、个人养老金年末缴存战升级，存量客户的投顾服务与复购衔接成为财富条线留客关键。第二，本地消费场景方面，年终决算日多家银行业务短暂暂停、外汇业务强调融资融智融商并举、广州2027年第一批配售房亮相，跨年资金到账时点若未提前告知。第三，普惠小微方面，广州248家企业入选独角兽梯度培育名单，科技金融客群拓展有了现成名单。",
+    "guangdong_ipo": {
+      "spoken": "广东企业IPO动态密集：清远欣强电子进入辅导备案，深圳玩视科技拟北交所、镭神技术拟科创板均已受理，广东恒翼能、纽恩泰处于问询阶段，岚瑞技术拟主板、辰卓科技拟创业板同日获受理。",
+      "push_line": "亚士德科技辅导备案、毅丰光电科技辅导备案"
+    }
+  },
+  "stock_recap": {
+    "us": {
+      "overview": "三大指数集体收跌，道指跌0.98%领跌，年末获利了结。",
+      "sectors": [
+        "预测市场板块受关注，2026年体育类交易推动增长，2027年监管走向待观察。",
+        "Airbnb CEO减持3790万美元股票，个股资金面承压。",
+        "Samsara董事减持43.3万美元，ANI制药CFO减持22.3万美元。",
+        "并购交易活跃，EagleRock与Iron Horse均更新合并协议。",
+        "Liminatus Pharma获22万美元认股权证融资，上限6600万美元。"
+      ],
+      "spoken": "美股三大指数集体收跌，道指跌0.98%，纳指跌0.83%，标普500跌0.84%，年末获利了结情绪主导。板块方面，预测市场受关注，体育类交易推动增长；个股层面，Airbnb CEO减持3790万美元，Samsara董事、ANI制药CFO亦有减持。并购交易活跃，EagleRock与Iron Horse均更新合并协议。",
+      "meta": {
+        "source": "CNBC Investing",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-31"
+      },
+      "indices": [
+        {
+          "name": "道琼斯",
+          "value": "49962.51",
+          "changePct": "-0.98%"
+        },
+        {
+          "name": "纳斯达克",
+          "value": "24729.82",
+          "changePct": "-0.83%"
+        },
+        {
+          "name": "标普500",
+          "value": "7331.44",
+          "changePct": "-0.84%"
+        }
+      ]
+    },
+    "aShare": {
+      "overview": "上证指数收报3583.57点（+0.59%）；深证成指收报10324.18点（+0.06%）；创业板指收报2195.34点（-0.19%）。",
+      "sectors": [
+        "电池板块活跃"
+      ],
+      "meta": {
+        "source": "东方财富",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-31"
+      },
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": "3583.57",
+          "changePct": "+0.59%"
+        },
+        {
+          "name": "深证成指",
+          "value": "10324.18",
+          "changePct": "+0.06%"
+        },
+        {
+          "name": "创业板指",
+          "value": "2195.34",
+          "changePct": "-0.19%"
+        }
+      ]
+    },
+    "hk": {
+      "overview": "恒生指数收报22723.81点（+1.01%）；恒生科技收报3525.40点（+0.37%）。",
+      "sectors": [
+        "锂电池股强势",
+        "两只新股首日翻倍"
+      ],
+      "meta": {
+        "source": "新浪财经·港股",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-31"
+      },
+      "sourceReport": {
+        "title": "港股收评：恒指涨1.01% 科指涨0.37% 锂电池股强势 两只新股首日翻倍",
+        "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-30/doc-inkfwyuh5236082.shtml"
+      },
+      "indices": [
+        {
+          "name": "恒生指数",
+          "value": "22723.81",
+          "changePct": "+1.01%"
+        },
+        {
+          "name": "恒生科技",
+          "value": "3525.40",
+          "changePct": "+0.37%"
+        }
+      ]
+    },
+    "quoteChannel": "新浪行情",
+    "quoteDate": "2026-12-30",
+    "marketStatus": {
+      "reportDate": "2026-12-31",
+      "markets": {
+        "aShare": {
+          "fresh": true,
+          "dataDate": "2026-12-30"
+        },
+        "hk": {
+          "fresh": true,
+          "dataDate": "2026-12-30"
+        },
+        "us": {
+          "fresh": true,
+          "dataDate": "2026-12-30"
+        }
+      },
+      "allStale": false,
+      "note": "",
+      "spokenNote": "A股为 12月30日 周三 收盘；港股为 12月30日 周三 收盘；美股为 12月30日 周三 收盘"
+    }
+  },
+  "stock_news": [
+    {
+      "url": "https://finance.eastmoney.com/a/202612303968112318.html",
+      "title_cn": "“国家队”最新发声：坚定看好中国资本市场",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "“国家队”资金方公开表态，称坚定看好中国资本市场。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "资金面",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612303967786952.html",
+      "title_cn": "利好突袭！直线拉升！“中字头”赛道彻底引爆",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "“中字头”板块盘中直线拉升，相关赛道受到利好刺激走强。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "中字头",
+        "国企改革",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612303967962610.html",
+      "title_cn": "“妖股”团崩！股民呐喊：能不能来个地天板？",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "多只前期连续涨停的“妖股”集体大跌，市场关注其后续走势。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "题材股",
+        "市场情绪",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612303967931454.html",
+      "title_cn": "沪指收盘涨0.59%小金属与航运港口板块涨幅居前",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "沪指收盘上涨0.59%，小金属与航运港口板块涨幅居前。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "大盘",
+        "小金属",
+        "航运港口"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612303968185697.html",
+      "title_cn": "12月30日晚间沪深上市公司重大事项公告最新快递",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "汇总12月30日晚间沪深两市上市公司披露的重大事项公告。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "公告",
+        "上市公司",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612303967311123.html",
+      "title_cn": "深夜集体跳水！科技巨头突传大消息",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "科技巨头传出重大消息，相关个股深夜集体跳水。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "科技",
+        "个股异动"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612303967458549.html",
+      "title_cn": "全球首次！6G技术取得新进展多股明年业绩有望高增(附股)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "6G技术取得全球首次新进展，报道提及多只相关个股明年业绩有望高增。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "6G",
+        "通信",
+        "科技"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612303967823728.html",
+      "title_cn": "“宁王”放量大涨重返万亿电池板块逆势拉升发生了什么？",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "宁德时代放量大涨，市值重返万亿元，带动电池板块逆势拉升。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "锂电池",
+        "宁德时代",
+        "新能源"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612303968101659.html",
+      "title_cn": "中国国新：已累计运用股票回购增持专项再贷款及自有资金增持近700亿元",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "中国国新披露，已累计运用股票回购增持专项再贷款及自有资金增持近700亿元。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "资金面",
+        "增持",
+        "政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612303967813019.html",
+      "title_cn": "贴息政策延续！银行板块指数盘中创历史新高14只银行股年内涨幅已超20%(名单)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "贴息政策延续，银行板块指数盘中创历史新高，14只银行股年内涨幅已超20%。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "银行",
+        "政策",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612313968534173.html",
+      "title_cn": "21社论丨浪花之下，洋流自有方向",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "21世纪经济报道社论，讨论当前经济形势下的结构性趋势。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "宏观",
+        "评论"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612313968534430.html",
+      "title_cn": "21专访丨摩根大通中国首席经济学家朱锋：2027年全球AI投入仍强，中国经济下一程在内需",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "摩根大通中国首席经济学家朱锋表示，2027年全球AI投入仍将强劲，中国经济下一程在内需。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "宏观",
+        "AI",
+        "内需"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-30/doc-inkfwyuh5236082.shtml",
+      "title_cn": "港股收评：恒指涨1.01% 科指涨0.37% 锂电池股强势 两只新股首日翻倍",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "港股收盘恒指涨1.01%、科指涨0.37%，锂电池股强势，两只新股首日翻倍。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "大盘",
+        "新股",
+        "锂电池"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-31/doc-inkfynvn8950629.shtml",
+      "title_cn": "恒指牛熊街货比(40:60)︱12月31日",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "12月31日恒指牛熊街货比为40:60。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "衍生品",
+        "资金面"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-30/doc-inkfwcqw1509406.shtml",
+      "title_cn": "港股跨年行情关注度升温 机构建议均衡配置",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "港股跨年行情关注度升温，机构提出均衡配置观点。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "机构观点"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkyx/2026-12-30/doc-inkfwqeq0850753.shtml",
+      "title_cn": "2026年港股压轴IPO由“四箭齐发”变“深圳双芯”：开盘双双暴涨 曦华科技飙升逾106%",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "2026年港股压轴IPO由“四箭齐发”变为“深圳双芯”，开盘双双暴涨，曦华科技飙升逾106%。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO",
+        "半导体"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/roll/2026-12-30/doc-inkfwcqq9476825.shtml",
+      "title_cn": "56%新兴市场主动基金超配A股港股 外资重估中国资产进行时",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "56%的新兴市场主动基金超配A股和港股，外资对中国资产进行重估。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "外资",
+        "资金面",
+        "港股",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-30/doc-inkfvsyy1089739.shtml",
+      "title_cn": "港股IPO“大年”：募资逾4100亿港元，重回全球第二",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "港股IPO募资逾4100亿港元，重回全球第二。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO",
+        "融资"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkstocknews/2026-12-30/doc-inkfwiwq5220206.shtml",
+      "title_cn": "港股概念追踪 | 2027汽车“两新”新政落地！燃油车补贴全面退场，新能源皮卡首迎“真金白银”(附概念股)",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "2027年汽车“两新”新政落地，燃油车补贴全面退场，新能源皮卡首次获得补贴。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "汽车",
+        "政策",
+        "新能源"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/roll/2026-12-30/doc-inkfwcqw1517580.shtml",
+      "title_cn": "万辰集团信披违规拟罚530万 两年两换董事长港股IPO未见进展",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "万辰集团因信披违规拟被罚530万元，两年内两换董事长，港股IPO未见进展。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "监管",
+        "公司",
+        "港股IPO"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-30/doc-inkfwcqw1509402.shtml",
+      "title_cn": "港股市场交易制度持续完善 流动性建设迈向新阶段",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "港股市场交易制度持续完善，流动性建设进入新阶段。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "制度",
+        "流动性"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-30/doc-inkfwiws0926862.shtml",
+      "title_cn": "曦华科技港股首日高开涨逾一倍，一手账面盈利4192港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "曦华科技港股首日高开涨逾一倍，一手账面盈利4192港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "新股",
+        "半导体"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/roll/2026-12-30/doc-inkfvsyu9619688.shtml",
+      "title_cn": "机构扎堆布局港股产品 红利与科技方向受青睐",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "机构扎堆布局港股产品，红利与科技方向受青睐。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "机构",
+        "红利",
+        "科技"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-30/doc-inkfxfaa9287564.shtml",
+      "title_cn": "高盛：哔哩哔哩-W维持“买入”评级 目标价132港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "高盛维持哔哩哔哩-W“买入”评级，目标价132港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "机构评级",
+        "互联网"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/29/what-2027-has-in-store-for-prediction-markets.html",
+      "title_cn": "2026 was a pivotal year for prediction markets. What awaits them in 2027",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/29",
+      "summary": "CNBC回顾2026年预测市场的发展，并展望2027年前景。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "预测市场",
+        "行业"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/eaglerock-land-files-merger-update-and-pro-forma-financials-tied-to-texas-pacific-deal-93CH-5108248",
+      "title_cn": "EagleRock Land files merger update and pro forma financials tied to Texas Pacific deal",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "EagleRock Land提交与Texas Pacific交易相关的合并更新及备考财务数据。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "并购",
+        "公司公告"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/iron-horse-acquisition-ii-corp-amends-merger-agreement-with-electra-vehicles-93CH-5108244",
+      "title_cn": "Iron Horse Acquisition II Corp. amends merger agreement with Electra Vehicles",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "Iron Horse Acquisition II Corp.修订与Electra Vehicles的合并协议。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "并购",
+        "公司公告"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/after-weeks-of-speculation-nsa-identifies-vulnerablecryptographic-algorithms-5108107",
+      "title_cn": "After weeks of speculation, NSA identifies vulnerable cryptographic algorithms",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "美国国家安全局（NSA）公布存在漏洞的加密算法清单。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "网络安全",
+        "政策"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/airbnb-ceo-brian-chesky-sells-379-million-in-stock-93CH-5108241",
+      "title_cn": "Airbnb CEO Brian Chesky sells $37.9 million in stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "Airbnb首席执行官Brian Chesky出售3790万美元公司股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易",
+        "公司"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/ani-pharmaceuticals-cfo-sells-223383-in-company-stock-93CH-5108240",
+      "title_cn": "ANI Pharmaceuticals CFO sells $223,383 in company stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "ANI Pharmaceuticals首席财务官出售223,383美元公司股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易",
+        "医药"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/willamette-valley-vineyards-ceo-buys-17647-in-stock-93CH-5108236",
+      "title_cn": "Willamette Valley Vineyards CEO buys $17,647 in stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "Willamette Valley Vineyards首席执行官买入17,647美元公司股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/samsara-director-sells-433347-in-company-stock-93CH-5108235",
+      "title_cn": "Samsara director sells $433,347 in company stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "Samsara一名董事出售433,347美元公司股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易",
+        "科技"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/citrotech-inc-appoints-carr-riggs--ingram-as-new-auditor-after-dismissal-of-wwc-93CH-5108212",
+      "title_cn": "CitroTech Inc. appoints Carr, Riggs & Ingram as new auditor after dismissal of WWC",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "CitroTech在解聘WWC后，任命Carr, Riggs & Ingram为新审计机构。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公司公告",
+        "审计"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/american-well-shareholders-approve-increase-in-equity-incentive-plan-shares-93CH-5108210",
+      "title_cn": "American Well shareholders approve increase in equity incentive plan shares",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "American Well股东批准增加股权激励计划股份数量。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公司公告",
+        "股权激励"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/liminatus-pharma-announces-220000-warrant-financing-agreement-for-up-to-66-million-93CH-5108209",
+      "title_cn": "Liminatus Pharma announces $220,000 warrant financing agreement for up to $66 million",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/30",
+      "summary": "Liminatus Pharma宣布22万美元认股权证融资协议，规模最高可达6600万美元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "融资",
+        "医药"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    }
+  ]
+}
