@@ -48,7 +48,7 @@ import {
   buildGdIpoPushLine,
   isIpoDisplayFocus,
 } from "../services/classify/gd-ipo-spoken";
-import { loadHistoryStore, loadExecStore, loadEventMemory, saveEventMemory, writeExecStore, writeIpoPushLineStore, loadRecentReportSections, loadInsightStock, saveInsightStock } from "../adapters/persistence";
+import { loadHistoryStore, loadExecStore, loadEventMemory, saveEventMemory, writeExecHeroLineStore, writeIpoPushLineStore, loadRecentReportSections, loadInsightStock, saveInsightStock } from "../adapters/persistence";
 import { INSIGHT_STOCK_DAYS, INSIGHT_STOCK_MIN_SCORE, updateInsightStock } from "../services/select/insight-stock";
 import { selectGlanceItems } from "../services/assemble/glance";
 import { llmCallStats } from "../adapters/llm-log";
@@ -186,7 +186,8 @@ export async function runPipeline(
         try {
           const prevExec = loadExecStore(ctx.date);
           if (prevExec && prevExec.hero_line !== capped.hero_line) {
-            writeExecStore(ctx.date, { ...prevExec, hero_line: capped.hero_line });
+            // ⚠️ 必须字段级写回：整份覆盖会抹掉同日的 stock_recap / stock_news（12-30 事故根因）
+            writeExecHeroLineStore(ctx.date, capped.hero_line ?? "");
           }
         } catch {
           // 回填失败不阻断主流程；发布前质量门会兜底拦 HERO_SPLIT

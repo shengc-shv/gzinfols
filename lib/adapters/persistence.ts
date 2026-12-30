@@ -406,6 +406,33 @@ function modifyStoreField(
  *    （台账 corrupt 拒写口径；静默造库比不写更危险）。
  * ⚠️ 口播没念 IPO 时由调用方传空串 → 推送整行消失，杜绝「口播不念、推送照念」。
  */
+/**
+ * 字段级回写 `store.json` 的 `executive.hero_line`（2026-12-30 修复 12-30 事故）。
+ *
+ * 背景：judge-v2 定调单一真源回填原先调 `writeExecStore(ctx.date, {...prevExec, hero_line})`，
+ * 那是**整份覆盖写**，只写 `{date, updatedAt, executive}` —— 12-30 实测把先写入的
+ * `stock_recap` / `stock_news` 整段抹掉，微信通知因此丢了股市行情段（页面读 report.stock_recap 正常）。
+ * 此处改为 read-modify-write：只改 `executive.hero_line`，其余顶层字段与 exec 其余键原样保留。
+ * 三态：文件缺失 / JSON 损坏 / 无合法 executive → 拒写（不新建半个 store）。
+ */
+export function writeExecHeroLineStore(
+  date: string,
+  heroLine: string,
+  opts: { baseDir?: string } = {},
+): void {
+  try {
+    const obj = readStoreObject(date, opts);
+    if (!obj) return;
+    const exec = obj.executive;
+    if (!exec || typeof exec !== "object" || Array.isArray(exec)) return;
+    (exec as Record<string, unknown>).hero_line = heroLine;
+    obj.updatedAt = new Date().toISOString();
+    writeJsonSync(storeJsonPath(date, opts), obj);
+  } catch {
+    // 归档失败不打断主流程
+  }
+}
+
 export function writeIpoPushLineStore(
   date: string,
   line: string,
