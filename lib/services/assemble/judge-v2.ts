@@ -847,14 +847,157 @@ export function fallbackJudge(
   };
 }
 
+export type JudgeSource = "llm" | "llm-repaired" | "llm-salvaged" | "fallback";
+
+/** 判断层每次 LLM 原始返回的写前留档（2026-12-30：付费产物先落盘，失败也不丢）。 */
+export interface JudgeAttemptTrace {
+  attempt: number;
+  phase: "initial" | "retry" | "repair";
+  raw: string;
+}
+
 export interface JudgeV2Result {
   draft: JudgeDraft;
-  source: "llm" | "fallback";
+  source: JudgeSource;
   attempts: number;
   /** 最后一轮 LLM 产物的 lint 问题（成功则为空；兜底时为触发兜底的问题） */
   issues: JudgeLintIssue[];
+  /** 字段级兜底时被替换的字段组（为空 = 未触发字段级兜底）。 */
+  salvagedFields?: string[];
   /** 库存遗珠补位漏斗（inStock / candidates / prompted / quota / selected；未开库存时也返回零值口径） */
   carry?: InsightCarryFunnel;
+}
+
+type DraftField = "priorities" | "hero_line" | "core_judgment" | "must_read" | "insights";
+const DRAFT_FIELDS: readonly DraftField[] = ["priorities", "hero_line", "core_judgment", "must_read", "insights"];
+
+function badDraftFields(issues: readonly JudgeLintIssue[]): Set<DraftField> {
+  const bad = new Set<DraftField>();
+  for (const x of issues) {
+    const w = x.where;
+    if (w === "hero_line") bad.add("hero_line");
+    else if (w === "core_judgment" || w === "core_takeaway") bad.add("core_judgment");
+    else if (w === "priorities" || w.startsWith("priorities")) bad.add("priorities");
+    else if (w === "must_read" || w.startsWith("must_read")) bad.add("must_read");
+    else if (w === "insights" || w.startsWith("insights")) bad.add("insights");
+    else for (const f of DRAFT_FIELDS) bad.add(f);
+  }
+  return bad;
+}
+
+/**
+ * L0 免费清理（不调用 LLM）：把 LLM 产物里机械可修的毛病直接修掉，保留其内容 ——
+ * 去「同簇材料」泄漏、清禁建议词、按字数上限按句界收口。只做清理，不做字段替换。
+ */
+export function sanitizeJudgeDraftFields(d: JudgeDraft): JudgeDraft {
+  const clean = (s: unknown): string => scrub(stripClusterLeak(str(s ?? ""))).trim();
+  const out: JudgeDraft = {
+    hero_line: cutClean(clean(d.hero_line), JUDGE_HERO_MAX_CHARS),
+    core_judgment: fitCoreJudgment(clean(d.core_judgment)),
+    priorities: (d.priorities ?? []).map((p) => ({
+      ...p,
+      short: cutPlain(clean(p.short), 18),
+      what: cutClean(clean(p.what), 110),
+      // impact 是「经营应对建议」：允许建议词，只做泄漏清理与长度收口
+      impact: cutClean(stripClusterLeak(str(p.impact ?? "")).trim(), 130),
+      ...(p.watch ? { watch: cutPlain(clean(p.watch), 80) } : {}),
+    })),
+    must_read: (d.must_read ?? []).map((m) => ({
+      ...m,
+      why: cutClean(clean(m.why), 120),
+    })),
+    insights: (d.insights ?? []).map((i) => ({
+      ...i,
+      topic: clean(i.topic),
+      impact: clean(i.impact),
+      ...(i.basis ? { basis: cutClean(clean(i.basis), 60) } : {}),
+    })),
+  };
+  if (d.core_takeaway) out.core_takeaway = clean(d.core_takeaway);
+  return out;
+}
+
+/**
+ * 字段级兜底（2026-12-30）：校验仍不过时，**只把出问题的字段组**换成确定性兜底稿，
+ * 其余已由 LLM 产出且合格的字段原样保留 —— 不再像旧逻辑那样「一处不过 / 整份覆盖」。
+ * 每次替换后重新校验（例如 priorities 换掉可能影响 hero/core 覆盖），最多 8 轮收敛。
+ */
+export function salvageJudgeDraft(
+  draft: JudgeDraft,
+  fallback: JudgeDraft,
+  ctx: JudgeLintContext,
+): { draft: JudgeDraft; replaced: DraftField[]; residual: JudgeLintIssue[] } {
+  let cur = sanitizeJudgeDraftFields(draft);
+  const replaced: DraftField[] = [];
+  for (let round = 0; round < 8; round++) {
+    const issues = validateJudge(cur, ctx);
+    if (!issues.length) break;
+    const bad = badDraftFields(issues);
+    let changed = false;
+    for (const f of DRAFT_FIELDS) {
+      if (!bad.has(f)) continue;
+      if (f === "priorities") cur = { ...cur, priorities: fallback.priorities };
+      else if (f === "hero_line") cur = { ...cur, hero_line: fallback.hero_line };
+      else if (f === "core_judgment") {
+        const { core_takeaway: _drop, ...rest } = cur;
+        cur = { ...rest, core_judgment: fallback.core_judgment, ...(fallback.core_takeaway ? { core_takeaway: fallback.core_takeaway } : {}) };
+      } else if (f === "must_read") cur = { ...cur, must_read: fallback.must_read };
+      else if (f === "insights") cur = { ...cur, insights: fallback.insights };
+      if (!replaced.includes(f)) replaced.push(f);
+      changed = true;
+    }
+    if (!changed) break;
+  }
+  return { draft: cur, replaced, residual: validateJudge(cur, ctx) };
+}
+
+/** 把已解析 draft 还原成 refs 形式的 JSON（供 L1 定向修补 prompt 用）；映射不全返回 undefined。 */
+function draftToRefJson(
+  draft: JudgeDraft,
+  cands: readonly JudgeV2Candidate[],
+  insightCands: readonly InsightCandidate[] | undefined,
+  carryFeed: readonly JudgeCarryRef[],
+): string | undefined {
+  const refByUrl = new Map<string, string>();
+  for (const c of [...cands, ...(insightCands ?? [])]) if (c.url) refByUrl.set(c.url, c.ref);
+  for (const k of carryFeed) if (k.cand.entry.url) refByUrl.set(k.cand.entry.url, k.ref);
+  const priorities: Array<Record<string, unknown>> = [];
+  for (const p of draft.priorities) {
+    const ref = p.url ? refByUrl.get(p.url) : undefined;
+    if (!ref) return undefined;
+    priorities.push({ ref, short: p.short, what: p.what, impact: p.impact, ...(p.watch ? { watch: p.watch } : {}) });
+  }
+  const must_read: Array<Record<string, unknown>> = [];
+  for (const m of draft.must_read) {
+    const ref = m.url ? refByUrl.get(m.url) : undefined;
+    if (!ref) return undefined;
+    must_read.push({ ref, why: m.why });
+  }
+  const insights: Array<Record<string, unknown>> = [];
+  for (const ins of draft.insights) {
+    const refs: string[] = [];
+    for (const s of ins.sources ?? []) {
+      const ref = s?.url ? refByUrl.get(s.url) : undefined;
+      if (!ref) return undefined;
+      refs.push(ref);
+    }
+    if (!refs.length) return undefined;
+    insights.push({
+      topic: ins.topic,
+      impact: ins.impact,
+      ...(ins.basis ? { basis: ins.basis } : {}),
+      ...(ins.tags?.length ? { tag: ins.tags } : {}),
+      refs,
+    });
+  }
+  return JSON.stringify({
+    hero_line: draft.hero_line,
+    core_judgment: draft.core_judgment,
+    ...(draft.core_takeaway ? { core_takeaway: draft.core_takeaway } : {}),
+    priorities,
+    must_read,
+    insights,
+  });
 }
 
 /** 执行判断层 v2：LLM 生成 → lint → 带问题重试 1 次 → 仍失败走兜底。 */
@@ -865,6 +1008,11 @@ export async function runJudgeV2(
     log?: Logger;
     date?: string;
     maxAttempts?: number;
+    /**
+     * 写前留档（2026-12-30）：每次 LLM 返回原始文本后**立即**回调，供组合根落盘保留。
+     * 付费产物先保存、再校验：无论后续是否通过，这份输出都不丢（失败诊断 / 重跑复用）。
+     */
+    onAttempt?: (a: JudgeAttemptTrace) => void | Promise<void>;
     /**
      * 商机库存（2026-12-20「新鲜优先，遗珠补位」）：
      * 账本 + 交付记录 + 原文摘录（组合根读入传参；服务层不读盘/不读 env）。
@@ -922,77 +1070,210 @@ export async function runJudgeV2(
   const maxAttempts = Math.min(2, Math.max(1, opts.maxAttempts ?? 2));
 
   if (opts.llm && cands.length > 0) {
-    let lastIssues: JudgeLintIssue[] = [];
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const llm = opts.llm;
+    const fbBase = fallbackJudge(report, cands, insightCands);
+    const parseOpts = {
+      ...(carryFeed.length ? { carry: carryFeed, carryQuota: carryPlan.quota } : {}),
+      ...(insightCands.length ? { insightCands } : {}),
+    };
+    const trace = async (attempt: number, phase: JudgeAttemptTrace["phase"], raw: string): Promise<void> => {
+      try {
+        await opts.onAttempt?.({ attempt, phase, raw });
+      } catch {
+        // 写前留档失败不得影响主流程
+      }
+    };
+    const logCarry = (draft: JudgeDraft): void => {
+      const carried = draft.insights.filter((i) => !!i.carried_from).length;
+      if (carryFeed.length || carryPlan.stats.candidates > 0) {
+        opts.log?.info(
+          "judge-v2",
+          `库存遗珠：在库 ${carryPlan.stats.inStock} / 候选 ${carryPlan.stats.candidates} / 喂入 ${carryFeed.length} / 配额 ${carryPlan.quota} / 采用 ${carried}（今日新鲜达标 ${carryPlan.stats.freshOkCount} 条）`,
+        );
+      }
+    };
+    const finish = (
+      draft: JudgeDraft,
+      source: JudgeSource,
+      attempts: number,
+      issues: JudgeLintIssue[],
+      salvagedFields?: string[],
+    ): JudgeV2Result => {
+      logCarry(draft);
+      return {
+        draft,
+        source,
+        attempts,
+        issues,
+        ...(salvagedFields?.length ? { salvagedFields } : {}),
+        carry: carryFunnel(draft.insights.filter((i) => !!i.carried_from).length),
+      };
+    };
+    const buildPromptFor = (feedback?: JudgeLintIssue[]) => {
       const freshRisk =
         report.risk && (!report.risk.delta || report.risk.delta.state !== "followup") ? report.risk : undefined;
-      const { system, prompt } = buildJudgeV2Prompt(cands, {
+      return buildJudgeV2Prompt(cands, {
         date: opts.date ?? report.date,
         ...(freshRisk ? { risk: { topic: freshRisk.topic, evidence: freshRisk.evidence, impact: freshRisk.impact } } : {}),
-        ...(attempt > 1 && lastIssues.length ? { feedback: formatJudgeFeedback(lastIssues) } : {}),
+        ...(feedback?.length ? { feedback: formatJudgeFeedback(feedback) } : {}),
         targetPriorities: targetPrioritySlots(clusters.length, 4),
         ...(carryFeed.length ? { carry: carryFeed, carryQuota: carryPlan.quota } : {}),
         ...(insightCands.length ? { insightCands } : {}),
       });
-      let raw = "";
+    };
+    const callFull = async (attempt: number, feedback?: JudgeLintIssue[]): Promise<string> => {
+      const { system, prompt } = buildPromptFor(feedback);
+      const raw = await llm.complete({
+        system,
+        prompt,
+        expectJson: true,
+        temperature: 0.25,
+        maxTokens: 2200,
+        stage: "brief",
+      });
+      await trace(attempt, attempt > 1 ? "retry" : "initial", raw);
+      return raw;
+    };
+    const formatIssues = (issues: readonly JudgeLintIssue[]): string =>
+      issues
+        .slice(0, 6)
+        .map((x) => `${x.rule}:${x.where}${x.reason ? `（${clip(x.reason, 90)}）` : ""}`)
+        .join(" / ");
+    // L1 定向修补（2026-12-30）：只带原草稿 + 失败字段清单，让 LLM 在**已付费产物上**改，
+    // 不再整份候选重灌 → 输入更小、保留已合格字段，钱不白花。
+    const tryTargetedRepair = async (base: JudgeDraft, issues: JudgeLintIssue[]): Promise<JudgeDraft | undefined> => {
+      const refJson = draftToRefJson(base, cands, insightCands, carryFeed);
+      if (!refJson) return undefined;
+      const repairPrompt = [
+        "【上一版未通过校验，必须逐条修正后重新输出完整 JSON】",
+        ...issues.slice(0, 20).map((x) => `- [${x.rule}] ${x.where}：${x.reason}`),
+        "",
+        "【待修正草稿（保留其余字段原样，只改有问题的字段）】",
+        refJson,
+        "",
+        "只输出修正后的完整 JSON：字段结构同草稿，refs 沿用草稿里的 mN/sN/kN，不要解释、不要新增事实。",
+      ].join("\n");
+      let rawRepair = "";
       try {
-        raw = await opts.llm.complete({
-          system,
-          prompt,
+        rawRepair = await llm.complete({
+          system:
+            "你是判断层校对编辑。只修正问题清单指出的字段，其余字段原样保留，不新增事实、不新增引用。",
+          prompt: repairPrompt,
           expectJson: true,
-          temperature: 0.25,
+          temperature: 0.15,
           maxTokens: 2200,
           stage: "brief",
         });
       } catch (e) {
+        opts.log?.warn("judge-v2", `定向修补调用失败：${e instanceof Error ? e.message : String(e)}`);
+        return undefined;
+      }
+      await trace(2, "repair", rawRepair);
+      const fixed = parseJudgeV2(rawRepair, cands, parseOpts);
+      if (!fixed) opts.log?.warn("judge-v2", "定向修补输出解析失败");
+      return fixed;
+    };
+    /** 从一份已解析草稿收口：免费清理 → 定向修补 → 字段级兜底（保留 LLM 合格字段）。 */
+    const settle = async (draft: JudgeDraft): Promise<JudgeV2Result | undefined> => {
+      const rawIssues = validateJudge(draft, ctx);
+      if (!rawIssues.length) {
+        opts.log?.info(
+          "judge-v2",
+          `判断层 v2 生成通过：hero ${draft.hero_line.length} 字 / core ${draft.core_judgment.length} 字 / 重点 ${draft.priorities.length} 条 / 必读 ${draft.must_read.length} 条 / 洞察 ${draft.insights.length} 条`,
+        );
+        return finish(draft, "llm", 1, []);
+      }
+      const cleaned = sanitizeJudgeDraftFields(draft);
+      const cleanIssues = validateJudge(cleaned, ctx);
+      if (!cleanIssues.length) {
+        opts.log?.info("judge-v2", `判断层 v2 免费清理后通过（未再调 LLM）：${formatIssues(rawIssues)}`);
+        return finish(cleaned, "llm-salvaged", 1, rawIssues, ["sanitize"]);
+      }
+      // L1 定向修补：保留已付费草稿，只让 LLM 修失败字段
+      const repaired = await tryTargetedRepair(cleaned, cleanIssues);
+      let best = cleaned;
+      let usedAttempts = 1;
+      if (repaired) {
+        best = sanitizeJudgeDraftFields(repaired);
+        usedAttempts = 2;
+        const repairedIssues = validateJudge(best, ctx);
+        if (!repairedIssues.length) {
+          opts.log?.info("judge-v2", `判断层 v2 定向修补通过（在原草稿上修正，未重跑完整候选）`);
+          return finish(best, "llm-repaired", 2, []);
+        }
+        opts.log?.warn("judge-v2", `定向修补后仍未通过（${repairedIssues.length} 条）：${formatIssues(repairedIssues)}`);
+      }
+      // 字段级兜底：只替换仍不合格的字段组，保留其余 LLM 产物
+      const sal = salvageJudgeDraft(best, fbBase, ctx);
+      if (!sal.residual.length) {
+        const allReplaced = DRAFT_FIELDS.every((f) => sal.replaced.includes(f));
+        if (!allReplaced) {
+          opts.log?.warn(
+            "judge-v2",
+            `字段级兜底：保留 LLM 合格字段，仅替换 ${sal.replaced.join("/")}（残留 0 条 lint）`,
+          );
+          return finish(sal.draft, "llm-salvaged", usedAttempts, cleanIssues, sal.replaced);
+        }
+      }
+      opts.log?.warn(
+        "judge-v2",
+        `判断层 v2 未通过且字段级兜底仍有残留（${sal.residual.length} 条），回退完整确定性兜底`,
+      );
+      return undefined;
+    };
+
+    let lastIssues: JudgeLintIssue[] = [];
+    let draft1: JudgeDraft | undefined;
+    try {
+      const raw1 = await callFull(1);
+      draft1 = parseJudgeV2(raw1, cands, parseOpts);
+      if (!draft1) {
+        lastIssues = [{ rule: "PARSE", where: "json", reason: "输出不是可解析的 JSON（或结构不符）" }];
+        opts.log?.warn("judge-v2", "第 1 次输出解析失败");
+      }
+    } catch (e) {
+      lastIssues = [
+        { rule: "PARSE", where: "llm", reason: `LLM 调用失败：${e instanceof Error ? e.message : String(e)}` },
+      ];
+      opts.log?.warn("judge-v2", `第 1 次生成失败：${lastIssues[0].reason}`);
+    }
+    if (draft1) {
+      const settled = await settle(draft1);
+      if (settled) return settled;
+      lastIssues = validateJudge(sanitizeJudgeDraftFields(draft1), ctx);
+    }
+
+    // 无可用草稿（解析失败/LLM 抛错）：保留旧行为 —— 带问题清单完整重试 1 次
+    if (maxAttempts > 1) {
+      try {
+        const raw2 = await callFull(2, lastIssues);
+        const draft2 = parseJudgeV2(raw2, cands, parseOpts);
+        if (draft2) {
+          const settled2 = await settle(draft2);
+          if (settled2) {
+            if (settled2.source === "llm" || settled2.source === "llm-repaired" || settled2.source === "llm-salvaged") {
+              return { ...settled2, attempts: 2 };
+            }
+          }
+        } else {
+          lastIssues = [{ rule: "PARSE", where: "json", reason: "输出不是可解析的 JSON（或结构不符）" }];
+          opts.log?.warn("judge-v2", "第 2 次输出解析失败");
+        }
+      } catch (e) {
         lastIssues = [
           { rule: "PARSE", where: "llm", reason: `LLM 调用失败：${e instanceof Error ? e.message : String(e)}` },
         ];
-        opts.log?.warn("judge-v2", `第 ${attempt}/${maxAttempts} 次生成失败：${lastIssues[0].reason}`);
-        continue;
+        opts.log?.warn("judge-v2", `第 2 次生成失败：${lastIssues[0].reason}`);
       }
-      const draft = parseJudgeV2(raw, cands, {
-        ...(carryFeed.length ? { carry: carryFeed, carryQuota: carryPlan.quota } : {}),
-        ...(insightCands.length ? { insightCands } : {}),
-      });
-      if (!draft) {
-        lastIssues = [{ rule: "PARSE", where: "json", reason: "输出不是可解析的 JSON（或结构不符）" }];
-        opts.log?.warn("judge-v2", `第 ${attempt}/${maxAttempts} 次输出解析失败`);
-        continue;
-      }
-      const issues = validateJudge(draft, ctx);
-      if (!issues.length) {
-        const carried = draft.insights.filter((i) => !!i.carried_from).length;
-        if (carryFeed.length || carryPlan.stats.candidates > 0) {
-          opts.log?.info(
-            "judge-v2",
-            `库存遗珠：在库 ${carryPlan.stats.inStock} / 候选 ${carryPlan.stats.candidates} / 喂入 ${carryFeed.length} / 配额 ${carryPlan.quota} / 采用 ${carried}（今日新鲜达标 ${carryPlan.stats.freshOkCount} 条）`,
-          );
-        }
-        opts.log?.info(
-          "judge-v2",
-          `判断层 v2 生成通过（第 ${attempt} 次）：hero ${draft.hero_line.length} 字 / core ${draft.core_judgment.length} 字 / 重点 ${draft.priorities.length} 条 / 必读 ${draft.must_read.length} 条 / 洞察 ${draft.insights.length} 条`,
-        );
-        return { draft, source: "llm", attempts: attempt, issues: [], carry: carryFunnel(carried) };
-      }
-      lastIssues = issues;
-      opts.log?.warn(
-        "judge-v2",
-        `第 ${attempt}/${maxAttempts} 次未通过 lint（${issues.length} 条）：` +
-          issues
-            .slice(0, 6)
-            .map((x) => `${x.rule}:${x.where}${x.reason ? `（${clip(x.reason, 90)}）` : ""}`)
-            .join(" / "),
-      );
     }
-    const fb = fallbackJudge(report, cands, insightCands);
-    const fbIssues = validateJudge(fb, ctx);
+
+    const fbIssues = validateJudge(fbBase, ctx);
     opts.log?.warn(
       "judge-v2",
-      `判断层 v2 两轮未通过，走确定性兜底（fallbackJudge，重点 ${fb.priorities.length} / 必读 ${fb.must_read.length} / 洞察 ${fb.insights.length}` +
-        `${fbIssues.length ? `；兜底残留 lint ${fbIssues.length} 条` : ""}）`,
+      `判断层 v2 未通过，走确定性兜底（fallbackJudge，重点 ${fbBase.priorities.length} / 必读 ${fbBase.must_read.length} / 洞察 ${fbBase.insights.length}` +
+        `${fbIssues.length ? `；兜底残留 lint ${fbIssues.length} 条` : ""}）：${formatIssues(lastIssues)}`,
     );
-    return { draft: fb, source: "fallback", attempts: maxAttempts, issues: lastIssues, carry: carryFunnel(0) };
+    return finish(fbBase, "fallback", maxAttempts, lastIssues, ["priorities", "hero_line", "core_judgment", "must_read", "insights"]);
   }
 
   const fb = fallbackJudge(report, cands, insightCands);

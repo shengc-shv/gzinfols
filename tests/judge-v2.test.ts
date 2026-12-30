@@ -20,6 +20,7 @@ import {
   judgeLintContext,
   parseJudgeV2,
   runJudgeV2,
+  salvageJudgeDraft,
   stripClusterLeak,
 } from "../lib/services/assemble/judge-v2";
 import {
@@ -223,7 +224,7 @@ test("validateJudge：L1~L8 逐条命中（同一份合法 draft 上做单点破
   assert.ok(rulesOf(l8b).includes("L8"));
 });
 
-test("runJudgeV2：首轮 lint 失败 → 带问题清单重试 1 次 → 通过（source=llm）", async () => {
+test("runJudgeV2：首轮 lint 失败 → 定向修补（带原草稿+问题清单，不重跑完整候选）→ 通过（source=llm-repaired）", async () => {
   const report = fixtureReport("2026-12-16");
   const cands = collectJudgeV2Candidates(report);
   const goodRaw = draftToRaw(fallbackJudge(report), cands, collectInsightCandidates(report, cands));
@@ -231,6 +232,7 @@ test("runJudgeV2：首轮 lint 失败 → 带问题清单重试 1 次 → 通过
   bad.core_judgment = "";
   const prompts: string[] = [];
   let calls = 0;
+  const traces: Array<{ attempt: number; phase: string; raw: string }> = [];
   const res = await runJudgeV2(report, {
     llm: {
       async complete(req) {
@@ -239,15 +241,47 @@ test("runJudgeV2：首轮 lint 失败 → 带问题清单重试 1 次 → 通过
         return calls === 1 ? JSON.stringify(bad) : goodRaw;
       },
     },
+    onAttempt(a) {
+      traces.push({ attempt: a.attempt, phase: a.phase, raw: a.raw });
+    },
     log: { info() {}, warn() {}, error() {} } as never,
   });
-  assert.equal(res.source, "llm");
+  assert.equal(res.source, "llm-repaired");
   assert.equal(res.attempts, 2);
   assert.equal(calls, 2);
   assert.match(prompts[0], /今日候选/);
   assert.ok(prompts[0].includes("m1"));
   assert.match(prompts[1], /上一版未通过校验/);
   assert.match(prompts[1], /\[L4\] core_judgment/);
+  assert.match(prompts[1], /待修正草稿/);
+  assert.ok(!prompts[1].includes("今日候选"), "定向修补不再重灌整份候选清单");
+  assert.deepEqual(
+    traces.map((t) => `${t.attempt}:${t.phase}`),
+    ["1:initial", "2:repair"],
+    "每次 LLM 返回都先留档（写前）",
+  );
+  assert.deepEqual(validateJudge(res.draft, judgeLintContext(report)), []);
+});
+
+test("runJudgeV2 免费清理：LLM 草稿仅带可机械修的毛病（超长/建议词）→ 不再调 LLM", async () => {
+  const report = fixtureReport("2026-12-16");
+  const cands = collectJudgeV2Candidates(report);
+  const goodRaw = draftToRaw(fallbackJudge(report), cands, collectInsightCandidates(report, cands));
+  const raw = JSON.parse(goodRaw);
+  raw.hero_line = `${raw.hero_line}${"并持续观察市场变化".repeat(8)}`; // 超长，可确定性收口
+  let calls = 0;
+  const res = await runJudgeV2(report, {
+    llm: {
+      async complete() {
+        calls++;
+        return JSON.stringify(raw);
+      },
+    },
+    log: { info() {}, warn() {}, error() {} } as never,
+  });
+  assert.equal(calls, 1, "机械可修时不重复付费调 LLM");
+  assert.equal(res.source, "llm-salvaged");
+  assert.deepEqual(res.salvagedFields, ["sanitize"]);
   assert.deepEqual(validateJudge(res.draft, judgeLintContext(report)), []);
 });
 
@@ -798,4 +832,21 @@ test("方案 C：what 里的「同簇材料…」句在解析阶段剥离；lint
     validateJudge(bad, ctx).some((x) => x.rule === "L7" && x.reason.includes("同簇材料")),
     "lint L7 兜底拦截同簇材料泄漏",
   );
+});
+
+
+test("salvageJudgeDraft：只替换不合格字段组，LLM 其余合格字段原样保留", () => {
+  const report = fixtureReport("2026-12-16");
+  const fb = fallbackJudge(report);
+  // 制造「仅 must_read 不合格」的草稿：其余字段带自定义非兜底内容，用于验证不被覆盖
+  const draft: JudgeDraft = {
+    ...fb,
+    priorities: fb.priorities.map((p, i) => (i === 0 ? { ...p, short: "自定义保留短句" } : p)),
+    must_read: [],
+  };
+  const sal = salvageJudgeDraft(draft, fb, judgeLintContext(report));
+  assert.deepEqual(sal.replaced, ["must_read"], "只替换出问题的 must_read");
+  assert.deepEqual(sal.residual, []);
+  assert.equal(sal.draft.priorities[0]?.short, "自定义保留短句", "LLM 合格字段不得被整份覆盖");
+  assert.deepEqual(sal.draft.must_read, fb.must_read);
 });
