@@ -76,6 +76,12 @@ function defaultConfig(): PipelineConfig {
       if (v === "off" || v === "0" || v === "false") return false;
       return true;
     })(),
+    // 输入快照（2026-12-30 P1）：默认开（同日重跑复用同一批输入）；REUSE_SNAPSHOT=off 关闭。
+    reuseSnapshot: (() => {
+      const v = (process.env.REUSE_SNAPSHOT ?? "").trim().toLowerCase();
+      if (v === "off" || v === "0" || v === "false") return false;
+      return true;
+    })(),
     // D4 素材门禁（2026-12-19）：默认开；回退 MATERIAL_GATE=off/0/false。
     materialGate: (() => {
       const v = (process.env.MATERIAL_GATE ?? "").trim().toLowerCase();

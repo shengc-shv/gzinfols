@@ -423,17 +423,34 @@ const BACKENDS: Record<TtsBackendName, TtsBackendSpec> = {
  *   临时目录随后会被 `synthesizeAudio` 的 finally 清理，交回临时路径必致下游 `stat` ENOENT。
  * @param baseDir 仅测试注入用（默认进程工作目录）。
  */
-export function writeMp3Both(src: string, date: string, baseDir: string = process.cwd()): string {
+export function writeMp3Both(
+  src: string,
+  date: string,
+  baseDir: string = process.cwd(),
+  destName?: string,
+): string {
+  const name = destName ?? path.basename(src);
   const archiveDir = path.resolve(baseDir, "daily_reports", date, "audio");
   fs.mkdirSync(archiveDir, { recursive: true });
-  const archived = path.join(archiveDir, path.basename(src));
+  const archived = path.join(archiveDir, name);
   fs.copyFileSync(src, archived);
   // 报告页位于 site/<date>/<date>.html，其中播放器引用相对路径 `audio/briefing-<date>.mp3`
   // → 必须落在 site/<date>/audio/ 才解析得到（此前写 site/audio/ 是扁平布局的遗留）。
   const siteDir = path.resolve(baseDir, "site", date, "audio");
   fs.mkdirSync(siteDir, { recursive: true });
-  fs.copyFileSync(src, path.join(siteDir, path.basename(src)));
+  fs.copyFileSync(src, path.join(siteDir, name));
   return archived;
+}
+
+/** TTS 内容寻址 key：口播稿 + 音色/语速/发音配置（同稿同配置才复用音频）。 */
+export function ttsCacheKey(script: string): string {
+  const payload = JSON.stringify({
+    script,
+    voice: process.env.TTS_VOICE_TYPE ?? "",
+    speed: process.env.TTS_SPEED ?? "",
+    pronounce: process.env.TTS_PRONOUNCE ?? "",
+  });
+  return crypto.createHash("sha256").update(payload).digest("hex");
 }
 
 /**
@@ -446,6 +463,7 @@ export async function synthesizeAudio(
   date: string,
   script: string,
   opts?: { fileBase?: string },
+  baseDir: string = process.cwd(),
 ): Promise<TtsResult> {
   if (!script || script.trim().length < 20) {
     throw new Error(`口播稿过短（${script?.length ?? 0} 字），中止 TTS`);
@@ -465,7 +483,7 @@ export async function synthesizeAudio(
       }
       attempted.push(name);
       if (await runBackend(name, spec.synth, script, out, date, spec.maxAttempts ?? MAX_RETRY)) {
-        const archived = writeMp3Both(out, date);
+        const archived = writeMp3Both(out, date, baseDir);
         return { mp3Path: archived, durationSec, backend: name };
       }
     }
@@ -485,12 +503,56 @@ export async function synthesizeAudio(
  * 失败语义：抛错由管线 catch 降级为「页面无播放器」，不阻断发布。
  */
 export class TtsAdapter implements TtsPort {
+  private readonly root: string;
+  private readonly cacheDir: string;
+
+  constructor(root: string = process.cwd()) {
+    this.root = root;
+    this.cacheDir = path.join(root, "data", "tts-cache");
+  }
+
   async synthesize(
     script: string,
     date: string,
     opts?: { fileBase?: string },
   ): Promise<TtsResult & { bytes: number }> {
-    const r = await synthesizeAudio(date, script, opts);
+    const baseName = `${opts?.fileBase ?? `briefing-${date}`}.mp3`;
+    const key = ttsCacheKey(script);
+    const cachedMp3 = path.join(this.cacheDir, `${key}.mp3`);
+    const cachedMeta = path.join(this.cacheDir, `${key}.json`);
+    // 同稿同音色配置 → 直接复用已合成音频（2026-12-30 P1：重跑不重复付 TTS 费用）
+    try {
+      if (fs.existsSync(cachedMp3)) {
+        const meta = fs.existsSync(cachedMeta)
+          ? (JSON.parse(fs.readFileSync(cachedMeta, "utf8")) as { backend?: TtsBackendName; durationSec?: number })
+          : {};
+        const archived = writeMp3Both(cachedMp3, date, this.root, baseName);
+        const bytes = fs.statSync(archived).size;
+        console.log(`♻️ TTS 缓存命中（同一口播稿已合成过，跳过腾讯合成，${key.slice(0, 10)}…）`);
+        return {
+          mp3Path: archived,
+          durationSec: meta.durationSec ?? Math.max(1, Math.round(script.length / 5.2)),
+          backend: meta.backend ?? "tencent",
+          bytes,
+        };
+      }
+    } catch (e) {
+      console.warn(`⚠️ TTS 缓存读取失败（改为重新合成）：${e instanceof Error ? e.message : String(e)}`);
+    }
+
+    const r = await synthesizeAudio(date, script, opts, this.root);
+    // 写入内容寻址缓存（供同稿重跑复用；写失败不阻断）
+    try {
+      fs.mkdirSync(this.cacheDir, { recursive: true });
+      fs.copyFileSync(r.mp3Path, cachedMp3);
+      fs.writeFileSync(
+        cachedMeta,
+        JSON.stringify({ backend: r.backend, durationSec: r.durationSec }),
+        "utf8",
+      );
+    } catch {
+      // 缓存写入失败不影响本次产物
+    }
     // mp3Path 此时已是**归档持久路径**（临时目录在 synthesizeAudio 返回前清理），可安全 stat。
     // 仍留兜底：bytes 只用于日志，任何 stat 异常都不该连带丢掉「音频元数据」
     // —— 2026-09-15 线上事故即因 stat 临时路径抛 ENOENT，被管线 catch 后整页无播放器。

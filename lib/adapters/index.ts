@@ -7,6 +7,7 @@ import { NodeFsAdapter } from "./fs";
 import { SystemClock } from "./clock";
 import { FetchAdapter } from "./http";
 import { LlmAdapter } from "./llm";
+import { CachedLlm } from "./llm-cache";
 import { ConsoleLogger } from "./logger";
 import { TtsAdapter } from "./tts";
 import { fetchCrawledArticles } from "./crawlers";
@@ -37,7 +38,12 @@ export function createAdapters(overrides: AdapterOverrides = {}): PipelineDeps {
   return {
     fs: overrides.fs ?? new NodeFsAdapter(),
     clock: overrides.clock ?? new SystemClock(),
-    llm: overrides.llm ?? new LlmAdapter(),
+    // LLM 调用级缓存（2026-12-30 P1）：同 prompt 重跑复用已付费输出（LLM_CACHE=off 可关）。
+    llm:
+      overrides.llm ??
+      (process.env.LLM_CACHE === "0" || process.env.LLM_CACHE === "off"
+        ? new LlmAdapter()
+        : new CachedLlm(new LlmAdapter(), process.cwd(), process.env.LLM_BACKEND ?? "claude-cli", (m) => console.log(`[llm-cache] ${m}`))),
     http: overrides.http ?? new FetchAdapter(),
     // 默认装配真实爬虫；测试注入 overrides.crawlers === null 显式关闭（不传 = 真实爬虫）。
     crawlers: overrides.crawlers === null ? undefined : (overrides.crawlers ?? crawlers),
@@ -46,4 +52,4 @@ export function createAdapters(overrides: AdapterOverrides = {}): PipelineDeps {
   };
 }
 
-export { NodeFsAdapter, SystemClock, FetchAdapter, LlmAdapter, ConsoleLogger, TtsAdapter };
+export { NodeFsAdapter, SystemClock, FetchAdapter, LlmAdapter, CachedLlm, ConsoleLogger, TtsAdapter };

@@ -159,6 +159,12 @@ export interface PipelineConfig {
    */
   earlyQualityGate?: boolean;
   /**
+   * 输入快照（2026-12-30 P1；env `REUSE_SNAPSHOT=off` 关闭，默认开）：
+   * 当日首次采集落 `data/snapshots/<date>.json`，同日重跑复用同一批输入 ——
+   * 保证上层 LLM 缓存命中、结果可复现，同时不重复抓取。
+   */
+  reuseSnapshot?: boolean;
+  /**
    * 素材门禁（整改 D4，2026-12-19；env `MATERIAL_GATE`，默认开）。
    *  - 开（1/on/true/默认/非法值）：R13 升 block（仅无 CJK 且拉丁词≥4）+ R14 标题合法性
    *    + R15 摘要截断为 block；degrade 兜底：标题不合法/外文丢条、截断摘要保留标题清空摘要（拍板 D=②）；

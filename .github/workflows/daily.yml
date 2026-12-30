@@ -261,6 +261,20 @@ jobs:
       #   persistMemory）与 IPO 口播记忆（pipeline/index.ts）只在此为 true 时落盘。
       #   2026-09-11 B5 补齐（此前 workflow 从未设置 → 记忆永不落盘，CI 每日从零开始）：
       #   schedule 依赖 gate 判定（should-run=true 即首发）；dispatch 用 inputs.publish。
+      # ---------- 付费阶段缓存恢复（2026-12-30 P1 省钱改造）----------
+      # 跨 run 复用：LLM 调用级缓存 / TTS 口播稿级缓存 / 当日输入快照。
+      # 失败重跑命中上一轮缓存 → 相同 prompt 不再重复付费调 LLM，同稿不再重复合成 TTS。
+      - name: 恢复付费阶段缓存（LLM/TTS/输入快照）
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/llm-cache
+            data/tts-cache
+            data/snapshots
+          key: paid-cache-${{ github.run_id }}
+          restore-keys: |
+            paid-cache-
+
       - name: 生成每日简报
         run: npm run daily
         env:
@@ -318,6 +332,20 @@ jobs:
           path: daily_reports
           retention-days: 7
           if-no-files-found: ignore
+
+      # 保存本轮新增的付费缓存（失败也保存，下一轮重跑直接命中复用）
+      - name: 准备付费缓存目录
+        if: always()
+        run: mkdir -p data/llm-cache data/tts-cache data/snapshots
+      - name: 保存付费阶段缓存（失败也保留）
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/llm-cache
+            data/tts-cache
+            data/snapshots
+          key: paid-cache-${{ github.run_id }}
 
       # ---------- 核心落点判断（2026-12-04 sc 授权突破零 LLM）----------
       # 30 秒核心 = 核心判断 + 一句业务落点判断（core_takeaway，≤50 字）。

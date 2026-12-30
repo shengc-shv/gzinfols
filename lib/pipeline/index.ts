@@ -10,6 +10,7 @@
 import type { DailyReport, ReportItem } from "../contracts/report";
 import type { PipelineContext, PipelineDeps } from "../contracts/pipeline";
 import { ingestAll } from "../services/collect";
+import { serializeIngest, deserializeIngest } from "./snapshot";
 import { normalize } from "../services/normalize";
 import { select } from "../services/select";
 import { enrich } from "../services/enrich";
@@ -114,7 +115,32 @@ export async function runPipeline(
         issues.slice(0, 6).map((x) => `[${x.code}] ${x.where}：${x.detail}`).join(" / "),
     );
   };
-  const ingest = await ingestAll(ctx, { http: deps.http, crawlers: deps.crawlers });
+  // 输入快照（2026-12-30 P1）：同日重跑复用首次抓取结果 —— 同一批输入才能让 LLM 缓存命中，
+  // 且不重复抓取；REUSE_SNAPSHOT=off 可强制刷新。
+  let ingest: Awaited<ReturnType<typeof ingestAll>> | null = null;
+  const snapshotPath = `data/snapshots/${ctx.date}.json`;
+  if (ctx.config.reuseSnapshot !== false) {
+    try {
+      const snap = await deps.fs.readJson<unknown>(snapshotPath);
+      ingest = deserializeIngest(snap);
+      if (ingest) {
+        ctx.log.info(
+          "collect",
+          `复用输入快照 ${snapshotPath}：${ingest.articles.length} 条（跳过重新抓取；REUSE_SNAPSHOT=off 可刷新）`,
+        );
+      }
+    } catch {
+      ingest = null;
+    }
+  }
+  if (!ingest) {
+    ingest = await ingestAll(ctx, { http: deps.http, crawlers: deps.crawlers });
+    try {
+      await deps.fs.writeJson(snapshotPath, serializeIngest(ingest));
+    } catch {
+      // 快照写入失败不影响本次运行
+    }
+  }
   const { articles, dropped } = normalize(ingest.articles, ctx);
 
   // 历史库先读（跨天标题判重 stage6 / prefillCache / exec 两天池共用同一份）
