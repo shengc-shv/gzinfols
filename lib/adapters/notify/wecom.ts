@@ -327,8 +327,9 @@ export interface WecomExtra {
    */
   glanceLines?: string[];
   /**
-   * 商机洞察条目（2026-12-28 sc：替代原【落点】）：`report.insights[].topic`，
-   * 与页面「💡 商机洞察」同源，最多 3 条。空则不出现。
+   * 商机洞察条目（2026-12-28 sc：替代原【落点】）：与页面「💡 商机洞察」同源
+   * `selectOpportunities(report, { limit: 5 })` 的完整 topic 列表，**不再截 3 条**。
+   * 2026-12-30 修复：页面 5 条、推送 3 条造成「数量和内容对不上」。空则不出现。
    */
   insightLines?: string[];
   /** @deprecated 2026-12-28 起推送不再展示【落点】，仅保留字段兼容旧调用。 */
@@ -350,9 +351,14 @@ export function buildWecomMarkdown(
 ): string {
   const weekday = WEEKDAY_CN[new Date(`${dateStr}T12:00:00+08:00`).getDay()] ?? "";
   const title = `# 📢 今日重点经营情报 · ${dateStr}（${weekday}）`;
-  const blocks = digestBlocks(heroLine, ipoLine, extra, "markdown");
   const link = `[点击查看完整经营情报 →](${url})`;
-  return [title, "", ...blocks, "", link].join("\n");
+  const assemble = (blocks: string[]) => [title, "", ...blocks, "", link].join("\n");
+  const blocks = fitBlocks(
+    extra,
+    (e) => digestBlocks(heroLine, ipoLine, e, "markdown"),
+    assemble,
+  );
+  return assemble(blocks);
 }
 
 /**
@@ -376,8 +382,46 @@ export function buildWecomText(
 ): string {
   const weekday = WEEKDAY_CN[new Date(`${dateStr}T12:00:00+08:00`).getDay()] ?? "";
   const title = `📢 今日重点经营情报 · ${dateStr}（${weekday}）`;
-  const blocks = digestBlocks(heroLine, ipoLine, extra, "text");
-  return [title, "", ...blocks, "", `👉 完整报告：${url}`].join("\n");
+  const assemble = (blocks: string[]) => [title, "", ...blocks, "", `👉 完整报告：${url}`].join("\n");
+  const blocks = fitBlocks(
+    extra,
+    (e) => digestBlocks(heroLine, ipoLine, e, "text"),
+    assemble,
+  );
+  return assemble(blocks);
+}
+
+/** 企业微信群机器人 text 内容上限 2048 字节（UTF-8）。 */
+export const WECOM_TEXT_MAX_BYTES = 2048;
+
+/**
+ * 字节预算兜底：优先完整展示（与页面同源），只有整条消息超过企业微信 2048 字节上限时，
+ * 才从尾部依次收起「简讯速览 → 商机洞察」最后一条，并把它计入「其余 N 条」——
+ * 绝不静默丢内容（条数会体现在收口行里）。
+ */
+function fitBlocks(
+  extra: WecomExtra | undefined,
+  render: (e: WecomExtra) => string[],
+  assemble: (blocks: string[]) => string,
+): string[] {
+  const e: WecomExtra = {
+    ...extra,
+    insightLines: [...(extra?.insightLines ?? [])],
+    glanceLines: [...(extra?.glanceLines ?? [])],
+  };
+  let blocks = render(e);
+  const over = () => Buffer.byteLength(assemble(blocks), "utf8") > WECOM_TEXT_MAX_BYTES;
+  while (over() && (e.glanceLines?.length ?? 0) > 0) {
+    e.glanceLines!.pop();
+    e.remainingCount = (e.remainingCount ?? 0) + 1;
+    blocks = render(e);
+  }
+  while (over() && (e.insightLines?.length ?? 0) > 0) {
+    e.insightLines!.pop();
+    e.remainingCount = (e.remainingCount ?? 0) + 1;
+    blocks = render(e);
+  }
+  return blocks;
 }
 
 /**
@@ -422,11 +466,11 @@ function digestBlocks(
       : [coreLineOf(heroLine, extra?.coreLine)],
   );
 
-  // ③ 商机洞察：与页面「💡 商机洞察」同源（insights[].topic），最多 3 条
-  if (insight.length) pushBlock(["💡 商机洞察", ...insight.slice(0, 3).map((s) => `· ${s}`)]);
+  // ③ 商机洞察：与页面「💡 商机洞察」同源（selectOpportunities 完整列表），不再截 3 条
+  if (insight.length) pushBlock(["💡 商机洞察", ...insight.map((s) => `· ${s}`)]);
 
-  // ④ 简讯速览：原始标题已从外部按 30 字截断，此处不再处理（原「值得一扫」，sc 要求保留）
-  if (glance.length) pushBlock(["【简讯速览】", ...glance.slice(0, 3).map((s) => `· ${s}`)]);
+  // ④ 简讯速览：完整对齐页面「简讯速览」列表（调用方已按 30 字截断），不再截 3 条
+  if (glance.length) pushBlock(["【简讯速览】", ...glance.map((s) => `· ${s}`)]);
 
   // ⑤ 管理层关注（可选，有才出）
   pushBlock(attentionLinesOf(extra?.attention));

@@ -18,13 +18,14 @@
  *     REPORT_BASE_URL        可选 报告根 URL，默认 https://shengc-shv.github.io/gzinfols
  *     REPORT_TZ              可选 报告时区，默认 Asia/Shanghai
  *
- * 数据源（2026-12-28 sc 精简导读口径）：
+ * 数据源（2026-12-30 对齐口径：各段 = 页面对应板块的完整列表，不再自行截 3 条/跨段去重）：
  *   history/<date>/store.json       → executive.hero_line（核心缺省时的回退）/ risk / stock_recap / guangdong_ipo.push_line
- *   history/<date>/<date>.json      → brief.priorities（今日焦点）/ insights（商机洞察）/ attention / redchipPanel
+ *   history/<date>/<date>.json      → brief.priorities（今日焦点）/ selectOpportunities（商机洞察，与页面同源完整 5 条）/
+ *                                      selectGlanceItems（简讯速览，与页面同源完整列表）/ attention / redchipPanel
  *   推送结构：最该留意 → 今日焦点 → 商机洞察 → 简讯速览（原「值得一扫」）→ 管理层关注（可选）
  *   → 股市（仅开市）→ 广东IPO → 其余收口 → 链接。
  *   各段缺失自动收缩：未开市市场整行隐藏、取数失败显示「因网络异常未获取成功」、关注/红筹为空整段不出现。
- *   ⚠️ 企业微信 text 上限 2048 字节：约 0.8~1.1KB，余量充足。
+ *   ⚠️ 企业微信 text 上限 2048 字节：正常日约 1.0~1.5KB；仅在超限时才从「简讯速览→商机洞察」尾部收起并计入其余条数。
  *
  * ⚠️ guangdong_ipo.push_line 于 2026-11-10 起由组合根在口播拼装后写回：与口播同一批企业，
  *    但已压成「简称+阶段标签」的精简行（不带「今天的」/工商全称）。老 store 无该字段时
@@ -35,18 +36,19 @@
 import "./_env";
 import fs from "node:fs";
 import path from "node:path";
-import type { WecomAttentionItem } from "../lib/adapters/notify/wecom";
 import {
   buildWecomMarkdown,
   buildWecomText,
   marketLinesOf,
   pushWecomWebhook,
-  redchipBriefOf,
   riskBriefOf,
 } from "../lib/adapters/notify/wecom";
-import { selectGlanceItems } from "../lib/services/assemble/glance";
-import { isSameDigestTopic } from "../lib/services/select/filters/digest-dedup";
-import type { DailyReport } from "../lib/contracts/report";
+import type { WecomAttentionItem } from "../lib/adapters/notify/wecom";
+import {
+  buildReportDigest,
+  emptyReportDigest,
+  type ReportDigest,
+} from "../lib/adapters/notify/report-digest";
 import { REPORT_TZ } from "../lib/utils/time";
 
 function log(msg: string) {
@@ -115,92 +117,17 @@ function loadStoreDigest(storePath: string): {
  * - `redchipPanel`        → 红筹简讯
  * 文件缺失/解析失败一律静默降级（推送不能因新字段挂掉）。
  */
-/** 简讯速览标题截断上限（2026-12-21 sc：原始标题截到 30 字，超出加省略号）。 */
-const GLANCE_TITLE_MAX = 30;
-
-interface ReportDigest {
-  coreLine: string;
-  attention: WecomAttentionItem[];
-  redchipLine: string;
-  focusLines: string[];
-  glanceLines: string[];
-  insightLines: string[];
-  remainingCount: number;
-}
-
-function loadReportDigest(reportPath: string, dateStr: string, riskHeadline = ""): ReportDigest {
-  const empty: ReportDigest = {
-    coreLine: "",
-    attention: [],
-    redchipLine: "",
-    focusLines: [],
-    glanceLines: [],
-    insightLines: [],
-    remainingCount: 0,
-  };
+function loadReportDigest(reportPath: string, dateStr: string): ReportDigest {
   if (!fs.existsSync(reportPath)) {
     log(`未找到 ${reportPath}（新版字段降级：核心回退定调、关注/红筹段不出）`);
-    return empty;
+    return emptyReportDigest();
   }
   try {
-    const r = JSON.parse(fs.readFileSync(reportPath, "utf8")) as DailyReport & {
-      redchipPanel?: Parameters<typeof redchipBriefOf>[0];
-    };
-    const attention = (Array.isArray(r.attention) ? r.attention : [])
-      .filter((a) => (a?.topic ?? "").trim().length > 0)
-      .slice(0, 3);
-    // 2026-12-28 sc：推送 = 一屏导读。焦点 = brief.priorities[].short（标题级）；
-    // 商机洞察 = insights[].topic（与页面「💡 商机洞察」同源，替代原【落点】）；
-    // 简讯速览 = 原「值得一扫」，补位原始标题截 30 字；其余 = 去重后的总条数 - 已展示条数。
-    // ① 焦点：去掉与「最该留意」同主题的（如 12-25 罚单既置顶又在重点）
-    const focusLines = (r.brief?.priorities ?? [])
-      .map((p) => (p.short ?? "").replace(/\s+/g, " ").trim())
-      .filter(Boolean)
-      .filter(
-        (t) =>
-          !riskHeadline ||
-          !(isSameDigestTopic(t, riskHeadline) || t.includes(riskHeadline)),
-      )
-      .slice(0, 4);
-    // ② 简讯速览：补位取更多候选，去掉与风险/焦点同主题的（如今天 LPR 在焦点和速览各一次），
-    //    再截 30 字、取前 3；不足 3 条就少列，不硬凑。
-    const glanceRaw = selectGlanceItems(r, { limit: 8 })
-      .map((it) => String(it.title_cn ?? "").replace(/\s+/g, " ").trim())
-      .filter(Boolean)
-      .filter(
-        (t) =>
-          (!riskHeadline ||
-            !(isSameDigestTopic(t, riskHeadline) || t.includes(riskHeadline))) &&
-          !focusLines.some((f) => isSameDigestTopic(t, f)),
-      )
-      .slice(0, 3);
-    const glanceLines = glanceRaw.map((t) =>
-      t.length > GLANCE_TITLE_MAX ? `${t.slice(0, GLANCE_TITLE_MAX)}…` : t,
-    );
-    const insightLines = (r.insights ?? [])
-      .map((i) => String(i.topic ?? "").replace(/\s+/g, " ").trim())
-      .filter(Boolean)
-      .slice(0, 3);
-    const allCount =
-      (r.must_read?.length ?? 0) +
-      (r.brief?.priorities?.length ?? 0) +
-      (r.insights?.length ?? 0) +
-      Object.values(r.sections ?? {}).reduce((n, arr) => n + (Array.isArray(arr) ? arr.length : 0), 0);
-    const shown = new Set([...focusLines, ...glanceLines, ...insightLines]).size;
-    const remainingCount = Math.max(0, allCount - shown);
-    return {
-      coreLine: (r.brief?.core_judgment ?? "").trim(),
-      attention,
-      // 报告日从 store 顶层取（北京时间），⛔ 不用系统时钟 —— 快照/变更的「今天」判定要可复现
-      redchipLine: redchipBriefOf({ ...(r.redchipPanel ?? {}), today: dateStr }),
-      focusLines,
-      glanceLines,
-      insightLines,
-      remainingCount,
-    };
+    const r = JSON.parse(fs.readFileSync(reportPath, "utf8")) as Parameters<typeof buildReportDigest>[0];
+    return buildReportDigest(r, dateStr);
   } catch (e) {
     log(`报告 JSON 解析失败，新版字段降级: ${e instanceof Error ? e.message : String(e)}`);
-    return empty;
+    return emptyReportDigest();
   }
 }
 
@@ -265,7 +192,7 @@ async function main(): Promise<void> {
   }).format(new Date());
 
   const storeDigest = loadStoreDigest(path.join("history", dateStr, "store.json"));
-  const { heroLine, ipoLine, stockRecap } = storeDigest;
+  const { heroLine, ipoLine } = storeDigest;
   // 2026-12-29 方案 C：风险以 report.risk 为准（含 pipeline 兜底），store 旧 exec risk 仅作回退
   const reportPath = path.join("history", dateStr, `${dateStr}.json`);
   const reportRisk = (() => {
@@ -282,8 +209,10 @@ async function main(): Promise<void> {
   const riskHeadline = ((reportRisk?.topic ?? "") || storeDigest.riskHeadline).trim();
   const riskTopic = reportRisk ? riskBriefOf(reportRisk) : storeDigest.riskTopic;
   // 2026-12-28 精简导读口径：焦点/简讯速览/商机洞察/管理层关注/红筹简讯来自报告 JSON，缺失则各自降级
-  const { coreLine, attention, redchipLine, focusLines, glanceLines, insightLines, remainingCount } =
-    loadReportDigest(path.join("history", dateStr, `${dateStr}.json`), dateStr, riskHeadline);
+  const { coreLine, attention, redchipLine, focusLines, glanceLines, insightLines, remainingCount, stockRecap: reportStockRecap } =
+    loadReportDigest(path.join("history", dateStr, `${dateStr}.json`), dateStr);
+  // 股市复盘与页面同源：优先报告 JSON 的 stock_recap，缺失才回退 store（12-30 store 被整份覆盖丢行情）
+  const stockRecap = reportStockRecap ?? storeDigest.stockRecap;
   if (coreLine) {
     log(`读取今日核心: ${coreLine.slice(0, 40)}${coreLine.length > 40 ? "…" : ""}`);
   } else if (heroLine) {

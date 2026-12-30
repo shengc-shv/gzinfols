@@ -453,18 +453,36 @@ test("导读结构（2026-12-28 精简）：最该留意 → 今日焦点 → �
   }
 });
 
-test("商机洞察/简讯速览：各最多 3 条、空值剔除；焦点最多 4 条", () => {
+test("商机洞察/简讯速览：全量输出不截断（2026-12-30 对齐页面）、空值剔除；焦点最多 4 条", () => {
   const txt = buildWecomText("定调A", "2026-12-28", "https://x", undefined, {
     focusLines: ["1", "2", "3", "4", "5"],
-    insightLines: ["商机一", "  ", "商机二", "商机三", "商机四"],
+    insightLines: ["商机一", "  ", "商机二", "商机三", "商机四", "商机五"],
     glanceLines: ["速览一", " ", "速览二", "速览三", "速览四"],
   });
   assert.ok(!txt.includes("· 5"), "焦点最多 4 条");
-  assert.ok(txt.includes("· 商机一") && txt.includes("· 商机二") && txt.includes("· 商机三"));
-  assert.ok(!txt.includes("商机四"), "商机洞察最多 3 条");
-  assert.ok(txt.includes("· 速览一") && txt.includes("· 速览二") && txt.includes("· 速览三"));
-  assert.ok(!txt.includes("速览四"), "简讯速览最多 3 条");
+  for (const t of ["商机一", "商机二", "商机三", "商机四", "商机五"]) {
+    assert.ok(txt.includes(`· ${t}`), `商机洞察不得截 3 条，缺少 ${t}`);
+  }
+  for (const t of ["速览一", "速览二", "速览三", "速览四"]) {
+    assert.ok(txt.includes(`· ${t}`), `简讯速览不得截 3 条，缺少 ${t}`);
+  }
   assert.ok(txt.indexOf("💡 商机洞察") < txt.indexOf("【简讯速览】"), "简讯速览在商机洞察之后");
+});
+
+test("微信 text 2048 字节兜底：超限才从简讯速览→商机洞察尾部收起，并计入其余条数", () => {
+  const insightLines = Array.from({ length: 5 }, (_, i) => `商机洞察条目第${i + 1}条：${"用于测试字节上限边界情况".repeat(10)}`);
+  const glanceLines = Array.from({ length: 8 }, (_, i) => `简讯速览标题第${i + 1}条：${"用于测试字节上限边界情况".repeat(5)}`);
+  const txt = buildWecomText("定调A", "2026-12-30", "https://shengc-shv.github.io/gzinfols/2026-12-30/2026-12-30.html", undefined, {
+    focusLines: ["焦点一", "焦点二", "焦点三", "焦点四"],
+    insightLines,
+    glanceLines,
+    remainingCount: 10,
+  });
+  assert.ok(Buffer.byteLength(txt, "utf8") <= 2048, `不得超过企业微信 2048 字节：${Buffer.byteLength(txt, "utf8")}`);
+  assert.ok(txt.includes("💡 商机洞察"), "商机洞察段仍保留");
+  assert.ok(/其余 \d+ 条见完整报告/.test(txt), "被收起的条目计入其余条数");
+  const m = txt.match(/其余 (\d+) 条见完整报告/);
+  assert.ok(Number(m?.[1] ?? 0) > 10, "其余条数应因收起而增加");
 });
 
 test("导读降级：无焦点时用核心判断兜底；无风险无落点无股市 → 整段消失不空转（2026-12-21）", () => {
@@ -513,4 +531,57 @@ test("导读排版：组间单空行、组内紧贴、链接与引导语合一�
   assert.ok(full.includes("· 速览二\n\n📈"), "简讯速览与收口信息块之间有空行");
   assert.ok(full.includes("其余 20 条见完整报告\n\n👉 完整报告：https://x"), "收口与链接间空行且链接单行");
   assert.ok(!full.includes("\n\n\n"), "无连续多余空行");
+});
+
+test("通知各段与页面同源同量（2026-12-30 事故回归）：商机洞察 5 条 / 简讯速览 2 条逐条进推送", async () => {
+  const { buildReportDigest } = await import("../lib/adapters/notify/report-digest");
+  const mkItem = (n: number) => ({
+    title_cn: `速览标题${n}：用于验证与页面同量`,
+    url: `https://example.test/g${n}`,
+    source: "某媒体",
+    source_type: "media",
+    date: "12/29",
+    summary: "",
+    importance: 3,
+    rank: n,
+    tags: [],
+    locale: "national",
+  });
+  const report = {
+    date: "2026-12-30",
+    hero_line: "",
+    brief: {
+      core_judgment: "核心判断",
+      core_takeaway: "",
+      priorities: [1, 2, 3, 4].map((n) => ({
+        short: `焦点${n}`,
+        title: `焦点标题${n}`,
+        url: `https://example.test/p${n}`,
+        why: "",
+        action: "",
+      })),
+    },
+    insights: [1, 2, 3, 4, 5].map((n) => ({
+      topic: `商机主题${n}`,
+      impact: `影响${n}`,
+      sources: [{ title: `来源${n}`, url: `https://example.test/i${n}` }],
+    })),
+    must_read: [],
+    attention: [],
+    stock_recap: { aShare: { overview: "沪指收涨" } },
+    sections: {
+      gz_local: [],
+      biz_insight: [mkItem(1), mkItem(2)],
+      policy_market: [],
+      tech: [],
+      ipo: [],
+    },
+  } as unknown as Parameters<typeof buildReportDigest>[0];
+  const d = buildReportDigest(report, "2026-12-30");
+  assert.equal(d.insightLines.length, 5, "商机洞察应为页面同量 5 条（不得截 3 条）");
+  assert.equal(d.glanceLines.length, 2, "简讯速览应为页面同量 2 条（不得跨段去重吃掉）");
+  assert.deepEqual(d.stockRecap, { aShare: { overview: "沪指收涨" } }, "股市复盘取自报告 JSON，与页面同源");
+  const txt = buildWecomText("", "2026-12-30", "https://x", undefined, d);
+  for (let n = 1; n <= 5; n++) assert.ok(txt.includes(`· 商机主题${n}`), `缺少商机主题${n}`);
+  for (let n = 1; n <= 2; n++) assert.ok(txt.includes(`· 速览标题${n}`), `缺少速览标题${n}`);
 });
