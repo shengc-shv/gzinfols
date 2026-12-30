@@ -307,6 +307,18 @@ jobs:
       - name: 报告质量门禁（降级稿不得发布）
         run: npm run -s quality:gate
 
+      # ---------- 付费阶段产物留档（2026-12-30 省钱改造）----------
+      # 判断层每次 LLM 原始输出（daily_reports/<date>/judge/*.raw.txt）与失败现场
+      # （<date>.failed.json）都随 daily_reports 落盘；即使本 run 失败也上传，付费产物不丢，供排查/后续续跑复用。
+      - name: 上传付费阶段产物（失败也保留）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paid-checkpoints-${{ github.run_id }}
+          path: daily_reports
+          retention-days: 7
+          if-no-files-found: ignore
+
       # ---------- 核心落点判断（2026-12-04 sc 授权突破零 LLM）----------
       # 30 秒核心 = 核心判断 + 一句业务落点判断（core_takeaway，≤50 字）。
       # 2026-12-06 起**正常路径已在管线内、TTS 之前生成**（pipeline ⑦.16）——

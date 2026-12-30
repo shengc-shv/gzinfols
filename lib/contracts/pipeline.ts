@@ -152,6 +152,13 @@ export interface PipelineConfig {
    */
   judgeV2?: "off" | "shadow" | "enforce";
   /**
+   * 管线内前置质量门（2026-12-30 省钱改造；env `EARLY_QUALITY_GATE`，组合根默认开）。
+   * 开：判断层后 / TTS 前各跑一次 `qualityGateIssues`，不过直接抛错中止 ——
+   *     不调用后续 attention/takeaway LLM，也不调用 TTS；已付费产物落盘 `.failed.json`。
+   * 关：仅保留 CI 发布前质量门（旧行为）。
+   */
+  earlyQualityGate?: boolean;
+  /**
    * 素材门禁（整改 D4，2026-12-19；env `MATERIAL_GATE`，默认开）。
    *  - 开（1/on/true/默认/非法值）：R13 升 block（仅无 CJK 且拉丁词≥4）+ R14 标题合法性
    *    + R15 摘要截断为 block；degrade 兜底：标题不合法/外文丢条、截断摘要保留标题清空摘要（拍板 D=②）；

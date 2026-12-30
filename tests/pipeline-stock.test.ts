@@ -123,7 +123,7 @@ test("runPipeline 主链：股市复盘三卡 + 股市消息清单真实产出�
       startTime: new Date(RUN_AT),
       // 本用例验证旧版股市口播段（exec 驱动），需显式开启旧版链路；
       // 2026-12-07 起 LEGACY_BRIEFING 默认关闭。
-      config: { legacyBriefing: true },
+      config: { legacyBriefing: true, earlyQualityGate: false },
     });
 
     const out = await runPipeline(ctx, deps);
@@ -178,6 +178,7 @@ test("runPipeline 主链：无爬虫端口时股市旁路优雅降级（不阻�
       sources,
       log,
       startTime: new Date(RUN_AT),
+      config: { earlyQualityGate: false },
     });
 
     const out = await runPipeline(ctx, deps);
@@ -200,6 +201,7 @@ test("老版本下线：默认不生成旧版口播/TTS，但新版播报与共�
       sources,
       log,
       startTime: new Date(RUN_AT),
+      config: { earlyQualityGate: false },
     });
 
     assert.equal(ctx.config.legacyBriefing, false, "旧版口播默认关闭");

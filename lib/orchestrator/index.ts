@@ -69,6 +69,13 @@ function defaultConfig(): PipelineConfig {
       if (v === "shadow") return "shadow" as const;
       return "enforce" as const;
     })(),
+    // 管线内前置质量门（2026-12-30）：默认开（门禁在付费步骤之前，失败不烧 TTS/后续 LLM）；
+    // 回退 EARLY_QUALITY_GATE=off/0/false 只保留 CI 发布前门禁。
+    earlyQualityGate: (() => {
+      const v = (process.env.EARLY_QUALITY_GATE ?? "").trim().toLowerCase();
+      if (v === "off" || v === "0" || v === "false") return false;
+      return true;
+    })(),
     // D4 素材门禁（2026-12-19）：默认开；回退 MATERIAL_GATE=off/0/false。
     materialGate: (() => {
       const v = (process.env.MATERIAL_GATE ?? "").trim().toLowerCase();

@@ -42,6 +42,7 @@ import {
   type AudioMeta,
 } from "../services/voice";
 import { publishReport } from "../services/publish";
+import { qualityGateIssues } from "../services/publish/quality-gate";
 import {
   companyNameOf,
   pickSpokenItems,
@@ -81,6 +82,38 @@ export async function runPipeline(
   // LLM 调用计数基线：末尾取差值 = 本次运行的调用次数
   // （适配器维护进程级计数，见 adapters/llm-log.ts；此前 ctx.stats.llmCalls 从未被写入 → 恒打印 0）
   const llmBase = llmCallStats();
+  // 2026-12-30（省钱改造）：质量门内嵌到**付费步骤之前** —— 判断层后（attention/takeaway 之前）
+  // 与落点后（TTS 之前）各查一次；不过直接抛错中止，后续付费步骤一分钱不花；同时把已生成的
+  // 产物（含已付费 LLM 输出）落盘为 *.failed.json 供诊断/复用，不丢已花的钱。
+  const assertPublishable = async (report: DailyReport, stage: string): Promise<void> => {
+    let storeHeroLine: string | undefined;
+    try {
+      storeHeroLine = loadExecStore(ctx.date)?.hero_line;
+    } catch {
+      storeHeroLine = undefined;
+    }
+    const issues = qualityGateIssues(report, { ...(storeHeroLine ? { storeHeroLine } : {}) });
+    if (!issues.length) return;
+    ctx.log.warn(
+      "quality-gate",
+      `${stage} 阶段未过质量门（${issues.length} 项），中止后续付费步骤：` +
+        issues.slice(0, 6).map((x) => `[${x.code}] ${x.where}`).join(" / "),
+    );
+    try {
+      await deps.fs.writeJson(`daily_reports/${ctx.date}/${ctx.date}.failed.json`, {
+        date: ctx.date,
+        stage,
+        issues,
+        report,
+      });
+    } catch {
+      // 诊断落盘失败不覆盖原始失败原因
+    }
+    throw new Error(
+      `[quality-gate] ${ctx.date} ${stage} 阶段未通过（${issues.length} 项）：` +
+        issues.slice(0, 6).map((x) => `[${x.code}] ${x.where}：${x.detail}`).join(" / "),
+    );
+  };
   const ingest = await ingestAll(ctx, { http: deps.http, crawlers: deps.crawlers });
   const { articles, dropped } = normalize(ingest.articles, ctx);
 
@@ -143,6 +176,16 @@ export async function runPipeline(
         llm: deps.llm,
         log: ctx.log,
         date: ctx.date,
+        // 写前留档：每次 LLM 原始输出先落盘（无论校验是否通过都不丢；CI 也用 artifact 保留）
+        onAttempt: async (a) => {
+          await deps.fs.writeText(`daily_reports/${ctx.date}/judge/${a.phase}-${a.attempt}.raw.txt`, a.raw);
+          await deps.fs.writeJson(`daily_reports/${ctx.date}/judge/${a.phase}-${a.attempt}.json`, {
+            date: ctx.date,
+            attempt: a.attempt,
+            phase: a.phase,
+            raw: a.raw,
+          });
+        },
         // 2026-12-29 方案 A′：候选标「当日新增 / 近几日已播」，洞察优先当日新鲜线索
         ...(deltaBaseline ? { eventMemory: deltaBaseline } : {}),
         ...(insightStockOn
@@ -194,7 +237,15 @@ export async function runPipeline(
         }
         ctx.log.info(
           "judge-v2",
-          `判断层 v2 已写入（${res.source === "llm" ? "LLM 同源" : "确定性兜底"}，尝试 ${res.attempts} 次）：` +
+          `判断层 v2 已写入（${
+            res.source === "llm"
+              ? "LLM 同源"
+              : res.source === "llm-repaired"
+                ? "LLM 定向修补"
+                : res.source === "llm-salvaged"
+                  ? `LLM 字段级兜底（替换 ${(res.salvagedFields ?? []).join("/")}）`
+                  : "确定性兜底"
+          }，尝试 ${res.attempts} 次）：` +
             `hero ${res.draft.hero_line.length} 字 / core ${res.draft.core_judgment.length} 字 / 重点 ${res.draft.priorities.length} 条 / ` +
             `必读 ${res.draft.must_read.length} 条 / 洞察 ${res.draft.insights.length} 条`,
         );
@@ -210,6 +261,9 @@ export async function runPipeline(
       capped = { ...capped, qualityWarnings: [...(capped.qualityWarnings ?? []), "judge-v2-error"] };
     }
   }
+  // 门禁 #1（判断层后）：不过就不进 attention/takeaway（LLM）与 TTS —— 先验收，后花钱
+  if (ctx.config.earlyQualityGate) await assertPublishable(capped, "judge");
+
   // A5（2026-09-16 数据戳颗粒度）：把 select 算出的「每源 抓取 → 收录」带进报告，
   // 供渲染层透明展示覆盖度（复用同一次漏斗统计，口径一致，不额外计算）。
   if (selected.sourceStats?.length) capped.sourceStats = selected.sourceStats;
@@ -562,6 +616,9 @@ export async function runPipeline(
   // —— ⑦.16d 自指称谓清理（2026-12-20 sc）：建议/影响里的「广州分行」「广州分行零售条线」等
   // 是零信息量废话（耗生成 token、占口播时长）；装配完成后确定性清一遍，页面/口播/存档/库存同源。
   annotated = stripSelfOrgRefsInReport(annotated);
+
+  // 门禁 #2（文本定稿后）：TTS 之前最后一次验收 —— 不过则 TTS 一次都不调
+  if (ctx.config.earlyQualityGate) await assertPublishable(annotated, "pre-tts");
 
   // —— ⑦.16c 展示口径统一：重要度重标定前移到口播之前（2026-12-20）——
   // 此前只有 renderHtml 内部重标定（Top3=3 / 中段30%=2 / 末段70%=1），口播与存档 JSON

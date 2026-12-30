@@ -76,6 +76,8 @@ test("runPipeline 端到端（注入内存适配器，不联网/不调真实 LLM
     startTime: new Date(`${REPORT_DATE}T12:00:00Z`),
     mode: { kind: "ai" },
     sources,
+    // 本文件走 FakeLlm/无 LLM 兜底路径；前置门禁另有用例覆盖（生产默认开启）
+    config: { earlyQualityGate: false },
     log: new SilentLog(),
   });
 
@@ -108,5 +110,59 @@ test("runPipeline 端到端（注入内存适配器，不联网/不调真实 LLM
   const pool = await fs.readJson<unknown[]>("data/fetched-articles.json");
   assert.ok(Array.isArray(pool), "data/fetched-articles.json 全量池应导出（FileStore 落盘）");
   assert.ok(pool.length >= 1, "全量池应含漏斗后条目");
+  }
+});
+
+test("前置质量门（2026-12-30 省钱）：判断层降级 → 管线立即失败，不调 attention/takeaway/TTS，且已付费输出落盘", async () => {
+  const tmp = fsSync.mkdtempSync(path.join(os.tmpdir(), "gzinfols-gate-"));
+  setPersistenceBaseDir(tmp);
+  try {
+    const fs = new MemFs();
+    fs.setJson("sources.config.json", { sources });
+    fs.setJson("sources.keywords.json", {
+      global_exclude: {},
+      dimensions: {},
+      opportunity_tracker: {},
+      risk_tracker: {},
+    });
+    let ttsCalls = 0;
+    const tts = {
+      async synthesize() {
+        ttsCalls++;
+        return { backend: "tencent" as const, bytes: 1, durationSec: 1 };
+      },
+    };
+    const deps: PipelineDeps = {
+      fs,
+      clock: new FakeClock(),
+      llm: new FakeLlm(),
+      http: new FakeHttp(RSS),
+      tts,
+    };
+    const ctx = createContext({
+      date: REPORT_DATE,
+      startTime: new Date(`${REPORT_DATE}T12:00:00Z`),
+      mode: { kind: "ai" },
+      sources,
+      log: new SilentLog(),
+    });
+    assert.equal(ctx.config.earlyQualityGate, true, "生产默认开启前置质量门");
+    await assert.rejects(
+      () => runPipeline(ctx, deps),
+      /quality-gate/,
+      "质量门不过必须立即失败（不进入 TTS / 发布）",
+    );
+    assert.equal(ttsCalls, 0, "门禁失败时 TTS 一次都不能调（省掉合成费用）");
+    assert.ok(
+      fs.getText(`daily_reports/${REPORT_DATE}/judge/initial-1.raw.txt`) !== null,
+      "LLM 原始输出必须写前落盘（付费产物不丢）",
+    );
+    assert.ok(
+      fs.readJson(`daily_reports/${REPORT_DATE}/${REPORT_DATE}.failed.json`) !== null,
+      "失败现场（含已生成内容）落盘供诊断/复用",
+    );
+  } finally {
+    setPersistenceBaseDir(undefined);
+    fsSync.rmSync(tmp, { recursive: true, force: true });
   }
 });
