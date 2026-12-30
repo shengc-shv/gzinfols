@@ -1,15 +1,48 @@
 {
   "version": 1,
-  "fetchedAt": "2026-12-30T07:08:22+08:00",
+  "fetchedAt": "2026-12-31T07:07:31+08:00",
   "generator": "local-ipo-sync",
   "windowDays": 7,
   "sourceCounts": {
-    "gd-bse-audit": 2,
-    "gd-csrc-tutoring": 6,
-    "gd-sse-audit": 2,
-    "gd-szse-audit": 10
+    "gd-bse-audit": 3,
+    "gd-csrc-tutoring": 4,
+    "gd-sse-audit": 3,
+    "gd-szse-audit": 13
   },
   "items": [
+    {
+      "title": "深圳亚士德科技股份有限公司 (辅导备案) [深圳证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/31/PREIPO_F0101_V01_20261231_37724_Q/0C6E2EF19D7743DAB29B707A8518DD54/关于深圳亚士德科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 国联民生证券承销保荐有限公司 | 备案时间: 2026-12-30 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-31",
+      "publishedAt": "2026-12-31",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-tutoring"
+    },
+    {
+      "title": "深圳市毅丰光电科技股份有限公司 (辅导备案) [深圳证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/31/PREIPO_F0101_V01_20261231_37725_Q/3F7703277AB14D71929229C56E3FE452/关于深圳市毅丰光电科技股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 招商证券股份有限公司 | 备案时间: 2026-12-30 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-31",
+      "publishedAt": "2026-12-31",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-tutoring"
+    },
+    {
+      "title": "玩视科技：IPO已受理（拟北交所）",
+      "url": "https://www.bse.cn/audit/project_news_select.html#874909@P01",
+      "excerpt": "注册地：广东省深圳市｜保荐：招商证券股份有限公司｜代码：874909｜状态：IPO已受理｜更新：2026-12-30",
+      "publishedAt": "2026-12-30",
+      "source": "北交所IPO审核动态",
+      "sourceId": "gd-bse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
     {
       "title": "欣强电子（清远）股份有限公司 (辅导备案) [广东证监局]",
       "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/30/PREIPO_F0101_V01_20261230_37715_Q/202B7D3D5D5E4CADA9E04AA862189CF8/关于欣强电子（清远）股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
@@ -20,6 +53,61 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-tutoring"
+    },
+    {
+      "title": "镭神技术：IPO已受理（拟科创板）",
+      "url": "https://www.sse.com.cn/listing/renewal/ipo/#10099@1",
+      "excerpt": "注册地：广东深圳市｜保荐：国泰海通证券股份有限公司｜受理：2026-12-30｜状态：IPO已受理｜更新：2026-12-30｜行业：专用设备制造业",
+      "publishedAt": "2026-12-30",
+      "source": "上交所IPO审核动态",
+      "sourceId": "gd-sse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "恒翼能：IPO问询中（拟创业板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004236",
+      "excerpt": "注册地：广东｜保荐：申万宏源承销保荐｜受理：2025-12-28｜状态：已问询｜更新：2026-12-30",
+      "publishedAt": "2026-12-30",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "纽恩泰：IPO问询中（拟主板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004241",
+      "excerpt": "注册地：广东｜保荐：国联民生承销保荐｜受理：2026-04-29｜状态：已问询｜更新：2026-12-30",
+      "publishedAt": "2026-12-30",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "岚瑞技术：IPO已受理（拟主板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004771",
+      "excerpt": "注册地：广东｜保荐：中信证券｜受理：2026-12-30｜状态：已受理｜更新：2026-12-30",
+      "publishedAt": "2026-12-30",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "辰卓科技：IPO已受理（拟创业板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004772",
+      "excerpt": "注册地：广东｜保荐：中信建投｜受理：2026-12-30｜状态：已受理｜更新：2026-12-30",
+      "publishedAt": "2026-12-30",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
     },
     {
       "title": "四维材料：IPO问询中（拟北交所）",
@@ -53,17 +141,6 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-registered"
-    },
-    {
-      "title": "恒翼能：IPO问询中（拟创业板）",
-      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004236",
-      "excerpt": "注册地：广东｜保荐：申万宏源承销保荐｜受理：2025-12-28｜状态：已问询｜更新：2026-12-29",
-      "publishedAt": "2026-12-29",
-      "source": "深交所IPO审核动态",
-      "sourceId": "gd-szse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-reviewing"
     },
     {
       "title": "傲雷科技：IPO问询中（拟创业板）",
@@ -110,6 +187,17 @@
       "ipoStage": "stage-reviewing"
     },
     {
+      "title": "鹏城新能：IPO问询中（拟创业板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004558",
+      "excerpt": "注册地：广东｜保荐：中金公司｜受理：2026-06-22｜状态：已问询｜更新：2026-12-28",
+      "publishedAt": "2026-12-28",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
       "title": "华普微：IPO注册生效（拟创业板）",
       "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004564",
       "excerpt": "注册地：广东｜保荐：国泰海通｜受理：2026-06-30｜状态：注册生效｜更新：2026-12-28",
@@ -119,6 +207,17 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-registered"
+    },
+    {
+      "title": "晋铭航空：IPO问询中（拟创业板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004588",
+      "excerpt": "注册地：广东｜保荐：国信证券｜受理：2026-06-27｜状态：已问询｜更新：2026-12-28",
+      "publishedAt": "2026-12-28",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
     },
     {
       "title": "微步信息：IPO已受理（拟主板）",
@@ -160,72 +259,6 @@
       "publishedAt": "2026-12-25",
       "source": "上交所IPO审核动态",
       "sourceId": "gd-sse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-reviewing"
-    },
-    {
-      "title": "广东硕成科技股份有限公司 (辅导备案) [广东证监局]",
-      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/24/PREIPO_F0101_V01_20261224_37692_Q/9C6AEAE515B74525975E7A4394D6E3E0/关于广东硕成科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 招商证券股份有限公司 | 备案时间: 2026-12-23 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-24",
-      "publishedAt": "2026-12-24",
-      "source": "证监会辅导企业(csrcfd)",
-      "sourceId": "gd-csrc-tutoring",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-tutoring"
-    },
-    {
-      "title": "深圳市拓普泰克技术股份有限公司 (辅导备案) [深圳证监局]",
-      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/24/PREIPO_F0101_V01_20261224_37693_Q/46259CC682554AF78BCEF8BEB3AFDD42/关于深圳市拓普泰克技术股份有限公司 向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 广发证券股份有限公司 | 备案时间: 2026-12-23 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-24",
-      "publishedAt": "2026-12-24",
-      "source": "证监会辅导企业(csrcfd)",
-      "sourceId": "gd-csrc-tutoring",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-tutoring"
-    },
-    {
-      "title": "珠海趣印科技股份有限公司 (辅导工作完成) [广东证监局]",
-      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/24/PREIPO_F0101_V01_20261224_37694_Q/DC2B70CD522A4624AC01030C462C5A56/关于珠海趣印科技股份有限公司首次公开发行股票并上市辅导工作完成报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 中信证券股份有限公司 | 备案时间: 2026-05-13 | 状态: 辅导工作完成 | 报告: 辅导工作完成报告 | 披露: 2026-12-24",
-      "publishedAt": "2026-12-24",
-      "source": "证监会辅导企业(csrcfd)",
-      "sourceId": "gd-csrc-tutoring",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-coach-done"
-    },
-    {
-      "title": "东莞市松湖塑料机械股份有限公司 (辅导备案) [广东证监局]",
-      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/24/PREIPO_F0101_V01_20261224_37695_Q/87A96574DC634B14A0BB967E24F39CFA/关于东莞市松湖塑料机械股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 申万宏源证券承销保荐有限责任公司 | 备案时间: 2026-12-23 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-24",
-      "publishedAt": "2026-12-24",
-      "source": "证监会辅导企业(csrcfd)",
-      "sourceId": "gd-csrc-tutoring",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-tutoring"
-    },
-    {
-      "title": "华科精密：IPO问询中（拟创业板）",
-      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004446",
-      "excerpt": "注册地：广东｜保荐：国泰海通｜受理：2026-06-23｜状态：已问询｜更新：2026-12-24",
-      "publishedAt": "2026-12-24",
-      "source": "深交所IPO审核动态",
-      "sourceId": "gd-szse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-reviewing"
-    },
-    {
-      "title": "松田科技：IPO已受理（拟创业板）",
-      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004741",
-      "excerpt": "注册地：广东｜保荐：东方证券｜受理：2026-12-24｜状态：已受理｜更新：2026-12-24",
-      "publishedAt": "2026-12-24",
-      "source": "深交所IPO审核动态",
-      "sourceId": "gd-szse-audit",
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-reviewing"
