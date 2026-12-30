@@ -27,7 +27,9 @@ const mk = (partial: Partial<StockItem> & { title: string }): StockItem => ({
   ...partial,
 });
 
-test("rankHkStockItems：收评类最前、具体动态其次、空泛披露/公告流压后", () => {
+test("rankHkStockItems（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["rankHkStockItems：收评类最前、具体动态其次、空泛披露/公告流压后", async () => {
   const items = [
     mk({ title: "多家公司披露年报", publishedAt: "2026-08-31T10:00:00" }),
     mk({ title: "恒指收评：恒指收报18234点 内房股领跌", publishedAt: "2026-08-31T16:30:00" }),
@@ -44,9 +46,8 @@ test("rankHkStockItems：收评类最前、具体动态其次、空泛披露/公
   );
   // ③ 公告流（港交所披露易）压到最后
   assert.equal(ranked[ranked.length - 1].title, "XX Corp Annual Results");
-});
-
-test("rankHkStockItems：同类条目按 publishedAt 降序（最新在前）", () => {
+}],
+    ["rankHkStockItems：同类条目按 publishedAt 降序（最新在前）", async () => {
   const items = [
     mk({ title: "港股通资金流向（早）", publishedAt: "2026-08-31T09:00:00" }),
     mk({ title: "港股通资金流向（晚）", publishedAt: "2026-08-31T15:00:00" }),
@@ -57,9 +58,22 @@ test("rankHkStockItems：同类条目按 publishedAt 降序（最新在前）", 
     ranked.map((i) => i.title),
     ["港股通资金流向（晚）", "港股通资金流向（午）", "港股通资金流向（早）"],
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("rankHkStockItems：原数组不被修改（纯函数）", () => {
+test("rankHkStockItems：原数组不被修改（纯函数） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["rankHkStockItems：原数组不被修改（纯函数）", async () => {
   const items = [
     mk({ title: "多家公司披露年报" }),
     mk({ title: "恒指收评：恒指收报18234点" }),
@@ -70,9 +84,8 @@ test("rankHkStockItems：原数组不被修改（纯函数）", () => {
     items.map((i) => i.title),
     before,
   );
-});
-
-test("synthesizeRecapFromQuotes：三市场指数齐备 → 三卡均合成非空复盘", () => {
+}],
+    ["synthesizeRecapFromQuotes：三市场指数齐备 → 三卡均合成非空复盘", async () => {
   const quotes = {
     channel: "新浪行情",
     date: "2026-08-31",
@@ -99,6 +112,17 @@ test("synthesizeRecapFromQuotes：三市场指数齐备 → 三卡均合成非�
   assert.equal(recap.quoteDate, "2026-08-31");
   // spoken 同步合成（口播可读）
   assert.ok(recap.us.spoken && recap.us.spoken.length > 0);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("synthesizeRecapFromQuotes：某市场无指数 → 该卡为空卡但不整区丢弃", () => {

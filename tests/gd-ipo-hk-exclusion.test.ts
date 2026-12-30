@@ -68,7 +68,9 @@ const redchipBadge: RedchipBadge = {
   gdCityHits: 5,
 };
 
-test("① isPlainHkListing：港交所条目 ∧ 非红筹 → true；红筹/非港股 → false", () => {
+test("① isPlainHkListing：港交所条目 ∧ 非红筹 → true；红筹/非港股 → false 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① isPlainHkListing：港交所条目 ∧ 非红筹 → true；红筹/非港股 → false", async () => {
   assert.equal(isPlainHkListing(hkItem("某公司（主板递表）", "108868")), true);
   assert.equal(
     isPlainHkListing(hkItem("某红筹（主板递表）", "108870", { redchip: redchipBadge })),
@@ -76,17 +78,29 @@ test("① isPlainHkListing：港交所条目 ∧ 非红筹 → true；红筹/非
     "红筹线索照常播报",
   );
   assert.equal(isPlainHkListing(aShareItem("某公司：IPO注册生效")), false, "A 股条目不在此规则范围");
-});
-
-test("② 口播：只有单纯赴港上市 → 不播（返回空串）", () => {
+}],
+    ["② 口播：只有单纯赴港上市 → 不播（返回空串）", async () => {
   const items = [
     hkItem("翱捷科技（主板递表）", "108868"),
     hkItem("浙江和夏科技（GEM递表）", "108869"),
   ];
   assert.equal(buildGdIpoSpoken(items, { today: "2026-09-16" }), "", "单纯赴港不播");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 口播：红筹港股仍在播，单纯赴港被剔除", () => {
+test("③ 口播：红筹港股仍在播，单纯赴港被剔除 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 口播：红筹港股仍在播，单纯赴港被剔除", async () => {
   const rc = hkItem("海柔创新（主板递表）", "108870", { redchip: redchipBadge });
   const plain = hkItem("翱捷科技（主板递表）", "108868");
   const aShare = aShareItem("云英谷科技：IPO辅导备案");
@@ -94,15 +108,25 @@ test("③ 口播：红筹港股仍在播，单纯赴港被剔除", () => {
   assert.ok(s.includes("海柔创新"), "红筹照常播");
   assert.ok(s.includes("云英谷"), "A 股照常播");
   assert.ok(!s.includes("翱捷科技"), "单纯赴港不播");
-});
-
-test("④ 横滑（excludePlainHk: true）同口径剔除；底部列表（缺省 false）保留", () => {
+}],
+    ["④ 横滑（excludePlainHk: true）同口径剔除；底部列表（缺省 false）保留", async () => {
   const items = [hkItem("翱捷科技（主板递表）", "108868"), aShareItem("云英谷科技：IPO辅导备案")];
   const slide = topGdIpo(items, undefined, 3, undefined, { uniqueCompany: true, excludePlainHk: true, today: TODAY });
   assert.deepEqual(slide.map((i) => i.title_cn), ["云英谷科技：IPO辅导备案"]);
   const list = topGdIpo(items, undefined, 9999, 7, { uniqueCompany: false, today: TODAY });
   assert.equal(list.length, 2, "底部完整列表不受影响（仍列赴港条目）");
   assert.equal(gdIpoCandidates(items, undefined, 7, { today: TODAY }).length, 2, "未显式排除时保持原行为");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("⑤ 红筹条目仍受提权（与已实现的 T4 一致）：同一池内红筹排前", () => {

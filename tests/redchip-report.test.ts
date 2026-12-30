@@ -167,7 +167,9 @@ function makeFixture(opts?: { usSnapshotProjects?: unknown[]; usSnapshotCaptured
   return dir;
 }
 
-test("会前报告页：逐条产出（T5）+ 深度版共存（T6）+ 字段转义（防注入）", () => {
+test("会前报告页：逐条产出（T5）+ 深度版共存（T6）+ 字段转义（防注入） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["会前报告页：逐条产出（T5）+ 深度版共存（T6）+ 字段转义（防注入）", async () => {
   const dir = makeFixture();
   try {
     const r = spawnSync(process.execPath, [SCRIPT], { cwd: dir, encoding: "utf8" });
@@ -234,9 +236,8 @@ test("会前报告页：逐条产出（T5）+ 深度版共存（T6）+ 字段转
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("美股红筹码：报告页来源标注走 SEC EDGAR（不是港交所披露易）+ 抓取时刻取美股快照", () => {
+}],
+    ["美股红筹码：报告页来源标注走 SEC EDGAR（不是港交所披露易）+ 抓取时刻取美股快照", async () => {
   const dir = makeFixture();
   try {
     const r = spawnSync(process.execPath, [SCRIPT], { cwd: dir, encoding: "utf8" });
@@ -269,6 +270,17 @@ test("美股红筹码：报告页来源标注走 SEC EDGAR（不是港交所披�
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("红筹总览段累计口径：两条链路都读台账，零命中日不清盘、non-redchip 不入段", () => {

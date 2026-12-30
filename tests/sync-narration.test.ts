@@ -30,7 +30,9 @@ function base(over: Partial<ExecutiveSummary> = {}): ExecutiveSummary {
 
 // ---------- 商机：按客群归并 ----------
 
-test("商机口播：按客群归并 —— 条数不随卡面线性增长（5 卡 → 3 条）", () => {
+test("商机口播（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["商机口播：按客群归并 —— 条数不随卡面线性增长（5 卡 → 3 条）", async () => {
   const exec = base({
     insights: [
       { topic: "基金代销", impact: "影响1", action: "节前接住到期资金。", segments: ["零售AUM"] },
@@ -46,18 +48,16 @@ test("商机口播：按客群归并 —— 条数不随卡面线性增长（5 �
   assert.match(text, /第三，其他机会方面，消费补贴、文旅收单，影响4。/, "无标签归「其他机会」");
   assert.equal((text.match(/方面，/g) ?? []).length, 3, "5 条卡面 → 3 条口播");
   assert.ok(!/节前接住到期资金|更新配置话术|走访文旅商户/.test(text), "2026-10-01：action 不再进口播");
-});
-
-test("商机口播：组内超 2 条 → 全列主题名（2026-11-08 sc 口径）", () => {
+}],
+    ["商机口播：组内超 2 条 → 全列主题名（2026-11-08 sc 口径）", async () => {
   const exec = base({
     insights: [1, 2, 3, 4].map((i) => ({ topic: `主题${i}`, impact: `影响${i}`, action: `动作${i}。` })),
   });
   const out = syncNarration(exec);
   assert.equal(out.spoken_insights, "第一，其他机会方面，主题1、主题2、主题3、主题4，影响1。");
   assert.ok(!/等\d+条线索/.test(out.spoken_insights ?? ""), "卡片有的商机都要点名，不再用「等N条线索」概括");
-});
-
-test("商机口播：多标签卡取第一段客群（口播只按主客群归并）", () => {
+}],
+    ["商机口播：多标签卡取第一段客群（口播只按主客群归并）", async () => {
   const exec = base({
     insights: [
       {
@@ -69,18 +69,30 @@ test("商机口播：多标签卡取第一段客群（口播只按主客群归�
     ],
   });
   assert.match(syncNarration(exec).spoken_insights ?? "", /^第一，零售 A U M方面，家族信托升级，利好高净值。$/);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("零售AUM 口播按字母发音（空格拆 A U M），与展示文案无关", () => {
+test("零售AUM 口播按字母发音（空格拆 A U M），与展示文案无关 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["零售AUM 口播按字母发音（空格拆 A U M），与展示文案无关", async () => {
   const exec = base({
     insights: [{ topic: "财富客户提升", impact: "AUM 规模增长", action: "做大客群", segments: ["零售AUM"] }],
   });
   const out = syncNarration(exec);
   assert.match(out.spoken_insights ?? "", /零售 A U M方面/);
   assert.ok(!/零售AUM方面/.test(out.spoken_insights ?? ""), "口播不得出现连写的『零售AUM』");
-});
-
-test("商机口播：组内 impact 只取「一句影响」（不铺陈细节）", () => {
+}],
+    ["商机口播：组内 impact 只取「一句影响」（不铺陈细节）", async () => {
   const exec = base({
     insights: [
       {
@@ -93,17 +105,29 @@ test("商机口播：组内 impact 只取「一句影响」（不铺陈细节）
   assert.equal(text, "第一，其他机会方面，理财申赎卡点，节前资金搬家集中。");
   assert.ok(!text.includes("收益空档"), "首个逗号之后的铺陈细节不再念");
   assert.ok(text.length <= INSIGHT_GROUP_IMPACT_CHARS + 20, `单组应短（实际 ${text.length} 字）`);
-});
-
-test("商机口播：impact 首段过短 → 向后补一段（不产出无信息片段）", () => {
+}],
+    ["商机口播：impact 首段过短 → 向后补一段（不产出无信息片段）", async () => {
   const exec = base({
     insights: [{ topic: "小微贷", impact: "扩客，园区上下游名单需要重新摸排梳理并同步授信政策与额度方案。" }],
   });
   const text = syncNarration(exec).spoken_insights ?? "";
   assert.ok(text.includes("扩客，园区上下游名单需要重新摸排梳理"), `首段过短应补一段（实际：${text}）`);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("商机口播：LLM 产出优先（归并稿不被卡面兜底覆盖）", () => {
+test("商机口播：LLM 产出优先（归并稿不被卡面兜底覆盖） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["商机口播：LLM 产出优先（归并稿不被卡面兜底覆盖）", async () => {
   // 这是 LLM 原稿，其中「等3条线索」是历史写法，原样保留属刻意：
   // 2026-11-08 只改确定性派生路径，LLM 稿由 insightSpeechAligned 管，本期不扩它的判据口径。
   // 2026-11-08 顺带修过时 fixture：原用例只有 1 条卡片却配 78 字长稿，10-23 起
@@ -120,33 +144,54 @@ test("商机口播：LLM 产出优先（归并稿不被卡面兜底覆盖）", (
     ],
   });
   assert.equal(syncNarration(exec).spoken_insights, llm, "LLM 归并稿比卡面兜底更聚焦，应原样保留");
-});
-
-test("无 insights 时口播置空（不残留旧整块文本 / 不产出孤儿口播）", () => {
+}],
+    ["无 insights 时口播置空（不残留旧整块文本 / 不产出孤儿口播）", async () => {
   const exec = base({ spoken_insights: "这是昨天残留的一大段旧口播文本……" });
   assert.equal(syncNarration(exec).spoken_insights, undefined);
-});
-
-test("归并原语：空数组 / 空白主题 → 不产出残句", () => {
+}],
+    ["归并原语：空数组 / 空白主题 → 不产出残句", async () => {
   assert.equal(groupedInsightsSpeech([]), "");
   assert.equal(groupedInsightsSpeech([{ topic: "  " }]), "");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ---------- 风险 ----------
 
-test("risk 被去重清空 → 口播同步清空（消除孤儿口播）", () => {
+test("risk 被去重清空 → 口播同步清空（消除孤儿口播） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["risk 被去重清空 → 口播同步清空（消除孤儿口播）", async () => {
   const exec = base({
     risk: undefined,
     spoken_risk: "今天有 1 个需要警惕：某风险，影响，动作。",
   });
   assert.equal(syncNarration(exec).spoken_risk, undefined, "风险卡不存在时口播不得残留");
-});
-
-test("risk 存在 → 派生 1 句风险口播", () => {
+}],
+    ["risk 存在 → 派生 1 句风险口播", async () => {
   const exec = base({
     risk: { topic: "理财违规", evidence: "通报", impact: "合规风险", action: "关注" },
   });
   assert.match(syncNarration(exec).spoken_risk ?? "", /今天有 1 个需要警惕：理财违规/);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ---------- 今日定调（2026-09-26：补位后不得丢定调口播） ----------
@@ -154,7 +199,9 @@ test("risk 存在 → 派生 1 句风险口播", () => {
 // 而 voice/index.ts 只读 spoken_hero（明写不读 hero_line）→ 若无兜底，「今日定调」
 // 口播段整段消失。实证：补位期次 09-24 / 09-26 皆缺，非补位期次（09-25 等）正常。
 
-test("定调补位：spoken_hero 被清空 → 由 hero_line 兜底派生（不再整段消失）", () => {
+test("定调补位：spoken_hero 被清空 → 由 hero_line 兜底派生（不再整段消失） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["定调补位：spoken_hero 被清空 → 由 hero_line 兜底派生（不再整段消失）", async () => {
   const exec = base({
     hero_line: "今日分行焦点：被立案两券商重罚落地！暂停新开户3个月多名高管遭罚",
     spoken_hero: undefined,
@@ -163,17 +210,26 @@ test("定调补位：spoken_hero 被清空 → 由 hero_line 兜底派生（不�
   assert.ok(out.spoken_hero, "补位后必须仍有定调口播");
   assert.ok(!out.spoken_hero!.includes("今日分行焦点"), "口播里不重复念卡面的补位前缀");
   assert.match(out.spoken_hero!, /。$/, "句号收尾");
-});
-
-test("定调：LLM 产出优先（维度提纲原样保留，不被卡面覆盖）", () => {
+}],
+    ["定调：LLM 产出优先（维度提纲原样保留，不被卡面覆盖）", async () => {
   const llm = "今天主要看四个方面：汇率预期管理、楼市金九银十、财富货架调整、消费场景获客。";
   const exec = base({ hero_line: "旧的卡面定调", spoken_hero: llm });
   assert.equal(syncNarration(exec).spoken_hero, llm, "LLM 版是最终稿，应原样保留");
-});
-
-test("定调：标题自带感叹号 → 收尾只有一个句号（不出现「！。」）", () => {
+}],
+    ["定调：标题自带感叹号 → 收尾只有一个句号（不出现「！。」）", async () => {
   const out = syncNarration(base({ hero_line: "今日分行焦点：券商重罚落地！", spoken_hero: undefined }));
   assert.equal(out.spoken_hero, "券商重罚落地。");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("定调：卡面与口播皆无 → 不产出孤立句号（保持 undefined）", () => {

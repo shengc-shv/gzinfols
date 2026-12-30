@@ -39,7 +39,9 @@ function lead(over: Partial<RedchipLead> = {}): RedchipLead {
   };
 }
 
-test("① 申请编号提取：sehk / gem 两种路径，officialUrl 优先，非港交所 URL 返回 undefined", () => {
+test("① 申请编号提取：sehk / gem 两种路径，officialUrl 优先，非港交所 URL 返回 undefined 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 申请编号提取：sehk / gem 两种路径，officialUrl 优先，非港交所 URL 返回 undefined", async () => {
   assert.equal(
     hkexAppIdOf({ url: "https://www1.hkexnews.hk/app/sehk/2026/108870/2026091300120_c.htm" }),
     "108870",
@@ -57,9 +59,8 @@ test("① 申请编号提取：sehk / gem 两种路径，officialUrl 优先，�
     "officialUrl 应优先于 url",
   );
   assert.equal(hkexAppIdOf({ url: "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1" }), undefined);
-});
-
-test("② 实体匹配：港交所编号精确命中（实测真实 URL 形态）", () => {
+}],
+    ["② 实体匹配：港交所编号精确命中（实测真实 URL 形态）", async () => {
   const leads = [lead({ leadId: "108870", appId: "108870" }), lead({ leadId: "108867", appId: "108867" })];
   const hit = matchRedchipLead(
     {
@@ -70,9 +71,22 @@ test("② 实体匹配：港交所编号精确命中（实测真实 URL 形态�
     leads,
   );
   assert.equal(hit?.leadId, "108870");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ T7 匹配失败不打标：清单一空 / 编号不在线索库 → undefined", () => {
+test("③ T7 匹配失败不打标：清单一空 / 编号不在线索库 → undefined 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ T7 匹配失败不打标：清单一空 / 编号不在线索库 → undefined", async () => {
   const url = "https://www1.hkexnews.hk/app/sehk/2026/999999/2026010100001_c.htm";
   assert.equal(matchRedchipLead({ url, title_cn: "某公司（主板递表）" }, []), undefined);
   assert.equal(
@@ -80,9 +94,8 @@ test("③ T7 匹配失败不打标：清单一空 / 编号不在线索库 → un
     undefined,
     "编号对不上且企业名不同 → 必须不打标（无状态源红线）",
   );
-});
-
-test("④ 兜底匹配：编号缺失时按股票代码 → 归一化企业名（同语言包含）", () => {
+}],
+    ["④ 兜底匹配：编号缺失时按股票代码 → 归一化企业名（同语言包含）", async () => {
   const byCode = matchRedchipLead(
     { url: "https://example.com/a", title_cn: "某公司", stockCode: "02688" },
     [lead({ stockCode: "2688" })],
@@ -94,18 +107,30 @@ test("④ 兜底匹配：编号缺失时按股票代码 → 归一化企业名�
     [lead()],
   );
   assert.equal(byName?.leadId, "108870", "同语言归一化企业名包含即命中");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("④b 已知限制：线索只有英文名而条目标是中文名 → 不匹配（须靠编号）", () => {
+test("④b 已知限制：线索只有英文名而条目标是中文名 → 不匹配（须靠编号） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["④b 已知限制：线索只有英文名而条目标是中文名 → 不匹配（须靠编号）", async () => {
   const enOnly = lead({ nameCn: "Hai Robotics Innovation Group Co., Ltd. - W", nameEn: "" });
   assert.equal(
     matchRedchipLead({ url: "https://example.com/x", title_cn: "深圳市海柔創新智能科技集團股份有限公司" }, [enOnly]),
     undefined,
     "跨语言企业名不匹配 —— 这正是港交所条目必须靠 URL 编号匹配的原因",
   );
-});
-
-test("⑤ 窗口口径 = 日差 ≤ N（今天-N ~ 今天），非「含今天共 N 日」", () => {
+}],
+    ["⑤ 窗口口径 = 日差 ≤ N（今天-N ~ 今天），非「含今天共 N 日」", async () => {
   const l = lead({ submitDate: "2026-09-13" });
   // 09-13 相对 09-15 → 日差 2
   assert.ok(inRedchipListWindow(l, "2026-09-15"));
@@ -116,9 +141,22 @@ test("⑤ 窗口口径 = 日差 ≤ N（今天-N ~ 今天），非「含今天�
   // 边界：日差恰为 7 在列表窗内（IPO 2026-09-10 实锤口径），8 出窗
   assert.ok(inRedchipListWindow(l, "2026-09-20"), `日差 7 应在列表窗内（LIST=${REDCHIP_LIST_WINDOW_DAYS}）`);
   assert.equal(inRedchipListWindow(l, "2026-09-21"), false, "日差 8 应出窗");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑥ 时间红线：submitDate 缺失回退 discoveredAt；两者都缺 → 不进任何窗口", () => {
+test("⑥ 时间红线：submitDate 缺失回退 discoveredAt；两者都缺 → 不进任何窗口 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑥ 时间红线：submitDate 缺失回退 discoveredAt；两者都缺 → 不进任何窗口", async () => {
   const noSubmit = lead({ submitDate: undefined, discoveredAt: "2026-09-15T08:00:00+08:00" });
   assert.equal(leadDateKey(noSubmit), "2026-09-15");
   assert.ok(inRedchipListWindow(noSubmit, "2026-09-15"));
@@ -129,15 +167,25 @@ test("⑥ 时间红线：submitDate 缺失回退 discoveredAt；两者都缺 →
 
   const bad = lead({ submitDate: "2026/09/13" });
   assert.equal(leadDateKey(bad), "2026-09-15", "非法格式 submitDate 应忽略并回退 discoveredAt");
-});
-
-test("⑦ 徽章文案（§3.1）：redchip 完整证据=红筹线索；证据不全降级待核；non-redchip 不打", () => {
+}],
+    ["⑦ 徽章文案（§3.1）：redchip 完整证据=红筹线索；证据不全降级待核；non-redchip 不打", async () => {
   assert.equal(redchipLabelOf(lead()), "红筹线索");
   assert.equal(redchipLabelOf(lead({ sourceUrl: undefined })), "红筹线索·待核", "缺回原文链接 → 降级待核");
   assert.equal(redchipLabelOf(lead({ domicile: undefined })), "红筹线索·待核");
   assert.equal(redchipLabelOf(lead({ gdCityHits: 2 })), "红筹线索·待核");
   assert.equal(redchipLabelOf(lead({ verdict: "unverified" })), "红筹线索·待核");
   assert.equal(redchipLabelOf(lead({ verdict: "non-redchip" })), "");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("⑧ 证据完整三条件（注册地 ∧ 词频达标 ∧ 源链接）", () => {

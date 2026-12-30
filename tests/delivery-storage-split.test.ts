@@ -14,7 +14,9 @@ function tempBase(): string {
   return d;
 }
 
-test("deliveries 物理独立：写盘后旧库无该字段，独立文件有 80 条记录结构", () => {
+test("deliveries 物理独立：写盘后旧库无该字段，独立文件有 80 条记录结构 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["deliveries 物理独立：写盘后旧库无该字段，独立文件有 80 条记录结构", async () => {
   const base = tempBase();
   const store: EventMemoryStore = {
     version: 1,
@@ -35,9 +37,8 @@ test("deliveries 物理独立：写盘后旧库无该字段，独立文件有 80
   const back = loadEventMemory({ baseDir: base });
   assert.equal(back.deliveries?.length, 1, "读回时合并进内存 store");
   assert.equal(back.deliveries?.[0].reportRunId, "run-A");
-});
-
-test("门禁语义零改动：拆分后 deliverySettlementGate 仍按旧规则判定", () => {
+}],
+    ["门禁语义零改动：拆分后 deliverySettlementGate 仍按旧规则判定", async () => {
   const base = tempBase();
   const store: EventMemoryStore = {
     version: 1,
@@ -57,6 +58,17 @@ test("门禁语义零改动：拆分后 deliverySettlementGate 仍按旧规则�
   // 指纹不一致 → 拦截
   const mismatched = { ...loaded, today: { date: "2026-12-03", entries: [], runId: "run-B" } };
   assert.deepEqual(deliverySettlementGate(mismatched, "2026-12-03"), { settle: false, reason: "fingerprint-mismatch" });
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("迁移期兼容：独立文件缺失时回落读旧库 deliveries", () => {

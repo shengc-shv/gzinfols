@@ -44,7 +44,9 @@ const HK_QUOTES: IndexQuote[] = [
   { name: "恒生科技", value: "5820.33", changePct: "+2.27%" },
 ];
 
-test("isRecapTitle：收评/盘后/复盘命中，午评/早盘排除", () => {
+test("isRecapTitle：收评/盘后/复盘命中，午评/早盘排除 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["isRecapTitle：收评/盘后/复盘命中，午评/早盘排除", async () => {
   assert.equal(isRecapTitle("港股收评：恒指涨1.74%"), true);
   assert.equal(isRecapTitle("收评：三大指数集体收跌"), true);
   assert.equal(isRecapTitle("盘后观察：8月收官战"), true);
@@ -52,14 +54,12 @@ test("isRecapTitle：收评/盘后/复盘命中，午评/早盘排除", () => {
   // 盘中快照不是收盘数据，绝不能拿来配收盘数字
   assert.equal(isRecapTitle("港股午评：恒指跌1%"), false);
   assert.equal(isRecapTitle("早盘播报：三大指数高开"), false);
-});
-
-test("splitClauses：顿号并列不被切碎", () => {
+}],
+    ["splitClauses：顿号并列不被切碎", async () => {
   const out = splitClauses("收评：三大指数小幅收涨，培育钻石、保险、贵金属板块表现活跃");
   assert.deepEqual(out, ["三大指数小幅收涨", "培育钻石、保险、贵金属板块表现活跃"]);
-});
-
-test("pickRecapAnchor：只锚定发布日 === 行情取值日的收评", () => {
+}],
+    ["pickRecapAnchor：只锚定发布日 === 行情取值日的收评", async () => {
   const pool = [
     mk("港股收评：恒指跌0.93% 科指跌1.49% 科网股走弱 内银股逆势活跃", "2026-09-01"),
     mk("港股收评：恒指跌0.07% 科指跌0.74% 科网股走弱 中资券商股普跌", "2026-09-02"),
@@ -70,17 +70,29 @@ test("pickRecapAnchor：只锚定发布日 === 行情取值日的收评", () => 
   assert.equal(pickRecapAnchor(pool, "2026-08-30"), undefined);
   // 无行情取值日 → 无法绑定，同样回退 LLM
   assert.equal(pickRecapAnchor(pool, undefined), undefined);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("pickRecapAnchor：全市场收评优先于板块级收盘播报", () => {
+test("pickRecapAnchor：全市场收评优先于板块级收盘播报 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["pickRecapAnchor：全市场收评优先于板块级收盘播报", async () => {
   const pool = [
     mk("科创板收盘播报：科创综指跌2.35% 半导体股多数下跌", "2026-09-01"),
     mk("收评：三大指数集体收跌，超3900只个股飘绿，军工板块逆势爆发", "2026-09-01"),
   ];
   assert.match(pickRecapAnchor(pool, "2026-09-01")?.title ?? "", /三大指数集体收跌/);
-});
-
-test("parseRecapCard：术语展开 + overview 用行情权威数字", () => {
+}],
+    ["parseRecapCard：术语展开 + overview 用行情权威数字", async () => {
   const card = parseRecapCard(
     mk("港股收评：恒指涨1.74% 科指涨2.27% 科网股普涨 AI应用股走强 联想涨超6%", "2026-09-04"),
     HK_QUOTES,
@@ -90,9 +102,8 @@ test("parseRecapCard：术语展开 + overview 用行情权威数字", () => {
   assert.deepEqual(card!.sectors, ["科网股普涨", "AI应用股走强", "联想涨超6%"]);
   // overview 与卡内指数块同源，非 LLM 复述（点位保留在卡面，口播侧由 toSpokenOverview 剥掉）
   assert.equal(card!.overview, "恒生指数收报25650.10点（+1.74%）；恒生科技收报5820.33点（+2.27%）。");
-});
-
-test("parseRecapCard：无行情时 overview 退回收评首段", () => {
+}],
+    ["parseRecapCard：无行情时 overview 退回收评首段", async () => {
   const card = parseRecapCard(
     mk("收评：科创50指数高开低走跌2.10%，算力产业链持续下挫，猪肉板块逆势走强", "2026-09-04"),
   );
@@ -100,9 +111,22 @@ test("parseRecapCard：无行情时 overview 退回收评首段", () => {
   assert.equal(card!.overview, "科创50指数高开低走跌2.10%");
   // 「科创50指数高开低走跌2.10%」属指数复述 → 剔除，只留 2 条真板块
   assert.deepEqual(card!.sectors, ["算力产业链持续下挫", "猪肉板块逆势走强"]);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("parseRecapCard：营销噪声与截断残片 → null（回退 LLM）", () => {
+test("parseRecapCard：营销噪声与截断残片 → null（回退 LLM） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["parseRecapCard：营销噪声与截断残片 → null（回退 LLM）", async () => {
   // 营销号：堆 6 位代码 + 多感叹号
   assert.equal(
     parseRecapCard(mk("A股，主力进场了！002938盘后突发利好！600127！12天7涨停……", "2026-09-01")),
@@ -115,9 +139,8 @@ test("parseRecapCard：营销噪声与截断残片 → null（回退 LLM）", ()
   );
   // 有效要点不足 2 条
   assert.equal(parseRecapCard(mk("盘后观察：8月收官战", "2026-08-31")), null);
-});
-
-test("extractIndexPcts：识别指数涨跌幅（句尾方向词为准）", () => {
+}],
+    ["extractIndexPcts：识别指数涨跌幅（句尾方向词为准）", async () => {
   const pcts = extractIndexPcts([
     "恒生指数涨1.74%",
     "恒生科技指数跌0.74%",
@@ -128,9 +151,8 @@ test("extractIndexPcts：识别指数涨跌幅（句尾方向词为准）", () =
     { name: "恒生科技指数", pct: -0.74 },
     { name: "科创50", pct: -2.1 },
   ]);
-});
-
-test("hasIndexConflict：行情取值日错位时以收评为真（09-03 实锤场景）", () => {
+}],
+    ["hasIndexConflict：行情取值日错位时以收评为真（09-03 实锤场景）", async () => {
   // 收评（pub=09-02）：恒指跌0.07%；行情却给 -0.39%（晚间重跑拿到当天新收盘）
   const clauses = ["恒生指数跌0.07%", "恒生科技指数跌0.74%", "科网股走弱", "中资券商股普跌"];
   const stale: IndexQuote[] = [
@@ -144,15 +166,27 @@ test("hasIndexConflict：行情取值日错位时以收评为真（09-03 实锤�
   assert.equal(card!.overview, "恒生指数跌0.07%，恒生科技指数跌0.74%。");
   // 数字一致时（正常日）不触发
   assert.equal(hasIndexConflict(["恒生指数涨1.74%", "恒生科技指数涨2.27%"], HK_QUOTES), false);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("anchorRecapCard：端到端（日期不匹配时回退）", () => {
+test("anchorRecapCard：端到端（日期不匹配时回退） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["anchorRecapCard：端到端（日期不匹配时回退）", async () => {
   const pool = [mk("港股收评：恒指跌0.93% 科指跌1.49% 科网股走弱 内银股逆势活跃", "2026-09-01")];
   assert.ok(anchorRecapCard(pool, { date: "2026-09-01", list: HK_QUOTES }));
   assert.equal(anchorRecapCard(pool, { date: "2026-09-04", list: HK_QUOTES }), null);
-});
-
-test("集成：A股+港股锚定后，LLM prompt 不再含 aShare/hk 条目（根除跨市场串味）", async () => {
+}],
+    ["集成：A股+港股锚定后，LLM prompt 不再含 aShare/hk 条目（根除跨市场串味）", async () => {
   let capturedPrompt = "";
   // 2.0 端口架构：runner 注入（不再 mock runLlm 模块）
   const testRunner = async (_system: string, userPrompt: string) => {
@@ -204,6 +238,17 @@ test("集成：A股+港股锚定后，LLM prompt 不再含 aShare/hk 条目（�
   // 美股仍由 LLM 产出
   assert.equal(recap!.us.overview, "美股三大指数收跌");
   mock.reset();
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ——— 2026-09-24 新增：sectors 不得混入「指数涨跌复述」———
@@ -211,7 +256,9 @@ test("集成：A股+港股锚定后，LLM prompt 不再含 aShare/hk 条目（�
 // 实测（09-24 港股口播）：「板块层面：恒生科技指数跌1.33%；恒生指数跌1.01%」——
 // 板块段把指数涨跌又念了一遍，而真板块（AI应用股/内房股）被挤掉了。
 
-test("isIndexMoveClause：指数涨跌句判为「复述」，含板块事实的句子保留", () => {
+test("isIndexMoveClause：指数涨跌句判为「复述」，含板块事实的句子保留 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["isIndexMoveClause：指数涨跌句判为「复述」，含板块事实的句子保留", async () => {
   for (const s of ["恒指跌1.01%", "科指跌1.33%", "恒生指数涨1.74%", "恒生科技指数跌2.27%", "纳指跌1.13%领跌"]) {
     assert.equal(isIndexMoveClause(s), true, `应判为指数复述：${s}`);
   }
@@ -225,9 +272,8 @@ test("isIndexMoveClause：指数涨跌句判为「复述」，含板块事实的
   ]) {
     assert.equal(isIndexMoveClause(s), false, `应保留：${s}`);
   }
-});
-
-test("parseRecapCard：真实港股收评标题 → 假板块被剔除，真板块保住且顺序不变", () => {
+}],
+    ["parseRecapCard：真实港股收评标题 → 假板块被剔除，真板块保住且顺序不变", async () => {
   // 用与收评一致的行情值（否则 hasIndexConflict 会走「以收评为真」分支，overview 不是行情合成）
   const realQuotes: IndexQuote[] = [
     { name: "恒生指数", value: "24834.12", changePct: "-1.01%" },
@@ -241,4 +287,15 @@ test("parseRecapCard：真实港股收评标题 → 假板块被剔除，真板�
   assert.deepEqual(card!.sectors, ["AI应用股下挫", "内房股逆势走强", "智谱跌超12%"]);
   // 卡面**保留**权威点位（点位给视觉卡看）；口播侧由 toSpokenOverview 剥掉 → 见 stock-spoken.test.ts
   assert.ok(card!.overview.includes("收报"), `overview 仍含点位：${card!.overview}`);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

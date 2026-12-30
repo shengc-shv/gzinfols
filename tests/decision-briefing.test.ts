@@ -135,7 +135,9 @@ function report(): DailyReport {
   };
 }
 
-test("新版语音稿：来自 brief/priorities，不念导航语，不选旧版定调", () => {
+test("新版语音稿：来自 brief/priorities，不念导航语，不选旧版定调 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["新版语音稿：来自 brief/priorities，不念导航语，不选旧版定调", async () => {
   const out = assembleDecisionBriefingScript(report());
   assert.ok(out);
   const s = out.script;
@@ -157,9 +159,8 @@ test("新版语音稿：来自 brief/priorities，不念导航语，不选旧版
   ]) {
     assert.ok(!s.includes(bad), `不得出现：${bad}`);
   }
-});
-
-test("股市三地全 stale 整段不播；有 fresh 市场才播", () => {
+}],
+    ["股市三地全 stale 整段不播；有 fresh 市场才播", async () => {
   const stale = assembleDecisionBriefingScript(report());
   assert.ok(stale);
   assert.ok(!stale.script.includes("股市方面"));
@@ -177,9 +178,8 @@ test("股市三地全 stale 整段不播；有 fresh 市场才播", () => {
   const fresh = assembleDecisionBriefingScript(r);
   assert.ok(fresh);
   assert.match(fresh.script, /股市方面，11月28日收盘，A股上次收盘数据。/);
-});
-
-test("风险缺失不播；无 brief 时用 hero_line 兜底；同输入同输出", () => {
+}],
+    ["风险缺失不播；无 brief 时用 hero_line 兜底；同输入同输出", async () => {
   const r = report();
   r.risk = undefined;
   assert.ok(!assembleDecisionBriefingScript(r)!.script.includes("风险方面"));
@@ -193,10 +193,23 @@ test("风险缺失不播；无 brief 时用 hero_line 兜底；同输入同输�
   const a = assembleDecisionBriefingScript(report());
   const b = assembleDecisionBriefingScript(report());
   assert.deepEqual(a, b, "确定性改写必须可复现");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-20 sc：口播顺序 = 页面顺序（核心 → 重点 → 管理关注 → 风险 → 商机 → 值得一扫 → 股市 → IPO）——
-test("口播顺序对齐页面：核心→重点→管理关注→风险→商机→值得一扫→股市→IPO", () => {
+test("口播顺序对齐页面：核心→重点→管理关注→风险→商机→值得一扫→股市→IPO 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["口播顺序对齐页面：核心→重点→管理关注→风险→商机→值得一扫→股市→IPO", async () => {
   const r = report();
   r.date = "2026-12-20";
   r.attention = [
@@ -240,9 +253,8 @@ test("口播顺序对齐页面：核心→重点→管理关注→风险→商�
     prev = idx;
   }
   assert.ok(!/S\s*级|重点专题命中|重点专题[·：:]/.test(s), "口播不得念系统分级标签");
-});
-
-test("经营重点两段式：what 发生了什么 + impact 经营应对建议；旧 watch 并入建议不单列", () => {
+}],
+    ["经营重点两段式：what 发生了什么 + impact 经营应对建议；旧 watch 并入建议不单列", async () => {
   const r = report();
   r.brief = {
     core_judgment: "今日主线在负债成本。",
@@ -267,10 +279,23 @@ test("经营重点两段式：what 发生了什么 + impact 经营应对建议�
     "事实在前、经营应对建议在后",
   );
   assert.ok(!s.includes("后续计息口径落地时点"), "旧 watch 不得再以「后续」原样单列");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-20 sc：IPO 只属于 IPO 板块；口播 2 天窗、展示 7 天 ——
-test("IPO 只播 2 天窗：12/15 龙行天下不在 12/20 口播，近两日线索只在 IPO 段", () => {
+test("IPO 只播 2 天窗：12/15 龙行天下不在 12/20 口播，近两日线索只在 IPO 段 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["IPO 只播 2 天窗：12/15 龙行天下不在 12/20 口播，近两日线索只在 IPO 段", async () => {
   const r = report();
   r.date = "2026-12-20";
   r.brief = { core_judgment: "今日主线在零售负债成本。", priorities: [] };
@@ -297,9 +322,8 @@ test("IPO 只播 2 天窗：12/15 龙行天下不在 12/20 口播，近两日线
   assert.ok(out.script.includes("IPO线索方面，近两日有IPO动态的广东企业："), "有窗口内线索才出 IPO 段");
   assert.ok(out.parts.ipo?.includes("技威"), "12/19 在 2 天窗内");
   assert.ok(out.script.includes("昨天的深圳技威时代"), "口播带相对日，与页面同口径");
-});
-
-test("IPO 不泄漏到其他板块：经营重点/商机/管理层关注/风险/值得一扫均隔离 IPO 条目", () => {
+}],
+    ["IPO 不泄漏到其他板块：经营重点/商机/管理层关注/风险/值得一扫均隔离 IPO 条目", async () => {
   const r = report();
   r.date = "2026-12-20";
   const ipoUrl = "https://e.com/ipo-wei";
@@ -375,6 +399,17 @@ test("IPO 不泄漏到其他板块：经营重点/商机/管理层关注/风险/
   assert.ok(!out.script.includes("管理层关注方面"), "仅引 IPO 的管理层关注不播");
   assert.ok(!out.script.includes("风险方面"), "仅引 IPO 的风险不播");
   assert.ok(beforeIpo.includes("简讯速览方面") && beforeIpo.includes("某行下调存款利率加点上限"));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-01 sc：商机口播补事实由头 ——
@@ -406,7 +441,9 @@ test("商机口播含事实由头：先讲发生了什么，再讲影响；无 b
 });
 
 // —— 2026-12-02 sc：板块衔接（2026-12-20 顺序修订：管理关注移到经营重点之后）——
-test("板块衔接：引导语紧邻第一件，管理层关注在全部经营重点之后", () => {
+test("板块衔接：引导语紧邻第一件，管理层关注在全部经营重点之后 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["板块衔接：引导语紧邻第一件，管理层关注在全部经营重点之后", async () => {
   const r = report();
   r.attention = [
     {
@@ -435,9 +472,8 @@ test("板块衔接：引导语紧邻第一件，管理层关注在全部经营�
     const seg = s.slice(s.indexOf("商机线索方面"), s.indexOf("商机线索方面") + 400);
     assert.ok(seg.includes("一是"), "商机需分条（一是/二是）");
   }
-});
-
-test("核心判断为空串时回退 hero_line，不得整段静默消失", () => {
+}],
+    ["核心判断为空串时回退 hero_line，不得整段静默消失", async () => {
   const r = report();
   r.brief = { core_judgment: "", priorities: r.brief?.priorities ?? [] };
   r.hero_line = "今天主要看三个方面：甲；乙；丙。";
@@ -445,10 +481,23 @@ test("核心判断为空串时回退 hero_line，不得整段静默消失", () =
   // 第二句就应是核心/定调，不能直接跳到管理关注或第一件
   const lines = s.split("\n");
   assert.ok(lines[1].includes("今天主要看三个方面"), `第二句应为核心判断，实际：${lines[1]}`);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-03 sc：30 秒核心 + 商机 5 条 ——
-test("30秒核心：core_takeaway 接在核心判断后，缺省自动降级，hero 无句号也能正确拼接", () => {
+test("30秒核心：core_takeaway 接在核心判断后，缺省自动降级，hero 无句号也能正确拼接 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["30秒核心：core_takeaway 接在核心判断后，缺省自动降级，hero 无句号也能正确拼接", async () => {
   const r = report();
   r.brief = {
     core_judgment: "",
@@ -464,9 +513,8 @@ test("30秒核心：core_takeaway 接在核心判断后，缺省自动降级，h
   delete (r.brief as { core_takeaway?: string }).core_takeaway;
   const noTake = assembleDecisionBriefingScript(r)!.script.split("\n")[1];
   assert.ok(!noTake.includes("undefined") && !noTake.includes("资金端"), "takeaway 缺省时不得出现空壳");
-});
-
-test("商机从 3 条放宽到 5 条（sc 2026-12-03）", () => {
+}],
+    ["商机从 3 条放宽到 5 条（sc 2026-12-03）", async () => {
   const r = report();
   r.insights = Array.from({ length: 6 }, (_, i) => ({
     topic: `独立商机${i + 1}`,
@@ -479,9 +527,8 @@ test("商机从 3 条放宽到 5 条（sc 2026-12-03）", () => {
   const seg = s.slice(start);
   assert.ok(seg.includes("五是"), "应播到第 5 条");
   assert.ok(!seg.includes("独立商机6"), "第 6 条不播（上限 5）");
-});
-
-test("口播与页面商机同源：selectOpportunities 是唯一真源（sc 12-03 原则）", async () => {
+}],
+    ["口播与页面商机同源：selectOpportunities 是唯一真源（sc 12-03 原则）", async () => {
   const { selectOpportunities } = await import("../lib/services/assemble/opportunity-selection");
   const r = report();
   // 构造：1 条与 priority 同事件（应被剔除）+ 6 条独立（取前 5）
@@ -508,9 +555,22 @@ test("口播与页面商机同源：selectOpportunities 是唯一真源（sc 12-
   const seg = s.slice(s.indexOf("商机线索方面"));
   for (const t of picked) assert.ok(seg.includes(t), `口播应播 ${t}`);
   assert.ok(!seg.includes("独立商机6"), "第 6 条不播");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("方案 A′：商机选择器剔除与重点同事件（同 URL / 标题互含）的洞察，不同事件放行", async () => {
+test("方案 A′（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["方案 A′：商机选择器剔除与重点同事件（同 URL / 标题互含）的洞察，不同事件放行", async () => {
   const { selectOpportunities } = await import("../lib/services/assemble/opportunity-selection");
   const r = report();
   const first = r.brief!.priorities![0]!;
@@ -534,9 +594,8 @@ test("方案 A′：商机选择器剔除与重点同事件（同 URL / 标题�
   ] as never;
   const picked = selectOpportunities(r).map((x) => x.topic);
   assert.deepEqual(picked, ["独立场景的经营线索"], "同事件（同 URL）全部剔除，不同事件放行");
-});
-
-test("方案 A′：口播商机段只播不与重点同事件的洞察，且完整念事实由头", () => {
+}],
+    ["方案 A′：口播商机段只播不与重点同事件的洞察，且完整念事实由头", async () => {
   const r = report();
   const p0 = r.brief!.priorities![0]!;
   p0.url = "https://x/p0";
@@ -563,6 +622,17 @@ test("方案 A′：口播商机段只播不与重点同事件的洞察，且完
     seg.includes("独立场景的经营线索") && seg.includes("独立事实由头一句"),
     "不同事件洞察完整念 topic + 由头",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— D6（2026-12-20）：管理层关注多条并列播报 + 去系统分级标签 ——
@@ -695,7 +765,9 @@ test("值得一扫口径一致：重标定后的报告，页面选择器与口�
 });
 
 // —— 2026-12-20 实测：核心判断 119 字（契约上限 120）被口播旧 96 字上限腰斩，念成「…更趋稳健。同时。区域信用排查…」——
-test("核心判断 ≤120 字时口播不截断：12-20 实测全文念完再接 takeaway", () => {
+test("核心判断 ≤120 字时口播不截断：12-20 实测全文念完再接 takeaway 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["核心判断 ≤120 字时口播不截断：12-20 实测全文念完再接 takeaway", async () => {
   const p = path.resolve(process.cwd(), "history/2026-12-20/2026-12-20.json");
   if (!fs.existsSync(p)) return;
   const rep = JSON.parse(fs.readFileSync(p, "utf8")) as DailyReport;
@@ -712,9 +784,8 @@ test("核心判断 ≤120 字时口播不截断：12-20 实测全文念完再接
   assert.ok(line.startsWith(core.slice(0, 30)), "核心判断开头原样保留");
   // 完整核心 + takeaway + 两个句号
   assert.ok(line.length >= core.length + (rep.brief?.core_takeaway?.length ?? 0), "不得丢字");
-});
-
-test("核心判断超过 120 字历史长文：截断收口不得悬停在「同时/此外/但」等连词上", () => {
+}],
+    ["核心判断超过 120 字历史长文：截断收口不得悬停在「同时/此外/但」等连词上", async () => {
   const r = report();
   r.brief = {
     core_judgment: `${"前".repeat(70)}，同时，${"后".repeat(60)}`,
@@ -725,10 +796,23 @@ test("核心判断超过 120 字历史长文：截断收口不得悬停在「同
   assert.ok(!line.includes("同时"), `不得留下悬空连词，实际：${line.slice(-20)}`);
   assert.ok(line.startsWith("前前前"), "保留正文");
   assert.ok(line.endsWith("。"), "以句号收口");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-29 语音准确性修复守护 ——
-test("股市段口语化：带真实收盘日期、去括号正负号与重复「点」（12-29 实测 TTS 读错回归）", () => {
+test("股市段口语化：带真实收盘日期、去括号正负号与重复「点」（12-29 实测 TTS 读错回归） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["股市段口语化：带真实收盘日期、去括号正负号与重复「点」（12-29 实测 TTS 读错回归）", async () => {
   const r = report();
   r.stock_recap = {
     ...freshStock,
@@ -750,9 +834,8 @@ test("股市段口语化：带真实收盘日期、去括号正负号与重复�
   assert.match(script, /港股恒生指数收报22383\.55，跌1\.38%；恒生科技收报3495\.72，跌3\.48%/);
   assert.ok(!script.includes("点（-"), "不得把括号负号原样送 TTS");
   assert.ok(!script.includes("负百分之"), "不得念出「负百分之」");
-});
-
-test("同簇材料不进口播；值得一扫只念主标题且与经营重点标题级去重", () => {
+}],
+    ["同簇材料不进口播；值得一扫只念主标题且与经营重点标题级去重", async () => {
   const r = report();
   r.brief!.priorities![0].what =
     "广州2027年额外增加12万个普通车摇号增量指标，购车需求有望释放；同簇材料还显示前11月广州外贸进出口超1.2万亿、东风路迈入地铁全覆盖。";
@@ -783,4 +866,15 @@ test("同簇材料不进口播；值得一扫只念主标题且与经营重点�
     !glanceLine.includes("央行就个人存款发布重要内容"),
     "与经营重点同标题的条目不得在值得一扫重复",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

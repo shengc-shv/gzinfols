@@ -100,7 +100,9 @@ function synthetic(entries: Array<[SecKey, ReportItem]>, over: Partial<DailyRepo
   };
 }
 
-test("① 提级口径：仅年度/季度 + S 级 + M3（temporary / 非 S / M2 / M1 不提级）", () => {
+test("① 提级口径：仅年度/季度 + S 级 + M3（temporary / 非 S / M2 / M1 不提级） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 提级口径：仅年度/季度 + S 级 + M3（temporary / 非 S / M2 / M1 不提级）", async () => {
   assert.equal(isPromotableHit(hit()), true);
   assert.equal(isPromotableHit(hit({ layer: "quarterly" })), true);
   for (const bad of [
@@ -113,9 +115,8 @@ test("① 提级口径：仅年度/季度 + S 级 + M3（temporary / 非 S / M2 
   ]) {
     assert.equal(isPromotableHit(bad), false, JSON.stringify(bad));
   }
-});
-
-test("② 18/19 日真实产物：各命中 1 条年度 S 级 M3（小微普惠），规则条字段可回溯且无命令式", () => {
+}],
+    ["② 18/19 日真实产物：各命中 1 条年度 S 级 M3（小微普惠），规则条字段可回溯且无命令式", async () => {
   for (const [date, part] of [
     ["2026-12-18", "doc-inkekxkf7376970"],
     ["2026-12-19", "4387567"],
@@ -138,9 +139,22 @@ test("② 18/19 日真实产物：各命中 1 条年度 S 级 M3（小微普惠�
     assert.equal(fb.confidence, "high");
     assert.ok(!/必须立即|要求各部门|责成|立刻开展/.test(`${fb.topic}${fb.rationale}${fb.significance}`));
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 提级排序：年度优先于季度 → importance 降序 → 原序稳定；不可提级条目被忽略", () => {
+test("③ 提级排序：年度优先于季度 → importance 降序 → 原序稳定；不可提级条目被忽略 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 提级排序：年度优先于季度 → importance 降序 → 原序稳定；不可提级条目被忽略", async () => {
   const r = synthetic([
     ["policy_market", item("https://e.com/q-low", "季度一般命中", [hit({ layer: "quarterly", name: "普惠小微扩面增量" })])],
     ["biz_insight", item("https://e.com/a-low", "年度低优命中", [hit()], { importance: 2 })],
@@ -155,9 +169,8 @@ test("③ 提级排序：年度优先于季度 → importance 降序 → 原序�
     ts.map((t) => t.url),
     ["https://e.com/a-high", "https://e.com/a-low", "https://e.com/q-low"],
   );
-});
-
-test("④ LLM 优先 + 规则兜底：重点命中进候选池与 prompt 约束；LLM 返回空时规则条置顶补位", async () => {
+}],
+    ["④ LLM 优先 + 规则兜底：重点命中进候选池与 prompt 约束；LLM 返回空时规则条置顶补位", async () => {
   const r = loadReport("2026-12-18");
   const cands = collectAttentionCandidates(r);
   assert.equal(cands[0].kind, "focus", "重点专题命中候选排最前");
@@ -173,9 +186,22 @@ test("④ LLM 优先 + 规则兜底：重点命中进候选池与 prompt 约束�
   assert.deepEqual(items[0].promoted_focus, ["小微普惠"]);
   assert.ok(items[0].topic.includes("小微普惠"));
   assert.equal(items[0].source_urls[0], focusPromotionTargets(r)[0].url);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ LLM 覆盖优先：引用重点候选的 LLM 条目置顶并标 promoted_focus，不重复补位；复述检查豁免", async () => {
+test("⑤ LLM 覆盖优先：引用重点候选的 LLM 条目置顶并标 promoted_focus，不重复补位；复述检查豁免 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ LLM 覆盖优先：引用重点候选的 LLM 条目置顶并标 promoted_focus，不重复补位；复述检查豁免", async () => {
   const body = item("https://e.com/focus-1", "央行普惠金融年终总结披露小微数据", [hit()]);
   const r = synthetic([["gz_local", body]], {
     must_read: [{ title: body.title_cn, why: "必读理由：普惠方向", url: body.url }],
@@ -203,9 +229,8 @@ test("⑤ LLM 覆盖优先：引用重点候选的 LLM 条目置顶并标 promot
   assert.equal(items.length, 1, "LLM 已覆盖 → 不重复规则补位");
   assert.equal(items[0].id, "att-1", "LLM 提级条置顶");
   assert.deepEqual(items[0].promoted_focus, ["小微普惠"]);
-});
-
-test("⑥ 多条并列：提级置顶、LLM 覆盖顺延、上限 3；未覆盖目标规则补位", () => {
+}],
+    ["⑥ 多条并列：提级置顶、LLM 覆盖顺延、上限 3；未覆盖目标规则补位", async () => {
   const r = synthetic([
     ["gz_local", item("https://e.com/t1", "年度重点条目一", [hit()], { importance: 3 })],
     ["biz_insight", item("https://e.com/t2", "季度重点条目二", [hit({ layer: "quarterly", name: "普惠小微扩面增量" })])],
@@ -245,9 +270,22 @@ test("⑥ 多条并列：提级置顶、LLM 覆盖顺延、上限 3；未覆盖�
   assert.deepEqual(merged[0].promoted_focus, ["小微普惠"]);
   assert.deepEqual(merged[1].promoted_focus, ["普惠小微扩面增量"]);
   assert.equal(merged[2].promoted_focus, undefined);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑦ LLM 异常 / 无 LLM 端口：命中重点仍由规则兜底（不因 LLM 故障丢失）", async () => {
+test("⑦ LLM 异常 / 无 LLM 端口：命中重点仍由规则兜底（不因 LLM 故障丢失） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑦ LLM 异常 / 无 LLM 端口：命中重点仍由规则兜底（不因 LLM 故障丢失）", async () => {
   const r = loadReport("2026-12-19");
   const errLlm: LlmPort = {
     async complete() {
@@ -261,12 +299,22 @@ test("⑦ LLM 异常 / 无 LLM 端口：命中重点仍由规则兜底（不因 
   const noLlm = await buildAttention(r, {});
   assert.equal(noLlm.length, 1);
   assert.equal(noLlm[0].promoted_focus?.[0], "小微普惠");
-});
-
-test("⑧ 回退：focusAttention=false 不塞重点候选、不补位，LLM 返回空即无管理关注", async () => {
+}],
+    ["⑧ 回退：focusAttention=false 不塞重点候选、不补位，LLM 返回空即无管理关注", async () => {
   const r = loadReport("2026-12-18");
   const cands = collectAttentionCandidates(r, { focusAttention: false });
   assert.equal(cands.some((c) => c.kind === "focus"), false);
   const items = await buildAttention(r, { llm: fakeLlm("[]"), focusAttention: false, log: quiet });
   assert.deepEqual(items, []);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

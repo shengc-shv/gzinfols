@@ -33,7 +33,9 @@ function championReport(date: string): DailyReport {
   } as unknown as DailyReport;
 }
 
-test("四期冠军过白名单：越界引用 11 条全部剥离，洞察 23→16，其余条数不变", () => {
+test("四期冠军过白名单：越界引用 11 条全部剥离，洞察 23→16，其余条数不变 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["四期冠军过白名单：越界引用 11 条全部剥离，洞察 23→16，其余条数不变", async () => {
   const perDay = fixtures.map((f) => {
     const before = championReport(f.date);
     const { report, dropped } = filterJudgeRefs(before);
@@ -70,18 +72,30 @@ test("四期冠军过白名单：越界引用 11 条全部剥离，洞察 23→1
   );
   // 不 mutate 入参
   assert.equal(d17.before.must_read.length, 3, "入参不得被修改");
-});
-
-test("12-17 越界明细：2 洞察 + priority + must_read + attention；attention 仅剥来源不整条误杀", () => {
+}],
+    ["12-17 越界明细：2 洞察 + priority + must_read + attention；attention 仅剥来源不整条误杀", async () => {
   const r = championReport("2026-12-17");
   const { report, dropped } = filterJudgeRefs(r);
   const kinds = dropped.map((d) => d.kind).sort();
   assert.deepEqual(kinds, ["attention", "insight", "insight", "must_read", "priority"]);
   assert.equal(report.attention!.length, 1, "attention 仍有合法来源 → 保留条目");
   assert.equal(report.attention![0].source_urls.includes("https://www.cnfin.com/yw-lb/detail/20261216/4509521_1.html"), false);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("洞察：部分来源越界保留下来的来源；全越界整条丢；原本无来源不误杀", () => {
+test("洞察：部分来源越界保留下来的来源；全越界整条丢；原本无来源不误杀 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["洞察：部分来源越界保留下来的来源；全越界整条丢；原本无来源不误杀", async () => {
   const allowed = new Set(["https://a/1", "https://a/2"]);
   const sections = {
     gz_local: [{ url: "https://a/1" }, { url: "https://a/2" }],
@@ -123,14 +137,24 @@ test("洞察：部分来源越界保留下来的来源；全越界整条丢；�
   assert.deepEqual(out.attention![0].source_urls, ["https://a/1"]);
   // assertJudgeTrace 只读、与 filter 的 dropped 数一致
   assert.equal(assertJudgeTrace(report, allowed).length, dropped.length);
-});
-
-test("sectionsUrlSet 只收非空 url", () => {
+}],
+    ["sectionsUrlSet 只收非空 url", async () => {
   const sections = {
     gz_local: [{ url: "https://a/1" }, { url: "" } as unknown as ReportItem],
     ipo: [{ url: "https://a/2" }],
   } as unknown as DailyReport["sections"];
   assert.deepEqual([...sectionsUrlSet({ sections })].sort(), ["https://a/1", "https://a/2"]);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("方案 2：baseGate 拦下 context/drop 档，顺延下一条（必读基础 3 条 tier 校验）", () => {

@@ -17,7 +17,9 @@ function base(): ExecutiveSummary {
   };
 }
 
-test("B7：risk 与 must_read 同事件 → 丢弃 risk", () => {
+test("B7（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["B7：risk 与 must_read 同事件 → 丢弃 risk", async () => {
   const exec = base();
   exec.risk = {
     topic: "房贷期限延至40年新规落地",
@@ -28,9 +30,8 @@ test("B7：risk 与 must_read 同事件 → 丢弃 risk", () => {
   };
   const out = dedupeExecutiveCrossSection(exec);
   assert.equal(out.risk, undefined, "同一房贷40年事件不应既必读又风险");
-});
-
-test("B7：risk 与 insights 同事件 → 丢弃 risk", () => {
+}],
+    ["B7：risk 与 insights 同事件 → 丢弃 risk", async () => {
   const exec = base();
   exec.risk = {
     topic: "公积金代缴新政影响",
@@ -41,9 +42,22 @@ test("B7：risk 与 insights 同事件 → 丢弃 risk", () => {
   };
   const out = dedupeExecutiveCrossSection(exec);
   assert.equal(out.risk, undefined, "与商机同事件的 risk 应被丢弃");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("B7：risk 与必读/商机无重叠 → 保留 risk", () => {
+test("B7（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["B7：risk 与必读/商机无重叠 → 保留 risk", async () => {
   const exec = base();
   exec.risk = {
     topic: "某股份行理财暴雷被监管通报",
@@ -55,12 +69,22 @@ test("B7：risk 与必读/商机无重叠 → 保留 risk", () => {
   const out = dedupeExecutiveCrossSection(exec);
   assert.ok(out.risk, "不相关风险应保留");
   assert.equal(out.risk!.topic, "某股份行理财暴雷被监管通报");
-});
-
-test("B7：本就无 risk → 原样返回", () => {
+}],
+    ["B7：本就无 risk → 原样返回", async () => {
   const exec = base();
   const out = dedupeExecutiveCrossSection(exec);
   assert.equal(out.risk, undefined);
   assert.equal(out.must_read.length, 2);
   assert.equal(out.insights.length, 1);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

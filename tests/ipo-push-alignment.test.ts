@@ -63,7 +63,9 @@ function readStore(base: string): Record<string, any> {
   return JSON.parse(fs.readFileSync(storePath(base), "utf8"));
 }
 
-test("writeIpoPushLineStore：只加 push_line，保留 spoken 与 store 顶层字段", () => {
+test("writeIpoPushLineStore（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["writeIpoPushLineStore：只加 push_line，保留 spoken 与 store 顶层字段", async () => {
   const base = tmpStore({
     hero_line: "定调",
     must_read: [],
@@ -85,17 +87,15 @@ test("writeIpoPushLineStore：只加 push_line，保留 spoken 与 store 顶层�
   assert.deepEqual(s.stock_recap, { aShare: { overview: "沪指收涨" } }, "stock_recap 不得被清空");
   assert.equal(s.stock_news.length, 1, "stock_news 不得被清空");
   assert.deepEqual(s.deliveries, ["2026-11-09"], "送达记录不得被清空");
-});
-
-test("writeIpoPushLineStore：原 guangdong_ipo 缺失 / 为 null → 补建", () => {
+}],
+    ["writeIpoPushLineStore：原 guangdong_ipo 缺失 / 为 null → 补建", async () => {
   for (const slot of [undefined, null, "bad"]) {
     const base = tmpStore({ hero_line: "定调", must_read: [], insights: [], guangdong_ipo: slot });
     writeIpoPushLineStore(DATE, "精简行", { baseDir: base });
     assert.equal(readStore(base).executive.guangdong_ipo.push_line, "精简行");
   }
-});
-
-test("writeIpoPushLineStore：store 缺失 / JSON 损坏 / executive 非法 → 拒写", () => {
+}],
+    ["writeIpoPushLineStore：store 缺失 / JSON 损坏 / executive 非法 → 拒写", async () => {
   // ① 文件根本不存在：不得凭空造半个 store
   const missing = fs.mkdtempSync(path.join(os.tmpdir(), "gz-ipo-missing-"));
   writeIpoPushLineStore(DATE, "精简行", { baseDir: missing });
@@ -112,6 +112,17 @@ test("writeIpoPushLineStore：store 缺失 / JSON 损坏 / executive 非法 → 
   const badExec = tmpStore("not-an-object" as unknown as Record<string, unknown>);
   writeIpoPushLineStore(DATE, "精简行", { baseDir: badExec });
   assert.equal(readStore(badExec).executive, "not-an-object", "executive 非法 → 拒写");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 /** 口播候选：3 条辅导类（商机序最高）+ 1 条注册生效（排第 4，被 3 席挤出）。 */
@@ -160,7 +171,9 @@ function execWithLlmDraft(): ExecutiveSummary {
   } as unknown as ExecutiveSummary;
 }
 
-test("端到端：口播 → store.push_line → 推送行同源且精简（不带口播体裁）", async () => {
+test("端到端：口播 → store.push_line → 推送行同源且精简（不带口播体裁） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["端到端：口播 → store.push_line → 推送行同源且精简（不带口播体裁）", async () => {
   const exec = execWithLlmDraft();
   const briefing = await assembleBriefingScript(reportWith(ipoItems()), { exec });
   assert.ok(briefing, "有定调段时不应整体返回 null");
@@ -197,9 +210,8 @@ test("端到端：口播 → store.push_line → 推送行同源且精简（不�
   assert.ok(push.includes("🏦 广东IPO｜"), "推送应有广东IPO 行");
   assert.ok(push.includes(line), "精简行应完整进推送（不被 80 字硬切）");
   assert.ok(!push.includes("钶锐锶"), "推送不得再讲口播没念的企业");
-});
-
-test("口播无 IPO 段 → push_line 写空串 → 推送整行消失（杜绝口播不念、推送照念）", () => {
+}],
+    ["口播无 IPO 段 → push_line 写空串 → 推送整行消失（杜绝口播不念、推送照念）", async () => {
   const base = tmpStore({
     hero_line: "定调",
     must_read: [],
@@ -215,6 +227,17 @@ test("口播无 IPO 段 → push_line 写空串 → 推送整行消失（杜绝�
   const push = buildWecomText(store.executive.hero_line, DATE, URL, ipoLine);
   assert.ok(!push.includes("🏦 广东IPO"), "口播没念 IPO → 推送不得出该行");
   assert.ok(!push.includes("钶锐锶"));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 /** 11-10 线上真实标题：无冒号分隔、工商全称 + 进展词直接连写。 */
@@ -234,7 +257,9 @@ function realTitleItems(): ReportItem[] {
   }) as unknown as ReportItem);
 }
 
-test("真实工商全称 → 推送用简称，不带「股份有限公司 / 今天的 / 行业」", () => {
+test("真实工商全称 → 推送用简称，不带「股份有限公司 / 今天的 / 行业」 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["真实工商全称 → 推送用简称，不带「股份有限公司 / 今天的 / 行业」", async () => {
   const items = realTitleItems();
   assert.equal(ipoCompanyShortOf(items[0]), "蜂巢互联科技");
   assert.equal(ipoCompanyShortOf(items[1]), "盛凌电子");
@@ -248,9 +273,8 @@ test("真实工商全称 → 推送用简称，不带「股份有限公司 / 今
   assert.ok(!line.includes("深圳"), "不得带地区前缀");
   assert.ok(!line.includes("辅导验收"), "阶段标签用徽章真源「辅导完成」，不带标题里的进展词");
   assert.ok(line.length < 80);
-});
-
-test("spokenText 截断保护：只列真正被念到的企业；全不匹配时回退全部", () => {
+}],
+    ["spokenText 截断保护：只列真正被念到的企业；全不匹配时回退全部", async () => {
   const pick = pickSpokenItems(ipoItems(), { today: DATE });
   const truncated = "今天的蜂巢互联，注册地广东深圳市，科技行业，目前辅导备案";
   const short = buildGdIpoPushLine(pick.selected, {
@@ -266,17 +290,29 @@ test("spokenText 截断保护：只列真正被念到的企业；全不匹配时
     spokenText: "LLM 兜底稿：另有进展，未点名任何企业。",
   });
   assert.equal(fallback.split("、").length, 3, "兜底路径不得让推送行消失");
-});
-
-test("buildGdIpoPushLine 边界：无选中 → 空串；候选全念完 → 不加「共N家」", () => {
+}],
+    ["buildGdIpoPushLine 边界：无选中 → 空串；候选全念完 → 不加「共N家」", async () => {
   assert.equal(buildGdIpoPushLine([]), "");
   const pick = pickSpokenItems(ipoItems().slice(0, 3), { today: DATE });
   const line = buildGdIpoPushLine(pick.selected, { totalCandidates: pick.totalCandidates });
   assert.ok(!line.includes("共"), "3 席全念完不应再标总数");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-14 事故：同一里程碑跨周重发稿被当成今日动态推到企微 ——
-test("推送行 7 天去重：12-11 播过的企业，12-14 不再进推送（口播窗口 2 天不动）", () => {
+test("推送行 7 天去重：12-11 播过的企业，12-14 不再进推送（口播窗口 2 天不动） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["推送行 7 天去重：12-11 播过的企业，12-14 不再进推送（口播窗口 2 天不动）", async () => {
   const TODAY = "2026-12-14";
   const name = "华普微";
   const mem = (dates: string[]) =>
@@ -298,10 +334,8 @@ test("推送行 7 天去重：12-11 播过的企业，12-14 不再进推送（�
   // 无记忆 / 空企业名 → 不剔除
   assert.equal(ipoPushExcludedCompanies(null, [name], TODAY).size, 0);
   assert.equal(ipoPushExcludedCompanies(store, [""], TODAY).size, 0);
-});
-
-
-test("微信触达 IPO 行同白名单：在审/已上市不进推送行（2026-12-17 sc，IPO 优化同源）", () => {
+}],
+    ["微信触达 IPO 行同白名单：在审/已上市不进推送行（2026-12-17 sc，IPO 优化同源）", async () => {
   const mk = (title_cn: string, summary: string): ReportItem =>
     ({
       url: `https://example.com/${encodeURIComponent(title_cn)}`,
@@ -328,4 +362,15 @@ test("微信触达 IPO 行同白名单：在审/已上市不进推送行（2026-
   const line = buildGdIpoPushLine(pick.selected, { totalCandidates: pick.totalCandidates });
   assert.ok(line.includes("蜂巢互联"), "辅导备案进推送行");
   assert.ok(!line.includes("粤芯") && !line.includes("南粤数科") && !line.includes("保伦"), "在审/已上市不进推送行");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

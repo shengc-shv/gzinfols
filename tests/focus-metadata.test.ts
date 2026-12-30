@@ -69,14 +69,15 @@ function report(items: ReportItem[]): DailyReport {
   };
 }
 
-test("① 无生效重点：原样返回，不注入 focus 字段", () => {
+test("① 无生效重点：原样返回，不注入 focus 字段 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 无生效重点：原样返回，不注入 focus 字段", async () => {
   const r = report([item("AUM 突破千亿")]);
   const out = annotateFocus(r, [], "f-xxxxxxxx");
   assert.equal(out, r, "同一引用（零改写）");
   assert.equal(out.focus, undefined);
-});
-
-test("② M3 命中：标题命中核心词 + 领域匹配 → 打标并带 reason", () => {
+}],
+    ["② M3 命中：标题命中核心词 + 领域匹配 → 打标并带 reason", async () => {
   const out = annotateFocus(report([item("AUM 规模突破千亿")]), [focus()], "f-1234abcd");
   const hits = out.sections.gz_local[0].focus_hits ?? [];
   assert.equal(hits.length, 1);
@@ -85,9 +86,22 @@ test("② M3 命中：标题命中核心词 + 领域匹配 → 打标并带 reas
   assert.equal(hits[0].layer, "quarterly");
   assert.ok(hits[0].reason.includes("AUM"), `理由应含命中词：${hits[0].reason}`);
   assert.equal(out.focus?.version, "f-1234abcd");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ M1 不入库：只命中一个概念（无标题关键词）不打标，但计入汇总的 count", () => {
+test("③ M1 不入库：只命中一个概念（无标题关键词）不打标，但计入汇总的 count 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ M1 不入库：只命中一个概念（无标题关键词）不打标，但计入汇总的 count", async () => {
   // 新口径下「纯领域匹配」不产生命中（无词面/概念信号 = M0），故用单概念构造 M1
   const r = report([item("某行推进客户分层", { primary_domain: undefined })]);
   const out = annotateFocus(r, [focus()], "f-1234abcd");
@@ -95,14 +109,26 @@ test("③ M1 不入库：只命中一个概念（无标题关键词）不打标�
   const agg = out.focus?.items.find((x) => x.id === "q4_customer_aum");
   assert.equal(agg?.count, 1, "当日相关数（含 M1）");
   assert.equal(agg?.high, 0, "实质关联（M2/M3）为 0");
-});
-
-test("④ 排除词一票否决：「金价」相关的财富稿不得打标", () => {
+}],
+    ["④ 排除词一票否决：「金价」相关的财富稿不得打标", async () => {
   const out = annotateFocus(report([item("金价回调 AUM 客群转投黄金")]), [focus()], "f-x");
   assert.equal(out.sections.gz_local[0].focus_hits, undefined);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ 一条最多两个标签：三个重点同时命中只留两个", () => {
+test("⑤ 一条最多两个标签：三个重点同时命中只留两个 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ 一条最多两个标签：三个重点同时命中只留两个", async () => {
   const fs = [
     focus({ id: "a1", name: "年度一", layer: "annual" }),
     focus({ id: "q1", name: "季度一" }),
@@ -111,9 +137,8 @@ test("⑤ 一条最多两个标签：三个重点同时命中只留两个", () =
   const out = annotateFocus(report([item("AUM 规模突破千亿")]), fs, "f-x");
   const hits = out.sections.gz_local[0].focus_hits ?? [];
   assert.equal(hits.length, 2, "最多两个（规格 5.2）");
-});
-
-test("⑥ bonus 与真实评分一致：多命中按衰减折算，不用基准表", () => {
+}],
+    ["⑥ bonus 与真实评分一致：多命中按衰减折算，不用基准表", async () => {
   const fs = [focus({ id: "q1", name: "季度一" }), focus({ id: "q2", name: "季度二" })];
   const title = "AUM 与资产配置";
   const res = applyFocus({ title, domains: ["wealth_aum"] }, 0, fs);
@@ -126,20 +151,43 @@ test("⑥ bonus 与真实评分一致：多命中按衰减折算，不用基准�
   const got = (out.sections.gz_local[0].focus_hits ?? []).map((h) => h.bonus);
   for (const b of got) assert.ok(expected.includes(b), `bonus ${b} 应在真实折算结果 ${expected} 中`);
   assert.ok((out.focus?.items ?? []).every((x) => x.count >= 1), "两条重点都应计数");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑦ 不 mutate 入参：原报告对象与条目保持原状", () => {
+test("⑦ 不 mutate 入参：原报告对象与条目保持原状 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑦ 不 mutate 入参：原报告对象与条目保持原状", async () => {
   const it = item("AUM 规模突破千亿");
   const r = report([it]);
   annotateFocus(r, [focus()], "f-x");
   assert.equal(r.sections.gz_local[0].focus_hits, undefined, "入参条目未被写入");
   assert.equal(r.focus, undefined, "入参报告未被写入");
-});
-
-test("⑧ 幂等：同输入两次打标结果一致（重跑覆盖不叠加）", () => {
+}],
+    ["⑧ 幂等：同输入两次打标结果一致（重跑覆盖不叠加）", async () => {
   const r = report([item("AUM 规模突破千亿")]);
   const a = annotateFocus(r, [focus()], "f-x");
   const b = annotateFocus(a, [focus()], "f-x");
   assert.deepEqual(b.sections.gz_local[0].focus_hits, a.sections.gz_local[0].focus_hits);
   assert.equal((b.sections.gz_local[0].focus_hits ?? []).length, 1, "不重复叠加");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

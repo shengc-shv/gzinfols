@@ -30,14 +30,15 @@ const mk = (
   ...(opts.publishedAt ? { publishedAt: new Date(opts.publishedAt) } : {}),
 } as ArticleInput);
 
-test("titleSimilarity：同主题变体标题相似度高，不同主题低", () => {
+test("titleSimilarity：同主题变体标题相似度高，不同主题低 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["titleSimilarity：同主题变体标题相似度高，不同主题低", async () => {
   const hi = titleSimilarity("LPR下调，广州多家银行跟进", "广州多家银行跟进LPR下调");
   assert.ok(hi >= 0.7, `同主题变体应 ≥0.7，实际 ${hi.toFixed(2)}`);
   const lo = titleSimilarity("央行降准释放流动性", "美联储宣布加息25个基点");
   assert.ok(lo < 0.7, `不同主题应 <0.7，实际 ${lo.toFixed(2)}`);
-});
-
-test("sameEvent：只有**地域等泛用锚**凑满 2 锚 → 不得判同事件（sharedSubjectAnchors 守卫）", () => {
+}],
+    ["sameEvent：只有**地域等泛用锚**凑满 2 锚 → 不得判同事件（sharedSubjectAnchors 守卫）", async () => {
   // 全部为 2026-10-05 真实池中的误并样例（原口径 sameEvent=true，把毫不相干的两条并成一簇）
   const cases: Array<[string, string]> = [
     ["国庆假期期间，广州南沙口岸汽车出口顺畅", "广州南沙发布“十四五”统计现代化改革成绩单"],
@@ -50,9 +51,8 @@ test("sameEvent：只有**地域等泛用锚**凑满 2 锚 → 不得判同事�
   for (const [a, b] of cases) {
     assert.equal(sameEvent(a, b), false, `只有泛用锚（地域）不应判同事件：${a.slice(0, 18)} ↔ ${b.slice(0, 18)}`);
   }
-});
-
-test("sameEvent：共享 ≥1 主体锚时仍判同事件（守卫不得伤召回）", () => {
+}],
+    ["sameEvent：共享 ≥1 主体锚时仍判同事件（守卫不得伤召回）", async () => {
   assert.equal(
     sameEvent(
       "多家银行跟进！房贷贴息操作细则陆续披露",
@@ -66,9 +66,22 @@ test("sameEvent：共享 ≥1 主体锚时仍判同事件（守卫不得伤召�
     true,
     "同义词归一后共享 {房贷} + 数字锚 → 仍应同事件",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("同 tier + 注入 scoreOf：**按内容分取舍，不看时间**（高分那条更旧也必须留）", () => {
+test("同 tier + 注入 scoreOf：**按内容分取舍，不看时间**（高分那条更旧也必须留） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["同 tier + 注入 scoreOf：**按内容分取舍，不看时间**（高分那条更旧也必须留）", async () => {
   const SCORE: Record<string, number> = {
     "LPR下调，广州多家银行跟进": 83, // 分高，但更旧（08:00）
     "广州多家银行跟进LPR下调": 78, // 分低，却更新（09:00）
@@ -88,9 +101,8 @@ test("同 tier + 注入 scoreOf：**按内容分取舍，不看时间**（高分
     "留高分那条（更旧也留）—— publishedAt 不参与取舍",
   );
   assert.equal(removed[0].title, "广州多家银行跟进LPR下调");
-});
-
-test("同 tier 且未注入 scoreOf：退化为**输入顺序**（确定性，且仍然不使用时间）", () => {
+}],
+    ["同 tier 且未注入 scoreOf：退化为**输入顺序**（确定性，且仍然不使用时间）", async () => {
   const { kept } = dedupeByTitleSimilarity([
     mk("LPR下调，广州多家银行跟进", { tier: "T1", publishedAt: "2026-08-19T08:00:00Z" }),
     mk("广州多家银行跟进LPR下调", { tier: "T1", publishedAt: "2026-08-19T09:00:00Z" }),
@@ -101,9 +113,8 @@ test("同 tier 且未注入 scoreOf：退化为**输入顺序**（确定性，�
     "LPR下调，广州多家银行跟进",
     "同分保持输入顺序（第一条），而**不是** publishedAt 最新的那条",
   );
-});
-
-test("同 tier + scoreOf：分值反序也不会选到更新的低分条目（反向对照）", () => {
+}],
+    ["同 tier + scoreOf：分值反序也不会选到更新的低分条目（反向对照）", async () => {
   const SCORE: Record<string, number> = {
     "LPR下调，广州多家银行跟进": 40,
     "广州多家银行跟进LPR下调": 90,
@@ -116,9 +127,22 @@ test("同 tier + scoreOf：分值反序也不会选到更新的低分条目（�
     { scoreOf: (a) => SCORE[a.title] ?? 0 },
   );
   assert.equal(kept[0].title, "广州多家银行跟进LPR下调", "高分胜出（即便它更旧）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("跨 tier：政府（T1）+ 媒体（T2）→ 各留 1 条，共 2", () => {
+test("跨 tier：政府（T1）+ 媒体（T2）→ 各留 1 条，共 2 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["跨 tier：政府（T1）+ 媒体（T2）→ 各留 1 条，共 2", async () => {
   const { kept, removed } = dedupeByTitleSimilarity([
     mk("LPR下调，广州多家银行跟进", { tier: "T1", publishedAt: "2026-08-19T08:00:00Z" }),
     mk("广州多家银行跟进LPR下调", { tier: "T2", publishedAt: "2026-08-19T09:00:00Z" }),
@@ -130,9 +154,8 @@ test("跨 tier：政府（T1）+ 媒体（T2）→ 各留 1 条，共 2", () => 
     ["T1", "T2"],
     "T1 + T2 各保留 1 条",
   );
-});
-
-test("三 tier：T1 + T1.5 + T2 → 按优先级留 T1 + T1.5（共 2），T2 移除", () => {
+}],
+    ["三 tier：T1 + T1.5 + T2 → 按优先级留 T1 + T1.5（共 2），T2 移除", async () => {
   const { kept, removed } = dedupeByTitleSimilarity([
     mk("LPR下调，广州多家银行跟进", { tier: "T2" }),
     mk("广州多家银行跟进LPR下调", { tier: "T1" }),
@@ -146,18 +169,30 @@ test("三 tier：T1 + T1.5 + T2 → 按优先级留 T1 + T1.5（共 2），T2 �
   );
   assert.equal(removed.length, 1);
   assert.equal(removed[0].tier, "T2");
-});
-
-test("相似度低于阈值 → 全部保留", () => {
+}],
+    ["相似度低于阈值 → 全部保留", async () => {
   const { kept, removed } = dedupeByTitleSimilarity([
     mk("央行降准释放流动性", { tier: "T1" }),
     mk("美联储宣布加息25个基点", { tier: "T2" }),
   ]);
   assert.equal(kept.length, 2);
   assert.equal(removed.length, 0);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("maxPerTheme=1 → 每主题只留 1 条（同 tier 语义自然成立）", () => {
+test("maxPerTheme=1 → 每主题只留 1 条（同 tier 语义自然成立） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["maxPerTheme=1 → 每主题只留 1 条（同 tier 语义自然成立）", async () => {
   const { kept, removed } = dedupeByTitleSimilarity(
     [
       mk("LPR下调，广州多家银行跟进", { tier: "T1" }),
@@ -168,18 +203,16 @@ test("maxPerTheme=1 → 每主题只留 1 条（同 tier 语义自然成立）",
   assert.equal(kept.length, 1);
   assert.equal(removed.length, 1);
   assert.equal(kept[0].tier, "T1", "maxPerTheme=1 时保留最高 tier");
-});
-
-test("无 tier 条目：视为独立等级，簇未超上限时与 T2 各留 1 条", () => {
+}],
+    ["无 tier 条目：视为独立等级，簇未超上限时与 T2 各留 1 条", async () => {
   const { kept, removed } = dedupeByTitleSimilarity([
     mk("LPR下调，广州多家银行跟进", { tier: "T2" }),
     mk("广州多家银行跟进LPR下调", {}), // 无 tier
   ]);
   assert.equal(kept.length, 2, "T2 与无等级是不同等级，各留 1 条（共 2，未超上限）");
   assert.equal(removed.length, 0);
-});
-
-test("无 tier 条目：簇超上限时排在最后被移除（T1+T2+无等级 → 留 T1+T2）", () => {
+}],
+    ["无 tier 条目：簇超上限时排在最后被移除（T1+T2+无等级 → 留 T1+T2）", async () => {
   const { kept, removed } = dedupeByTitleSimilarity([
     mk("LPR下调，广州多家银行跟进", { tier: "T2" }),
     mk("广州多家银行跟进LPR下调", {}),
@@ -189,6 +222,17 @@ test("无 tier 条目：簇超上限时排在最后被移除（T1+T2+无等级 �
   assert.deepEqual(kept.map((k) => k.tier), ["T1", "T2"], "无等级条目垫底被移除");
   assert.equal(removed.length, 1);
   assert.equal(removed[0].tier, undefined);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 跨天判重（先来后到：历史先占位，新抓取仅在 tier 空缺且总数 < 上限时补充）——
@@ -203,25 +247,25 @@ const hist = (
   url = "https://hist/" + encodeURIComponent(title),
 ): HistorySimilarEntry => ({ title, url, tier });
 
-test("跨天判重：历史已有同 tier 同主题 → 新条目丢弃（政府今天发，媒体明天再发同 tier 无效）", () => {
+test("跨天判重（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["跨天判重：历史已有同 tier 同主题 → 新条目丢弃（政府今天发，媒体明天再发同 tier 无效）", async () => {
   const { kept, removed } = dedupeAgainstHistory(
     [mk("LPR下调，广州多家银行跟进", { tier: "T1" })],
     [hist("广州多家银行跟进LPR下调", "T1")],
   );
   assert.equal(kept.length, 0, "同 tier 已被历史占位，新条目丢弃");
   assert.equal(removed.length, 1);
-});
-
-test("跨天判重：历史有 T1、新来 T2（该 tier 空缺）→ 保留（政府+媒体各 1）", () => {
+}],
+    ["跨天判重：历史有 T1、新来 T2（该 tier 空缺）→ 保留（政府+媒体各 1）", async () => {
   const { kept, removed } = dedupeAgainstHistory(
     [mk("LPR下调，广州多家银行跟进", { tier: "T2" })],
     [hist("广州多家银行跟进LPR下调", "T1")],
   );
   assert.equal(kept.length, 1, "T2 空缺，补充为第 2 条");
   assert.equal(removed.length, 0);
-});
-
-test("跨天判重：历史已满 2 条（T1+T1.5）→ 新来 T2 丢弃", () => {
+}],
+    ["跨天判重：历史已满 2 条（T1+T1.5）→ 新来 T2 丢弃", async () => {
   const { kept, removed } = dedupeAgainstHistory(
     [mk("LPR下调，广州多家银行跟进", { tier: "T2" })],
     [
@@ -231,32 +275,54 @@ test("跨天判重：历史已满 2 条（T1+T1.5）→ 新来 T2 丢弃", () =>
   );
   assert.equal(kept.length, 0, "总数已满 2，新 tier 也不补充");
   assert.equal(removed.length, 1);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("跨天判重：历史无相似主题 → 保留", () => {
+test("跨天判重（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["跨天判重：历史无相似主题 → 保留", async () => {
   const { kept, removed } = dedupeAgainstHistory(
     [mk("美联储宣布加息25个基点", { tier: "T1" })],
     [hist("广州多家银行跟进LPR下调", "T1")],
   );
   assert.equal(kept.length, 1);
   assert.equal(removed.length, 0);
-});
-
-test("跨天判重：相似度低于阈值 → 保留（不同主题）", () => {
+}],
+    ["跨天判重：相似度低于阈值 → 保留（不同主题）", async () => {
   const { kept } = dedupeAgainstHistory(
     [mk("央行降准释放流动性", { tier: "T1" })],
     [hist("LPR下调，广州多家银行跟进", "T2")],
   );
   assert.equal(kept.length, 1);
-});
-
-test("跨天判重：历史无 tier 条目视为独立等级，可补 1 条", () => {
+}],
+    ["跨天判重：历史无 tier 条目视为独立等级，可补 1 条", async () => {
   const { kept, removed } = dedupeAgainstHistory(
     [mk("LPR下调，广州多家银行跟进", { tier: "T2" })],
     [hist("广州多家银行跟进LPR下调", undefined)],
   );
   assert.equal(kept.length, 1, "历史为无等级、新来 T2，等级不同且未满 2 → 保留");
   assert.equal(removed.length, 0);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("跨天判重：同 tier 两个新条目争同一空缺 → 按内容分取舍（不看时间）", () => {

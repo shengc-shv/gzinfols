@@ -40,16 +40,17 @@ const WEALTH = item({ title_cn: "理财规模回升", tags: ["财富"] });
 const PRIVATE = item({ title_cn: "私行家族信托落地", tags: ["私行"] });
 const PUHUI = item({ title_cn: "小微企业普惠贷款贴息", tags: ["信贷"] });
 
-test("① 卡片 data-segs 与客群映射同源", () => {
+test("① 卡片 data-segs 与客群映射同源 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 卡片 data-segs 与客群映射同源", async () => {
   const html = renderReportItemHtml(WEALTH);
   const segs = mapTagsToSegments(WEALTH.tags, WEALTH.title_cn ?? "");
   assert.ok(html.includes('data-segs="'), "正文卡片必须带 data-segs（筛选轴的数据基础）");
   for (const s of segs) assert.ok(html.includes(s), `data-segs 应含 ${s}`);
   assert.deepEqual(mapTagsToSegments(["私行"]), ["中高端客群(过亿资产)"]);
   assert.deepEqual(mapTagsToSegments(["信贷"], "小微企业普惠贷款"), ["普惠小微贷款客户"]);
-});
-
-test("② 客群成为一等筛选轴：多段位出现，单段位不出现", () => {
+}],
+    ["② 客群成为一等筛选轴：多段位出现，单段位不出现", async () => {
   const multi = renderFilterBarForPanel([WEALTH, PRIVATE, PUHUI]);
   assert.ok(multi.includes('data-group="seg"'), "多段位时须渲染客群筛选轴");
   assert.ok(multi.includes("客群"), "须有客群维度标题");
@@ -61,9 +62,22 @@ test("② 客群成为一等筛选轴：多段位出现，单段位不出现", (
   assert.ok(!single.includes('data-group="seg"'), "只有单一客群时不渲染（无筛选价值）");
   // chip 文案走短名表，避免长段位名挤爆窄屏
   assert.equal(SEG_FILTER_LABEL["中高端客群(过亿资产)"], "高端客户");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 客群标签可点（button + data-seg），不再是纯展示 span", () => {
+test("③ 客群标签可点（button + data-seg），不再是纯展示 span 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 客群标签可点（button + data-seg），不再是纯展示 span", async () => {
   const report = {
     date: "2026-09-17",
     hero_line: "定调",
@@ -86,9 +100,8 @@ test("③ 客群标签可点（button + data-seg），不再是纯展示 span", 
   assert.ok(html.includes("applySegFilter"), "脚本须有客群筛选联动");
   assert.ok(html.includes("applyRole"), "脚本须有角色切换联动");
   assert.ok(html.includes('id="role-hint"'), "须有当前视图提示（让读者知道滤镜生效了）");
-});
-
-test("④ 角色视图：五类条线预设，tags 与筛选条业务线口径一致", () => {
+}],
+    ["④ 角色视图：五类条线预设，tags 与筛选条业务线口径一致", async () => {
   assert.deepEqual(
     ROLE_VIEWS.map((r) => r.id),
     ["exec", "biz", "private", "wealth", "credit"],
@@ -109,9 +122,22 @@ test("④ 角色视图：五类条线预设，tags 与筛选条业务线口径�
   }
   // 角色条内联的 JSON 不得被 HTML 解析（XSS/破坏结构）
   assert.ok(!bar.includes('</script><script>'), "内联 JSON 不得逃逸出 script 标签");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ 筛选 chip 带数量，且初始计数与面板数据一致（2026-09-17 用户要求联动刷新）", () => {
+test("⑤ 筛选 chip 带数量，且初始计数与面板数据一致（2026-09-17 用户要求联动刷新） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ 筛选 chip 带数量，且初始计数与面板数据一致（2026-09-17 用户要求联动刷新）", async () => {
   const bar = renderFilterBarForPanel([
     WEALTH, PRIVATE, PUHUI,
     item({ tags: ["信贷", "客群"] }),
@@ -128,9 +154,8 @@ test("⑤ 筛选 chip 带数量，且初始计数与面板数据一致（2026-09
   assert.equal(num("__none__"), 1, "其他 1（无部门标签的那条）");
   // 来源维度同样带数量
   assert.ok(/data-group="src" data-filter="media">[^<]*<span class="chip-n">5<\/span>/.test(bar), "媒体 5");
-});
-
-test("⑥ 角色视图：文案「行领导」；联动脚本须含 chips 显隐与数量刷新", () => {
+}],
+    ["⑥ 角色视图：文案「行领导」；联动脚本须含 chips 显隐与数量刷新", async () => {
   assert.equal(ROLE_VIEWS.find((r) => r.id === "exec")?.label, "行领导");
   const page = renderHtml({
     date: "2026-09-17",
@@ -145,4 +170,15 @@ test("⑥ 角色视图：文案「行领导」；联动脚本须含 chips 显隐
   assert.ok(page.includes("chip-zero"), "数量为 0 须降权显示");
   // 「全选 = 全部显示」的判定必须只数可见 chips（否则角色过滤会被误清）
   assert.ok(page.includes("role-hidden')) visibleCount++"), "全选判定须排除被角色隐藏的 chip");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

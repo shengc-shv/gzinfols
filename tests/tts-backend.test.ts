@@ -44,30 +44,43 @@ function withEnv<T>(pairs: Record<string, string | undefined>, fn: () => T): T {
   }
 }
 
-test("候选链：唯一后端 tencent（2026-12-23 百炼/Piper 下线）", () => {
+test("候选链：唯一后端 tencent（2026-12-23 百炼/Piper 下线） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["候选链：唯一后端 tencent（2026-12-23 百炼/Piper 下线）", async () => {
   assert.deepEqual([...DEFAULT_BACKEND_CHAIN], ["tencent"]);
   withEnv({ TTS_BACKEND: undefined }, () => {
     assert.deepEqual(resolveBackendChain(), ["tencent"], "未设 TTS_BACKEND → 只走腾讯");
   });
   assert.deepEqual(resolveBackendChain("tencent"), ["tencent"]);
   assert.deepEqual(resolveBackendChain(" Tencent , tencent "), ["tencent"], "trim / 大小写 / 去重");
-});
-
-test("候选链：TTS_BACKEND 写 cosyvoice / piper / 错字 → 报错（不静默忽略旧配置）", () => {
+}],
+    ["候选链：TTS_BACKEND 写 cosyvoice / piper / 错字 → 报错（不静默忽略旧配置）", async () => {
   assert.throws(() => resolveBackendChain("cosyvoice"), /未知后端.*cosyvoice/);
   assert.throws(() => resolveBackendChain("piper"), /未知后端.*piper/);
   assert.throws(() => resolveBackendChain("cosyvoise"), /未知后端.*cosyvoise/);
   assert.throws(() => resolveBackendChain("tencent,foo"), /未知后端.*foo/);
-});
-
-test("isTtsBackendName：只认 tencent", () => {
+}],
+    ["isTtsBackendName：只认 tencent", async () => {
   assert.equal(isTtsBackendName("tencent"), true);
   for (const n of ["cosyvoice", "piper", "tencent ", "TENCENT", ""]) {
     assert.equal(isTtsBackendName(n), false, n);
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("发音策略：默认 ssml-say-as；TTS_PRONOUNCE 合法值生效、非法值退回默认", () => {
+test("发音策略：默认 ssml-say-as；TTS_PRONOUNCE 合法值生效、非法值退回默认 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["发音策略：默认 ssml-say-as；TTS_PRONOUNCE 合法值生效、非法值退回默认", async () => {
   withEnv({ TTS_PRONOUNCE: undefined }, () => {
     assert.equal(resolvePronounceMode(), "ssml-say-as");
     assert.equal(resolvePronounceMode("tencent"), "ssml-say-as");
@@ -78,9 +91,8 @@ test("发音策略：默认 ssml-say-as；TTS_PRONOUNCE 合法值生效、非法
   withEnv({ TTS_PRONOUNCE: "bogus" }, () => {
     assert.equal(resolvePronounceMode("tencent"), "ssml-say-as", "非法值 → 默认");
   });
-});
-
-test("播放器徽章：tencent=腾讯合成；历史归档的 cosyvoice/piper 旧值仍兼容展示；无 backend 不产出徽章", () => {
+}],
+    ["播放器徽章：tencent=腾讯合成；历史归档的 cosyvoice/piper 旧值仍兼容展示；无 backend 不产出徽章", async () => {
   const base = {
     date: "2026-09-21",
     hero_line: "定调",
@@ -108,6 +120,17 @@ test("播放器徽章：tencent=腾讯合成；历史归档的 cosyvoice/piper �
     audio: { src: "audio/briefing-2026-09-21.mp3", duration: "约 2 分 0 秒" },
   });
   assert.ok(!noBadge.includes('<span class="player-badge'), "无 backend → 不产出徽章元素");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-27 腾讯音色链：403001（超自然2.0，主音色）→ 501001（大模型·后付费）；502004 已移出 ——
@@ -142,7 +165,9 @@ function mockTencentSynth(failVoices: number[], okBytes = 2000) {
   return { calls, restore: () => (globalThis.fetch = origFetch) };
 }
 
-test("synthTencent：主音色 403001 一次成功，不触碰 501001", async () => {
+test("synthTencent（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["synthTencent：主音色 403001 一次成功，不触碰 501001", async () => {
   const tmp = fsSync.mkdtempSync(path.join(os.tmpdir(), "tts-voice-"));
   const out = path.join(tmp, "a.mp3");
   const m = mockTencentSynth([]);
@@ -155,9 +180,8 @@ test("synthTencent：主音色 403001 一次成功，不触碰 501001", async ()
     m.restore();
     fsSync.rmSync(tmp, { recursive: true, force: true });
   }
-});
-
-test("synthTencent：403001 失败 → 自动落到 501001 后付费大模型音色", async () => {
+}],
+    ["synthTencent：403001 失败 → 自动落到 501001 后付费大模型音色", async () => {
   const tmp = fsSync.mkdtempSync(path.join(os.tmpdir(), "tts-voice-"));
   const out = path.join(tmp, "b.mp3");
   const m = mockTencentSynth([403001]);
@@ -171,9 +195,8 @@ test("synthTencent：403001 失败 → 自动落到 501001 后付费大模型音
     m.restore();
     fsSync.rmSync(tmp, { recursive: true, force: true });
   }
-});
-
-test("synthTencent：音色链全失败 → 抛错（管线 catch 降级为无音频、不播放）", async () => {
+}],
+    ["synthTencent：音色链全失败 → 抛错（管线 catch 降级为无音频、不播放）", async () => {
   const tmp = fsSync.mkdtempSync(path.join(os.tmpdir(), "tts-voice-"));
   const out = path.join(tmp, "c.mp3");
   const m = mockTencentSynth([403001, 501001]);
@@ -188,6 +211,17 @@ test("synthTencent：音色链全失败 → 抛错（管线 catch 降级为无�
     m.restore();
     fsSync.rmSync(tmp, { recursive: true, force: true });
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-29：403001 音色把长行情点位读错，送 TTS 前转确定性中文读法 ——

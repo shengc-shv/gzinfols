@@ -27,20 +27,34 @@ const H1024 =
 const H1025 =
   "今天主要看三个方面：广东经济增速创五年新高，本地信贷基本面有支撑；广交会二期与科技金融周接续，跨境与科创客群集中；黄金4300美元保卫战与美联储议息，财富货架面临波动。";
 
-test("定调跨天重复：10-25 vs 10-24 必须判重复（用户报的问题）", () => {
+test("定调跨天重复：10-25 vs 10-24 必须判重复（用户报的问题） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["定调跨天重复：10-25 vs 10-24 必须判重复（用户报的问题）", async () => {
   const r = heroRepeatsPrev(H1025, H1024);
   assert.equal(r.repeat, true, `应判重复（${r.matched}）`);
   assert.ok(r.matched?.includes("广东经济增速"), "命中方面应是广东经济增速");
-});
-
-test("定调跨天不误报：相邻但内容不同的期次不得判重复", () => {
+}],
+    ["定调跨天不误报：相邻但内容不同的期次不得判重复", async () => {
   // 10-24 vs 10-23：都有「财富/理财」主题，但是不同事件
   assert.equal(heroRepeatsPrev(H1024, H1023).repeat, false, "10-24 vs 10-23 不应判重复");
   // 10-23 vs 10-22：完全不同
   assert.equal(heroRepeatsPrev(H1023, H1022).repeat, false, "10-23 vs 10-22 不应判重复");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("阈值依据：重复方面 Jaccard 0.68，非重复方面 ≤ 0.18", () => {
+test("阈值依据：重复方面 Jaccard 0.68，非重复方面 ≤ 0.18 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["阈值依据：重复方面 Jaccard 0.68，非重复方面 ≤ 0.18", async () => {
   const dup = heroAspectsOf(H1025)[0];
   const dupPrev = heroAspectsOf(H1024)[0];
   const bi = (t: string) => {
@@ -62,16 +76,28 @@ test("阈值依据：重复方面 Jaccard 0.68，非重复方面 ≤ 0.18", () =
   const jc = ci / (c.size + d.size - ci);
   assert.ok(jc <= 0.25, `非重复方面 Jaccard 应 ≤ 0.25，实得 ${jc.toFixed(2)}`);
   assert.ok(jc < j * 0.5, "重复/非重复应拉开两倍以上差距");
-});
-
-test("方面切分：兼容「；」分隔与无分隔短定调", () => {
+}],
+    ["方面切分：兼容「；」分隔与无分隔短定调", async () => {
   assert.equal(heroAspectsOf(H1025).length, 3, "10-25 应切出 3 个方面");
   assert.equal(heroAspectsOf(H1024).length, 4, "10-24 应切出 4 个方面");
   assert.equal(heroAspectsOf("今天主要看一个方面：黄金大涨").length, 1, "单方面");
   assert.equal(heroAspectsOf("").length, 0, "空串");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("记忆提示注入「昨日定调」：LLM 生成阶段就能避开", () => {
+test("记忆提示注入「昨日定调」：LLM 生成阶段就能避开 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["记忆提示注入「昨日定调」：LLM 生成阶段就能避开", async () => {
   const text = formatMemoryBrief([], H1024);
   assert.ok(text.includes("【昨日定调】"), "应含昨日定调段");
   assert.ok(text.includes("广东经济增速创五年新高"), "应含昨日定调原文");
@@ -84,14 +110,26 @@ test("记忆提示注入「昨日定调」：LLM 生成阶段就能避开", () =
     H1024,
   );
   assert.ok(both.includes("【昨日定调】") && both.includes("【内容记忆·去重约束】"), "两段应并存");
-});
-
-test("store 类型承载 lastHeroLine：guard 覆写 → 下次运行即「昨日定调」", () => {
+}],
+    ["store 类型承载 lastHeroLine：guard 覆写 → 下次运行即「昨日定调」", async () => {
   const store: EventMemoryStore = { version: 1, events: {}, lastHeroLine: H1024 };
   assert.equal(store.lastHeroLine, H1024);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("落盘不丢字段：pruneMemory 必须透传 lastHeroLine（10-27 实测丢字段的回归锁）", async () => {
+test("落盘不丢字段：pruneMemory 必须透传 lastHeroLine（10-27 实测丢字段的回归锁） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["落盘不丢字段：pruneMemory 必须透传 lastHeroLine（10-27 实测丢字段的回归锁）", async () => {
   const { pruneMemory } = await import("../lib/services/memory/event-brief");
   const store: EventMemoryStore = {
     version: 1,
@@ -108,9 +146,8 @@ test("落盘不丢字段：pruneMemory 必须透传 lastHeroLine（10-27 实测�
   assert.equal(out.today?.date, "2026-10-27", "today 必须保留");
   assert.deepEqual(out.deliveries, [], "deliveries 必须保留");
   assert.deepEqual(Object.keys(out.events), [], "events 由本次计算覆盖");
-});
-
-test("beginDay 也透传 lastHeroLine（开新一天时它是「昨日定调」）", async () => {
+}],
+    ["beginDay 也透传 lastHeroLine（开新一天时它是「昨日定调」）", async () => {
   const { beginDay } = await import("../lib/services/memory/event-settle");
   const store: EventMemoryStore = {
     version: 1,
@@ -121,4 +158,15 @@ test("beginDay 也透传 lastHeroLine（开新一天时它是「昨日定调」�
   const out = beginDay(store, "2026-10-27");
   assert.equal(out.lastHeroLine, "昨天的定调原文", "跨天时 lastHeroLine 必须保留");
   assert.equal(out.today?.date, "2026-10-27");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

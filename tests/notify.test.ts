@@ -39,7 +39,9 @@ function jsonFetch(routes: Record<string, unknown>): typeof fetch {
   }) as typeof fetch;
 }
 
-test("pushWecomWebhook: text 默认（个人微信可读）+ 失败收集，@all 语序不变", async () => {
+test("pushWecomWebhook: text 默认（个人微信可读）+ 失败收集，@all 语序不变 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["pushWecomWebhook: text 默认（个人微信可读）+ 失败收集，@all 语序不变", async () => {
   let body: Record<string, unknown> | null = null;
   const ok = (async (input: FetchInput, init?: FetchInit) => {
     body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : null;
@@ -56,9 +58,8 @@ test("pushWecomWebhook: text 默认（个人微信可读）+ 失败收集，@all
   const r2 = await pushWecomWebhook("https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=bad", "x", "https://x", bad);
   assert.equal(r2.ok, false);
   assert.match(r2.failed[0].reason, /errcode=93000/);
-});
-
-test("文案组装：markdown / text 都含今日核心、广东IPO 行与链接，且不含 markdown 语法污染 text", () => {
+}],
+    ["文案组装：markdown / text 都含今日核心、广东IPO 行与链接，且不含 markdown 语法污染 text", async () => {
   const md = buildWecomMarkdown("定调A", "2026-09-01", "https://x/2026-09-01/2026-09-01.html", "海柔创新递表");
   assert.ok(md.includes("📢 今日重点经营情报"));
   assert.ok(md.includes("【今日核心】定调A"));
@@ -77,9 +78,8 @@ test("文案组装：markdown / text 都含今日核心、广东IPO 行与链接
   // 超长 IPO 行截断 80 字
   const longIpo = buildWecomText("A", "2026-09-01", "https://x", "广".repeat(100));
   assert.ok(longIpo.includes("…"));
-});
-
-test("今日核心优先取 brief.core_judgment，缺省回退 hero_line（2026-12-01 sc）", () => {
+}],
+    ["今日核心优先取 brief.core_judgment，缺省回退 hero_line（2026-12-01 sc）", async () => {
   const withCore = buildWecomText("旧定调A", "2026-12-01", "https://x", undefined, {
     coreLine: "今日核心判断一句。",
   });
@@ -88,13 +88,26 @@ test("今日核心优先取 brief.core_judgment，缺省回退 hero_line（2026-
 
   const fallback = buildWecomText("旧定调A", "2026-12-01", "https://x");
   assert.ok(fallback.includes("【今日核心】旧定调A"), "无 core 回退 hero_line");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ---------------------------------------------------------------------------
 // 2026-10-07 sc 口径：新增「风险行」（30 字截断）与「股市通报行」（每市场一行），均可选
 // ---------------------------------------------------------------------------
 
-test("风险行：一句话含「谁 + 什么事 + 影响什么」，影响面不得被截掉（2026-10-20 sc）", () => {
+test("风险行（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["风险行：一句话含「谁 + 什么事 + 影响什么」，影响面不得被截掉（2026-10-20 sc）", async () => {
   // 真实样本（10-20 store.json）。此前推送只取 topic「差异化考核或收紧零售指标」，
   // 读不出是谁说的、会影响什么 → sc 判为「太简洁」。
   const brief = riskBriefOf({
@@ -112,9 +125,8 @@ test("风险行：一句话含「谁 + 什么事 + 影响什么」，影响面�
   const line = buildWecomText("定调A", "2026-10-01", "https://x", undefined, { riskTopic: brief });
   assert.ok(line.includes("🚨 今日最该留意｜金融监管总局局长丁向群"), `应带主体：${line}`);
   assert.ok(!line.includes("分行指标分解与资源配置面临重估"), "导读版只取风险主干，影响面不进推送");
-});
-
-test("风险行：有主题才出现；无风险 → 整行不出现；老数据只有 topic 时回退", () => {
+}],
+    ["风险行：有主题才出现；无风险 → 整行不出现；老数据只有 topic 时回退", async () => {
   const withRisk = buildWecomText("定调A", "2026-10-01", "https://x", undefined, {
     riskTopic: "韩国多家银行客户数据泄露",
   });
@@ -128,9 +140,8 @@ test("风险行：有主题才出现；无风险 → 整行不出现；老数据
   // 老数据（缺 evidence/impact）→ 回退 topic；无 risk 对象 → 空
   assert.equal(riskBriefOf({ topic: "某风险主题" }), "某风险主题");
   assert.equal(riskBriefOf(null), "");
-});
-
-test("风险行：超长在分句边界截断，不硬切成半句", () => {
+}],
+    ["风险行：超长在分句边界截断，不硬切成半句", async () => {
   const long = buildWecomText("定调A", "2026-10-01", "https://x", undefined, {
     riskTopic: "风".repeat(120),
   });
@@ -146,9 +157,22 @@ test("风险行：超长在分句边界截断，不硬切成半句", () => {
   });
   assert.ok(cut.endsWith("…"), "超长应有省略号");
   assert.ok(!cut.includes("乙"), "标点后过长内容应整体丢弃，而不是硬切出半句「乙」");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("股市行：未开市市场整行隐藏，仅输出开市市场（2026-12-28 sc）", () => {
+test("股市行（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["股市行：未开市市场整行隐藏，仅输出开市市场（2026-12-28 sc）", async () => {
   const lines = marketLinesOf({
     aShare: { indices: [{ name: "上证指数", value: "3842.20", changePct: "+0.31%" }] },
     hk: { indices: [{ name: "恒生指数", value: "24280.56", changePct: "+1.00%" }] },
@@ -175,9 +199,8 @@ test("股市行：未开市市场整行隐藏，仅输出开市市场（2026-12-
     }),
     [],
   );
-});
-
-test("股市行：text 版三角不着色，颜色用 🔴/🟢 圆点标在数字上（中国口径红涨绿跌）", () => {
+}],
+    ["股市行：text 版三角不着色，颜色用 🔴/🟢 圆点标在数字上（中国口径红涨绿跌）", async () => {
   const [line] = marketLinesOf({
     aShare: {
       indices: [
@@ -188,9 +211,8 @@ test("股市行：text 版三角不着色，颜色用 🔴/🟢 圆点标在数�
     },
   });
   assert.equal(line, "📈 A股｜上证 🔴▲0.31% · 深成 🟢▼0.11% · 创业板 🟢▼0.23%");
-});
-
-test("股市行：无 indices 退到 overview（50 字截断）；完全没有数据写「暂无数据」而非「未开市」", () => {
+}],
+    ["股市行：无 indices 退到 overview（50 字截断）；完全没有数据写「暂无数据」而非「未开市」", async () => {
   const lines = marketLinesOf({ us: { overview: "三大指数集体收涨，标普领涨。" } });
   assert.equal(lines[2], "📈 美股｜三大指数集体收涨，标普领涨。");
 
@@ -199,6 +221,17 @@ test("股市行：无 indices 退到 overview（50 字截断）；完全没有�
   // 整个 stock_recap 缺失 → 整块不出现（可选）
   assert.deepEqual(marketLinesOf(null), []);
   assert.deepEqual(marketLinesOf(undefined), []);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("组装顺序（无关注段时）：最该留意 → 今日核心兜底 → 股市 → 广东IPO → 红筹 → 链接；缺省时自动收缩", () => {
@@ -235,7 +268,9 @@ test("组装顺序（无关注段时）：最该留意 → 今日核心兜底 �
 // 2026-12-20 sc：管理层关注放回通知（六段：核心 → 关注 → 股市 → 风险 → IPO → 红筹）
 // ---------------------------------------------------------------------------
 
-test("管理层关注行：单条单行、多条编号逐行、空/缺省整段不出现、超长按句界收口", () => {
+test("管理层关注行：单条单行、多条编号逐行、空/缺省整段不出现、超长按句界收口 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["管理层关注行：单条单行、多条编号逐行、空/缺省整段不出现、超长按句界收口", async () => {
   assert.deepEqual(attentionLinesOf([]), []);
   assert.deepEqual(attentionLinesOf(null), []);
   assert.deepEqual(attentionLinesOf(undefined), []);
@@ -259,9 +294,8 @@ test("管理层关注行：单条单行、多条编号逐行、空/缺省整段�
   const text = long[0].replace(/^🎯 管理层关注｜/, "");
   assert.ok(text.length <= ATTENTION_BRIEF_MAX + 1, `单条应截到 ${ATTENTION_BRIEF_MAX} 字内：${text.length}`);
   assert.ok(text.endsWith("…"), "超长以省略号收口");
-});
-
-test("组装顺序（含管理层关注）：最该留意 → 核心兜底 → 关注 → 股市 → IPO → 红筹 → 链接", () => {
+}],
+    ["组装顺序（含管理层关注）：最该留意 → 核心兜底 → 关注 → 股市 → IPO → 红筹 → 链接", async () => {
   const extra = {
     coreLine: "今日核心一句。",
     attention: [{ topic: "小微普惠方面：中行广东分行创新模式破题小微融资" }],
@@ -286,13 +320,26 @@ test("组装顺序（含管理层关注）：最该留意 → 核心兜底 → �
   // 关注为空 → 整段不出现（老报告兼容）
   const noAttn = buildWecomText("定调A", "2026-12-20", "https://x", undefined, { attention: [] });
   assert.ok(!noAttn.includes("管理层关注"));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ---------------------------------------------------------------------------
 // 2026-10-08 sc 口径：涨用红色三角、跌用绿色三角
 // ---------------------------------------------------------------------------
 
-test("涨跌着色：markdown 版三角不着色、数字着色（涨 warning 红 / 跌 info 绿）", () => {
+test("涨跌着色：markdown 版三角不着色、数字着色（涨 warning 红 / 跌 info 绿） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["涨跌着色：markdown 版三角不着色、数字着色（涨 warning 红 / 跌 info 绿）", async () => {
   const md = buildWecomMarkdown("定调A", "2026-10-08", "https://x", undefined, {
     stockRecap: {
       hk: {
@@ -308,9 +355,8 @@ test("涨跌着色：markdown 版三角不着色、数字着色（涨 warning �
   assert.ok(!/<font color="[a-z]+">[▲▼]<\/font>/.test(md), "三角本身不得被着色");
   // 企业微信 markdown 只认 info/comment/warning 三个颜色值，不得出现 hex 或其它值
   assert.ok(!/<font color="(?!info|comment|warning)/.test(md), "不得用企微不认的颜色值");
-});
-
-test("text 版不得出现 <font> 标签（微信端会原样显示成噪音），颜色只能用 emoji 圆点表达", () => {
+}],
+    ["text 版不得出现 <font> 标签（微信端会原样显示成噪音），颜色只能用 emoji 圆点表达", async () => {
   const txt = buildWecomText("定调A", "2026-10-08", "https://x", undefined, {
     stockRecap: { us: { indices: [{ name: "纳斯达克", changePct: "+0.45%" }] } },
   });
@@ -318,9 +364,8 @@ test("text 版不得出现 <font> 标签（微信端会原样显示成噪音）�
   assert.ok(txt.includes("🟢▼") === false, "本用例只有上涨，不应出现绿点");
   assert.ok(!txt.includes("<font"), "text 消息不支持颜色，不得带 font 标签");
   assert.ok(!txt.includes("</font>"));
-});
-
-test("未开市行隐藏；退 overview 的行不带任何颜色标记", () => {
+}],
+    ["未开市行隐藏；退 overview 的行不带任何颜色标记", async () => {
   const md = buildWecomMarkdown("定调A", "2026-10-08", "https://x", undefined, {
     stockRecap: {
       us: { overview: "三大指数集体收涨。" },
@@ -330,6 +375,17 @@ test("未开市行隐藏；退 overview 的行不带任何颜色标记", () => {
   assert.ok(!md.includes("未开市"), "未开市行隐藏");
   assert.ok(md.includes("📈 美股｜三大指数集体收涨。"));
   assert.ok(!/\|\|.*<font/.test(md));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("行情取数失败 → 推送显示「因网络异常未获取成功」，不误报未开市（2026-12-25）", () => {
@@ -418,7 +474,9 @@ test("红筹简讯只发真更新：存量台账/陈旧快照一律不出（2026
 });
 
 // —— 2026-12-28 sc：推送=一屏导读（落点换商机洞察、未开市隐藏）——
-test("导读结构（2026-12-28 精简）：最该留意 → 今日焦点 → 商机洞察 → 简讯速览 → IPO → 其余 → 链接；未开市隐藏", () => {
+test("导读结构（2026-12-28 精简）：最该留意 → 今日焦点 → 商机洞察 → 简讯速览 → IPO → 其余 → 链接；未开市隐藏 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["导读结构（2026-12-28 精简）：最该留意 → 今日焦点 → 商机洞察 → 简讯速览 → IPO → 其余 → 链接；未开市隐藏", async () => {
   const stock = {
     marketStatus: { markets: { aShare: { fresh: false, dataDate: "2026-12-18" }, hk: { fresh: false, dataDate: "2026-12-18" }, us: { fresh: false, dataDate: "2026-12-18" } } },
   };
@@ -451,9 +509,8 @@ test("导读结构（2026-12-28 精简）：最该留意 → 今日焦点 → �
     assert.ok(!full.includes("今日核心"), "有焦点时不出【今日核心】兜底段");
     assert.ok(!full.includes("⚠️ 建议"), "方案3：不替读者判断看不看");
   }
-});
-
-test("商机洞察/简讯速览：全量输出不截断（2026-12-30 对齐页面）、空值剔除；焦点最多 4 条", () => {
+}],
+    ["商机洞察/简讯速览：全量输出不截断（2026-12-30 对齐页面）、空值剔除；焦点最多 4 条", async () => {
   const txt = buildWecomText("定调A", "2026-12-28", "https://x", undefined, {
     focusLines: ["1", "2", "3", "4", "5"],
     insightLines: ["商机一", "  ", "商机二", "商机三", "商机四", "商机五"],
@@ -467,9 +524,8 @@ test("商机洞察/简讯速览：全量输出不截断（2026-12-30 对齐页�
     assert.ok(txt.includes(`· ${t}`), `简讯速览不得截 3 条，缺少 ${t}`);
   }
   assert.ok(txt.indexOf("💡 商机洞察") < txt.indexOf("【简讯速览】"), "简讯速览在商机洞察之后");
-});
-
-test("微信 text 2048 字节兜底：超限才从简讯速览→商机洞察尾部收起，并计入其余条数", () => {
+}],
+    ["微信 text 2048 字节兜底：超限才从简讯速览→商机洞察尾部收起，并计入其余条数", async () => {
   const insightLines = Array.from({ length: 5 }, (_, i) => `商机洞察条目第${i + 1}条：${"用于测试字节上限边界情况".repeat(10)}`);
   const glanceLines = Array.from({ length: 8 }, (_, i) => `简讯速览标题第${i + 1}条：${"用于测试字节上限边界情况".repeat(5)}`);
   const txt = buildWecomText("定调A", "2026-12-30", "https://shengc-shv.github.io/gzinfols/2026-12-30/2026-12-30.html", undefined, {
@@ -483,9 +539,22 @@ test("微信 text 2048 字节兜底：超限才从简讯速览→商机洞察尾
   assert.ok(/其余 \d+ 条见完整报告/.test(txt), "被收起的条目计入其余条数");
   const m = txt.match(/其余 (\d+) 条见完整报告/);
   assert.ok(Number(m?.[1] ?? 0) > 10, "其余条数应因收起而增加");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("导读降级：无焦点时用核心判断兜底；无风险无落点无股市 → 整段消失不空转（2026-12-21）", () => {
+test("导读降级：无焦点时用核心判断兜底；无风险无落点无股市 → 整段消失不空转（2026-12-21） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["导读降级：无焦点时用核心判断兜底；无风险无落点无股市 → 整段消失不空转（2026-12-21）", async () => {
   const full = buildWecomText("定调A", "2026-12-21", "https://x", undefined, {
     coreLine: "今日核心判断一句。",
     focusLines: [],
@@ -496,9 +565,8 @@ test("导读降级：无焦点时用核心判断兜底；无风险无落点无�
   const bare = buildWecomText("定调A", "2026-12-21", "https://x");
   assert.ok(bare.includes("【今日核心】定调A"), "全缺省 → 至少保留定调");
   assert.ok(!bare.includes("其余"), "无 remainingCount 不出收口行");
-});
-
-test("最该留意：优先 riskHeadline 短主题；缺字段时回退 riskTopic 主干并 30 字收口（2026-12-21）", () => {
+}],
+    ["最该留意：优先 riskHeadline 短主题；缺字段时回退 riskTopic 主干并 30 字收口（2026-12-21）", async () => {
   const withHead = buildWecomText("A", "2026-12-21", "https://x", undefined, {
     riskHeadline: "私募停兑引发代销投诉风险",
     riskTopic: "百亿私募友山私募停兑，投资者称7月以来多次要求兑付未果，上市公司亦踩雷；风控需排查",
@@ -512,10 +580,23 @@ test("最该留意：优先 riskHeadline 短主题；缺字段时回退 riskTopi
   const head = fallback.split("🚨 今日最该留意｜")[1].split("\n")[0];
   assert.ok(head.length <= 31, `回退主干 ≤30 字+省略号：${head.length}`);
   assert.ok(head.endsWith("…"), "超长以省略号收口");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-28 sc：导读排版精简（组间单空行、组内紧贴、链接单行）——
-test("导读排版：组间单空行、组内紧贴、链接与引导语合一行", () => {
+test("导读排版：组间单空行、组内紧贴、链接与引导语合一行 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["导读排版：组间单空行、组内紧贴、链接与引导语合一行", async () => {
   const full = buildWecomText("定调A", "2026-12-28", "https://x", "广东IPO一行", {
     riskHeadline: "某风险主题",
     focusLines: ["焦点一", "焦点二"],
@@ -531,9 +612,8 @@ test("导读排版：组间单空行、组内紧贴、链接与引导语合一�
   assert.ok(full.includes("· 速览二\n\n📈"), "简讯速览与收口信息块之间有空行");
   assert.ok(full.includes("其余 20 条见完整报告\n\n👉 完整报告：https://x"), "收口与链接间空行且链接单行");
   assert.ok(!full.includes("\n\n\n"), "无连续多余空行");
-});
-
-test("通知各段与页面同源同量（2026-12-30 事故回归）：商机洞察 5 条 / 简讯速览 2 条逐条进推送", async () => {
+}],
+    ["通知各段与页面同源同量（2026-12-30 事故回归）：商机洞察 5 条 / 简讯速览 2 条逐条进推送", async () => {
   const { buildReportDigest } = await import("../lib/adapters/notify/report-digest");
   const mkItem = (n: number) => ({
     title_cn: `速览标题${n}：用于验证与页面同量`,
@@ -584,4 +664,15 @@ test("通知各段与页面同源同量（2026-12-30 事故回归）：商机洞
   const txt = buildWecomText("", "2026-12-30", "https://x", undefined, d);
   for (let n = 1; n <= 5; n++) assert.ok(txt.includes(`· 商机主题${n}`), `缺少商机主题${n}`);
   for (let n = 1; n <= 2; n++) assert.ok(txt.includes(`· 速览标题${n}`), `缺少速览标题${n}`);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

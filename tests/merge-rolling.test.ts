@@ -49,7 +49,9 @@ const tierMap = new Map<string, SourceTier | undefined>([
   ["media-src", "T2"],
 ]);
 
-test("历史相关条目并入对应板块（category→section）", () => {
+test("历史相关条目并入对应板块（category→section） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["历史相关条目并入对应板块（category→section）", async () => {
   const report = {
     ...emptyReport,
     sections: { ...emptyReport.sections, biz_insight: [] as ReportItem[] },
@@ -66,9 +68,8 @@ test("历史相关条目并入对应板块（category→section）", () => {
   assert.equal(report.sections.tech.length, 1);
   assert.equal(report.sections.ipo.length, 1);
   assert.equal(report.sections.gz_local[0].summary, "历史摘要：公积金新政影响住房金融。");
-});
-
-test("与今日成稿 URL 去重（今日优先）", () => {
+}],
+    ["与今日成稿 URL 去重（今日优先）", async () => {
   const report = {
     ...emptyReport,
     sections: {
@@ -99,9 +100,8 @@ test("与今日成稿 URL 去重（今日优先）", () => {
   assert.equal(report.sections.policy_market[1].title_cn, "LPR下调"); // 历史追加在后
   assert.equal(report.sections.policy_market[0].rank, 1);
   assert.equal(report.sections.policy_market[1].rank, 2);
-});
-
-test("并入门槛三态（2026-08-29 方案③）：false 硬排除 / true 无条件并 / 未打标需过分行相关性门槛", () => {
+}],
+    ["并入门槛三态（2026-08-29 方案③）：false 硬排除 / true 无条件并 / 未打标需过分行相关性门槛", async () => {
   const report = { ...emptyReport, sections: { ...emptyReport.sections, policy_market: [] as ReportItem[], biz_insight: [] as ReportItem[] } };
   const rolling: ArticleInput[] = [
     // 1) ai_relevant===false → 硬排除（与放宽前一致，始终是硬门槛）
@@ -134,9 +134,22 @@ test("并入门槛三态（2026-08-29 方案③）：false 硬排除 / true 无�
   // 无状态源红线：板块按内容判定——「同业动态观察」无政策/市场词 → 业务启示（不再 category 驱动）
   const bizUrls = report.sections.biz_insight.map((i) => i.url);
   assert.ok(bizUrls.includes("https://h/y"), "无政策/市场内容词的条目 → 业务启示（内容判定）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("退化卡片守卫（2026-08-29）：有效摘要与标题完全相同则跳过", () => {
+test("退化卡片守卫（2026-08-29）：有效摘要与标题完全相同则跳过 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["退化卡片守卫（2026-08-29）：有效摘要与标题完全相同则跳过", async () => {
   // 注意：category=finance 映射到 policy_market（不是 biz_insight）
   const report = { ...emptyReport, sections: { ...emptyReport.sections, policy_market: [] as ReportItem[] } };
   const rolling: ArticleInput[] = [
@@ -161,9 +174,8 @@ test("退化卡片守卫（2026-08-29）：有效摘要与标题完全相同则�
   const urls = report.sections.policy_market.map((i) => i.url);
   assert.ok(!urls.includes("https://h/deg1"), "摘要=标题的退化卡片应跳过");
   assert.ok(urls.includes("https://h/ok1"), "有真实摘要的条目应正常并入");
-});
-
-test("退化卡片守卫：摘要为「【标签】+标题」复读也要跳过（标签前缀不可绕过守卫）", () => {
+}],
+    ["退化卡片守卫：摘要为「【标签】+标题」复读也要跳过（标签前缀不可绕过守卫）", async () => {
   const report = { ...emptyReport, sections: { ...emptyReport.sections, policy_market: [] as ReportItem[] } };
   // 历史库实况：未打标条目 summary 为空、excerpt 是「【财富管理】+原标题」占位，
   // 渲染时 summary 回退用 excerpt → 若不剥离标签前缀比较，这类复读卡片会绕过守卫。
@@ -184,9 +196,8 @@ test("退化卡片守卫：摘要为「【标签】+标题」复读也要跳过�
     !urls.includes("https://h/tag1"),
     "「【标签】+标题」的复读摘要应被守卫拦下（剥离前缀后与标题相同）",
   );
-});
-
-test("无摘要时摘录 excerpt 前 90 字；无摘要且无正文则跳过", () => {
+}],
+    ["无摘要时摘录 excerpt 前 90 字；无摘要且无正文则跳过", async () => {
   const report = { ...emptyReport, sections: { ...emptyReport.sections, tech: [] as ReportItem[] } };
   const rolling: ArticleInput[] = [
     mkArticle({ url: "https://h/t1", title: "技术前沿A", category: "tech", excerpt: "很长的一段技术摘录内容，".repeat(20), sourceId: "media-src" }),
@@ -197,9 +208,22 @@ test("无摘要时摘录 excerpt 前 90 字；无摘要且无正文则跳过", (
   assert.ok(t1, "t1 应并入");
   assert.equal(t1.summary.length, 90);
   assert.equal(t1.summary, "很长的一段技术摘录内容，".repeat(20).slice(0, 90));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("source_type 按 tier 推断（T1→official / T2→media）", () => {
+test("source_type 按 tier 推断（T1→official / T2→media） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["source_type 按 tier 推断（T1→official / T2→media）", async () => {
   const report = { ...emptyReport, sections: { ...emptyReport.sections, policy_market: [] as ReportItem[] } };
   const rolling: ArticleInput[] = [
     mkArticle({ url: "https://h/o", title: "央行发布房贷新政", category: "finance", summary: "官方摘要", sourceId: "gov-src" }),
@@ -212,9 +236,8 @@ test("source_type 按 tier 推断（T1→official / T2→media）", () => {
   assert.ok(media, "media 应并入");
   assert.equal(official.source_type, "official");
   assert.equal(media.source_type, "media");
-});
-
-test("业务线 tag 由标题内容判定（2026-08-29 无状态源红线：不再由 subcategory 定义）", () => {
+}],
+    ["业务线 tag 由标题内容判定（2026-08-29 无状态源红线：不再由 subcategory 定义）", async () => {
   const report = { ...emptyReport, sections: { ...emptyReport.sections, gz_local: [] as ReportItem[] } };
   const rolling: ArticleInput[] = [
     mkArticle({
@@ -233,9 +256,8 @@ test("业务线 tag 由标题内容判定（2026-08-29 无状态源红线：不�
   // 标题含「财富」→ 财富标签（内容判定）；subcategory gz-private 不再贡献「私行」
   assert.deepEqual(item.tags, ["财富"]);
   assert.ok(!JSON.stringify(item).includes("gz-wealth"), "不应外露 gz-* 原始字段");
-});
-
-test("历史条目按发布时间倒序追加", () => {
+}],
+    ["历史条目按发布时间倒序追加", async () => {
   const report = {
     ...emptyReport,
     sections: {
@@ -263,9 +285,22 @@ test("历史条目按发布时间倒序追加", () => {
   mergeRollingIntoReport(report, rolling, tierMap);
   const titles = report.sections.policy_market.map((i) => i.title_cn);
   assert.deepEqual(titles, ["今日条目", "较新政策", "较早政策"]);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("归板块靠标题内容判定（category 仅元数据）：标题含广州锚→gz_local；外地地名→policy_market；其余→业务启示", () => {
+test("归板块靠标题内容判定（category 仅元数据）：标题含广州锚→gz_local；外地地名→policy_market；其余→业务启示 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["归板块靠标题内容判定（category 仅元数据）：标题含广州锚→gz_local；外地地名→policy_market；其余→业务启示", async () => {
   const report = { ...emptyReport, sections: { ...emptyReport.sections, gz_local: [] as ReportItem[], biz_insight: [] as ReportItem[], policy_market: [] as ReportItem[] } };
   const rolling: ArticleInput[] = [
     // 真广州（标题含海珠 + 金融业务语义，2026-08-29 起要求业务相关性门槛）→ gz_local
@@ -282,9 +317,8 @@ test("归板块靠标题内容判定（category 仅元数据）：标题含广�
   assert.equal(report.sections.policy_market[0].url, "https://h/sh");
   assert.equal(report.sections.biz_insight.length, 1);
   assert.equal(report.sections.biz_insight[0].url, "https://h/gold");
-});
-
-test("finance 类但标题含广州锚（如广州市政府批复）→ gz_local", () => {
+}],
+    ["finance 类但标题含广州锚（如广州市政府批复）→ gz_local", async () => {
   const report = { ...emptyReport, sections: { ...emptyReport.sections, gz_local: [] as ReportItem[], policy_market: [] as ReportItem[] } };
   const rolling: ArticleInput[] = [
     mkArticle({ url: "https://h/gz2", title: "广州市人民政府关于海珠区城市更新项目资金的批复", category: "finance", summary: "市政府批复", sourceId: "gov-src" }),
@@ -295,9 +329,8 @@ test("finance 类但标题含广州锚（如广州市政府批复）→ gz_local
   assert.equal(report.sections.gz_local[0].url, "https://h/gz2");
   assert.equal(report.sections.policy_market.length, 1);
   assert.equal(report.sections.policy_market[0].url, "https://h/pol");
-});
-
-test("已上市公司资本运作公告（审核问询/定增）不进 IPO 板块（2026-08-23 分流）", () => {
+}],
+    ["已上市公司资本运作公告（审核问询/定增）不进 IPO 板块（2026-08-23 分流）", async () => {
   const report = { ...emptyReport, sections: { ...emptyReport.sections, ipo: [] as ReportItem[] } };
   const rolling: ArticleInput[] = [
     // 诺思兰德式：北交所已上市公司定增审核问询函 → 资本运作，不进 IPO 动态
@@ -325,6 +358,17 @@ test("已上市公司资本运作公告（审核问询/定增）不进 IPO 板�
   // R3 兜底：诺思兰德若误入，摘要也不该是「广东企业」模板（此处已被分流，直接断言无模板残留）
   const all = JSON.stringify(report.sections);
   assert.ok(!all.includes("广东企业"), "模板错误摘要不应进报告");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 /**

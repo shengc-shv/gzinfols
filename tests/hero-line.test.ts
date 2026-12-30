@@ -95,25 +95,25 @@ test("stripHeroPrefix：剥掉历史补位前缀，无前缀原样返回，空�
 // ② deriveHeroLine：只列维度，不写理由
 // ---------------------------------------------------------------------------
 
-test("deriveHeroLine：按分行相关性分值降序取（高分在前）—— 定调是「最有价值的几条」", () => {
+test("deriveHeroLine（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["deriveHeroLine：按分行相关性分值降序取（高分在前）—— 定调是「最有价值的几条」", async () => {
   const line = deriveHeroLine(mkExec());
   assert.equal(
     line,
     "今天主要看两个方面：助贷合作方适配排查、上海楼市已止跌回稳。",
     "助贷 74 分 > 楼市 66 分 → 高分在前（2026-10-03 sc：定调不是下面内容的目录，只放最有价值的几条）",
   );
-});
-
-test("deriveHeroLine：context / drop 档不进定调（10-03：低档内容被高分项挤掉）", () => {
+}],
+    ["deriveHeroLine：context / drop 档不进定调（10-03：低档内容被高分项挤掉）", async () => {
   const line = deriveHeroLine({
     must_read: [{ title: "多地出台预售现房新规", why: "涉房开发贷与按揭项目的准入和资金监管要求可能随之变化。" }],
     insights: [{ topic: "本地马拉松赛事报名开启", impact: "全民健身活动，与零售业务无直接关联。" }],
   });
   assert.ok(line.includes("多地出台预售现房新规"), "高分项入选");
   assert.ok(!line.includes("马拉松"), "低档（context/drop）内容不进定调");
-});
-
-test("deriveHeroLine：理由（why）一字不入 —— 定调是纲，理由归必读", () => {
+}],
+    ["deriveHeroLine：理由（why）一字不入 —— 定调是纲，理由归必读", async () => {
   const line = deriveHeroLine({
     must_read: [
       {
@@ -126,9 +126,22 @@ test("deriveHeroLine：理由（why）一字不入 —— 定调是纲，理由�
   assert.ok(!line.includes("价格战"), "why 的内容不得进入提纲");
   assert.ok(!line.includes("需尽快统一口径"), "why 的内容不得进入提纲");
   assert.ok(line.length <= 90, `整句应 ≤90 字（实际 ${line.length}）`);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("deriveHeroLine：最多 5 个维度、方向去重、空素材回空串", () => {
+test("deriveHeroLine：最多 5 个维度、方向去重、空素材回空串 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["deriveHeroLine：最多 5 个维度、方向去重、空素材回空串", async () => {
   const line = deriveHeroLine({
     must_read: [
       { title: "A方向", why: "理由A" },
@@ -148,9 +161,8 @@ test("deriveHeroLine：最多 5 个维度、方向去重、空素材回空串", 
   assert.equal(deriveHeroLine({ must_read: [], insights: [] }), "", "无素材 → 空串");
   assert.equal(deriveHeroLine({ must_read: [{ title: "  ", why: "x" }] }), "", "空白标题不算素材");
   assert.equal(HERO_DERIVE_MAX_LINES, 5, "上限常量须与口径一致");
-});
-
-test("deriveHeroLine：整句超 90 字 → 先砍维度再试（硬上限）", () => {
+}],
+    ["deriveHeroLine：整句超 90 字 → 先砍维度再试（硬上限）", async () => {
   const long = "很长的方向词组加起来要二十一个字才够长";
   const line = deriveHeroLine({
     must_read: [1, 2, 3, 4].map((i) => ({ title: `${long}${i}`, why: "x" })),
@@ -158,9 +170,8 @@ test("deriveHeroLine：整句超 90 字 → 先砍维度再试（硬上限）", 
   assert.ok(line.length <= 90, `整句不得超 90 字（实际 ${line.length} 字：${line}）`);
   assert.ok(line.startsWith("今天主要看"), "句式不变（只是减少维度数）");
   assert.ok(!line.includes("4"), "超长时最后一个维度被砍掉");
-});
-
-test("auditHeroDimensions：短词降级 —— 2 字维度不因 bigram 少而恒判悬空", () => {
+}],
+    ["auditHeroDimensions：短词降级 —— 2 字维度不因 bigram 少而恒判悬空", async () => {
   const a = auditHeroDimensions(
     "今天主要看两个方面：楼市，成交回暖；消费贷，贴息扩围。",
     [{ title: "楼市成交回暖" }],
@@ -168,9 +179,22 @@ test("auditHeroDimensions：短词降级 —— 2 字维度不因 bigram 少而�
   );
   assert.equal(a.dangling.length, 0, `两个短维度都应可回溯（实际悬空：${JSON.stringify(a.dangling)}）`);
   assert.equal(a.kept.length, 2, "看点随维度一起保留");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("auditHeroDimensions：拆维度、摘主词与看点、悬空识别", () => {
+test("auditHeroDimensions：拆维度、摘主词与看点、悬空识别 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["auditHeroDimensions：拆维度、摘主词与看点、悬空识别", async () => {
   const a = auditHeroDimensions(
     "今天主要看两个方面：房贷贴息细则，口径落地；营销话术收紧，合规红线。",
     [{ title: "房贷贴息细则落地" }],
@@ -184,20 +208,32 @@ test("auditHeroDimensions：拆维度、摘主词与看点、悬空识别", () =
   assert.equal(a.dims[0]!.note, "口径落地", "看点取逗号后");
   assert.deepEqual(a.dangling.map((d) => d.key), ["营销话术收紧"], "无对应 → 悬空");
   assert.deepEqual(a.kept, ["房贷贴息细则，口径落地"], "保留维度连同看点");
-});
-
-test("rebuildHeroLine：按保留维度重建、维度数改口、空数组回空串", () => {
+}],
+    ["rebuildHeroLine：按保留维度重建、维度数改口、空数组回空串", async () => {
   assert.equal(rebuildHeroLine(["A，看点"]), "今天主要看一个方面：A，看点。");
   assert.equal(rebuildHeroLine(["A，x", "B，y"]), "今天主要看两个方面：A，x；B，y。");
   assert.equal(rebuildHeroLine(["A，x", "B，y", "C，z"]), "今天主要看三个方面：A，x；B，y；C，z。");
   assert.equal(rebuildHeroLine([]), "", "无保留维度 → 空串（调用方据此保留原定调）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ---------------------------------------------------------------------------
 // ③ 集成：维度可回溯校验（2026-10-03 sc 口径 —— 定调不再参与事件判重）
 // ---------------------------------------------------------------------------
 
-test("T4 防编造：合规的**跨条目综述**定调不再被误剔（10-04 sc 口径：定调是综合提炼）", () => {
+test("T4 防编造：合规的**跨条目综述**定调不再被误剔（10-04 sc 口径：定调是综合提炼） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["T4 防编造：合规的**跨条目综述**定调不再被误剔（10-04 sc 口径：定调是综合提炼）", async () => {
   // 旧口径「维度逐条可回溯」会误剔合理综述：这三个维度都是对**多条**信息的提炼，
   // 不是任一条必读/商机的复述。实测旧守卫把它们判成悬空 → 只剩 1 个维度。
   // 这与 10-04 sc「定调偏综合性、不需一一匹配信息源」直接冲突。
@@ -227,9 +263,8 @@ test("T4 防编造：合规的**跨条目综述**定调不再被误剔（10-04 s
     g.log.some((l) => l.includes("防编造通过")),
     `应留防编造日志：${g.log.join(" | ")}`,
   );
-});
-
-test("T4 防编造：定调出现当天素材里不存在的业务主体锚 → 拦下并重归纳", () => {
+}],
+    ["T4 防编造：定调出现当天素材里不存在的业务主体锚 → 拦下并重归纳", async () => {
   // 「跨境理财通」不在当日任何信息里 → 属编造，必须拦下。
   const exec: ExecutiveSummary = {
     hero_line: "今天主要看两个方面：合规成本上行，罚没密集；跨境理财通额度扩容。",
@@ -249,18 +284,30 @@ test("T4 防编造：定调出现当天素材里不存在的业务主体锚 → 
     "含编造的定调不得原样发布 → 应改由必读/商机重归纳",
   );
   assert.equal(g.exec.spoken_hero, undefined, "定调改了 → 清空原口播，交由 syncNarration 派生");
-});
-
-test("维度全部可回溯 → 定调原样保留、口播不动（下面有出现，提纲就可以出现）", () => {
+}],
+    ["维度全部可回溯 → 定调原样保留、口播不动（下面有出现，提纲就可以出现）", async () => {
   const exec = mkExec();
   exec.hero_line = "今天主要看两个方面：上海楼市已止跌回稳，住房回暖；助贷合作方适配排查，分润调整。";
   exec.spoken_hero = "今天主要看两个方面，上海楼市和助贷排查。";
   const g = applyMemoryGuard({ exec, store: emptyMemory(), today: TODAY, now: NOW });
   assert.equal(g.exec.hero_line, exec.hero_line, "两个维度都能回溯 → 一字不改");
   assert.equal(g.exec.spoken_hero, exec.spoken_hero, "未改定调 → 口播保留（卡面与口播同源）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("定调下限：只给 1 个方面 → 标记二次 LLM 重写，但**不**用规则复读必读标题", () => {
+test("定调下限：只给 1 个方面 → 标记二次 LLM 重写，但**不**用规则复读必读标题 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["定调下限：只给 1 个方面 → 标记二次 LLM 重写，但**不**用规则复读必读标题", async () => {
   // 实证场景：当日有 5 条必读 + 5 条商机，LLM 却只输出
   // 「今天主要看一个方面：贵金属异动，资金搬家。」—— 整句 23 字、离 70 字上限还差 47 字。
   //
@@ -279,9 +326,8 @@ test("定调下限：只给 1 个方面 → 标记二次 LLM 重写，但**不**
     g.log.some((l) => l.includes("下限")),
     `日志应说明是下限触发：${g.log.join(" | ")}`,
   );
-});
-
-test("回归：定调不再参与事件判重（与历史同题也不换）", () => {
+}],
+    ["回归：定调不再参与事件判重（与历史同题也不换）", async () => {
   // 旧行为：定调被当事件候选走 findMatchingEvent → 命中历史事件 → cooldown 拦下 → 兜底重写。
   // 新口径（10-03 sc）：提纲与必读/商机共享主题是**设计使然**，不该因此被换掉。
   const exec = mkExec();
@@ -292,9 +338,8 @@ test("回归：定调不再参与事件判重（与历史同题也不换）", ()
     exec.hero_line,
     "两个维度都可回溯 → 即使历史有同题事件，定调仍原样保留",
   );
-});
-
-test("T4 防编造的边界：定调无任何主体锚（「量子计算」等纯抽象词）→ 判为无越界，放行", () => {
+}],
+    ["T4 防编造的边界：定调无任何主体锚（「量子计算」等纯抽象词）→ 判为无越界，放行", async () => {
   // ⚠️ 诚实的边界（10-04 实测）：`subjectAnchors` 靠 EVENT_ANCHORS 词表，**纯抽象词不产生锚点**。
   // 于是「量子计算突破」「元宇宙资产配置」这类完全编造的定调，**抓不到**。
   // 本用例把该边界**显式锁住**，避免后人误以为防编造是万能的：
@@ -312,6 +357,17 @@ test("T4 防编造的边界：定调无任何主体锚（「量子计算」等�
   );
   // 注：本 fixture 的维度数低于下限，`heroRewriteNeeded` 会因「维度不足」而置位 ——
   // 那与编造判定是**两条独立分支**，不由本用例守护。
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("红线：无素材可比 → 保留原定调（宁可重复，不留空、也不误杀真实内容）", () => {
@@ -333,7 +389,9 @@ test("红线：无素材可比 → 保留原定调（宁可重复，不留空、
 // ④ 消费端：只加一份标签
 // ---------------------------------------------------------------------------
 
-test("页面渲染：hero_line 带历史前缀 → 只输出一个「今日定调：」标签", () => {
+test("页面渲染：hero_line 带历史前缀 → 只输出一个「今日定调：」标签 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["页面渲染：hero_line 带历史前缀 → 只输出一个「今日定调：」标签", async () => {
   const base = {
     date: TODAY,
     hero_line: "今日分行焦点：河南省首笔取水权质押贷款落地信阳",
@@ -345,9 +403,8 @@ test("页面渲染：hero_line 带历史前缀 → 只输出一个「今日定�
   assert.ok(html.includes("今日定调：河南省首笔取水权质押贷款落地信阳"), "标签 + 正文各一份");
   assert.ok(!html.includes("今日分行焦点"), "不得出现补位前缀（历史数据重渲染亦不例外）");
   assert.ok(!html.includes('class="hero-line">今日定调：今日'), "不得出现双标签");
-});
-
-test("企微推送：同样剥前缀，只留【今日核心】标签（2026-12-01 五段口径）", () => {
+}],
+    ["企微推送：同样剥前缀，只留【今日核心】标签（2026-12-01 五段口径）", async () => {
   const md = buildWecomMarkdown(
     "今日分行焦点：河南省首笔取水权质押贷款落地信阳",
     "9月27日 周日",
@@ -365,6 +422,17 @@ test("企微推送：同样剥前缀，只留【今日核心】标签（2026-12-
     "https://example.com",
   );
   assert.ok(!tx.includes("今日分行焦点"), "text 版不得出现补位前缀");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ---------------------------------------------------------------------------
@@ -416,7 +484,9 @@ function mkExclExec(): ExecutiveSummary {
   } as ExecutiveSummary;
 }
 
-test("双视角新口径：同 URL 的商机不再剔除，允许与必读双呈现（2026-10-23 sc）", () => {
+test("双视角新口径：同 URL 的商机不再剔除，允许与必读双呈现（2026-10-23 sc） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["双视角新口径：同 URL 的商机不再剔除，允许与必读双呈现（2026-10-23 sc）", async () => {
   // 2026-10-04 曾要求「商机与必读同 URL 互斥」；10-23 线上事故（商机 6→1）证明该口径
   // 会让商机板块为 LLM 的分类失误买单 —— sc 改为「同一批事实的两个解读视角」，
   // 两侧都可呈现，口播层的重复由 spoken_insights 侧兜底。
@@ -439,9 +509,8 @@ test("双视角新口径：同 URL 的商机不再剔除，允许与必读双呈
   assert.equal(g.insightFunnel?.candidates, 4);
   assert.equal(g.insightFunnel?.played, 3);
   assert.equal(g.insightFunnel?.skippedByMemory, 1);
-});
-
-test("商机互斥判据不用事件指纹：泛化词+地域不得导致误剔（回归：sameEvent 层已移除）", () => {
+}],
+    ["商机互斥判据不用事件指纹：泛化词+地域不得导致误剔（回归：sameEvent 层已移除）", async () => {
   // 旧实现叠了 `sameEvent`（事件指纹共享 ≥2 锚点）。它有两个问题，实测均已确认：
   //  ① **抓不到**：商机 topic 是 LLM 改写后的短语，锚点被稀释 → 当天 3 条真重复一条没抓到；
   //  ② **误并**：`eventFingerprint` 地域锚照算 → 「泛化主体词 + 地域」就凑满 2 锚点。
@@ -470,9 +539,8 @@ test("商机互斥判据不用事件指纹：泛化词+地域不得导致误剔�
     1,
     "不同 URL、不同标题的商机不得因共享「普惠/广州」锚点被误剔",
   );
-});
-
-test("T4 回归：综述式定调「一个维度都回溯不到」**不得**被判为维度不足（2026-04 实测踩坑）", () => {
+}],
+    ["T4 回归：综述式定调「一个维度都回溯不到」**不得**被判为维度不足（2026-04 实测踩坑）", async () => {
   // 🔴 10-04 实测：合规综述「合规成本上行 / 涉外窗口打开 / 存量压力集中在基金客户体验」
   //    三个维度**都**不回溯到任一条必读/商机 —— 这正是 T4 要放行的「跨条目提炼」形态。
   //    若下限守卫仍用 `kept.length`（可回溯数）→ 0 < 2 → **误判为维度不足**，
@@ -500,6 +568,17 @@ test("T4 回归：综述式定调「一个维度都回溯不到」**不得**被�
     false,
     "综述式定调不应触发二次重写（否则浪费一次 LLM 调用，且可能被改成必读标题复读）",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ---------------------------------------------------------------------------
@@ -518,7 +597,9 @@ const DISPLAY_1006 = [
   "全球市场：美股三大指数集体收涨，纳指涨超1%创收盘新高 海外风险偏好回升，客户对QDII及海外权益类产品的咨询热度可能走高。",
 ];
 
-test("展示落点：10-06 线上实例 ——「跨境客群，口岸新高」在展示清单里找不到出处", () => {
+test("展示落点：10-06 线上实例 ——「跨境客群，口岸新高」在展示清单里找不到出处 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["展示落点：10-06 线上实例 ——「跨境客群，口岸新高」在展示清单里找不到出处", async () => {
   const a = auditHeroDisplayGrounding(HERO_1006, DISPLAY_1006);
   assert.equal(a.skipped, false);
   assert.deepEqual(
@@ -527,15 +608,13 @@ test("展示落点：10-06 线上实例 ——「跨境客群，口岸新高」�
     `只有这条无出处（其素材「横琴口岸」未进卡片）：${JSON.stringify(a.dims)}`,
   );
   assert.equal(a.dims.filter((d) => d.grounded).length, 3, "其余 3 个方面应有出处");
-});
-
-test("展示落点反向守护：把「横琴口岸」那条放进清单 → 该方面即有出处", () => {
+}],
+    ["展示落点反向守护：把「横琴口岸」那条放进清单 → 该方面即有出处", async () => {
   const withKouAn = [...DISPLAY_1006, "横琴口岸单日客流突破15万人次 创口岸启用以来新高。"];
   const a = auditHeroDisplayGrounding(HERO_1006, withKouAn);
   assert.deepEqual(a.ungrounded, [], "补齐出处后不应再判无落点");
-});
-
-test("展示落点：泛化词不得单独充当出处（「海外市场」不能靠「市场」蒙过）", () => {
+}],
+    ["展示落点：泛化词不得单独充当出处（「海外市场」不能靠「市场」蒙过）", async () => {
   const genericOnly = [
     "A股市场震荡走高 成交额创阶段新高。",
     "房地产市场政策持续优化 新房成交回升。",
@@ -546,20 +625,31 @@ test("展示落点：泛化词不得单独充当出处（「海外市场」不�
     1,
     `泛化词不构成落点证据（实际 ${JSON.stringify(a.dims)}）`,
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("展示落点：清单为空 → 放行（不误杀真实内容）", () => {
+test("展示落点（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["展示落点：清单为空 → 放行（不误杀真实内容）", async () => {
   const a = auditHeroDisplayGrounding(HERO_1006, []);
   assert.equal(a.skipped, true);
   assert.deepEqual(a.ungrounded, []);
-});
-
-test("展示落点：定调无维度 → 放行（与空清单同属无法判定）", () => {
+}],
+    ["展示落点：定调无维度 → 放行（与空清单同属无法判定）", async () => {
   const a = auditHeroDisplayGrounding("", DISPLAY_1006);
   assert.equal(a.skipped, true);
-});
-
-test("展示落点：exec-guard 集成 —— 有方面无出处 → 标记二次重写，且**不**用规则替换定调", () => {
+}],
+    ["展示落点：exec-guard 集成 —— 有方面无出处 → 标记二次重写，且**不**用规则替换定调", async () => {
   const exec: ExecutiveSummary = {
     hero_line: HERO_1006,
     must_read: [{ title: "纳指涨超1%创收盘新高", why: "海外风险偏好回升。" }],
@@ -582,6 +672,17 @@ test("展示落点：exec-guard 集成 —— 有方面无出处 → 标记二�
     g.log.some((l) => l.includes("找不到出处")),
     `应有落点日志：${g.log.join(" | ")}`,
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("展示落点：exec-guard 未传清单 → 不启用新判据（既有调用点行为不变）", () => {

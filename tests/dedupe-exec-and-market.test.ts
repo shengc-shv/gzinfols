@@ -21,7 +21,9 @@ function mk(title_cn: string, url = `https://example.com/${encodeURIComponent(ti
   };
 }
 
-test("sameEvent: 住房贷款 vs 房贷 同义词归一后判为同一事件(房贷40年)", () => {
+test("sameEvent: 住房贷款 vs 房贷 同义词归一后判为同一事件(房贷40年) 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["sameEvent: 住房贷款 vs 房贷 同义词归一后判为同一事件(房贷40年)", async () => {
   // 修复前：两条仅共享 #40年（1 个）→ false → policy_market 板块内 2 条房贷40年未合并
   assert.equal(
     sameEvent(
@@ -35,9 +37,8 @@ test("sameEvent: 住房贷款 vs 房贷 同义词归一后判为同一事件(房
     sameEvent("9月1日起广州住房公积金缴存基数下限将调整", "广州调整住房公积金最低缴存基数"),
     true,
   );
-});
-
-test("dedupeExecAgainstSections: 必读头条命中的事件，资讯板块不再重复展开", () => {
+}],
+    ["dedupeExecAgainstSections: 必读头条命中的事件，资讯板块不再重复展开", async () => {
   const report: DailyReport = {
     date: "2026-08-30",
     hero_line: "楼市全链条改革叠加房贷40年新政落地",
@@ -63,37 +64,72 @@ test("dedupeExecAgainstSections: 必读头条命中的事件，资讯板块不�
   assert.equal(out.sections.gz_local.length, 1, "gz_local 不受必读去重影响（此处无同事件）");
   // 纯函数：原对象不被 mutate
   assert.equal(report.sections.policy_market.length, 3, "原 report 不应被修改");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("computeMarketStatus: 周六报告 → 三市场 gap=1 均播（美股美东周五收盘的隔夜行情）", () => {
+test("computeMarketStatus（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["computeMarketStatus: 周六报告 → 三市场 gap=1 均播（美股美东周五收盘的隔夜行情）", async () => {
   // 报告日 08-29（周六）：数据（A股/港股 08-28、美股美东 08-28）→ gap=1 → 全播。
   const r = computeMarketStatus("2026-08-29", { aShare: "2026-08-28", hk: "2026-08-28", us: "2026-08-28" });
   assert.equal(r.markets.us.fresh, true, "美股 gap=1 → 播");
   assert.equal(r.markets.aShare.fresh, true, "A股 gap=1 → 播");
   assert.equal(r.allStale, false);
   assert.equal(r.note, "");
-});
-
-test("computeMarketStatus: 周日报告 → 三市场均无隔夜行情（周五行情周六早已播过）", () => {
+}],
+    ["computeMarketStatus: 周日报告 → 三市场均无隔夜行情（周五行情周六早已播过）", async () => {
   // 报告日 08-30（周日）：同一份 08-28 数据 → gap=2 → 全不播，避免重播。
   const r = computeMarketStatus("2026-08-30", { aShare: "2026-08-28", hk: "2026-08-28", us: "2026-08-28" });
   assert.equal(r.allStale, true, "gap=2 > 1 → 全无隔夜行情");
   assert.equal(r.markets.us.fresh, false, "美股同理（周六已播）");
   assert.match(r.note!, /无隔夜行情/);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("computeMarketStatus: 周一报告 → 三市场均无隔夜行情", () => {
+test("computeMarketStatus（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["computeMarketStatus: 周一报告 → 三市场均无隔夜行情", async () => {
   const r = computeMarketStatus("2026-08-31", { aShare: "2026-08-28", hk: "2026-08-28", us: "2026-08-28" });
   assert.equal(r.allStale, true);
   assert.match(r.note!, /无隔夜行情/);
-});
-
-test("computeMarketStatus: 周三报告，数据为周二（gap=1）→ 三市场均有隔夜行情、无警示", () => {
+}],
+    ["computeMarketStatus: 周三报告，数据为周二（gap=1）→ 三市场均有隔夜行情、无警示", async () => {
   const r = computeMarketStatus("2026-08-26", { aShare: "2026-08-25", hk: "2026-08-25", us: "2026-08-25" });
   assert.equal(r.allStale, false);
   assert.equal(r.markets.aShare.fresh, true);
   assert.equal(r.markets.hk.fresh, true);
   assert.equal(r.note, "");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("computeMarketStatus: 部分开市 —— A股/港股休市（gap 大）而美股新鲜 → 仅美股 fresh", () => {

@@ -30,7 +30,9 @@ function item(over: Partial<ReportItem> = {}): ReportItem {
   } as ReportItem;
 }
 
-test("① 产品线判定保守：泛词不误伤", () => {
+test("① 产品线判定保守：泛词不误伤 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 产品线判定保守：泛词不误伤", async () => {
   assert.deepEqual(productLinesOf("广州首套房贷利率下调"), ["按揭"]);
   assert.deepEqual(productLinesOf("信用卡分期手续费新规"), ["信用卡"]);
   assert.deepEqual(productLinesOf("企业代发工资业务拓展"), ["代发"]);
@@ -41,9 +43,8 @@ test("① 产品线判定保守：泛词不误伤", () => {
   // 一条政策可同时涉及两条线（多值）
   assert.deepEqual(productLinesOf("房贷与消费贷利率联动调整").sort(), ["信用卡", "按揭"].sort());
   assert.deepEqual([...PRODUCT_LINES], ["按揭", "信用卡", "代发"], "三条线固定顺序");
-});
-
-test("② 统计范围 = 商机洞察 + 业务启示（政策/IPO 不参与）", () => {
+}],
+    ["② 统计范围 = 商机洞察 + 业务启示（政策/IPO 不参与）", async () => {
   const report = {
     date: "2026-09-17",
     hero_line: "",
@@ -71,9 +72,22 @@ test("② 统计范围 = 商机洞察 + 业务启示（政策/IPO 不参与）",
     assert.ok(Array.isArray(c.examples));
     assert.ok(c.examples.length <= 2, "示例最多 2 条（读者只需要核对，不需要清单）");
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 本期无 → 产出 0 条且摘要明确点名（允许「本期无」，不凑数）", () => {
+test("③ 本期无 → 产出 0 条且摘要明确点名（允许「本期无」，不凑数） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 本期无 → 产出 0 条且摘要明确点名（允许「本期无」，不凑数）", async () => {
   const report = {
     date: "2026-09-17",
     hero_line: "",
@@ -87,9 +101,8 @@ test("③ 本期无 → 产出 0 条且摘要明确点名（允许「本期无�
   const summary = productCoverageSummary(cov);
   assert.ok(summary.includes("本期无"), "日志须点名哪几条是空的（可观测）");
   assert.ok(summary.includes("按揭") && summary.includes("代发"));
-});
-
-test("④ 渲染：命中给条数、未命中显式标「本期无」；纯统计不产生内容", () => {
+}],
+    ["④ 渲染：命中给条数、未命中显式标「本期无」；纯统计不产生内容", async () => {
   const report = {
     date: "2026-09-17",
     hero_line: "",
@@ -113,4 +126,15 @@ test("④ 渲染：命中给条数、未命中显式标「本期无」；纯统�
   const page2 = renderHtml({ ...withInsight, productCoverage: productCoverageOf(withInsight) });
   assert.ok(/class="pc-chip pc-hit"[^>]*>按揭 1</.test(page2), "命中须显示条数");
   assert.ok(page2.includes("本期无"), "同期仍须标注未命中的线");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

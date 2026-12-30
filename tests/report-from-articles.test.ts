@@ -18,7 +18,9 @@ function art(over: Partial<ArticleInput> & { url: string; title: string }): Arti
   } as ArticleInput;
 }
 
-test("categoryToSection：内容判定归属（无状态源红线）", () => {
+test("categoryToSection：内容判定归属（无状态源红线） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["categoryToSection：内容判定归属（无状态源红线）", async () => {
   assert.equal(categoryToSection("tech", "任意标题"), "tech"); // tech 独立栏目按类别
   assert.equal(categoryToSection("ipo", "任意"), "ipo"); // ipo/gd-ipo 内容态例外
   assert.equal(categoryToSection("gd-ipo", "任意"), "ipo");
@@ -26,9 +28,8 @@ test("categoryToSection：内容判定归属（无状态源红线）", () => {
   assert.equal(categoryToSection("finance", "央行发布货币政策报告"), "policy_market"); // 政策动作
   assert.equal(categoryToSection("finance", "某公司发布新款芯片"), "policy_market"); // 芯片命中全国市场词（gzinfo 同款）
   assert.equal(categoryToSection("finance", "某企业完成B轮融资"), "biz_insight"); // 兜底
-});
-
-test("buildNoAiReport：无 AI 摘要用 excerpt 兜底 + rank 递增 + 跨板块去重", () => {
+}],
+    ["buildNoAiReport：无 AI 摘要用 excerpt 兜底 + rank 递增 + 跨板块去重", async () => {
   const report = buildNoAiReport([
     art({ url: "https://e.com/1", title: "广州出台新政", category: "gz" }),
     art({ url: "https://e.com/2", title: "全国市场动态", summary: "已有 AI 摘要。" }),
@@ -41,6 +42,17 @@ test("buildNoAiReport：无 AI 摘要用 excerpt 兜底 + rank 递增 + 跨板�
   const g2 = all.find((i) => i.url === "https://e.com/2")!;
   assert.equal(g2.summary, "已有 AI 摘要。", "已有 summary 保留");
   assert.ok(g2.importance === 2, "无 AI 路径 importance 恒 2");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("validateBackendCredentials：claude-cli 放行 / 缺密钥报错且给出修复提示", () => {

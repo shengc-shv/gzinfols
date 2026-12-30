@@ -58,7 +58,9 @@ test("skip-ai 模式：全流程零 LLM 调用（llmCalls===0），条目走兜�
  * （归档 2026-09-14 报告 sections 全 0 即此）。空集合语义应为「尚无已判定相关的条目」，
  * 退化为全量保留；只有**非空** allow-list 才按其过滤。
  */
-test("skip-ai：空 relevantUrls（历史库未打标）退化为全量保留，不产出空简报", async () => {
+test("skip-ai（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["skip-ai：空 relevantUrls（历史库未打标）退化为全量保留，不产出空简报", async () => {
   const llm = new CountingLlm();
   const ctx = createContext({
     date: "2026-09-11",
@@ -73,9 +75,8 @@ test("skip-ai：空 relevantUrls（历史库未打标）退化为全量保留，
     2,
     "空 allow-list 必须退化为全量保留（否则四主板块恒空）",
   );
-});
-
-test("skip-ai：非空 relevantUrls 仍按其过滤（08-22 防垃圾行为不回退）", async () => {
+}],
+    ["skip-ai：非空 relevantUrls 仍按其过滤（08-22 防垃圾行为不回退）", async () => {
   const llm = new CountingLlm();
   const ctx = createContext({
     date: "2026-09-11",
@@ -87,4 +88,15 @@ test("skip-ai：非空 relevantUrls 仍按其过滤（08-22 防垃圾行为不�
   const all = Object.values(report.sections).flat();
   assert.equal(all.length, 1, "有 allow-list 时只保留其中的条目");
   assert.ok(all[0].title_cn.startsWith("央行降准"), "保留的是 allow-list 命中的 u1");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

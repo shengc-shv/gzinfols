@@ -58,7 +58,9 @@ function play(store: EventMemoryStore, titles: string[]) {
   });
 }
 
-test("顺延补足：前置候选命中重复时，由靠后候补补齐到播出目标", () => {
+test("顺延补足：前置候选命中重复时，由靠后候补补齐到播出目标 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["顺延补足：前置候选命中重复时，由靠后候补补齐到播出目标", async () => {
   let store = beginDay(emptyMemory(), TODAY);
 
   // 第一轮：先播掉 A1..A4 + C2..C3（写入记忆），模拟「此前已播过」
@@ -80,9 +82,8 @@ test("顺延补足：前置候选命中重复时，由靠后候补补齐到播�
     ["B1", "B2", "B3", "B5", "B8", "C1"],
     "播出的应是候选池里靠前的未重复条目（选满即停，C4..C6 留作未用候补）",
   );
-});
-
-test("候补用尽：候选全部命中重复 → 播出 0 条（按实际剩余，不强行凑数）", () => {
+}],
+    ["候补用尽：候选全部命中重复 → 播出 0 条（按实际剩余，不强行凑数）", async () => {
   let store = beginDay(emptyMemory(), TODAY);
   const first = play(store, ["C1", "C2", "C3", "C4", "C5", "C6"].map(() => "A1"));
   assert.equal(first.chosen.length, 1, "同一条重复候选只会选出 1 条");
@@ -90,4 +91,15 @@ test("候补用尽：候选全部命中重复 → 播出 0 条（按实际剩余
   const second = play(first.store, ["A1", "A1", "A1"]);
   assert.equal(second.chosen.length, 0, "候补用尽按实际剩余（0 条）");
   assert.equal(second.skipped.length, 3, "3 条应全部记为跳过");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

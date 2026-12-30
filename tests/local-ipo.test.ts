@@ -48,7 +48,9 @@ function withTmpFile(fn: (p: string) => void): void {
   }
 }
 
-test("① 注册一致性：白名单与本地专供源必须一一对应", () => {
+test("① 注册一致性：白名单与本地专供源必须一一对应 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 注册一致性：白名单与本地专供源必须一一对应", async () => {
   const ids = buildLocalOnlyIpoCrawlers().flatMap((c) => c.sourceIds ?? []);
   assert.deepEqual(
     [...ids].sort(),
@@ -56,9 +58,8 @@ test("① 注册一致性：白名单与本地专供源必须一一对应", () =
     "LOCAL_ONLY_IPO_SOURCE_IDS 与实际注册的本地专供源不一致 —— 读写两侧会互相丢弃条目",
   );
   assert.equal(new Set(ids).size, ids.length, "sourceId 不得重复");
-});
-
-test("② 读取容错：不存在 / 坏 JSON / 版本不符 / 结构非法 都安全降级", () => {
+}],
+    ["② 读取容错：不存在 / 坏 JSON / 版本不符 / 结构非法 都安全降级", async () => {
   withTmpFile((p) => {
     assert.equal(readLocalIpoFile(p).file, null, "文件不存在 → null");
     assert.match(readLocalIpoFile(p).reason ?? "", /不存在/);
@@ -72,9 +73,8 @@ test("② 读取容错：不存在 / 坏 JSON / 版本不符 / 结构非法 都�
     fs.writeFileSync(p, JSON.stringify({ version: LOCAL_IPO_VERSION, items: "x" }), "utf8");
     assert.match(readLocalIpoFile(p).reason ?? "", /items/);
   });
-});
-
-test("③ 原子写：写完不留 .tmp，且能原样读回", () => {
+}],
+    ["③ 原子写：写完不留 .tmp，且能原样读回", async () => {
   withTmpFile((p) => {
     const file: LocalIpoFile = {
       version: LOCAL_IPO_VERSION,
@@ -91,16 +91,28 @@ test("③ 原子写：写完不留 .tmp，且能原样读回", () => {
     assert.equal(back.file?.items.length, 1);
     assert.equal(back.file?.generator, LOCAL_IPO_GENERATOR, "generator 便于排查文件来源");
   });
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("④ 新鲜度：非法日期 → null；正常按天计算", () => {
+test("④ 新鲜度：非法日期 → null；正常按天计算 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["④ 新鲜度：非法日期 → null；正常按天计算", async () => {
   assert.equal(localIpoStalenessDays("不是日期", NOW), null);
   assert.equal(localIpoStalenessDays("2026-09-17T09:00:00+08:00", NOW), 0);
   assert.equal(localIpoStalenessDays("2026-09-15T09:00:00+08:00", NOW), 2);
   assert.ok(LOCAL_IPO_STALE_DAYS >= 1, "过期阈值须 ≥1 天（否则天天误报同步中断）");
-});
-
-test("⑤ countBySource：确定性排序（git diff 稳定）", () => {
+}],
+    ["⑤ countBySource：确定性排序（git diff 稳定）", async () => {
   const counts = countBySource([
     art("b", "u1"),
     art("a", "u2"),
@@ -109,9 +121,8 @@ test("⑤ countBySource：确定性排序（git diff 稳定）", () => {
   assert.deepEqual(Object.keys(counts), ["a", "b"], "键必须排序输出");
   assert.equal(counts.b, 2);
   assert.equal(countBySource([{ title: "无源" } as CrawledArticle])["(无 sourceId)"], 1, "缺 sourceId 也要可统计");
-});
-
-test("⑥ 快照合并：丢无日期 / 裁超窗 / 同 URL 取较新 / 保留旧文件窗口内条目", () => {
+}],
+    ["⑥ 快照合并：丢无日期 / 裁超窗 / 同 URL 取较新 / 保留旧文件窗口内条目", async () => {
   const prev: LocalIpoFile = {
     version: LOCAL_IPO_VERSION,
     fetchedAt: "2026-09-16T09:00:00+08:00",
@@ -143,9 +154,22 @@ test("⑥ 快照合并：丢无日期 / 裁超窗 / 同 URL 取较新 / 保留�
   for (const it of file.items) assert.match(String(it.publishedAt), /^\d{4}-\d{2}-\d{2}/);
   // 口径自证：文件记录写入时的窗口天数，读取端可据此判断两侧口径是否漂移
   assert.equal(file.windowDays, IPO_SOURCE_WINDOW_DAYS);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑦ 快照排序确定性：同参数两次调用逐字节一致", () => {
+test("⑦ 快照排序确定性：同参数两次调用逐字节一致 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑦ 快照排序确定性：同参数两次调用逐字节一致", async () => {
   const input = [
     art("gd-szse-audit", "https://example.com/b", IN_WINDOW, "乙"),
     art("gd-szse-audit", "https://example.com/a", IN_WINDOW, "甲"),
@@ -154,16 +178,14 @@ test("⑦ 快照排序确定性：同参数两次调用逐字节一致", () => {
   const a = buildLocalIpoSnapshot(input, { now: NOW, fetchedAt: "T", generator: "g" });
   const b = buildLocalIpoSnapshot(input, { now: NOW, fetchedAt: "T", generator: "g" });
   assert.equal(JSON.stringify(a.file), JSON.stringify(b.file), "同输入必须得到同一文件内容");
-});
-
-test("⑧ 远端接入：文件缺失 → 空数组降级（不抛错、不静默）", () => {
+}],
+    ["⑧ 远端接入：文件缺失 → 空数组降级（不抛错、不静默）", async () => {
   withTmpFile((p) => {
     const out = selectLocalIpoItems([], { filePath: p, now: NOW });
     assert.deepEqual(out, [], "文件缺失应降级为空（该源本期 0 条）而不是抛错中断整轮");
   });
-});
-
-test("⑨ 远端接入：白名单外的 sourceId 一律丢弃", () => {
+}],
+    ["⑨ 远端接入：白名单外的 sourceId 一律丢弃", async () => {
   withTmpFile((p) => {
     writeLocalIpoFile(
       {
@@ -183,9 +205,22 @@ test("⑨ 远端接入：白名单外的 sourceId 一律丢弃", () => {
     assert.equal(out.length, 1, "非白名单条目必须丢弃（防这个文件变成任意源的注入通道）");
     assert.equal(out[0].url, "https://example.com/ok");
   });
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑩ 远端接入：在线优先（同一 URL 在线已抓到则不用本地版）", () => {
+test("⑩ 远端接入：在线优先（同一 URL 在线已抓到则不用本地版） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑩ 远端接入：在线优先（同一 URL 在线已抓到则不用本地版）", async () => {
   withTmpFile((p) => {
     writeLocalIpoFile(
       {
@@ -206,9 +241,8 @@ test("⑩ 远端接入：在线优先（同一 URL 在线已抓到则不用本�
       "在线已抓到的 URL 不得重复补入（否则同一事件两条）",
     );
   });
-});
-
-test("⑪ 过期文件仍可用但必须告警（宁漏勿误断）", () => {
+}],
+    ["⑪ 过期文件仍可用但必须告警（宁漏勿误断）", async () => {
   withTmpFile((p) => {
     const stale = new Date(NOW.getTime() - (LOCAL_IPO_STALE_DAYS + 2) * 86_400_000);
     writeLocalIpoFile(
@@ -236,4 +270,15 @@ test("⑪ 过期文件仍可用但必须告警（宁漏勿误断）", () => {
       "文件过期必须告警（否则本地同步中断无人察觉）",
     );
   });
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

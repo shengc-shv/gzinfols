@@ -10,7 +10,9 @@ import {
 } from "../lib/services/normalize/crawl";
 import { isWithinCalendarDays, extractDateFromUrl } from "../lib/utils/time";
 
-test("normalizePubTime：裸北京时间补 +08:00（2026-08-31 时区偏移修复）", () => {
+test("normalizePubTime：裸北京时间补 +08:00（2026-08-31 时区偏移修复） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["normalizePubTime：裸北京时间补 +08:00（2026-08-31 时区偏移修复）", async () => {
   assert.equal(normalizePubTime("2026-08-29 20:37"), "2026-08-29T20:37+08:00");
   assert.equal(normalizePubTime("2026-08-29T20:37"), "2026-08-29T20:37+08:00");
   assert.equal(normalizePubTime("2026-08-29T20:37:00Z"), "2026-08-29T20:37:00Z", "已有 Z 不动");
@@ -21,9 +23,8 @@ test("normalizePubTime：裸北京时间补 +08:00（2026-08-31 时区偏移修�
   );
   assert.equal(normalizePubTime("2026-08-29"), "2026-08-29", "纯日期不动");
   assert.equal(normalizePubTime(undefined), undefined);
-});
-
-test("routeRegion：ipo 模式三分流 + gz- 前缀改写", () => {
+}],
+    ["routeRegion：ipo 模式三分流 + gz- 前缀改写", async () => {
   assert.deepEqual(routeRegion("gd-szse-audit", "ipo", { region: "gz" }), {
     sourceId: "gz-szse-audit",
     category: "gz",
@@ -41,15 +42,27 @@ test("routeRegion：ipo 模式三分流 + gz- 前缀改写", () => {
     sourceId: "cnfin",
     category: "finance",
   });
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("rewriteGzPrefix：gd- 前缀改写为 gz-，gz- 保持不变", () => {
+test("rewriteGzPrefix：gd- 前缀改写为 gz-，gz- 保持不变 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["rewriteGzPrefix：gd- 前缀改写为 gz-，gz- 保持不变", async () => {
   assert.equal(rewriteGzPrefix("gd-szse-audit"), "gz-szse-audit");
   assert.equal(rewriteGzPrefix("gz-szse-audit"), "gz-szse-audit");
   assert.equal(rewriteGzPrefix("sse-audit"), "gz-sse-audit");
-});
-
-test("crawledToRaw：gd region → gd-ipo；URL 日期兜底 publishedAt（红线#1 不造时间）", () => {
+}],
+    ["crawledToRaw：gd region → gd-ipo；URL 日期兜底 publishedAt（红线#1 不造时间）", async () => {
   const raw = crawledToRaw(
     {
       sourceId: "gd-sse-audit",
@@ -67,9 +80,22 @@ test("crawledToRaw：gd region → gd-ipo；URL 日期兜底 publishedAt（红�
   // 无发布时间 + 无 URL 日期 → publishedAt 缺失（由 C2 丢弃），绝不伪造
   const noDate = crawledToRaw({ sourceId: "s", title: "t", url: "https://example.com/x" }, "ipo");
   assert.equal(noDate.publishedAt, undefined);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("crawledToRaw：gz 模式 SOURCE_ROUTE 路由 + stocks 强制分类", () => {
+test("crawledToRaw：gz 模式 SOURCE_ROUTE 路由 + stocks 强制分类 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["crawledToRaw：gz 模式 SOURCE_ROUTE 路由 + stocks 强制分类", async () => {
   const gz = crawledToRaw(
     { sourceId: "cnfin", title: "财经要闻", url: "https://example.com/a" },
     "gz",
@@ -83,25 +109,36 @@ test("crawledToRaw：gz 模式 SOURCE_ROUTE 路由 + stocks 强制分类", () =>
   );
   assert.equal(stock.category, "stocks");
   assert.equal(stock.subcategory, "a-share");
-});
-
-test("isWithinCalendarDays：日历日窗口（报告时区），无时间为 false", () => {
+}],
+    ["isWithinCalendarDays：日历日窗口（报告时区），无时间为 false", async () => {
   const now = new Date("2026-09-11T04:00:00Z"); // 北京时间 09-11 12:00
   assert.equal(isWithinCalendarDays("2026-09-11T02:00:00Z", 2, now), true, "今天");
   assert.equal(isWithinCalendarDays("2026-09-10T02:00:00Z", 2, now), true, "昨天");
   assert.equal(isWithinCalendarDays("2026-09-09T02:00:00Z", 2, now), false, "前天出窗");
   assert.equal(isWithinCalendarDays(undefined, 2, now), false, "无时间红线");
   assert.equal(isWithinCalendarDays("not-a-date", 2, now), false, "非法时间");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("extractDateFromUrl：常见 URL 日期形态", () => {
+test("extractDateFromUrl：常见 URL 日期形态 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["extractDateFromUrl：常见 URL 日期形态", async () => {
   assert.equal(extractDateFromUrl("https://x.com/2026-09-09/abc.html"), "2026-09-09");
   assert.equal(extractDateFromUrl("https://x.com/20260909/abc.html"), "2026-09-09");
   assert.equal(extractDateFromUrl("https://x.com/2026/09/09/abc.html"), "2026-09-09");
   assert.equal(extractDateFromUrl("https://x.com/nodate.html"), undefined);
-});
-
-test("normalizeLocalIpoItems：丢无日期 / 裁窗口 / URL 去重（内容键兜底）", () => {
+}],
+    ["normalizeLocalIpoItems：丢无日期 / 裁窗口 / URL 去重（内容键兜底）", async () => {
   const now = new Date("2026-09-11T04:00:00Z");
   const r = normalizeLocalIpoItems(
     [
@@ -118,4 +155,15 @@ test("normalizeLocalIpoItems：丢无日期 / 裁窗口 / URL 去重（内容键
   assert.equal(r.droppedNoDate, 1);
   assert.equal(r.droppedOutOfWindow, 1);
   assert.equal(r.droppedDuplicate, 2, "u1 重复 + 空URL内容键重复");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

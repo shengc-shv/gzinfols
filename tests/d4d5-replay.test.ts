@@ -16,7 +16,9 @@ const day = (date: string) => {
   return d;
 };
 
-test("D4 素材门禁：sections 6→0、stock_news 7/30→0/23、误杀清单可逐条核对", () => {
+test("D4 素材门禁：sections 6→0、stock_news 7/30→0/23、误杀清单可逐条核对 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["D4 素材门禁：sections 6→0、stock_news 7/30→0/23、误杀清单可逐条核对", async () => {
   const b = data.beforeSummary.kpi;
   const a = data.afterSummary.kpi;
   assert.equal(b.k8.sectionIssueCount, 6, "D0 冠军基线 sections 残缺 6 条不变");
@@ -42,9 +44,8 @@ test("D4 素材门禁：sections 6→0、stock_news 7/30→0/23、误杀清单�
   );
   // 逐日 K8 明细清零
   assert.ok(data.afterSummary.perDay.every((d) => d.k8.sectionIssues.length === 0 && d.k8.stockNoise === 0));
-});
-
-test("D4 跨日重复门禁（mark）：非 IPO 仅 12-17 3 条续报标；IPO 保留只标", () => {
+}],
+    ["D4 跨日重复门禁（mark）：非 IPO 仅 12-17 3 条续报标；IPO 保留只标", async () => {
   const nonIpoByDay = data.replays.map((r) =>
     r.crossMatches.filter((m) => m.section !== "ipo").map((m) => m.title),
   );
@@ -62,9 +63,22 @@ test("D4 跨日重复门禁（mark）：非 IPO 仅 12-17 3 条续报标；IPO �
     data.replays.map((r) => r.crossMatches.filter((m) => m.section === "ipo").length),
     [0, 8, 11, 12],
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("D5 IPO 状态分层：4/4 天三档、每日 imp3=1、tags 状态全覆盖", () => {
+test("D5 IPO 状态分层：4/4 天三档、每日 imp3=1、tags 状态全覆盖 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["D5 IPO 状态分层：4/4 天三档、每日 imp3=1、tags 状态全覆盖", async () => {
   const b = data.beforeSummary.kpi;
   const a = data.afterSummary.kpi;
   assert.equal(b.k9.ipoLayeredDays, 0);
@@ -79,9 +93,8 @@ test("D5 IPO 状态分层：4/4 天三档、每日 imp3=1、tags 状态全覆盖
   assert.equal(d19.ipoStatusDist["过会"], 1);
   assert.equal(d19.ipoStatusDist["已受理"], 1);
   assert.equal(day("2026-12-18").ipoStatusDist["注册生效"], 1);
-});
-
-test("D5 tech 空态与洞察一致性：md 4/4 显式空态；矛盾仅 12-18 1 条不丢条", () => {
+}],
+    ["D5 tech 空态与洞察一致性：md 4/4 显式空态；矛盾仅 12-18 1 条不丢条", async () => {
   assert.ok(data.replays.every((r) => r.techMdEmptyState), "4 日 md 均显式输出科技前沿空态");
   assert.ok(data.replays.every((r) => !r.techMdWithoutEmptyState), "TECH_EMPTY=0 回退时不输出空态");
   assert.equal(data.afterSummary.kpi.k9.techEmptyDays, 4);
@@ -96,4 +109,15 @@ test("D5 tech 空态与洞察一致性：md 4/4 显式空态；矛盾仅 12-18 1
   );
   const hit = data.replays.flatMap((r) => r.insight.items.map((it) => `${r.date}:${it.topic}`));
   assert.deepEqual(hit, ["2026-12-18:银行板块集体回调"]);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

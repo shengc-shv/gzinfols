@@ -67,7 +67,9 @@ const makeIpo = (over: Partial<ArticleInput>): ArticleInput =>
     publishedAt: new Date("2026-08-28T08:00:00+08:00"),
     ...over }) as ArticleInput;
 
-test("buildGdIpo：gd-ipo 条目绕过 LLM 直接进入 sections.ipo", () => {
+test("buildGdIpo（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["buildGdIpo：gd-ipo 条目绕过 LLM 直接进入 sections.ipo", async () => {
   const arts: ArticleInput[] = [
     makeIpo({
       title: "尚睿科技：IPO已受理（拟北交所）",
@@ -90,9 +92,8 @@ test("buildGdIpo：gd-ipo 条目绕过 LLM 直接进入 sections.ipo", () => {
   assert.ok(out.sections.ipo![0].tags?.includes("状态:注册生效"));
   assert.equal(out.sections.ipo![1].importance, 1, "已受理不在 3/2 档 → imp=1");
   assert.ok(out.sections.ipo![1].tags?.includes("状态:已受理"));
-});
-
-test("buildGdIpo：注册地含城市 → ipoCity 提取城市（替代「粤」标展示，粤标保留）", () => {
+}],
+    ["buildGdIpo：注册地含城市 → ipoCity 提取城市（替代「粤」标展示，粤标保留）", async () => {
   const arts: ArticleInput[] = [
     makeIpo({
       title: "钶锐锶：IPO注册生效（拟科创板）",
@@ -115,9 +116,8 @@ test("buildGdIpo：注册地含城市 → ipoCity 提取城市（替代「粤」
   assert.equal(byTitle["某粤企：IPO已受理（拟北交所）"].ipoCity, "广东", "仅省名 → 回退广东");
   // tags 仍保留「粤」标（音频识别 / 过滤 / exec-pool 依赖它，本次只改显示文案）
   assert.ok(out.sections.ipo!.every((i) => i.tags?.includes("粤")), "粤标仍在");
-});
-
-test("buildGdIpo：与滚动并入的历史条目按 url 去重，不覆盖已有板块", () => {
+}],
+    ["buildGdIpo：与滚动并入的历史条目按 url 去重，不覆盖已有板块", async () => {
   const base = emptyReport();
   base.sections.ipo = [
     {
@@ -144,9 +144,22 @@ test("buildGdIpo：与滚动并入的历史条目按 url 去重，不覆盖已�
   ];
   const out = buildGdIpo(base, arts, ctx);
   assert.equal(out.sections.ipo?.length, 2, "1 条历史 + 1 条新增（同 URL 的今日条目被去重）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("buildGdIpo：无 gd-ipo 命中时原样返回（保留滚动并入的 IPO）", () => {
+test("buildGdIpo：无 gd-ipo 命中时原样返回（保留滚动并入的 IPO） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["buildGdIpo：无 gd-ipo 命中时原样返回（保留滚动并入的 IPO）", async () => {
   const base = emptyReport();
   base.sections.ipo = [
     {
@@ -164,9 +177,8 @@ test("buildGdIpo：无 gd-ipo 命中时原样返回（保留滚动并入的 IPO�
   const out = buildGdIpo(base, [makeIpo({ category: "finance" })], ctx);
   assert.equal(out.sections.ipo?.length, 1);
   assert.equal(out.sections.ipo![0].title_cn, "历史IPO");
-});
-
-test("detectGdIpo / buildGdIpoSpoken：靠「粤」标识别，不被 IPO_PROGRESS_RE 强词漏掉", () => {
+}],
+    ["detectGdIpo / buildGdIpoSpoken：靠「粤」标识别，不被 IPO_PROGRESS_RE 强词漏掉", async () => {
   // 「IPO已受理」原先不在 IPO_PROGRESS_RE 内 → 纯正则判定会漏
   const items = [
     {
@@ -191,9 +203,8 @@ test("detectGdIpo / buildGdIpoSpoken：靠「粤」标识别，不被 IPO_PROGRE
     spoken,
     "尚睿科技，注册地广东，科技行业，拟在北交所IPO，目前IPO已受理",
   );
-});
-
-test("IPO_PROGRESS_RE：覆盖 IPO受理 / IPO问询 两种在审高频状态", () => {
+}],
+    ["IPO_PROGRESS_RE：覆盖 IPO受理 / IPO问询 两种在审高频状态", async () => {
   assert.ok(
     isGdIpoCandidate("尚睿科技：IPO已受理（拟北交所）", "注册地：广东"),
     "IPO已受理 + 广东 → 命中",
@@ -206,9 +217,22 @@ test("IPO_PROGRESS_RE：覆盖 IPO受理 / IPO问询 两种在审高频状态", 
     isGdIpoCandidate("粤芯半导体：IPO注册生效（拟科创板）", "注册地：广东"),
     "既有强词不被回退破坏",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("IPO_PROGRESS_RE：裸「路演」不再误收创业赛/项目路演泛活动（2026-11-19）", () => {
+test("IPO_PROGRESS_RE：裸「路演」不再误收创业赛/项目路演泛活动（2026-11-19） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["IPO_PROGRESS_RE：裸「路演」不再误收创业赛/项目路演泛活动（2026-11-19）", async () => {
   // 实锤：2026-11-19「“赢在广州”复赛路演走进华农，超千岗位送进校园」
   // (isIpo=false / gz-media) 因标题含裸「路演」+「广州」被误判进「广东IPO动态」
   // 及 IPO 口播。裸「路演」须带 IPO 限定词才算 IPO 事件。
@@ -226,9 +250,8 @@ test("IPO_PROGRESS_RE：裸「路演」不再误收创业赛/项目路演泛活�
   assert.ok(isGdIpoCandidate("粤芯半导体 IPO路演推介会举行", "注册地：广东"), "IPO路演仍命中");
   assert.ok(isGdIpoCandidate("某公司新股路演如期举行", "注册地：广东"), "新股路演仍命中");
   assert.ok(isGdIpoCandidate("某公司发行路演启动", "注册地：广东"), "发行路演仍命中");
-});
-
-test("buildGdIpoSpoken：带出属性 + 超过 3 家收尾「等N家」", () => {
+}],
+    ["buildGdIpoSpoken：带出属性 + 超过 3 家收尾「等N家」", async () => {
   const items = ["A", "B", "C", "D"].map((n, i) => ({
     url: `u${i}`,
     title_cn: `${n}科技：IPO已受理（拟北交所）`,
@@ -247,6 +270,17 @@ test("buildGdIpoSpoken：带出属性 + 超过 3 家收尾「等N家」", () => 
   assert.ok(spoken.endsWith("等4家"), "多于3家收尾「等N家」");
   // 3 家公司带属性口播约 102 字；audio.ts 的 AUDIO_SPEAK_LIMITS.ipo（150）统一截断，此处只验证不超长失控
   assert.ok(spoken.length <= 150);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 任务六：广东 IPO 横滑卡（今日必读 / 股市播报）+ 商机价值优先排序 ——
@@ -264,15 +298,16 @@ const mkGdIpo = (name: string, title: string, date: string): ReportItem => ({
   tags: ["粤"],
   locale: "national" });
 
-test("gdIpoStageOf：按标题/摘要反推阶段 key", () => {
+test("gdIpoStageOf：按标题/摘要反推阶段 key 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["gdIpoStageOf：按标题/摘要反推阶段 key", async () => {
   assert.equal(gdIpoStageOf({ title_cn: "X：IPO注册生效（拟创业板）", summary: "" } as ReportItem), "stage-registered");
   assert.equal(gdIpoStageOf({ title_cn: "X：IPO已受理（拟北交所）", summary: "" } as ReportItem), "stage-reviewing");
   assert.equal(gdIpoStageOf({ title_cn: "X：IPO辅导备案", summary: "" } as ReportItem), "stage-tutoring");
   assert.equal(gdIpoStageOf({ title_cn: "X上市", summary: "" } as ReportItem), "stage-listed");
   assert.equal(gdIpoStageOf({ title_cn: "无关标题", summary: "" } as ReportItem), "");
-});
-
-test("topGdIpo：商机价值优先排序且最多 3 条（与口播/展示卡同序同量）", () => {
+}],
+    ["topGdIpo：商机价值优先排序且最多 3 条（与口播/展示卡同序同量）", async () => {
   const items = [
     mkGdIpo("粤芯", "IPO注册生效（拟科创板）", YESTERDAY_MMDD), // registered → #2
     mkGdIpo("友宝", "IPO辅导备案", YESTERDAY_MMDD), // tutoring → #1（最佳商机）
@@ -285,9 +320,8 @@ test("topGdIpo：商机价值优先排序且最多 3 条（与口播/展示卡�
   assert.equal(companyNameOf(top[0].title_cn || ""), "友宝", "辅导备案（最佳商机）排第一");
   assert.equal(companyNameOf(top[1].title_cn || ""), "粤芯", "注册生效排第二");
   assert.equal(companyNameOf(top[2].title_cn || ""), "广汽", "在审按日期倒序取更近的广汽");
-});
-
-test("topGdIpo 窗口：默认 2 天（口播）→ 3 天前被排除；显式 7 天（列表）→ 保留", () => {
+}],
+    ["topGdIpo 窗口：默认 2 天（口播）→ 3 天前被排除；显式 7 天（列表）→ 保留", async () => {
   const items = [
     mkGdIpo("新企业", "IPO已受理（拟北交所）", TODAY_MMDD),
     mkGdIpo("三天前", "IPO辅导备案", mmdd(-3)),
@@ -300,9 +334,22 @@ test("topGdIpo 窗口：默认 2 天（口播）→ 3 天前被排除；显式 7
     ["三天前", "新企业"],
     "列表 7 天窗保留 3 天前（辅导备案商机价值更高）",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("renderGdIpoStrip：产出横滑卡 + 商机线索文案 + 企业名（must 上下文）", () => {
+test("renderGdIpoStrip（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["renderGdIpoStrip：产出横滑卡 + 商机线索文案 + 企业名（must 上下文）", async () => {
   const items = [
     mkGdIpo("友宝", "IPO辅导备案", YESTERDAY_MMDD),
     mkGdIpo("粤芯", "IPO注册生效（拟科创板）", YESTERDAY_MMDD),
@@ -315,9 +362,8 @@ test("renderGdIpoStrip：产出横滑卡 + 商机线索文案 + 企业名（must
   assert.ok(html.includes("辅导备案"), "应含阶段徽标");
   assert.ok(html.includes("最佳商机"), "应含商机线索文案（GD_IPO_STAGE_BIZ）");
   assert.ok(html.includes("exec-ipo--must"), "must 上下文标记");
-});
-
-test("renderGdIpoStrip：无广东 IPO（无「粤」标）→ 空串，不渲染", () => {
+}],
+    ["renderGdIpoStrip：无广东 IPO（无「粤」标）→ 空串，不渲染", async () => {
   const items: ReportItem[] = [
     {
       url: "u",
@@ -332,4 +378,15 @@ test("renderGdIpoStrip：无广东 IPO（无「粤」标）→ 空串，不渲�
       locale: "national" },
   ];
   assert.equal(renderGdIpoStrip(items, { section: "must" }), "", "无粤标 → 不渲染");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

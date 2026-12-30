@@ -41,23 +41,37 @@ function store(events: Record<string, EventRecord> = {}, today?: EventMemoryStor
   return { version: 1, events, ...(today ? { today } : {}) };
 }
 
-test("① 无匹配 → 新增", () => {
+test("① 无匹配 → 新增 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 无匹配 → 新增", async () => {
   const mark = deltaOf(
     { title: "广州出台科技金融新政", text: "广州出台科技金融新政，覆盖 120 家企业", url: "https://example.com/new" },
     store({ E1: record() }),
   );
   assert.equal(mark.state, "new");
   assert.equal(mark.issueNo, undefined, "新增不给期号");
-});
-
-test("② 命中历史但无实质进展 → 续报（第 N 期 = 历史次数 + 1）", () => {
+}],
+    ["② 命中历史但无实质进展 → 续报（第 N 期 = 历史次数 + 1）", async () => {
   const mark = deltaOf({ title: "经营贷利率悄然上行", text: TEXT_HIST, url: URL_A }, store({ E1: record() }));
   assert.equal(mark.state, "followup");
   assert.equal(mark.issueNo, 3, "历史播报 2 次 → 本期是第 3 期");
   assert.ok(!mark.highlights?.length, "续报不带新进展说明");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 出现新进展（阶段推进）→ 有进展，且带上新事实锚点", () => {
+test("③ 出现新进展（阶段推进）→ 有进展，且带上新事实锚点 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 出现新进展（阶段推进）→ 有进展，且带上新事实锚点", async () => {
   // ⚠️ 用**新 URL**（另一篇报道）而不是同 URL：同一篇文章再次上榜内容没变，
   // 不可能构成新进展（2026-11-28 起同 URL 直接判续报，见 delta-state ⑬ 与 delta.ts）。
   const text = `${TEXT_HIST} 该产品已过会，规模 2.5 亿元`;
@@ -70,9 +84,8 @@ test("③ 出现新进展（阶段推进）→ 有进展，且带上新事实锚
   assert.ok((mark.highlights ?? []).length > 0, "应带出新事实锚点，让读者看到「新在哪」");
   // 阈值本身是个常量，锁住它避免被悄悄调松/调严
   assert.ok(DELTA_PROGRESS_THRESHOLD > 0.15 && DELTA_PROGRESS_THRESHOLD <= 0.5);
-});
-
-test("④ 命中当天暂存区 → 续报但不给期号（同日重复提及）", () => {
+}],
+    ["④ 命中当天暂存区 → 续报但不给期号（同日重复提及）", async () => {
   const url = "https://example.com/today-repeat";
   const s = store({}, {
     date: "2026-09-17",
@@ -83,9 +96,22 @@ test("④ 命中当天暂存区 → 续报但不给期号（同日重复提及�
   const mark = deltaOf({ title: "今日定调：信贷结构优化", text: "今日定调：信贷结构优化", url }, s);
   assert.equal(mark.state, "followup");
   assert.equal(mark.issueNo, undefined, "同日重复不给期号（否则会谎报「第 N 期」）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ annotateDeltas：只标 4 个连播板块，幂等且不 mutate", () => {
+test("⑤ annotateDeltas：只标 4 个连播板块，幂等且不 mutate 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ annotateDeltas：只标 4 个连播板块，幂等且不 mutate", async () => {
   const report = {
     date: "2026-09-17",
     hero_line: "信贷结构优化带动零售重排",
@@ -109,9 +135,8 @@ test("⑤ annotateDeltas：只标 4 个连播板块，幂等且不 mutate", () =
   const again = annotateDeltas(out, s);
   assert.deepEqual(again.must_read[0].delta, out.must_read[0].delta, "幂等");
   assert.deepEqual(again.heroDelta, out.heroDelta, "幂等");
-});
-
-test("⑥ 徽章文案与悬浮说明可解释", () => {
+}],
+    ["⑥ 徽章文案与悬浮说明可解释", async () => {
   assert.equal(deltaLabelOf({ state: "new" }), "新增");
   assert.equal(deltaLabelOf({ state: "changed" }), "有进展");
   assert.equal(deltaLabelOf({ state: "followup", issueNo: 3 }), "续报·第3期");
@@ -122,4 +147,15 @@ test("⑥ 徽章文案与悬浮说明可解释", () => {
   assert.ok(html.includes("有进展"));
   assert.ok(html.includes("2.5亿元"), "悬浮说明须能看出「新在哪」");
   assert.equal(renderDeltaBadge(undefined), "", "无 delta（老报告）不渲染徽章");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

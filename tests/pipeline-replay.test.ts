@@ -74,7 +74,9 @@ const HK_NATIONAL = [
   "河北聯吉啟成產業園區運營管理股份有限公司（GEM递表）",
 ];
 
-test("P0-1 回放：即使 category 被误配为 gd-ipo，美国创投也不得进「广东IPO」板块", () => {
+test("P0-1 回放：即使 category 被误配为 gd-ipo，美国创投也不得进「广东IPO」板块 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["P0-1 回放：即使 category 被误配为 gd-ipo，美国创投也不得进「广东IPO」板块", async () => {
   // 刻意复原事故前置：crunchbase 条目带上 gd-ipo 类目（当时 sources.config.json 的错配）
   const articles: ArticleInput[] = [
     ...CRUNCHBASE_REAL.map((t) => art(t, { sourceId: "crunchbase-news", source: "Crunchbase News" })),
@@ -112,15 +114,25 @@ test("P0-1 回放：即使 category 被误配为 gd-ipo，美国创投也不得�
 
   // ③ 数量锁死：13 → 5（8 剔除 / 5 保留），防止再次放宽或过度收紧
   assert.equal(out.sections.ipo.length, 5, `应保留 5 条，实际 ${out.sections.ipo.length}：${joined}`);
-});
-
-test("P0-1 反证：内容判定对 8 条美国创投全部不通过（不是靠黑名单偶然命中）", () => {
+}],
+    ["P0-1 反证：内容判定对 8 条美国创投全部不通过（不是靠黑名单偶然命中）", async () => {
   for (const t of CRUNCHBASE_REAL) {
     assert.equal(isGdIpoCandidate(t, ""), false, `英文创投标题不应通过广东IPO内容判定：${t}`);
   }
   for (const t of HK_GUANGDONG) {
     assert.equal(isGdIpoCandidate(t, "广东企业赴港上市"), true, `真粤企应通过内容判定：${t}`);
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("D-2 回放：被清除的 13 条非金融题材在评分口径下必须全部 drop", () => {

@@ -17,7 +17,9 @@ test("架构门禁：当前代码库无任何服务层/契约层违规", () => {
  * 补盲区回归（2026-09-14 P0-4）：门禁此前只看 import，看不见「服务层直读 env」
  * 与「服务层隐式时钟」。实测渲染层真实发生过这类回归，必须被门禁拦住。
  */
-test("架构门禁：服务层直读 process.env 被判违规", () => {
+test("架构门禁（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["架构门禁：服务层直读 process.env 被判违规", async () => {
   const dir = mkdtempSync(join(tmpdir(), "arch-gate-"));
   try {
     mkdirSync(join(dir, "lib/services/demo"), { recursive: true });
@@ -32,9 +34,8 @@ test("架构门禁：服务层直读 process.env 被判违规", () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("架构门禁：服务层隐式时钟（Date.now / 裸 new Date）被判违规", () => {
+}],
+    ["架构门禁：服务层隐式时钟（Date.now / 裸 new Date）被判违规", async () => {
   const dir = mkdtempSync(join(tmpdir(), "arch-gate-"));
   try {
     mkdirSync(join(dir, "lib/services/demo"), { recursive: true });
@@ -49,9 +50,8 @@ test("架构门禁：服务层隐式时钟（Date.now / 裸 new Date）被判违
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("架构门禁：裸 new Date() 为硬禁（2026-09-14 C-3 后基线归零，棘轮已升为绝对禁止）", () => {
+}],
+    ["架构门禁：裸 new Date() 为硬禁（2026-09-14 C-3 后基线归零，棘轮已升为绝对禁止）", async () => {
   const dir = mkdtempSync(join(tmpdir(), "arch-gate-"));
   try {
     mkdirSync(join(dir, "lib/services/demo"), { recursive: true });
@@ -87,6 +87,17 @@ test("架构门禁：裸 new Date() 为硬禁（2026-09-14 C-3 后基线归零�
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("架构门禁：注释里提到 process.env / Date.now 不算违规", () => {
@@ -128,7 +139,9 @@ function fixture(files: Record<string, string>): string {
   return dir;
 }
 
-test("架构门禁：services 内部循环依赖被判违规（2026-10-03 新增）", () => {
+test("架构门禁（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["架构门禁：services 内部循环依赖被判违规（2026-10-03 新增）", async () => {
   const dir = fixture({
     "lib/services/memory/a.ts": 'import { b } from "./b";\nexport const a = () => b;\n',
     "lib/services/memory/b.ts": 'import { a } from "./a";\nexport const b = () => a;\n',
@@ -141,9 +154,8 @@ test("架构门禁：services 内部循环依赖被判违规（2026-10-03 新增
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("架构门禁：类型环（import type）不算循环依赖（编译后擦除）", () => {
+}],
+    ["架构门禁：类型环（import type）不算循环依赖（编译后擦除）", async () => {
   const dir = fixture({
     "lib/services/memory/a.ts": 'import type { B } from "./b";\nexport type A = B;\n',
     "lib/services/memory/b.ts": 'import type { A } from "./a";\nexport type B = A;\n',
@@ -155,9 +167,8 @@ test("架构门禁：类型环（import type）不算循环依赖（编译后擦
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("架构门禁：子域依赖方向倒置（低层→高层）被判违规", () => {
+}],
+    ["架构门禁：子域依赖方向倒置（低层→高层）被判违规", async () => {
   // select(层级1) → memory(层级3) = 低层反向依赖高层
   const dir = fixture({
     "lib/services/select/x.ts": 'import { m } from "../memory/m";\nexport const x = m;\n',
@@ -170,9 +181,22 @@ test("架构门禁：子域依赖方向倒置（低层→高层）被判违规",
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("架构门禁：已登记豁免的依赖方向不再报违规，但计入 exemptedCount", () => {
+test("架构门禁（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["架构门禁：已登记豁免的依赖方向不再报违规，但计入 exemptedCount", async () => {
   // 用**真实登记的文件级 key**（enrich/executive-summary → memory/event-types）构造。
   // 注意：豁免必须是文件级 —— 域对级（enrich|->|memory）会让后续新增的同向依赖**搭便车**。
   const dir = fixture({
@@ -187,9 +211,8 @@ test("架构门禁：已登记豁免的依赖方向不再报违规，但计入 e
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("架构门禁：豁免只认文件级 —— 同域同向的其他文件不得搭便车", () => {
+}],
+    ["架构门禁：豁免只认文件级 —— 同域同向的其他文件不得搭便车", async () => {
   // 这是「域对级豁免」的漏洞所在：enrich→memory 已豁免，但换一个文件就不该免。
   const dir = fixture({
     "lib/services/enrich/some-new-file.ts":
@@ -203,9 +226,8 @@ test("架构门禁：豁免只认文件级 —— 同域同向的其他文件不
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("架构门禁：正常方向（下游消费上游）不报违规", () => {
+}],
+    ["架构门禁：正常方向（下游消费上游）不报违规", async () => {
   // memory(3) → enrich(2)：判重层消费生成层内容，是正常方向
   const dir = fixture({
     "lib/services/memory/x.ts": 'import { e } from "../enrich/e";\nexport const x = e;\n',
@@ -218,21 +240,33 @@ test("架构门禁：正常方向（下游消费上游）不报违规", () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ---------------------------------------------------------------------------
 // 2026-10-03 自查：门禁自身的失效模式（「看起来在管、实际没管」最危险）
 // ---------------------------------------------------------------------------
 
-test("架构门禁：扫不到源文件时必须报错，不得静默通过（假绿）", () => {
+test("架构门禁（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["架构门禁：扫不到源文件时必须报错，不得静默通过（假绿）", async () => {
   // 失效场景：CI working-directory 配错 / lib 被改名 / 在子目录里跑脚本。
   // 若不报错，门禁会打印「通过 ✓」但一个文件都没检查 —— 比没有门禁更危险。
   const r = checkArchitectureDetailed(join(tmpdir(), "arch-gate-not-exist-xyz"));
   assert.equal(r.violations.length, 1, "应报「未找到源文件」");
   assert.match(r.violations[0], /未在 .* 下找到任何|门禁未生效/, "应明确指出门禁没生效");
-});
-
-test("架构门禁：未登记层级的子域必须报错，不得静默跳过", () => {
+}],
+    ["架构门禁：未登记层级的子域必须报错，不得静默跳过", async () => {
   // 「登记过的才管」等于自愿制，而新增子域恰恰是最需要被约束的时刻。
   const dir = fixture({
     "lib/services/brandnew/x.ts": 'import { m } from "../memory/m";\nexport const x = m;\n',
@@ -245,9 +279,8 @@ test("架构门禁：未登记层级的子域必须报错，不得静默跳过",
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("架构门禁：export type { X } from 'y' 不算运行时边（类型 re-export 编译后擦除）", () => {
+}],
+    ["架构门禁：export type { X } from 'y' 不算运行时边（类型 re-export 编译后擦除）", async () => {
   // 与 import type 同类：漏剥会误报类型环 → 开发者加豁免绕过 → 豁免名单被污染。
   const dir = fixture({
     "lib/services/memory/a.ts": 'export type { B } from "./b";\n',
@@ -260,9 +293,22 @@ test("架构门禁：export type { X } from 'y' 不算运行时边（类型 re-e
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("架构门禁：动态 import() 的依赖同样受限（防条件加载成为后门）", () => {
+test("架构门禁（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["架构门禁：动态 import() 的依赖同样受限（防条件加载成为后门）", async () => {
   const dir = fixture({
     "lib/services/memory/a.ts": 'export const load = () => import("./b");\n',
     "lib/services/memory/b.ts": 'export const load2 = () => import("./a");\n',
@@ -273,9 +319,8 @@ test("架构门禁：动态 import() 的依赖同样受限（防条件加载成�
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("架构门禁：依赖方向违规信息里带出可直接复制的豁免 key", () => {
+}],
+    ["架构门禁：依赖方向违规信息里带出可直接复制的豁免 key", async () => {
   // 便于「确认保留」时精确登记到文件级，而不是退回域对级（域对级会让新依赖搭便车）。
   const dir = fixture({
     "lib/services/select/x.ts": 'import { m } from "../memory/m";\nexport const x = m;\n',
@@ -291,6 +336,17 @@ test("架构门禁：依赖方向违规信息里带出可直接复制的豁免 k
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ---------------------------------------------------------------------------
@@ -298,7 +354,9 @@ test("架构门禁：依赖方向违规信息里带出可直接复制的豁免 k
 // 起因：自写词法在「正则字面量里的引号」上崩掉 → 假阳性 + 行号偏移 + 漏检
 // ---------------------------------------------------------------------------
 
-test("架构门禁：类型位置的 import() 不算运行时边（`h?: import(\"y\").T`）", () => {
+test("架构门禁（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["架构门禁：类型位置的 import() 不算运行时边（`h?: import(\"y\").T`）", async () => {
   // 正则方案会把 `import(...)` 一律当动态 import → 假阳性 → 白登记一条豁免。
   // 这正是「假阳性污染豁免名单」的实例（多一条假豁免，真违规就多一个藏身处）。
   const dir = fixture({
@@ -312,9 +370,8 @@ test("架构门禁：类型位置的 import() 不算运行时边（`h?: import(\
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("架构门禁：正则字面量里的引号不会破坏解析（词法方案在此崩掉）", () => {
+}],
+    ["架构门禁：正则字面量里的引号不会破坏解析（词法方案在此崩掉）", async () => {
   const dir = fixture({
     "lib/services/select/a.ts": [
       'const esc = (s: string) => s.replace(/"/g, "&amp;quot;");',
@@ -330,9 +387,8 @@ test("架构门禁：正则字面量里的引号不会破坏解析（词法方�
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("架构门禁：字符串与注释里的 Date.now / process.env / new Date() 不误报", () => {
+}],
+    ["架构门禁：字符串与注释里的 Date.now / process.env / new Date() 不误报", async () => {
   const dir = fixture({
     "lib/services/demo/a.ts": [
       'const DOC = "调用 Date.now() 会读隐式时钟";',
@@ -349,6 +405,17 @@ test("架构门禁：字符串与注释里的 Date.now / process.env / new Date(
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("架构门禁：真实 Date.now() 的报错行号必须准确（词法方案会因丢换行而偏移）", () => {
@@ -371,7 +438,9 @@ test("架构门禁：真实 Date.now() 的报错行号必须准确（词法方�
  * 主题模块任何改动都会连带 daily —— 隔离名存实亡。故用门禁锁死单向：
  * topics 可自由消费上游（slim.ts 复用 assemble 纯函数），主项目一律不得反向 import。
  */
-test("架构门禁：主项目 import topics 子模块被判违规（单向依赖）", () => {
+test("架构门禁（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["架构门禁：主项目 import topics 子模块被判违规（单向依赖）", async () => {
   const dir = mkdtempSync(join(tmpdir(), "arch-gate-"));
   try {
     mkdirSync(join(dir, "lib/services/topics"), { recursive: true });
@@ -388,9 +457,8 @@ test("架构门禁：主项目 import topics 子模块被判违规（单向依�
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("架构门禁：topics 自身 import 上游（assemble）不算违规", () => {
+}],
+    ["架构门禁：topics 自身 import 上游（assemble）不算违规", async () => {
   const dir = mkdtempSync(join(tmpdir(), "arch-gate-"));
   try {
     mkdirSync(join(dir, "lib/services/topics"), { recursive: true });
@@ -407,4 +475,15 @@ test("架构门禁：topics 自身 import 上游（assemble）不算违规", () 
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

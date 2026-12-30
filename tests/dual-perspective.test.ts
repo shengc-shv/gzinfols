@@ -19,16 +19,17 @@ import {
   insightSpeechAligned,
 } from "../lib/services/voice/speech-lines";
 
-test("纯宏观素材：宏观分显著高于商机分", () => {
+test("纯宏观素材：宏观分显著高于商机分 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["纯宏观素材：宏观分显著高于商机分", async () => {
   const cases = ["扩大内需实施方案在研", "寿险利差损风险被点名", "北交所拟引入市值配售", "隔夜逆回购首日800亿"];
   for (const t of cases) {
     const r = scoreDualPerspective({ title: t });
     assert.ok(r.macro > r.biz, `${t}: macro ${r.macro} 应 > biz ${r.biz}`);
     assert.ok(r.macro >= DUAL_THRESHOLD, `${t}: 宏观分应 ≥ ${DUAL_THRESHOLD}，实得 ${r.macro}`);
   }
-});
-
-test("纯商机素材：商机分显著高于宏观分", () => {
+}],
+    ["纯商机素材：商机分显著高于宏观分", async () => {
   const cases = [
     "主动ETF发行火速定档",
     "债基限购潮再起，近一月至少150只产品收紧申购",
@@ -40,9 +41,22 @@ test("纯商机素材：商机分显著高于宏观分", () => {
     assert.ok(r.biz > r.macro, `${t}: biz ${r.biz} 应 > macro ${r.macro}`);
     assert.ok(r.biz >= 40, `${t}: 商机分应 ≥ 40，实得 ${r.biz}`);
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("双视角素材：两维都达阈值（10-23 事故的三条主素材）", () => {
+test("双视角素材：两维都达阈值（10-23 事故的三条主素材） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["双视角素材：两维都达阈值（10-23 事故的三条主素材）", async () => {
   const cases = [
     "三季度末银行理财存续规模超35万亿元",
     "广东五篇大文章贷款14.1万亿",
@@ -52,23 +66,34 @@ test("双视角素材：两维都达阈值（10-23 事故的三条主素材）",
     const r = scoreDualPerspective({ title: t });
     assert.ok(r.dual, `${t}: 应判双视角（macro ${r.macro} / biz ${r.biz}，阈值 ${DUAL_THRESHOLD}）`);
   }
-});
-
-test("泛化词防护：「亿」必须带数字前缀，不误判娱乐稿为宏观", () => {
+}],
+    ["泛化词防护：「亿」必须带数字前缀，不误判娱乐稿为宏观", async () => {
   // 「47亿分手费」带数字前缀 → 命中总量 25；但不含政策/产品词 → 非 dual
   const gossip = scoreDualPerspective({ title: "韩国天价离婚！顶级大佬卖股票，筹集47亿分手费" });
   assert.equal(gossip.dual, false, "娱乐稿不该判双视角");
   assert.equal(gossip.biz, 0, "「股票」「卖」不该命中商机侧（裸词「股票」刻意不收）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("否定断言：「客户端」不算零售客群", () => {
+test("否定断言：「客户端」不算零售客群 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["否定断言：「客户端」不算零售客群", async () => {
   const a = scoreDualPerspective({ title: "手机银行客户端完成升级，提升响应速度" });
   const b = scoreDualPerspective({ title: "零售客户分层经营方案落地" });
   assert.equal(a.bizSignals.includes("客群"), false, "「客户端」不该命中客群类");
   assert.equal(b.bizSignals.includes("客群"), true, "「客户」应命中客群类");
-});
-
-test("商机口播：只删复述必读数字的那条 topic，同组其余视角照常念（11-09 方案 A）", () => {
+}],
+    ["商机口播：只删复述必读数字的那条 topic，同组其余视角照常念（11-09 方案 A）", async () => {
   const insights = [
     { topic: "固收货架收窄", impact: "客户配置选择变少，理财经理沟通素材需要更新。", segments: ["零售AUM"] },
     { topic: "跨境配置需求", impact: "外币货架询单增加。", segments: ["中高端客群(过亿资产)"] },
@@ -106,9 +131,22 @@ test("商机口播：只删复述必读数字的那条 topic，同组其余视�
     !groupedInsightsSpeech(allDup, { mustReadSpeech }).includes("零售AUM方面，。"),
     "不得产出「X方面，。」这类空组残句",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("LLM 口播稿对齐校验：讲多了（复述必读）→ 判不对齐 → 回退确定性派生", () => {
+test("LLM 口播稿对齐校验：讲多了（复述必读）→ 判不对齐 → 回退确定性派生 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["LLM 口播稿对齐校验：讲多了（复述必读）→ 判不对齐 → 回退确定性派生", async () => {
   const ins = [{ topic: "海外科技股回撤", impact: "QDII 客户账面回撤明显。", segments: ["中高端客群(过亿资产)"] }];
   // 10-23 真实稿：338 字，讲了理财规模/债基限购/政策利率/五篇大文章 —— 卡片只有 1 条
   const overLong =
@@ -129,9 +167,8 @@ test("LLM 口播稿对齐校验：讲多了（复述必读）→ 判不对齐 �
     { topic: "存款利率上调", impact: "负债成本抬升。", segments: ["零售AUM"] },
   ];
   assert.equal(insightSpeechAligned(aligned, two), false, "漏讲一条应判不对齐");
-});
-
-test("确定性派生：归并后的商机口播不含必读数字，且组名与卡片 chip 同源", () => {
+}],
+    ["确定性派生：归并后的商机口播不含必读数字，且组名与卡片 chip 同源", async () => {
   const ins = [
     { topic: "固收货架收窄", impact: "客户配置选择变少。", segments: ["零售AUM"], group: "零售AUM" },
     { topic: "外币货架询单增加", impact: "跨境沟通素材变多。", segments: ["中高端客群(过亿资产)"], group: "高端客户" },
@@ -140,6 +177,17 @@ test("确定性派生：归并后的商机口播不含必读数字，且组名�
   assert.ok(speech.includes("零售AUM方面"), "组名应逐字来自 group 字段");
   assert.ok(speech.includes("高端客户方面"));
   assert.ok(!speech.includes("建议"), "不得含行动建议");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("LLM 稿讲了被记忆判重挡掉的条目 → 判不对齐（10-24 实测场景）", () => {

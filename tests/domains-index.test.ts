@@ -17,7 +17,9 @@ function item(i: string, t: string, over: Partial<SlimItem> = {}): SlimItem {
   return { i, t, s: "测试源", d: "11/28", m: 2, k: "gz_local", g: [], x: "", u: `https://e.com/${i}`, ...over };
 }
 
-test("① 领域判定复用生产函数：无关联条目不硬凑，只计 classified", () => {
+test("① 领域判定复用生产函数：无关联条目不硬凑，只计 classified 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 领域判定复用生产函数：无关联条目不硬凑，只计 classified", async () => {
   const idx = buildDomainIndex({
     days: {
       "2026-11-27": { items: [item("a", "广州首套房贷利率下调 按揭需求回暖")] },
@@ -36,9 +38,8 @@ test("① 领域判定复用生产函数：无关联条目不硬凑，只计 cla
   assert.equal(credit.count, 1, "房贷稿归零售信贷");
   const wealth = idx.domains.find((d) => d.id === "wealth_aum")!;
   assert.equal(wealth.count, 1, "代销费率稿归财富管理");
-});
-
-test("② 二级主题不参与领域判定：只有 subtopic 词的标题不得产生领域归属", () => {
+}],
+    ["② 二级主题不参与领域判定：只有 subtopic 词的标题不得产生领域归属", async () => {
   // 「揽储」只出现在 subtopics 里（顶层 keywords 无此词）→ 不得因此获得领域归属
   const cls = classifyBusinessDomain({ title: "年终揽储竞争加剧 中小银行承压", summary: "", tags: [] });
   // 若顶层 keywords 不含这些词 → null（证明 subtopics 没被塞进判定面）
@@ -50,9 +51,22 @@ test("② 二级主题不参与领域判定：只有 subtopic 词的标题不得
   });
   assert.equal(idx.classified, 0, "专题索引与生产判定同一结果");
   assert.ok(idx.domains.every((d) => d.count === 0), "六个领域都为空");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 二级主题：标题命中优先，摘要单命中不归类（退回摘要要 ≥2 词）", () => {
+test("③ 二级主题：标题命中优先，摘要单命中不归类（退回摘要要 ≥2 词） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 二级主题：标题命中优先，摘要单命中不归类（退回摘要要 ≥2 词）", async () => {
   const idx = buildDomainIndex({
     days: {
       "2026-11-28": {
@@ -73,9 +87,8 @@ test("③ 二级主题：标题命中优先，摘要单命中不归类（退回�
   assert.equal(byId.get("t1")?.subtopic, "代销与中收");
   assert.equal(byId.get("t2")?.subtopic, null, "摘要单命中不归类（防止宏观稿被拽进代销）");
   assert.equal(byId.get("t3")?.subtopic, "代销与中收", "摘要双命中可归类");
-});
-
-test("④ 跨期去重：同一条目只出现一次，日期取最近一期", () => {
+}],
+    ["④ 跨期去重：同一条目只出现一次，日期取最近一期", async () => {
   const idx = buildDomainIndex({
     days: {
       "2026-11-20": { items: [item("dup", "广州房贷利率下调")] },
@@ -87,9 +100,22 @@ test("④ 跨期去重：同一条目只出现一次，日期取最近一期", (
   assert.equal(credit.count, 1, "去重后只算一次");
   assert.equal(credit.items.length, 1);
   assert.equal(credit.items[0].date, "2026-11-28", "取最近出现的期次");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ 窗口按最近 N 期取；明细可截断，计数不截断", () => {
+test("⑤ 窗口按最近 N 期取；明细可截断，计数不截断 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ 窗口按最近 N 期取；明细可截断，计数不截断", async () => {
   const days: Record<string, { items: SlimItem[] }> = {};
   for (let d = 1; d <= 10; d += 1) {
     const date = `2026-11-${String(d).padStart(2, "0")}`;
@@ -102,9 +128,8 @@ test("⑤ 窗口按最近 N 期取；明细可截断，计数不截断", () => {
   assert.equal(credit.items[0].date, "2026-11-10", "明细按日期降序，最新在前");
   assert.equal(idx.generatedAt, "2026-11-10", "基准期次取最新一期（不看系统时钟）");
   assert.equal(idx.windowRuns, 3);
-});
-
-test("⑥ 空输入不抛错；六个领域顺序与配置一致，明细上限常量可用", () => {
+}],
+    ["⑥ 空输入不抛错；六个领域顺序与配置一致，明细上限常量可用", async () => {
   const idx = buildDomainIndex({ days: {} });
   assert.equal(idx.total, 0);
   assert.equal(idx.classified, 0);
@@ -113,9 +138,22 @@ test("⑥ 空输入不抛错；六个领域顺序与配置一致，明细上限�
   assert.equal(idx.domains.length, 6);
   assert.equal(idx.windowRuns, 30);
   assert.ok(MAX_ITEMS_PER_DOMAIN >= 50);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑦ 词表结构：六大领域 id 稳定，二级主题字段齐全且不掺进 keywords", () => {
+test("⑦ 词表结构：六大领域 id 稳定，二级主题字段齐全且不掺进 keywords 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑦ 词表结构：六大领域 id 稳定，二级主题字段齐全且不掺进 keywords", async () => {
   assert.deepEqual([...DOMAIN_IDS], [
     "wealth_aum",
     "customer_growth",
@@ -134,9 +172,8 @@ test("⑦ 词表结构：六大领域 id 稳定，二级主题字段齐全且不
     assert.ok(d.segments.length > 0 && d.products.length > 0 && d.event_types.length > 0);
     assert.ok(d.opportunity_risk.opportunity.length > 0 && d.opportunity_risk.risk.length > 0);
   }
-});
-
-test("⑤ IPO 板块兜底与首页同源：判不出领域时归客户经营，不再被索引漏掉", () => {
+}],
+    ["⑤ IPO 板块兜底与首页同源：判不出领域时归客户经营，不再被索引漏掉", async () => {
   const idx = buildDomainIndex({
     days: { "2026-11-28": { items: [item("p", "深鹏科技：IPO问询中（拟北交所）", { k: "ipo" })] } },
     windowRuns: 30,
@@ -144,4 +181,15 @@ test("⑤ IPO 板块兜底与首页同源：判不出领域时归客户经营，
   assert.equal(idx.classified, 1, "IPO 短标题不应被丢弃（否则首页看得到、专题页看不到）");
   const cg = idx.domains.find((d) => d.id === "customer_growth")!;
   assert.equal(cg.count, 1, "归客户经营与客群增长（与决策首页领域模块同一判定）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

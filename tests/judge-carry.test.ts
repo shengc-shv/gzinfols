@@ -60,7 +60,9 @@ function carryRef(
   };
 }
 
-test("buildJudgeV2Prompt：配额 >0 才喂遗珠候选，写明来源日与「禁写成今天」规则", () => {
+test("buildJudgeV2Prompt：配额 >0 才喂遗珠候选，写明来源日与「禁写成今天」规则 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["buildJudgeV2Prompt：配额 >0 才喂遗珠候选，写明来源日与「禁写成今天」规则", async () => {
   const report = loadHistory("2026-12-20");
   if (!report) return;
   const cands = collectJudgeV2Candidates(report);
@@ -82,9 +84,8 @@ test("buildJudgeV2Prompt：配额 >0 才喂遗珠候选，写明来源日与「�
   const noCarry = buildJudgeV2Prompt(cands, { date: "2026-12-20" });
   assert.ok(!noCarry.prompt.includes("[k1]"));
   assert.ok(!noCarry.system.includes("库存遗珠补位"));
-});
-
-test("parseJudgeV2：k ref → 来源回填 + carried_from；超出配额只留前 N 条并排在新鲜条目之后", () => {
+}],
+    ["parseJudgeV2：k ref → 来源回填 + carried_from；超出配额只留前 N 条并排在新鲜条目之后", async () => {
   const report = loadHistory("2026-12-20");
   if (!report) return;
   const cands = collectJudgeV2Candidates(report);
@@ -123,9 +124,22 @@ test("parseJudgeV2：k ref → 来源回填 + carried_from；超出配额只留�
     noCarry.insights.map((i) => i.topic),
     ["今日新鲜洞察"],
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("validateJudge L1：遗珠来源 URL 仅在供入 carryUrls 时放行，否则报越界", () => {
+test("validateJudge L1：遗珠来源 URL 仅在供入 carryUrls 时放行，否则报越界 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["validateJudge L1：遗珠来源 URL 仅在供入 carryUrls 时放行，否则报越界", async () => {
   const report = loadHistory("2026-12-20");
   if (!report) return;
   const base = fallbackJudge(report);
@@ -148,9 +162,8 @@ test("validateJudge L1：遗珠来源 URL 仅在供入 carryUrls 时放行，否
   assert.ok(denied.some((x) => x.where.includes("旧日遗珠线索")), "未放行 carryUrls 时应报 L1 越界");
   const allowed = validateJudge(draft, judgeLintContext(report, undefined, new Set([oldUrl])));
   assert.deepEqual(allowed, [], `放行 carryUrls 后应通过 lint：${allowed.map((x) => `${x.rule}:${x.reason}`).join(" / ")}`);
-});
-
-test("runJudgeV2：遗珠候选进 prompt，返回 carry 漏斗（未发布时 selected=0 走兜底也计数）", async () => {
+}],
+    ["runJudgeV2：遗珠候选进 prompt，返回 carry 漏斗（未发布时 selected=0 走兜底也计数）", async () => {
   const report = loadHistory("2026-12-20");
   if (!report) return;
   const stock: InsightStockStore = {
@@ -193,6 +206,17 @@ test("runJudgeV2：遗珠候选进 prompt，返回 carry 漏斗（未发布时 s
   assert.equal(res.carry.prompted, 1);
   assert.equal(res.carry.quota, plan.quota);
   assert.equal(res.carry.selected, 0);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 function withCarryInsightReport(): DailyReport | null {
@@ -228,7 +252,9 @@ function withCarryInsightReport(): DailyReport | null {
   };
 }
 
-test("渲染：遗珠模块卡片带「补看 · MM/DD · 相对日」徽章，且排在新鲜卡片之后", () => {
+test("渲染：遗珠模块卡片带「补看 · MM/DD · 相对日」徽章，且排在新鲜卡片之后 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["渲染：遗珠模块卡片带「补看 · MM/DD · 相对日」徽章，且排在新鲜卡片之后", async () => {
   const report = withCarryInsightReport();
   if (!report) return;
   const html = renderDecisionView(report, "2026-12-20", "");
@@ -237,9 +263,8 @@ test("渲染：遗珠模块卡片带「补看 · MM/DD · 相对日」徽章，�
   const iCarry = html.indexOf("前天存量高分线索");
   assert.ok(iFresh >= 0 && iCarry > iFresh, "遗珠卡片应排在新鲜卡片之后");
   assert.equal((html.match(/dv-chip-carry/g) ?? []).length, 1, "仅遗珠卡带补位徽章");
-});
-
-test("口播：遗珠单独成句「另外补一条前天的存量高分线索」，排在全部新鲜线索之后", () => {
+}],
+    ["口播：遗珠单独成句「另外补一条前天的存量高分线索」，排在全部新鲜线索之后", async () => {
   const report = withCarryInsightReport();
   if (!report) return;
   const out = assembleDecisionBriefingScript(report);
@@ -249,16 +274,28 @@ test("口播：遗珠单独成句「另外补一条前天的存量高分线索�
   const iFresh = s.indexOf("今日新鲜线索主题");
   const iCarry = s.indexOf("另外补一条前天的存量高分线索");
   assert.ok(iFresh >= 0 && iCarry > iFresh, "口播中遗珠句应在新鲜线索之后");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("管理关注：carried_from 遗珠洞察不进候选池（避免旧日低一档线索变成管理议题）", () => {
+test("管理关注：carried_from 遗珠洞察不进候选池（避免旧日低一档线索变成管理议题） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["管理关注：carried_from 遗珠洞察不进候选池（避免旧日低一档线索变成管理议题）", async () => {
   const report = withCarryInsightReport();
   if (!report) return;
   const cands = collectAttentionCandidates(report);
   assert.ok(!cands.some((c) => c.kind === "insight" && c.title.includes("前天存量高分线索")));
-});
-
-test("洞察审计：遗珠来源传入 traceableUrls 时计为可回溯，不误报越界", () => {
+}],
+    ["洞察审计：遗珠来源传入 traceableUrls 时计为可回溯，不误报越界", async () => {
   const report = withCarryInsightReport();
   if (!report) return;
   const plain = auditInsights(report, { consistency: false });
@@ -269,6 +306,17 @@ test("洞察审计：遗珠来源传入 traceableUrls 时计为可回溯，不�
   assert.equal(plain.outOfSections, 1);
   assert.equal(withTrace.outOfSections, 0);
   assert.equal(withTrace.sourcesInSections, withTrace.sourcesTotal);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("决策视图：遗珠来源不补进六大经营领域 / 值得一扫池（不进当日模块）", () => {

@@ -43,7 +43,9 @@ function report(): DailyReport {
   } as unknown as DailyReport;
 }
 
-test("① 三条能力齐备且纯前端（无后端调用）", () => {
+test("① 三条能力齐备且纯前端（无后端调用） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 三条能力齐备且纯前端（无后端调用）", async () => {
   const page = renderHtml(report());
   assert.ok(page.includes('class="card-actions"') === false, "工具条由脚本注入，模板里不该有静态节点");
   assert.ok(page.includes("card-actions"), "须注入工具条脚本");
@@ -53,18 +55,30 @@ test("① 三条能力齐备且纯前端（无后端调用）", () => {
   assert.ok(page.includes("URL.createObjectURL"), "导出走 Blob 下载");
   assert.ok(page.includes("'gz_fav'"), "收藏键须稳定（跨期可取回）");
   assert.ok(!/fetch\(|XMLHttpRequest/.test(generatePageActionsScript()), "不得引入任何后端请求");
-});
-
-test("② 日期取自 meta，脚本不读墙钟", () => {
+}],
+    ["② 日期取自 meta，脚本不读墙钟", async () => {
   const page = renderHtml(report());
   assert.ok(page.includes('<meta name="report-date" content="2026-09-17">'), "须写入报告日期 meta");
   const script = generatePageActionsScript();
   assert.ok(!script.includes("Date.now"), "不得用墙钟（架构门禁禁隐式时钟）");
   assert.ok(!/new Date\(\)/.test(script), "不得裸 new Date()");
   assert.ok(script.includes("briefing-' + (PAGE_DATE"), "导出文件名须带报告日期");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 「听这段」按需出现：有音频段才渲染按钮", () => {
+test("③ 「听这段」按需出现：有音频段才渲染按钮 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 「听这段」按需出现：有音频段才渲染按钮", async () => {
   const script = generatePageActionsScript();
   assert.ok(script.includes("'▶ 听这段'"), "脚本须包含反向跳段按钮");
   assert.ok(script.includes("segOf"), "须按 data-audio-section 找对应段");
@@ -79,9 +93,8 @@ test("③ 「听这段」按需出现：有音频段才渲染按钮", () => {
   });
   assert.ok(withAudio.includes('id="audio-player"'));
   assert.ok(withAudio.includes('id="audio-segments"'));
-});
-
-test("④ 按钮均为 type=button（不得误触发详情页跳转），收藏栏齐备", () => {
+}],
+    ["④ 按钮均为 type=button（不得误触发详情页跳转），收藏栏齐备", async () => {
   const script = generatePageActionsScript();
   const btns = script.match(/\.type = 'button'/g) ?? [];
   assert.ok(btns.length >= 3, `复制/收藏/听这段三个按钮都要 type=button，实际 ${btns.length}`);
@@ -102,4 +115,15 @@ test("④ 按钮均为 type=button（不得误触发详情页跳转），收藏�
   const iHighlight = page.indexOf('getElementById("audio-now-hint")');
   assert.ok(iActions > 0 && iHighlight > 0, "两个脚本都应注入");
   assert.ok(iActions < iHighlight, "工具条脚本应在音频高亮脚本之前注入");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

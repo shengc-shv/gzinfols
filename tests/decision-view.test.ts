@@ -95,7 +95,9 @@ function modPart(d: string, id: string): string {
   return d.slice(i, j >= 0 ? i + 10 + j : d.length);
 }
 
-test("① 两视角共存：默认新版经营情报视角、切换开关、旧版 DOM 全部保留", () => {
+test("① 两视角共存：默认新版经营情报视角、切换开关、旧版 DOM 全部保留 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 两视角共存：默认新版经营情报视角、切换开关、旧版 DOM 全部保留", async () => {
   const html = renderHtml(report());
   assert.ok(html.includes('<body class="view-decision">'), "默认进入新版经营情报视角（2026-12-03 替换）");
   assert.ok(html.includes('id="view-decision"') && html.includes('id="view-classic"'), "两视角容器都在");
@@ -105,9 +107,8 @@ test("① 两视角共存：默认新版经营情报视角、切换开关、旧�
   assert.ok(html.includes('class="masthead"') && html.includes('id="p-gz"'), "旧视角报头与板块保留");
   assert.ok(!html.includes("分管行长") && !html.includes("广州分行"), "全页脱敏：无身份与具体行名");
   assert.ok(!decisionPart(html).includes("行长"), "新版首页不暴露行长身份");
-});
-
-test("② 八模块结构：页头状态 + 定调 + 必读 + 商机 + 风险 + 关注 + 领域 + 专业内容", () => {
+}],
+    ["② 八模块结构：页头状态 + 定调 + 必读 + 商机 + 风险 + 关注 + 领域 + 专业内容", async () => {
   const body = item("房贷利率调整", { primary_domain: "retail_credit" });
   // 「值得一扫」= 未进入上方任何模块、importance ≥ 2 的当日条目；给一条独立条目保证该模块有内容可渲染。
   const extra = item("LPR 报价维持不变", { url: "https://e.com/d", importance: 2 });
@@ -136,17 +137,29 @@ test("② 八模块结构：页头状态 + 定调 + 必读 + 商机 + 风险 + �
   assert.ok(!d.includes("关联风险事实"), "核心判断下的风险摘要卡已删（事实只在风险预警出现一次）");
   assert.ok(!d.includes("昨日最值得关注") && !d.includes("今晨重要更新"), "早版六模块文案已推翻");
   assert.ok(!d.includes('id="dv-ipo"') && !d.includes('href="#dv-ipo"'), "无 IPO 线索时不渲染该板块、导航也不留死锚");
-});
-
-test("③ 日期口径：按实际可拿到的数据，不搞事件日四字段", () => {
+}],
+    ["③ 日期口径：按实际可拿到的数据，不搞事件日四字段", async () => {
   const html = renderHtml(report({ hero_line: "x" }), { now: new Date("2026-10-03T01:00:00Z") });
   const d = decisionPart(html);
   assert.ok(d.includes(`生成日 ${TODAY}`), "生成日=报告 date");
   assert.ok(d.includes("更新 09:00"), "注入 now 走北京时间");
   assert.ok(!d.includes("事件实际发生") && !d.includes("first_seen_at"), "不展示事件日四字段（sc 口径）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("④ 空字段给空状态，不 AI 造数补足", () => {
+test("④ 空字段给空状态，不 AI 造数补足 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["④ 空字段给空状态，不 AI 造数补足", async () => {
   const d = decisionPart(renderHtml(report()));
   assert.ok(d.includes("今日暂无足以改变经营判断的重大变化"), "无数据时给固定核心判断，不造事件");
   assert.ok(!d.includes('id="dv-priorities"'), "无必读则不输出经营重点");
@@ -154,9 +167,8 @@ test("④ 空字段给空状态，不 AI 造数补足", () => {
   assert.ok(!d.includes('id="dv-attention"'), "无独立议题时管理关注整块不展示");
   assert.ok(!d.includes('id="dv-domains"'), "无领域内容时整块不展示");
   assert.ok(!d.includes("undefined") && !d.includes("NaN"), "不得露出 undefined/NaN");
-});
-
-test("⑤ 事实与研判分栏 + 证据等级 + 来源可追溯", () => {
+}],
+    ["⑤ 事实与研判分栏 + 证据等级 + 来源可追溯", async () => {
   const body = item("广州首套房贷利率下调", { url: "https://e.com/house", source_type: "official", tier: "T1" });
   const r = report({
     sections: { gz_local: [body], biz_insight: [], policy_market: [], tech: [], ipo: [] },
@@ -174,9 +186,8 @@ test("⑤ 事实与研判分栏 + 证据等级 + 来源可追溯", () => {
   assert.ok(d.includes('class="dv-src"'), "来源可追溯");
   assert.ok(d.includes("S 重大变化") || d.includes("A 重要变化"), "经营重点带 S/A/B 分级");
   assert.ok(d.includes("事实依据") && d.includes("潜在影响"), "风险卡保留事实依据/潜在影响");
-});
-
-test("⑥ 只展示当日有内容的领域，带当日计数，链接复用现成页", () => {
+}],
+    ["⑥ 只展示当日有内容的领域，带当日计数，链接复用现成页", async () => {
   const body = item("房贷利率调整", { primary_domain: "retail_credit", importance: 3 });
   const d = decisionPart(renderHtml(report({
     sections: { gz_local: [body], biz_insight: [], policy_market: [], tech: [], ipo: [] },
@@ -190,9 +201,22 @@ test("⑥ 只展示当日有内容的领域，带当日计数，链接复用现�
   assert.equal((d.match(/data-domain-tab=/g) ?? []).length, 1, "空领域不占 tab");
   assert.ok(!d.includes('data-domain-tab="wealth_aum"'), "无内容领域不出现");
   assert.ok(!d.includes('class="dv-domain" href='), "不再跳外页（预览死链已消除）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑥b 历史报告无领域字段：渲染期同源降级打标，不 mutate 入参", () => {
+test("⑥b 历史报告无领域字段：渲染期同源降级打标，不 mutate 入参 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑥b 历史报告无领域字段：渲染期同源降级打标，不 mutate 入参", async () => {
   const body = item("广州房贷利率下调，按揭与首付政策调整", { primary_domain: undefined });
   const r = report({ sections: { gz_local: [body], biz_insight: [], policy_market: [], tech: [], ipo: [] } });
   const snapshot = JSON.stringify(r);
@@ -201,9 +225,8 @@ test("⑥b 历史报告无领域字段：渲染期同源降级打标，不 mutat
   assert.ok(d.includes("当日 1 条"), "命中领域显示当日计数");
   assert.ok(!d.includes("当日暂无该领域条目"), "空领域不再用空状态占位");
   assert.equal(JSON.stringify(r), snapshot, "渲染不得 mutate 入参报告");
-});
-
-test("⑥c 领域明细：标签切换脚本 + 原文链接 + 空状态，不跳 topics.html", () => {
+}],
+    ["⑥c 领域明细：标签切换脚本 + 原文链接 + 空状态，不跳 topics.html", async () => {
   const body = item("房贷明细条目", { url: "https://e.com/detail", primary_domain: "retail_credit" });
   const r = report({ sections: { gz_local: [body], biz_insight: [], policy_market: [], tech: [], ipo: [] } });
   const html = renderHtml(r);
@@ -215,9 +238,8 @@ test("⑥c 领域明细：标签切换脚本 + 原文链接 + 空状态，不跳
   assert.ok(!domSection.includes('href="../topics.html"'), "领域导航不再指向预览会 404 的 topics.html");
   assert.equal((domSection.match(/data-domain-tab=/g) ?? []).length, 1, "只保留有内容的领域标签");
   assert.ok(!d.includes("当日暂无该领域条目"), "空领域整块不出现");
-});
-
-test("⑦ 有内容的领域才出 tab；整块全空则连板块一起隐藏", () => {
+}],
+    ["⑦ 有内容的领域才出 tab；整块全空则连板块一起隐藏", async () => {
   const body = item("房贷利率调整", { primary_domain: "retail_credit" });
   const html = renderHtml(report({ sections: { gz_local: [body], biz_insight: [], policy_market: [], tech: [], ipo: [] } }));
   const d = decisionPart(html);
@@ -237,9 +259,22 @@ test("⑦ 有内容的领域才出 tab；整块全空则连板块一起隐藏", 
   const empty = decisionPart(renderHtml(report()));
   assert.ok(!empty.includes('id="dv-domains"'), "全空时整个领域板块不输出");
   assert.ok(!empty.includes('href="#dv-domains"'), "快捷导航同步去掉领域锚点");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑦b 核心阅读区纵向排列：经营重点/股市不得横滑", () => {
+test("⑦b 核心阅读区纵向排列：经营重点/股市不得横滑 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑦b 核心阅读区纵向排列：经营重点/股市不得横滑", async () => {
   const r = report({
     hero_line: "定调",
     must_read: [{ title: "必读", why: "理由", url: "https://e.com/a" }],
@@ -254,9 +289,8 @@ test("⑦b 核心阅读区纵向排列：经营重点/股市不得横滑", () =>
   const scrollers = (d.match(/class="dv-scroller"/g) ?? []).length;
   assert.ok(scrollers <= 2, "横滑只可能出现在第三层商机/风险");
   assert.ok(/mask-image:linear-gradient/.test(html), "第三层横滑仍有右缘渐隐");
-});
-
-test("⑧ 决策 DOM 不产生重复 itm id（锚点唯一性不回退）", () => {
+}],
+    ["⑧ 决策 DOM 不产生重复 itm id（锚点唯一性不回退）", async () => {
   const body = item("正文卡", { url: "https://e.com/a" });
   const d = decisionPart(renderHtml(report({
     sections: { gz_local: [body], biz_insight: [], policy_market: [], tech: [], ipo: [] },
@@ -264,9 +298,8 @@ test("⑧ 决策 DOM 不产生重复 itm id（锚点唯一性不回退）", () =
   })));
   assert.ok(!d.includes('id="itm-'), "决策视角不得新增 itm 锚点 id");
   assert.ok(d.includes("dv-card"), "使用独立 dv-card 类名");
-});
-
-test("⑨ 管理关注：只读独立研判，不复述必读/风险；跨条线看经营领域不看标签数量", () => {
+}],
+    ["⑨ 管理关注：只读独立研判，不复述必读/风险；跨条线看经营领域不看标签数量", async () => {
   const d = decisionPart(
     renderHtml(
       report({
@@ -314,9 +347,22 @@ test("⑨ 管理关注：只读独立研判，不复述必读/风险；跨条线
   const one = modPart(single, "dv-attention");
   assert.ok(one.includes("dv-attn-top"), "单领域条目照常展示");
   assert.ok(!one.includes("建议跨条线研究"), "只有一个经营领域 → 不标跨条线");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑩ 合规：脱敏 / 加密零容忍 / CSS 变量自洽", () => {
+test("⑩ 合规：脱敏 / 加密零容忍 / CSS 变量自洽 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑩ 合规：脱敏 / 加密零容忍 / CSS 变量自洽", async () => {
   const html = renderHtml(report());
   for (const bad of ["crypto", "fear-greed", "BTC", "加密", "币圈", "广州分行", "分管行长", "--cmb"]) {
     assert.ok(!html.includes(bad), `产物出现违禁字样：${bad}`);
@@ -325,17 +371,15 @@ test("⑩ 合规：脱敏 / 加密零容忍 / CSS 变量自洽", () => {
   const bare = new Set([...html.matchAll(/var\(\s*(--[a-z0-9-]+)\s*\)/g)].map((m) => m[1]));
   const undef = [...bare].filter((v) => !defined.has(v) && v !== "--brand");
   assert.deepEqual(undef, [], `裸引用未定义变量：${undef.join(", ")}`);
-});
-
-test("⑪ 可复现：同一 report + 注入 → 两次渲染逐字一致", () => {
+}],
+    ["⑪ 可复现：同一 report + 注入 → 两次渲染逐字一致", async () => {
   const r = report({ hero_line: "定调" });
   r.sections.gz_local = [item("科技前沿条目")];
   const a = renderHtml(r, { now: new Date("2026-10-03T01:00:00Z") });
   const b = renderHtml(r, { now: new Date("2026-10-03T01:00:00Z") });
   assert.equal(a, b);
-});
-
-test("⑫ 顶部快捷跳转：锚点全部命中模块，空定调不产生死锚点", () => {
+}],
+    ["⑫ 顶部快捷跳转：锚点全部命中模块，空定调不产生死锚点", async () => {
   const withHero = decisionPart(renderHtml(report({ hero_line: "定调" })));
   const nav = (withHero.match(/<nav class="dv-quicknav"[\s\S]*?<\/nav>/) ?? [""])[0];
   const targets = [...nav.matchAll(/href="#(dv-[a-z]+)"/g)].map((m) => m[1]);
@@ -353,9 +397,22 @@ test("⑫ 顶部快捷跳转：锚点全部命中模块，空定调不产生死�
   assert.match(renderHtml(report()), /\.dv-quicknav\s*\{[^}]*flex-wrap:\s*nowrap/, "导航单行不换行");
   assert.match(renderHtml(report()), /\.dv-quicknav\s*\{[^}]*overflow-x:\s*auto/, "导航可横滑");
   assert.match(renderHtml(report()), /\.dv-quicknav::-webkit-scrollbar\s*\{\s*display:none/, "隐藏滚动条");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑬ 返回顶部：板块底部链接 + 悬浮按钮 + 锚点 + 平滑滚动", () => {
+test("⑬ 返回顶部：板块底部链接 + 悬浮按钮 + 锚点 + 平滑滚动 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑬ 返回顶部：板块底部链接 + 悬浮按钮 + 锚点 + 平滑滚动", async () => {
   const html = renderHtml(report());
   const d = decisionPart(html);
   // 核心判断/重点变化/经营重点不挂返回链接；第三层有内容的模块各自挂一个。
@@ -366,9 +423,8 @@ test("⑬ 返回顶部：板块底部链接 + 悬浮按钮 + 锚点 + 平滑滚�
   assert.ok(d.includes('id="dv-float-top"') && /position:\s*fixed/.test(html));
   assert.ok(/scrollY[\s\S]{0,120}>320/.test(html), "滚过一屏才出现");
   assert.ok(/scrollIntoView\(\{behavior:'smooth',block:'start'\}\)/.test(html));
-});
-
-test("⑭ 风险来源：超长正文不铺页面，正常标题保留（11-28 真实样本）", () => {
+}],
+    ["⑭ 风险来源：超长正文不铺页面，正常标题保留（11-28 真实样本）", async () => {
   const longTitle = "【中国证监会严肃查处两起编造传播证券市场误导性信息案件】近日，中国证监会对安某、乔某涉嫌编造传播涉及上市公司的误导性信息依法做出行政处罚，没收违法所得并处罚款，相关言论经网络渠道大范围传播导致股价异常波动。";
   const url = "https://www.cnfin.com/yw-lb/detail/20261127/4501413_1.html";
   const d = decisionPart(renderHtml(report({
@@ -376,9 +432,8 @@ test("⑭ 风险来源：超长正文不铺页面，正常标题保留（11-28 �
   })));
   assert.ok(!d.includes(longTitle) && d.includes("cnfin.com · 原文"));
   assert.ok(d.includes(`href="${url}"`), "链接仍可溯源");
-});
-
-test("⑮ 本期经营重点（二期）：降为备查区一行 chip，只列年度重点且有实质命中，无命中不输出", () => {
+}],
+    ["⑮ 本期经营重点（二期）：降为备查区一行 chip，只列年度重点且有实质命中，无命中不输出", async () => {
   const hits = [
     { id: "a26_aum", name: "AUM 规模与结构优化", layer: "annual" as const, grade: "S", level: "M3" as const, bonus: 15, reason: "标题命中 AUM" },
   ];
@@ -419,9 +474,22 @@ test("⑮ 本期经营重点（二期）：降为备查区一行 chip，只列�
   // 空 focus（未配置）→ 不输出、不留占位
   const none = decisionPart(renderHtml(report()));
   assert.ok(!none.includes('id="dv-focus"') && !none.includes("年度重点命中"));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑯ 卡片经营重点标签：只打年度重点，必读/商机/风险共用，与重要性标签并列不合并", () => {
+test("⑯ 卡片经营重点标签：只打年度重点，必读/商机/风险共用，与重要性标签并列不合并 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑯ 卡片经营重点标签：只打年度重点，必读/商机/风险共用，与重要性标签并列不合并", async () => {
   const hits = [
     { id: "a26_aum", name: "AUM 规模与结构优化", layer: "annual" as const, grade: "S", level: "M3" as const, bonus: 15, reason: "标题命中 AUM" },
   ];
@@ -465,9 +533,8 @@ test("⑯ 卡片经营重点标签：只打年度重点，必读/商机/风险�
     ),
   );
   assert.ok(!qd.includes('class="dv-ftag"') && !qd.includes("本季主攻"), "季度命中不贴卡片标签");
-});
-
-test("⑰ 专业内容入口：只放独立页面，不得混入页内锚点（底部点击被弹回顶部）", () => {
+}],
+    ["⑰ 专业内容入口：只放独立页面，不得混入页内锚点（底部点击被弹回顶部）", async () => {
   const d = decisionPart(renderHtml(report()));
   const seg = d.slice(d.indexOf('id="dv-legacy"'));
   const hrefs = [...seg.matchAll(/class="dv-legacy-item" href="([^"]+)"/g)].map((m) => m[1]);
@@ -488,9 +555,8 @@ test("⑰ 专业内容入口：只放独立页面，不得混入页内锚点（�
   assert.ok(d.includes("独立页面与完整视图 · 点击进入对应板块"), "板块副文案说明独立页与完整视图入口");
   // 2026-12-07 sc：老版本下线，切回旧版的入口必须消失（独立页入口保留）
   assert.ok(!d.includes("data-open-classic") && !d.includes("完整资讯视图"), "老版本隐藏后不得残留一键切旧版入口");
-});
-
-test("老版本下线：视角按钮只剩决策、脚本锁死 decision 并升偏好键", () => {
+}],
+    ["老版本下线：视角按钮只剩决策、脚本锁死 decision 并升偏好键", async () => {
   const sw = renderViewSwitch();
   assert.ok(!sw.includes('data-view="classic"'), "不得渲染【原版资讯】按钮");
   assert.ok(!sw.includes("可切回原版资讯"), "提示文案不得引导回退");
@@ -498,10 +564,23 @@ test("老版本下线：视角按钮只剩决策、脚本锁死 decision 并升�
   const script = generateDecisionViewScript();
   assert.ok(script.includes("gz_view_v5"), "偏好键升版，清除旧读者残留的 classic 记忆");
   assert.ok(script.includes("CLASSIC_VISIBLE=false"), "脚本层同步关闭旧版切换");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 
-test("⑱ 经营重点追踪入口：底部入口与模块内链都指向跨期页，首页副本改写为 ./focus.html", () => {
+test("⑱ 经营重点追踪入口：底部入口与模块内链都指向跨期页，首页副本改写为 ./focus.html 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑱ 经营重点追踪入口：底部入口与模块内链都指向跨期页，首页副本改写为 ./focus.html", async () => {
   const hits = [
     { id: "a26_aum", name: "AUM 规模与结构优化", layer: "annual" as const, grade: "S", level: "M3" as const, bonus: 15, reason: "标题命中 AUM" },
   ];
@@ -520,9 +599,8 @@ test("⑱ 经营重点追踪入口：底部入口与模块内链都指向跨期�
   // 报告页在 <date>/ 子目录里 → 跨期页必须是 ../focus.html（构建时首页副本再改写为 ./）
   assert.ok(d.includes('href="../focus.html"'), "模块头/底部入口用站点根相对路径");
   assert.ok(d.includes("查看跨期追踪"), "重点模块内给跨期入口（当日命中 → 跨期观察的自然路径）");
-});
-
-test("⑲ IPO 线索：独立成块排在股市行情之后，不混入六大经营领域/值得一扫，季度例行报送不入列", () => {
+}],
+    ["⑲ IPO 线索：独立成块排在股市行情之后，不混入六大经营领域/值得一扫，季度例行报送不入列", async () => {
   // tags 置空：模拟「短标题+纯阶段词」的真实形态（夹具默认带「财富」，会先把领域判走）
   const milestone = item("深鹏科技：IPO注册生效（拟北交所）", { url: "https://e.com/ipo-milestone", tags: ["粤"] });
   const routine = item("盛凌电子辅导工作进展情况报告（第五期）", {
@@ -568,9 +646,8 @@ test("⑲ IPO 线索：独立成块排在股市行情之后，不混入六大经
 
   // ③ 不进「商机 N 条」计数：IPO 线索是独立速览，不掺商机口径。
   assert.ok(!d.includes("商机 1 条"), "商机计数仍只认 insights");
-});
-
-test("⑳ 今日经营重点 3—5 条：有几条展示几条；折叠态默认收起，点开看三段式", () => {
+}],
+    ["⑳ 今日经营重点 3—5 条：有几条展示几条；折叠态默认收起，点开看三段式", async () => {
   const mk = (n: number) =>
     Array.from({ length: n }, (_, i) => ({
       title: `必读事件 ${i + 1}`,
@@ -594,9 +671,22 @@ test("⑳ 今日经营重点 3—5 条：有几条展示几条；折叠态默认
   assert.deepEqual(counts(6), { priorities: 5, toggles: 5, hidden: 5 }, "超过 5 条才截断");
   const html = renderHtml(report({ must_read: mk(3) }));
   assert.ok(html.includes("dv-priority-toggle") && html.includes("togglePriority"), "折叠展开脚本存在");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("㉑ 手机横滑卡片：外框与内容都固定，标题3行/正文4行截断（招行风白卡）", () => {
+test("㉑ 手机横滑卡片：外框与内容都固定，标题3行/正文4行截断（招行风白卡） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["㉑ 手机横滑卡片：外框与内容都固定，标题3行/正文4行截断（招行风白卡）", async () => {
   const html = renderHtml(report());
   assert.match(html, /#dv-mustread \.dv-scroller > \.dv-card \{ width:min\(82vw,332px\); height:235px/, "必读 235px + 右侧露边");
   assert.match(html, /#dv-opportunity \.dv-scroller > \.dv-card \{ width:min\(80vw,320px\); height:200px/, "商机 200px");
@@ -617,9 +707,8 @@ test("㉑ 手机横滑卡片：外框与内容都固定，标题3行/正文4行�
   assert.match(html, /#dv-mustread \.dv-card \.dv-why \{ -webkit-line-clamp:2; \}/, "必读理由限 2 行");
   assert.match(html, /\.dv-card\s*\{[^}]*box-shadow:var\(--shadow-sm\)/, "沿用老版 .brief 的招行风阴影");
   assert.match(html, /scroll-snap-type:x proximity/, "吸附用 proximity");
-});
-
-test("㉒ 整卡可点：四类卡片都带 data-href，风险卡用 r.url 兜底", () => {
+}],
+    ["㉒ 整卡可点：四类卡片都带 data-href，风险卡用 r.url 兜底", async () => {
   const html = renderHtml(
       report({
         must_read: [{ title: "必读标题", why: "关注理由", url: "https://e.com/m" }],
@@ -656,16 +745,28 @@ test("㉒ 整卡可点：四类卡片都带 data-href，风险卡用 r.url 兜�
   assert.match(d, /href="https:\/\/e\.com\/a" target="_blank"/, "管理关注来源可点");
   assert.ok(!d.includes("候选 c2") && d.includes("相关条目 给出依据"), "内部候选 ID 不得露给读者");
   assert.match(html, /dv-scroller > \.dv-card\[data-href\]/, "整卡点击脚本存在");
-});
-
-test("㉓ 旧版资讯视角不得露出「经营重点」入口（新版独占功能）", () => {
+}],
+    ["㉓ 旧版资讯视角不得露出「经营重点」入口（新版独占功能）", async () => {
   const html = renderHtml(report());
   const classic = html.slice(html.indexOf('id="view-classic"'));
   assert.ok(!classic.includes('href="../focus.html"'), "旧版模块入口不得链到 focus.html");
   assert.ok(!classic.includes('module-link-title">经营重点'), "旧版不得出现经营重点入口卡");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("㉙ 重点变化折叠态可跳转展开：#N 锚点、scroll-margin、1.2s 高亮", () => {
+test("㉙ 重点变化折叠态可跳转展开：#N 锚点、scroll-margin、1.2s 高亮 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["㉙ 重点变化折叠态可跳转展开：#N 锚点、scroll-margin、1.2s 高亮", async () => {
   const must = Array.from({ length: 3 }, (_, i) => ({
     title: `事件 ${i + 1}`,
     why: `理由 ${i + 1}`,
@@ -681,9 +782,8 @@ test("㉙ 重点变化折叠态可跳转展开：#N 锚点、scroll-margin、1.2
   assert.match(html, /\.dv-priority[^{]*\{[^}]*scroll-margin-top:14px/, "锚点避开顶部遮挡");
   assert.match(html, /is-flash|dv-priority-flash/, "1.2s 高亮反馈");
   assert.ok(html.includes("togglePriority"), "锚点跳到经营重点时自动展开折叠态");
-});
-
-test("㉚ 第三层去重：已进第二层的事件改紧凑引用条，不整卡重复", () => {
+}],
+    ["㉚ 第三层去重：已进第二层的事件改紧凑引用条，不整卡重复", async () => {
   const body = item("房贷利率下调", { url: "https://e.com/dup" });
   const d = decisionPart(
     renderHtml(
@@ -701,9 +801,8 @@ test("㉚ 第三层去重：已进第二层的事件改紧凑引用条，不整�
   const opp = modPart(d, "dv-opportunity");
   assert.ok(opp.includes('class="dv-priority-ref"'), "引用写在卡底，保持同款卡片风格");
   assert.ok(!opp.includes('class="dv-refs"'), "不再使用独立矮引用条（11-29 留白回归）");
-});
-
-test("㉛ 重大风险硬兜底：置顶第二层 + 红色警示徽标 + 风险模块转引用", () => {
+}],
+    ["㉛ 重大风险硬兜底：置顶第二层 + 红色警示徽标 + 风险模块转引用", async () => {
   const risk = {
     topic: "监管处罚风险",
     evidence: "监管部门作出行政处罚。",
@@ -730,18 +829,30 @@ test("㉛ 重大风险硬兜底：置顶第二层 + 红色警示徽标 + 风险�
   assert.ok(first.includes("监管处罚风险"), "风险强制置顶第二层");
   assert.ok(first.includes("⚠ 极高风险"), "元信息栏红色风险徽标");
   assert.ok(d.includes("已纳入今日经营重点 #1，点击查看 ↑"), "风险模块不再重复整卡");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("㉔ 第三层股市紧凑纵向：无横向长卡，三市场卡片纵向排布", () => {
+test("㉔ 第三层股市紧凑纵向：无横向长卡，三市场卡片纵向排布 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["㉔ 第三层股市紧凑纵向：无横向长卡，三市场卡片纵向排布", async () => {
   const d = decisionPart(renderHtml(report({ stock_recap: STOCK })));
   const stock = modPart(d, "dv-stock");
   assert.ok(stock.includes("dv-stock-grid"), "股市用纵向网格");
   assert.equal((stock.match(/class="dv-stock-card/g) ?? []).length, 3, "A股/港股/美股三张卡");
   assert.ok(!stock.includes("stock-scroller"), "不得复用旧版横向长卡");
   assert.ok(stock.includes("上证指数") && stock.includes("恒生指数") && stock.includes("纳斯达克"), "三地核心指数齐全");
-});
-
-test("㉔-b 第三层股市开市折叠：只展开当日开市市场，未开市保留卡位可展开看上一开市日", () => {
+}],
+    ["㉔-b 第三层股市开市折叠：只展开当日开市市场，未开市保留卡位可展开看上一开市日", async () => {
   const recap: StockRecap = {
     ...STOCK,
     marketStatus: {
@@ -779,9 +890,8 @@ test("㉔-b 第三层股市开市折叠：只展开当日开市市场，未开�
   const stock2 = d2.slice(d2.indexOf('id="dv-stock"'), d2.indexOf('id="dv-domains"'));
   assert.equal((stock2.match(/今日未开市 · 点击查看上一开市日行情/g) ?? []).length, 3, "三地未开市 → 三个折叠卡位");
   assert.ok(stock2.includes("dv-stock-grid"), "整块股市模块仍在，不静默消失");
-});
-
-test("㉗ LLM brief 回填：核心判断 + 三件变化 + 经营重点两段式（旧 watch 并入建议）", () => {
+}],
+    ["㉗ LLM brief 回填：核心判断 + 三件变化 + 经营重点两段式（旧 watch 并入建议）", async () => {
   const bodies = [
     item("房贷利率下调", { url: "https://e.com/1", summary: "首套房贷利率下调。" }),
     item("跨境结算便利化", { url: "https://e.com/2", summary: "跨境试点扩容。" }),
@@ -814,9 +924,22 @@ test("㉗ LLM brief 回填：核心判断 + 三件变化 + 经营重点两段式
   assert.ok(!d.includes("<b>对经营意味着什么</b>") && !d.includes("<b>接下来关注什么</b>"), "旧三段式标题不再渲染");
   assert.ok(d.includes("对经营意味着什么 1") && d.includes("接下来关注什么 1"), "旧 impact/watch 文本并入经营应对建议，不丢内容");
   assert.ok(!modPart(d, "dv-core").includes("dv-scroller"), "核心判断不横滑");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("㉘ brief 选 3 条时不补回未选必读；音频仍只在旧版", () => {
+test("㉘ brief 选 3 条时不补回未选必读；音频仍只在旧版 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["㉘ brief 选 3 条时不补回未选必读；音频仍只在旧版", async () => {
   const must = Array.from({ length: 5 }, (_, i) => ({
     title: `事件 ${i + 1}`,
     why: `理由 ${i + 1}`,
@@ -861,9 +984,8 @@ test("㉘ brief 选 3 条时不补回未选必读；音频仍只在旧版", () =
     renderHtml(report(), { audio: { src: "audio/briefing.mp3", duration: "约 3 分钟" } }),
   );
   assert.ok(!noDecisionAudio.includes("decision-audio-player"), "腾讯失败时新版不出播放器");
-});
-
-test("㉕ 商机无 sources 时按标题找回当日条目：卡片外链 + 进入六大领域清单", () => {
+}],
+    ["㉕ 商机无 sources 时按标题找回当日条目：卡片外链 + 进入六大领域清单", async () => {
   const body = item("六大行全部落地股票回购增持贷款", {
     url: "https://e.com/bank",
     primary_domain: "customer_growth",
@@ -881,9 +1003,8 @@ test("㉕ 商机无 sources 时按标题找回当日条目：卡片外链 + 进�
   assert.ok(opp.includes('href="https://e.com/bank"'), "来源标记可点原文");
   const domains = d.slice(d.indexOf('id="dv-domains"'));
   assert.ok(domains.includes("六大行全部落地股票回购增持贷款"), "新版重要商机必须进入领域清单");
-});
-
-test("㉖ IPO 线索与旧版同源：走 topGdIpo（广东 + 7 天窗口），非广东条目不混入", () => {
+}],
+    ["㉖ IPO 线索与旧版同源：走 topGdIpo（广东 + 7 天窗口），非广东条目不混入", async () => {
   const gd = item("深鹏科技：IPO注册生效（拟北交所）", { url: "https://e.com/ipo-gd", tags: ["粤"] });
   const other = item("浙江某科技 IPO 受理", { url: "https://e.com/ipo-other", tags: [] });
   const d = decisionPart(
@@ -892,6 +1013,17 @@ test("㉖ IPO 线索与旧版同源：走 topGdIpo（广东 + 7 天窗口），�
   const ipo = modPart(d, "dv-ipo");
   assert.ok(ipo.includes("深鹏科技"), "广东 IPO 线索保留");
   assert.ok(!ipo.includes("浙江某科技"), "非广东条目不得进入新旧任一版的 IPO 集合");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-01 sc：商机事实由头（basis）——
@@ -914,7 +1046,9 @@ test("㉜ 商机卡的「线索」由头：有 basis 才显示，缺省保持旧
 });
 
 // —— 2026-12-01 sc：商机内 IPO 分层（近 2 天提示 + 近 7 天留档）——
-test("㊱ IPO 分层：今天/昨天进提示区高亮，更早的折叠留档可查", () => {
+test("㊱ IPO 分层：今天/昨天进提示区高亮，更早的折叠留档可查 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["㊱ IPO 分层：今天/昨天进提示区高亮，更早的折叠留档可查", async () => {
   const fresh = item("深鹏科技：IPO注册生效（拟北交所）", { url: "https://e.com/ipo-fresh", tags: ["粤"] });
   const fresh2 = item("深达威：IPO注册生效（拟北交所）", { url: "https://e.com/ipo-fresh2", tags: ["粤"] });
   const old = item("飞扬骏研：辅导验收 [深圳证监局]", { url: "https://e.com/ipo-old", tags: ["粤"] });
@@ -934,9 +1068,8 @@ test("㊱ IPO 分层：今天/昨天进提示区高亮，更早的折叠留档�
   const freshSeg = ipo.slice(ipo.indexOf('is-fresh"'), ipo.indexOf('dv-ipo-archive'));
   assert.ok(freshSeg.includes("深鹏科技") && freshSeg.includes("深达威"), "两条近期都在提示区");
   assert.ok(!freshSeg.includes("飞扬骏研"), "往期不混进提示区");
-});
-
-test("㊲ IPO 分层：全部在 2 天内 → 不渲染空的折叠区", () => {
+}],
+    ["㊲ IPO 分层：全部在 2 天内 → 不渲染空的折叠区", async () => {
   const recent = item("深鹏科技：IPO注册生效（拟北交所）", { url: "https://e.com/ipo-r", tags: ["粤"] });
   recent.date = "12/01";
   const d = decisionPart(renderHtml(report({
@@ -946,10 +1079,23 @@ test("㊲ IPO 分层：全部在 2 天内 → 不渲染空的折叠区", () => {
   const ipo = modPart(d, "dv-ipo");
   assert.ok(!ipo.includes("dv-ipo-archive"), "没有往期条目时不输出空折叠壳");
   assert.match(ipo, /近 2 天 1 条提示 · 近 7 天共 1 条/);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-01 sc：红筹线索沉底模块（老版有、新版此前缺失）——
-test("㊳ 红筹沉底：有台账数据即渲染，与老版同源；无数据不渲染不留死锚", () => {
+test("㊳ 红筹沉底：有台账数据即渲染，与老版同源；无数据不渲染不留死锚 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["㊳ 红筹沉底：有台账数据即渲染，与老版同源；无数据不渲染不留死锚", async () => {
   const panel = {
     entries: [],
     capturedAt: "2026-12-01T07:07:24+08:00",
@@ -970,9 +1116,8 @@ test("㊳ 红筹沉底：有台账数据即渲染，与老版同源；无数据�
   assert.ok(!without.includes('id="dv-redchip"'), "无数据不渲染空模块");
   const nav = (without.match(/<nav class="dv-quicknav"[\s\S]*?<\/nav>/) ?? [""])[0];
   assert.ok(!nav.includes("dv-redchip"), "无数据时导航不留死锚");
-});
-
-test("页面商机洞察上限 5 条，与口播对齐（sc 2026-12-03）", () => {
+}],
+    ["页面商机洞察上限 5 条，与口播对齐（sc 2026-12-03）", async () => {
   const ins = Array.from({ length: 6 }, (_, i) => ({
     topic: `页面商机${i + 1}`,
     impact: `影响说明${i + 1}，足够长以通过渲染过滤。`,
@@ -984,6 +1129,17 @@ test("页面商机洞察上限 5 条，与口播对齐（sc 2026-12-03）", () =
   const seg = html.slice(i, j < 0 ? i + 8000 : j);
   assert.ok(seg.includes("页面商机5"), "第 5 条应显示");
   assert.ok(!seg.includes("页面商机6"), "第 6 条不显示（上限 5）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-17 sc：页面只展示对业务最有帮助的阶段（底层链路不动，展示层过滤）——

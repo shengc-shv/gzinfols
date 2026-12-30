@@ -11,7 +11,9 @@ import test from "node:test";
 import { auditSpokenInsightsCoverage } from "../lib/services/enrich/executive-summary";
 import { groupInsightsForSpeech } from "../lib/services/voice/speech-lines";
 
-test("① 口播组名逐字取自卡面 group → 不做 unknownGroups 告警", () => {
+test("① 口播组名逐字取自卡面 group → 不做 unknownGroups 告警 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 口播组名逐字取自卡面 group → 不做 unknownGroups 告警", async () => {
   const audit = auditSpokenInsightsCoverage({
     insights: [
       { topic: "房贷贴息客群清单梳理", group: "本地消费场景", segments: ["零售AUM"] },
@@ -22,9 +24,8 @@ test("① 口播组名逐字取自卡面 group → 不做 unknownGroups 告警",
   });
   assert.deepEqual(audit.unknownGroups, [], "组名与卡面 group 一致，不应告警");
   assert.deepEqual(audit.uncoveredTopics, [], "两条 topic 均被念到");
-});
-
-test("② 口播自拟了卡面不存在的组名 → unknownGroups 命中（2026-09-30 实测场景）", () => {
+}],
+    ["② 口播自拟了卡面不存在的组名 → unknownGroups 命中（2026-09-30 实测场景）", async () => {
   // 卡面 6 条的 segments 只有三类客群、无 group → 「本地消费场景」不在可见标签集合里
   const audit = auditSpokenInsightsCoverage({
     insights: [
@@ -35,9 +36,22 @@ test("② 口播自拟了卡面不存在的组名 → unknownGroups 命中（202
       "零售AUM方面，房贷贴息客群清单梳理，本周梳理临穗客群清单。本地消费场景方面，东莞购房补贴联动按揭，本周联动家装分期。",
   });
   assert.deepEqual(audit.unknownGroups, ["本地消费场景"], "「本地消费场景」不在卡面标签集合 → 应告警");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 卡面有、口播没念 → uncoveredTopics 命中（反向断链）", () => {
+test("③ 卡面有、口播没念 → uncoveredTopics 命中（反向断链） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 卡面有、口播没念 → uncoveredTopics 命中（反向断链）", async () => {
   const audit = auditSpokenInsightsCoverage({
     insights: [
       { topic: "东盟客群跨境结算对接", segments: ["中高端客群(过亿资产)"] },
@@ -46,17 +60,29 @@ test("③ 卡面有、口播没念 → uncoveredTopics 命中（反向断链）"
     spokenInsights: "高端客户方面，离岸金融体系化布局，本周更新私行产品准入清单。",
   });
   assert.deepEqual(audit.uncoveredTopics, ["东盟客群跨境结算对接"], "没被念到的 topic 应列出");
-});
-
-test("④ 兜底名（其他机会 / 其他业务线）不算 unknownGroups —— 避免噪音告警", () => {
+}],
+    ["④ 兜底名（其他机会 / 其他业务线）不算 unknownGroups —— 避免噪音告警", async () => {
   const audit = auditSpokenInsightsCoverage({
     insights: [{ topic: "某条无线索商机" }],
     spokenInsights: "其他机会方面，某条无线索商机，本周先摸底。",
   });
   assert.deepEqual(audit.unknownGroups, [], "两个兜底名都是允许的");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ 空输入 / 无口播 → 一律不告警（优雅降级）", () => {
+test("⑤ 空输入 / 无口播 → 一律不告警（优雅降级） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ 空输入 / 无口播 → 一律不告警（优雅降级）", async () => {
   assert.deepEqual(auditSpokenInsightsCoverage({}), { unknownGroups: [], uncoveredTopics: [] });
   assert.deepEqual(
     auditSpokenInsightsCoverage({ insights: [{ topic: "x" }], spokenInsights: "  " }),
@@ -66,9 +92,8 @@ test("⑤ 空输入 / 无口播 → 一律不告警（优雅降级）", () => {
     auditSpokenInsightsCoverage({ insights: [], spokenInsights: "零售AUM方面，A，本周做B。" }),
     { unknownGroups: [], uncoveredTopics: [] },
   );
-});
-
-test("⑥ 口播组名 = 卡面 group（标签同源）：groupInsightsForSpeech 逐字使用 group", () => {
+}],
+    ["⑥ 口播组名 = 卡面 group（标签同源）：groupInsightsForSpeech 逐字使用 group", async () => {
   const groups = groupInsightsForSpeech([
     { topic: "房贷贴息客群清单梳理", impact: "临穗客群资金留存的窗口在假期前", group: "本地消费场景", segments: ["零售AUM"] },
     { topic: "东莞购房补贴联动按揭", impact: "按揭与家装的联动需求集中在补贴期内", group: "本地消费场景", segments: ["零售AUM"] },
@@ -77,6 +102,17 @@ test("⑥ 口播组名 = 卡面 group（标签同源）：groupInsightsForSpeech
   assert.equal(groups.length, 2, "同 group 合成一组");
   assert.equal(groups[0]!.label, "本地消费场景", "组名逐字用 group（与卡面 chip 同源）");
   assert.equal(groups[1]!.label, "普惠小微");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("⑦ 无 group 时回落既有客群短名（行为不变）", () => {

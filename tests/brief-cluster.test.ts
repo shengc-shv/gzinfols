@@ -45,7 +45,9 @@ function validPriority(ref: string) {
   };
 }
 
-test("簇候选（12-16）：默认 top8，m1=理财簇（c1 n=5）含同簇材料，URL 均在终稿 sections", () => {
+test("簇候选（12-16）：默认 top8，m1=理财簇（c1 n=5）含同簇材料，URL 均在终稿 sections 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["簇候选（12-16）：默认 top8，m1=理财簇（c1 n=5）含同簇材料，URL 均在终稿 sections", async () => {
   const report = fixtureReport("2026-12-16");
   const cc = collectClusterBriefCandidates(report);
   assert.equal(cc.length, BRIEF_CLUSTER_TOP_N);
@@ -63,9 +65,8 @@ test("簇候选（12-16）：默认 top8，m1=理财簇（c1 n=5）含同簇材�
   // 候选来自全部板块，不再等价于 must_read（K5 解耦前提）
   const mrUrls = new Set((report.must_read ?? []).map((m) => m.url));
   assert.ok(cc.some((c) => c.url && !mrUrls.has(c.url)), "簇候选应覆盖 must_read 之外条目");
-});
-
-test("簇提示词：含一簇一条/固定 4 条/每簇最多 1 槽 + 簇元信息；旧模式不含", () => {
+}],
+    ["簇提示词：含一簇一条/固定 4 条/每簇最多 1 槽 + 簇元信息；旧模式不含", async () => {
   const cc = collectClusterBriefCandidates(fixtureReport("2026-12-16"));
   const clusterPrompt = buildBriefPrompt(cc, undefined, { clusterMode: true });
   assert.match(clusterPrompt.system, /每簇最多 1 槽/);
@@ -76,9 +77,22 @@ test("簇提示词：含一簇一条/固定 4 条/每簇最多 1 槽 + 簇元信
   const oldPrompt = buildBriefPrompt(collectBriefCandidates(fixtureReport("2026-12-16")));
   assert.doesNotMatch(oldPrompt.prompt, /簇:c1/);
   assert.doesNotMatch(oldPrompt.system, /每簇最多 1 槽/);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("簇解析：同簇第二条丢弃、最多 4 槽、不足 4 槽视为不合格、回填 clusterId", () => {
+test("簇解析：同簇第二条丢弃、最多 4 槽、不足 4 槽视为不合格、回填 clusterId 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["簇解析：同簇第二条丢弃、最多 4 槽、不足 4 槽视为不合格、回填 clusterId", async () => {
   const cands = [
     cand("m1", "c1", "https://e.com/u1", "理财一"),
     cand("m2", "c1", "https://e.com/u2", "理财二（同簇）"),
@@ -122,9 +136,8 @@ test("簇解析：同簇第二条丢弃、最多 4 槽、不足 4 槽视为不�
   );
   assert.ok(legacy);
   assert.equal(legacy.priorities.length, 3);
-});
-
-test("buildBrief：enforce 走簇候选与簇提示词，产出的 priorities 带 clusterId", async () => {
+}],
+    ["buildBrief：enforce 走簇候选与簇提示词，产出的 priorities 带 clusterId", async () => {
   const report = fixtureReport("2026-12-16");
   let seenPrompt = "";
   const raw = JSON.stringify({
@@ -145,9 +158,22 @@ test("buildBrief：enforce 走簇候选与簇提示词，产出的 priorities �
   assert.match(seenPrompt, /簇:c1（5条材料/);
   assert.equal(b.priorities.length, BRIEF_CLUSTER_TARGET_PRIORITIES);
   assert.equal(b.priorities[0].clusterId, "c1");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("buildBrief：shadow 只记日志、沿用旧 must_read 候选与旧提示词（产物零变化）", async () => {
+test("buildBrief：shadow 只记日志、沿用旧 must_read 候选与旧提示词（产物零变化） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["buildBrief：shadow 只记日志、沿用旧 must_read 候选与旧提示词（产物零变化）", async () => {
   const report = fixtureReport("2026-12-16");
   const logs: string[] = [];
   let seenPrompt = "";
@@ -172,10 +198,8 @@ test("buildBrief：shadow 只记日志、沿用旧 must_read 候选与旧提示�
   assert.equal(b.priorities.length, 3);
   assert.ok(b.priorities.every((p) => !p.clusterId));
   assert.ok(logs.some((m) => /簇候选（shadow，不改产物）/.test(m)));
-});
-
-
-test("K5 守卫：重点与必读完全同集合 → 第 4 槽替换为非必读候选簇；无可用候选则保持并告警", () => {
+}],
+    ["K5 守卫：重点与必读完全同集合 → 第 4 槽替换为非必读候选簇；无可用候选则保持并告警", async () => {
   const mustRead = [1, 2, 3, 4].map((i) => ({ title: `必读${i}`, url: `https://e.com/u${i}` }));
   const cands = [1, 2, 3, 4, 5].map((i) => cand(`m${i}`, `c${i}`, `https://e.com/u${i}`, `候选${i}事件`));
   const brief = {
@@ -208,6 +232,17 @@ test("K5 守卫：重点与必读完全同集合 → 第 4 槽替换为非必读
     fixed2.priorities.map((p) => p.url),
     brief.priorities.map((p) => p.url),
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("簇提示词：附【今日必读】清单 + 7b 不得同集合规则", () => {

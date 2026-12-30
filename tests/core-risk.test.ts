@@ -33,7 +33,9 @@ const RISK = {
   delta: { state: "followup" as const, issueNo: 10, confidence: "low" as const },
 };
 
-test("① 核心判断以风险为主线 → 关联成立，依据为实义 bigram", () => {
+test("① 核心判断以风险为主线 → 关联成立，依据为实义 bigram 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 核心判断以风险为主线 → 关联成立，依据为实义 bigram", async () => {
   const r = base({
     brief: {
       core_judgment:
@@ -47,9 +49,8 @@ test("① 核心判断以风险为主线 → 关联成立，依据为实义 bigr
   assert.ok(link.anchors.length >= 2, "至少两个实义锚点");
   assert.ok(link.anchors.includes("代理") && link.anchors.includes("理赔"), "锚点可追溯");
   assert.equal(link.priorityIndex, undefined, "未进经营重点");
-});
-
-test("② 只顺带提一句风险 → 不关联；无风险 / 无核心判断 → 不关联", () => {
+}],
+    ["② 只顺带提一句风险 → 不关联；无风险 / 无核心判断 → 不关联", async () => {
   const noHit = base({
     brief: { core_judgment: "今日主线是存款计息口径调整与互换便利投放，客群沟通口径需同步更新。", priorities: [] },
     risk: RISK,
@@ -64,9 +65,22 @@ test("② 只顺带提一句风险 → 不关联；无风险 / 无核心判断 �
 
   assert.equal(linkCoreRisk(base({ brief: { core_judgment: "", priorities: [] }, risk: RISK })), undefined);
   assert.equal(linkCoreRisk(base({ brief: { core_judgment: "代理理赔五类陷阱", priorities: [] } })), undefined);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 纯续报风险关联后不升级：无极高风险徽标、无 promotedRisk 置顶", () => {
+test("③ 纯续报风险关联后不升级：无极高风险徽标、无 promotedRisk 置顶 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 纯续报风险关联后不升级：无极高风险徽标、无 promotedRisk 置顶", async () => {
   const r = base({
     brief: {
       core_judgment: "今日主判断在风险侧：监管点名代理理赔五类陷阱，销售适当性留痕成为最紧的合规变量。",
@@ -86,9 +100,8 @@ test("③ 纯续报风险关联后不升级：无极高风险徽标、无 promot
   assert.ok(!core.includes("监管点名医院揽客式"), "不重复讲一遍事实");
   assert.ok(!core.includes("极高风险"), "纯续报不升级为极高风险");
   assert.equal(r.promotedRisk, undefined, "不改报告原有兜底字段");
-});
-
-test("④ 风险已进经营重点 → 摘要条只给引用，不重复事实", () => {
+}],
+    ["④ 风险已进经营重点 → 摘要条只给引用，不重复事实", async () => {
   const r = base({
     brief: {
       core_judgment: "今日主判断在风险侧：监管点名代理理赔五类陷阱，销售适当性留痕成为最紧的合规变量。",
@@ -115,4 +128,15 @@ test("④ 风险已进经营重点 → 摘要条只给引用，不重复事实",
   assert.ok(core.includes('href="#dv-priority-1"'), "改为引用入口（跳到经营重点 #1 并展开）");
   assert.ok(core.includes("关联风险已纳入经营重点 #1"), "引用文案明确指向经营重点");
   assert.ok(!core.includes("监管点名医院揽客式"), "不重复讲一遍事实");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

@@ -52,7 +52,9 @@ function report(items: ReportItem[]): DailyReport {
 
 const levels = (r: DailyReport) => (r.sections.gz_local ?? []).map((i) => i.importance);
 
-test("A1b：2 级按 50 分绝对线保底（非 Top3 中 ≥50 → 2 级，<50 → 1 级）", () => {
+test("A1b（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["A1b：2 级按 50 分绝对线保底（非 Top3 中 ≥50 → 2 级，<50 → 1 级）", async () => {
   assert.equal(IMPORTANCE_LEVEL2_MIN_SCORE, 50, "2 级保底线应为 50");
   const items = [
     // 4 条高分（约 71 / 66）+ 2 条低分（约 21 / 15）
@@ -70,17 +72,29 @@ test("A1b：2 级按 50 分绝对线保底（非 Top3 中 ≥50 → 2 级，<50 
   const byTitle = new Map((recalibrateImportance(report(items)).sections.gz_local ?? []).map((i) => [i.title_cn, i.importance]));
   assert.equal(byTitle.get("信贷投放动态3"), 2);
   assert.equal(byTitle.get("某公司举办员工运动会"), 1);
-});
-
-test("A1b：高分条目多时不再按 30% 比例硬切（跨日可比的绝对阈值）", () => {
+}],
+    ["A1b：高分条目多时不再按 30% 比例硬切（跨日可比的绝对阈值）", async () => {
   const items = Array.from({ length: 10 }, (_, i) => item(i, `广州银行财富管理要闻${i}`));
   const lv = levels(recalibrateImportance(report(items)));
   assert.equal(lv.filter((x) => x === 3).length, 3);
   assert.equal(lv.filter((x) => x === 2).length, 7, "剩余高分条目全部 2 级（不因比例被降为 1 级）");
   assert.equal(lv.filter((x) => x === 1).length, 0, "无 <50 条目则没有 1 级");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("A1b：真实报告回放：Top3=3 级，其余严格按 50 分线分 2/1 级，值得一扫只收 ≥2 级", () => {
+test("A1b（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["A1b：真实报告回放：Top3=3 级，其余严格按 50 分线分 2/1 级，值得一扫只收 ≥2 级", async () => {
   const p = path.resolve(process.cwd(), "history/2026-12-20/2026-12-20.json");
   if (!fs.existsSync(p)) return;
   const raw = JSON.parse(fs.readFileSync(p, "utf8")) as DailyReport;
@@ -101,12 +115,22 @@ test("A1b：真实报告回放：Top3=3 级，其余严格按 50 分线分 2/1 �
   const glance = selectGlanceItems(rep);
   assert.ok(glance.length > 0 && glance.length <= 8, "值得一扫应有内容且不超过上限 8");
   assert.ok(glance.every((i) => (i.importance ?? 0) >= 2), "值得一扫不得收 1 级条目");
-});
-
-test("A1b：幂等（同一报告重算结果一致）", () => {
+}],
+    ["A1b：幂等（同一报告重算结果一致）", async () => {
   const r = report(Array.from({ length: 12 }, (_, i) => item(i, `私行客户需求${i}`)));
   const a = recalibrateImportance(r);
   assert.deepEqual(recalibrateImportance(a).sections, a.sections, "重复调用结果必须一致");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("A1b：空报告 / 单条安全，不抛错", () => {

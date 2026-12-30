@@ -25,7 +25,9 @@ function withTempDir(fn: (dir: string) => void): void {
   }
 }
 
-test("saveEventMemory：ipoVoicing 并集写——后写者不抹掉先写者已记录的日期", () => {
+test("saveEventMemory（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["saveEventMemory：ipoVoicing 并集写——后写者不抹掉先写者已记录的日期", async () => {
   withTempDir((dir) => {
     // 写者 A：记录 企业X 在 09-15 被口播
     saveEventMemory(
@@ -41,9 +43,8 @@ test("saveEventMemory：ipoVoicing 并集写——后写者不抹掉先写者已
     assert.deepEqual(after.ipoVoicing?.["企业X"], ["2026-09-15"], "先写者的日期不得被抹掉");
     assert.deepEqual(after.ipoVoicing?.["企业Y"], ["2026-09-16"]);
   });
-});
-
-test("saveEventMemory：同企业多日期并集去重且有序", () => {
+}],
+    ["saveEventMemory：同企业多日期并集去重且有序", async () => {
   withTempDir((dir) => {
     saveEventMemory(
       { ...emptyMemory(), ipoVoicing: { 企业X: ["2026-09-16"] } },
@@ -56,6 +57,17 @@ test("saveEventMemory：同企业多日期并集去重且有序", () => {
     const after = loadEventMemory({ baseDir: dir });
     assert.deepEqual(after.ipoVoicing?.["企业X"], ["2026-09-15", "2026-09-16"]);
   });
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("saveEventMemory：events 不并集（保持「最新状态」语义，避免复活已淘汰事件）", () => {

@@ -64,7 +64,9 @@ function runBuildSite(cwd: string) {
   return spawnSync(process.execPath, [SCRIPT], { cwd, encoding: "utf8" });
 }
 
-test("发布链路契约：链接改写 / 各期汇集 / 站点根文件 / 内部数据排除", () => {
+test("发布链路契约（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["发布链路契约：链接改写 / 各期汇集 / 站点根文件 / 内部数据排除", async () => {
   const dir = makeFixture();
   try {
     const r = runBuildSite(dir);
@@ -119,9 +121,8 @@ test("发布链路契约：链接改写 / 各期汇集 / 站点根文件 / 内�
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("发布链路契约：找不到任何报告目录时应失败（不得产出空站点误导发布）", () => {
+}],
+    ["发布链路契约：找不到任何报告目录时应失败（不得产出空站点误导发布）", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "build-site-empty-"));
   try {
     fs.mkdirSync(path.join(dir, "assets"), { recursive: true });
@@ -132,4 +133,15 @@ test("发布链路契约：找不到任何报告目录时应失败（不得产�
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

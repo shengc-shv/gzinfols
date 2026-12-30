@@ -57,7 +57,9 @@ function panelIds(html: string): string[] {
   return [...new Set(html.match(/id="p-[a-z]+"/g) ?? [])].map((s) => s.slice(4, -1));
 }
 
-test("④ 摘要区卡片必须有站内锚点（主题跟踪节点靠它点回具体卡片）", () => {
+test("④ 摘要区卡片必须有站内锚点（主题跟踪节点靠它点回具体卡片） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["④ 摘要区卡片必须有站内锚点（主题跟踪节点靠它点回具体卡片）", async () => {
   // 2026-10-19 实测：主题页 118 个节点里 17 个点进去**找不到锚点**，其中 14 个是摘要区的
   // 商机/必读卡 —— 渲染层当时只给板块卡加了 id（report-item.ts），摘要区三处（必读/
   // 商机/风险）漏了 → 主题时间线点回原文只能落在页面顶部。
@@ -84,9 +86,8 @@ test("④ 摘要区卡片必须有站内锚点（主题跟踪节点靠它点回�
   // 否则锚点会跳到摘要副本上（读者以为点错了）。
   const bodyIdCount = (html.match(new RegExp(`id="${itemIdOf(bodyUrl)}"`, "g")) ?? []).length;
   assert.equal(bodyIdCount, 1, "同一 url 全页只能有一个 id（正文卡），摘要区不得重复");
-});
-
-test("① 非空板块的条目必须出现在产物中（板块不得静默吞条）", () => {
+}],
+    ["① 非空板块的条目必须出现在产物中（板块不得静默吞条）", async () => {
   const titles: Record<string, string> = {
     gz_local: "广州首套房贷利率下调",
     biz_insight: "银行理财规模回升至年内高位",
@@ -107,9 +108,8 @@ test("① 非空板块的条目必须出现在产物中（板块不得静默吞�
     ["p-biz", "p-gz", "p-ipo", "p-pol", "p-tech"],
     "五个板块非空时应有对应面板（stock_news 空 → 无 p-stock）",
   );
-});
-
-test("①b 展示层地域标签不得露出简称「粤」——统一为「广东」或注册城市", () => {
+}],
+    ["①b 展示层地域标签不得露出简称「粤」——统一为「广东」或注册城市", async () => {
   const r = report();
   r.sections.ipo = [
     item("甲：IPO辅导备案（拟创业板）", { tags: ["粤"] }), // 无 ipoCity → 广东
@@ -125,9 +125,22 @@ test("①b 展示层地域标签不得露出简称「粤」——统一为「广
   assert.ok(labels.includes("深圳市"), "有 ipoCity 时保留注册城市（既有设计，勿回退）");
   // 内部标识不变：data-tags 仍是「粤」（音频识别 / exec-pool / 筛选依赖它）
   assert.ok(html.includes('data-tags="粤"'), "内部 data-tags 必须保留「粤」，只改展示文案");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("② 空板块不渲染面板，但 gz_local 常驻；D5 tech 默认常驻空态（TECH_EMPTY=off 可回退隐藏）", () => {
+test("② 空板块不渲染面板，但 gz_local 常驻；D5 tech 默认常驻空态（TECH_EMPTY=off 可回退隐藏） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["② 空板块不渲染面板，但 gz_local 常驻；D5 tech 默认常驻空态（TECH_EMPTY=off 可回退隐藏）", async () => {
   const r = report();
   r.sections.biz_insight = [item("银行理财规模回升")];
   const html = renderHtml(r);
@@ -147,15 +160,13 @@ test("② 空板块不渲染面板，但 gz_local 常驻；D5 tech 默认常驻�
   assert.ok(md.includes("## 科技前沿") && md.includes("（今日暂无科技前沿）"), "md 应保留科技前沿空态小节");
   const mdOff = renderMarkdown(r, { techEmpty: false });
   assert.ok(!mdOff.includes("科技前沿"), "TECH_EMPTY=off 时 md 不出现科技前沿小节");
-});
-
-test("③ 空 sections 的退化输入不得抛错", () => {
+}],
+    ["③ 空 sections 的退化输入不得抛错", async () => {
   const html = renderHtml(report());
   assert.ok(html.includes("<!doctype html>"), "仍应产出完整文档");
   assert.deepEqual(panelIds(html), ["p-gz", "p-tech"], "剩余常驻面板：广州本地 + 科技前沿空态");
-});
-
-test("④ CSS 自定义属性自洽：裸 var(--x)（无 fallback）必须已定义", () => {
+}],
+    ["④ CSS 自定义属性自洽：裸 var(--x)（无 fallback）必须已定义", async () => {
   const r = report();
   r.sections.tech = [item("AI 大模型驱动金融科技升级")];
   const html = renderHtml(r);
@@ -170,18 +181,30 @@ test("④ CSS 自定义属性自洽：裸 var(--x)（无 fallback）必须已定
     `存在「裸引用但未定义」的 CSS 变量（该声明会整体失效）：${undef.join(", ")}`,
   );
   assert.ok(defined.size > 10, `应确实定义了 CSS 变量（实测 ${defined.size} 个），否则本断言形同虚设`);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑧ 合规：产物不得出现任何加密资产相关字样（零容忍红线）", () => {
+test("⑧ 合规：产物不得出现任何加密资产相关字样（零容忍红线） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑧ 合规：产物不得出现任何加密资产相关字样（零容忍红线）", async () => {
   const r = report();
   r.sections.tech = [item("科技前沿条目")];
   const html = renderHtml(r);
   for (const bad of ["crypto", "fear-greed", "fg-fear", "fg-greed", "BTC", "加密", "币圈"]) {
     assert.ok(!html.includes(bad), `产物中出现加密资产相关字样：${bad}`);
   }
-});
-
-test("⑤ 命名脱敏：产物不得出现主体缩写与历史项目代号", () => {
+}],
+    ["⑤ 命名脱敏：产物不得出现主体缩写与历史项目代号", async () => {
   const r = report();
   r.sections.tech = [item("科技前沿条目")];
   const html = renderHtml(r);
@@ -189,9 +212,8 @@ test("⑤ 命名脱敏：产物不得出现主体缩写与历史项目代号", (
     assert.ok(!html.includes(bad), `产物中出现应被脱敏的字样：${bad}`);
   }
   assert.ok(html.includes("--accent-brand"), "应使用脱敏后的变量名 --accent-brand");
-});
-
-test("⑥ og:image 契约：注入则输出绝对地址，缺省则完全不输出，且永不指向他仓", () => {
+}],
+    ["⑥ og:image 契约：注入则输出绝对地址，缺省则完全不输出，且永不指向他仓", async () => {
   const r = report();
   const withBase = renderHtml(r, { baseUrl: "https://u.github.io/r/" });
   assert.ok(
@@ -209,6 +231,17 @@ test("⑥ og:image 契约：注入则输出绝对地址，缺省则完全不输�
   for (const html of [withBase, noBase]) {
     assert.ok(!html.includes("github.io/gzinfo"), "任何情况下都不得指向旧仓库 gzinfo（P1-2 回归）");
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("⑦ 渲染时刻只由注入决定：缺省不显示、注入走北京时间、不污染其他产物", () => {

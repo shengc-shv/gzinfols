@@ -78,7 +78,9 @@ function tmpdir(): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), "focus-ledger-"));
 }
 
-test("① buildFocusDay：M2/M3 进 hits，M1 只进 count；必读/商机/风险按 url 标注", () => {
+test("① buildFocusDay：M2/M3 进 hits，M1 只进 count；必读/商机/风险按 url 标注 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① buildFocusDay：M2/M3 进 hits，M1 只进 count；必读/商机/风险按 url 标注", async () => {
   const strong = item("AUM 规模突破千亿"); // 核心词 + 领域 → M3
   const weak = item("理财经理日常管理", { primary_domain: undefined }); // 无信号 → M0/M1
   const rep: DailyReport = {
@@ -105,9 +107,8 @@ test("① buildFocusDay：M2/M3 进 hits，M1 只进 count；必读/商机/风�
   const cnt = day.focuses[0];
   assert.equal(cnt.high, 1);
   assert.ok(cnt.count >= cnt.high);
-});
-
-test("② 无命中条目不进 hits；无 url 的条目 itemId 留空串（不得用 itm-0 撞成一个 id）", () => {
+}],
+    ["② 无命中条目不进 hits；无 url 的条目 itemId 留空串（不得用 itm-0 撞成一个 id）", async () => {
   const a = item("AUM 规模突破千亿", { url: "" });
   const rep: DailyReport = {
     date: "2026-11-28",
@@ -120,9 +121,8 @@ test("② 无命中条目不进 hits；无 url 的条目 itemId 留空串（不�
   assert.equal(day?.hits.length, 1);
   assert.equal(day?.hits[0].itemId, "", "无 url 时留空，不用 itm-0");
   assert.equal(day?.hits[0].inMustRead, true, "必读无 url 时按标题逐字兜底匹配");
-});
-
-test("③ 无生效重点 → 不产出台账（不留空壳天，避免「当日 0 命中」的假信号）", () => {
+}],
+    ["③ 无生效重点 → 不产出台账（不留空壳天，避免「当日 0 命中」的假信号）", async () => {
   const rep: DailyReport = {
     date: "2026-11-28",
     hero_line: "",
@@ -131,9 +131,22 @@ test("③ 无生效重点 → 不产出台账（不留空壳天，避免「当�
     sections: { gz_local: [item("AUM 规模突破千亿")], biz_insight: [], policy_market: [], tech: [], ipo: [] },
   };
   assert.equal(buildFocusDay(rep, [], "f-00000001", "2026-11-28"), undefined);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("④ 同日重跑整天覆盖、多日累积、日期降序（不裁旧）", () => {
+test("④ 同日重跑整天覆盖、多日累积、日期降序（不裁旧） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["④ 同日重跑整天覆盖、多日累积、日期降序（不裁旧）", async () => {
   const day1 = { date: "2026-11-27", version: "f-a", focuses: [], hits: [{ focusId: "a26_aum" } as never] };
   const day1b = { date: "2026-11-27", version: "f-b", focuses: [], hits: [] };
   const day2 = { date: "2026-11-28", version: "f-b", focuses: [], hits: [{ focusId: "a26_aum" } as never] };
@@ -148,9 +161,8 @@ test("④ 同日重跑整天覆盖、多日累积、日期降序（不裁旧）"
   assert.equal(l.days.find((d) => d.date === "2026-11-27")?.version, "f-b", "版本也一起替换");
   assert.equal(l.updatedAt, "2026-11-28");
   assert.deepEqual(focusLedgerSummary(l), { days: 2, hits: 1, latest: "2026-11-28" });
-});
-
-test("⑤ 版本归档：同版本只更新 lastSeen（定义以首见为准）、可多版本并存、只增不减", () => {
+}],
+    ["⑤ 版本归档：同版本只更新 lastSeen（定义以首见为准）、可多版本并存、只增不减", async () => {
   const f1 = [focus()];
   let a = emptyVersionArchive();
   a = archiveFocusVersion(a, { version: "f-a", date: "2026-11-27", focuses: f1 });
@@ -171,18 +183,30 @@ test("⑤ 版本归档：同版本只更新 lastSeen（定义以首见为准）�
   assert.equal(a.versions.length, 2);
   assert.equal(a.versions[0].focuses[0].name, "AUM 规模与结构优化", "旧版本定义不随改名回溯");
   assert.equal(a.versions[1].focuses[0].name, "改名后");
-});
-
-test("⑥ 版本归档有上限（配置改得再勤也不无限增长）", () => {
+}],
+    ["⑥ 版本归档有上限（配置改得再勤也不无限增长）", async () => {
   let a = emptyVersionArchive();
   for (let i = 0; i < MAX_FOCUS_VERSIONS + 5; i++) {
     a = archiveFocusVersion(a, { version: `f-${i}`, date: "2026-11-28", focuses: [] });
   }
   assert.equal(a.versions.length, MAX_FOCUS_VERSIONS);
   assert.equal(a.versions[a.versions.length - 1].version, `f-${MAX_FOCUS_VERSIONS + 4}`, "保留最新的");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑦ 三态读取：缺文件=missing 可写回；坏 JSON=corrupt 且拒绝写回（历史不得被静默清空）", () => {
+test("⑦ 三态读取：缺文件=missing 可写回；坏 JSON=corrupt 且拒绝写回（历史不得被静默清空） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑦ 三态读取：缺文件=missing 可写回；坏 JSON=corrupt 且拒绝写回（历史不得被静默清空）", async () => {
   const dir = tmpdir();
   const file = path.join(dir, "focus-ledger.json");
 
@@ -202,17 +226,15 @@ test("⑦ 三态读取：缺文件=missing 可写回；坏 JSON=corrupt 且拒�
   assert.match(bad.error ?? "", /focus-ledger\.json/);
   // 调用方（recordFocusRun）遇 corrupt 直接 return，不写回 —— 这里断言原文件未被改动
   assert.equal(fs.readFileSync(file, "utf8"), '{"days": [');
-});
-
-test("⑧ 版本归档结构不完整也判 corrupt（半写截断常表现为字段缺失）", () => {
+}],
+    ["⑧ 版本归档结构不完整也判 corrupt（半写截断常表现为字段缺失）", async () => {
   const dir = tmpdir();
   const file = path.join(dir, "versions.json");
   fs.writeFileSync(file, '{"version":1,"updatedAt":"2026-11-28"}', "utf8");
   const r = readVersionArchive(file);
   assert.equal(r.state, "corrupt");
-});
-
-test("⑨ 打标与台账同源：report.focus 的计数与台账 focuses 逐条相等（同一批资讯不得两套口径）", () => {
+}],
+    ["⑨ 打标与台账同源：report.focus 的计数与台账 focuses 逐条相等（同一批资讯不得两套口径）", async () => {
   const rep: DailyReport = {
     date: "2026-11-28",
     hero_line: "",
@@ -234,9 +256,22 @@ test("⑨ 打标与台账同源：report.focus 的计数与台账 focuses 逐条
     day.focuses.map((f) => [f.id, f.count, f.high]),
     tagged.focus.items.map((f) => [f.id, f.count, f.high]),
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑩ recordFocusRun：写台账 + 归档版本；同日重跑不重复、跨日累积", () => {
+test("⑩ recordFocusRun：写台账 + 归档版本；同日重跑不重复、跨日累积 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑩ recordFocusRun：写台账 + 归档版本；同日重跑不重复、跨日累积", async () => {
   const dir = tmpdir();
   const files = { ledger: path.join(dir, "ledger.json"), versions: path.join(dir, "versions.json") };
   const rep: DailyReport = {
@@ -267,9 +302,8 @@ test("⑩ recordFocusRun：写台账 + 归档版本；同日重跑不重复、�
   assert.equal(v3.data.versions.length, 1);
   assert.equal(v3.data.versions[0].firstSeen, "2026-11-28");
   assert.equal(v3.data.versions[0].lastSeen, "2026-11-29");
-});
-
-test("⑪ recordFocusRun：台账损坏时拒绝写回（历史原样保留），无重点时一个文件都不建", () => {
+}],
+    ["⑪ recordFocusRun：台账损坏时拒绝写回（历史原样保留），无重点时一个文件都不建", async () => {
   const dir = tmpdir();
   const files = { ledger: path.join(dir, "ledger.json"), versions: path.join(dir, "versions.json") };
   fs.writeFileSync(files.ledger, '{"days": ', "utf8");
@@ -287,4 +321,15 @@ test("⑪ recordFocusRun：台账损坏时拒绝写回（历史原样保留）�
   const files2 = { ledger: path.join(dir2, "ledger.json"), versions: path.join(dir2, "versions.json") };
   recordFocusRun(rep, [], "", undefined, files2);
   assert.ok(!fs.existsSync(files2.ledger) && !fs.existsSync(files2.versions), "引擎关/无配置 → 不留空壳天");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

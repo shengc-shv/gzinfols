@@ -70,7 +70,9 @@ function report(): DailyReport {
   } as unknown as DailyReport;
 }
 
-test("① R2 必读↔商机：同源条目的 impact 复述被剥离（只剩「客群 + 主题」）", () => {
+test("① R2 必读↔商机：同源条目的 impact 复述被剥离（只剩「客群 + 主题」） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① R2 必读↔商机：同源条目的 impact 复述被剥离（只剩「客群 + 主题」）", async () => {
   const synced = syncNarration(exec());
   const withImpact: ExecutiveSummary = {
     ...synced,
@@ -85,9 +87,8 @@ test("① R2 必读↔商机：同源条目的 impact 复述被剥离（只剩�
   assert.ok(out.spoken_insights?.includes("存续规模达25.75万亿元"), "非同源商机的 impact 保持完整");
   assert.ok(!/窗口，。|窗口，$/.test(out.spoken_insights ?? ""), "剥离时不留下悬空逗号");
   assert.ok(out.spoken_insights?.includes("第二，其他机会方面，私募高净值配置动向"), "条数不减");
-});
-
-test("② ⛔ R1 回归锁（2026-09-28 实证）：定调含必读标题时，必读 why 不得被剥", () => {
+}],
+    ["② ⛔ R1 回归锁（2026-09-28 实证）：定调含必读标题时，必读 why 不得被剥", async () => {
   // 09-28 实测：定调维度含「公募基金规模达39.63万亿」→ 与必读共享硬事实 `#39.63万亿`
   // → 旧 R1 命中 → why 被剥，必读只剩光秃秃标题（车里听的行领导就此丢掉「为什么重要」）。
   // R1 已删除，本测试守住「不得复活」。
@@ -110,9 +111,22 @@ test("② ⛔ R1 回归锁（2026-09-28 实证）：定调含必读标题时，�
   );
   assert.equal(stats.savedChars, 0, "不应有任何剥离");
   assert.ok(formatOverlapLog(stats).includes("未发现同源重复"));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 游标前向匹配：两条 impact 文本相同时，删中的必须是「同源那一条」", () => {
+test("③ 游标前向匹配：两条 impact 文本相同时，删中的必须是「同源那一条」 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 游标前向匹配：两条 impact 文本相同时，删中的必须是「同源那一条」", async () => {
   // 隐患：若用 indexOf 从头找，两条 impact 文案相同（LLM 偶发）时会误删**前一条**的解读。
   const same = "同样的影响描述";
   const ex: ExecutiveSummary = {
@@ -130,9 +144,8 @@ test("③ 游标前向匹配：两条 impact 文本相同时，删中的必须�
   assert.equal((text.match(new RegExp(same, "g")) ?? []).length, 1, "只该剩一条 impact");
   assert.ok(text.indexOf(same) < text.indexOf("第二条"), "留下来的必须是**前一条**（非同源那条）的 impact");
   assert.ok(text.includes("第一条") && text.includes("第二条"), "两条 topic 均保留（不删条）");
-});
-
-test("④ 不删条：收敛只压缩单条内部文本，每条 topic/title 仍必须出现在稿中", () => {
+}],
+    ["④ 不删条：收敛只压缩单条内部文本，每条 topic/title 仍必须出现在稿中", async () => {
   const ex = exec();
   const synced = syncNarration(ex);
   const { exec: out } = condenseSpeech(synced);
@@ -143,9 +156,22 @@ test("④ 不删条：收敛只压缩单条内部文本，每条 topic/title 仍
     assert.ok(out.spoken_insights!.includes(it.topic!), `商机「${it.topic}」须保留`);
   }
   assert.equal((out.spoken_insights!.match(/美元货架与结汇窗口/g) ?? []).length, 1, "不得产生重复条目");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ 幂等 + 不 mutate 入参（纯函数约定）", () => {
+test("⑤ 幂等 + 不 mutate 入参（纯函数约定） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ 幂等 + 不 mutate 入参（纯函数约定）", async () => {
   const synced = syncNarration(exec());
   const snapshot = JSON.stringify(synced);
   const once = condenseSpeech(synced);
@@ -153,18 +179,30 @@ test("⑤ 幂等 + 不 mutate 入参（纯函数约定）", () => {
   const twice = condenseSpeech(once.exec);
   assert.equal(twice.stats.savedChars, 0, "再收敛一次无可省（幂等）");
   assert.equal(twice.exec.spoken_insights, once.exec.spoken_insights);
-});
-
-test("⑥ 边界：spoken_* 缺省时不得凭空生成（生成口径只归 syncNarration）", () => {
+}],
+    ["⑥ 边界：spoken_* 缺省时不得凭空生成（生成口径只归 syncNarration）", async () => {
   const bare: ExecutiveSummary = { hero_line: "美联储10月加息概率逼近七成", must_read: exec().must_read, insights: exec().insights };
   const { exec: out, stats } = condenseSpeech(bare);
   assert.equal(out.spoken_must_read, undefined, "缺省不生成");
   assert.equal(out.spoken_insights, undefined);
   assert.equal(stats.savedChars, 0);
   assert.ok(formatOverlapLog(stats).includes("未发现同源重复"), "日志口径可读");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑦ 分端口径回归锁：必读逐条 1:1、商机按客群归并（各有单一实现）", () => {
+test("⑦ 分端口径回归锁：必读逐条 1:1、商机按客群归并（各有单一实现） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑦ 分端口径回归锁：必读逐条 1:1、商机按客群归并（各有单一实现）", async () => {
   const ex = exec();
   const out = syncNarration(ex);
   const expectedMr =
@@ -177,9 +215,8 @@ test("⑦ 分端口径回归锁：必读逐条 1:1、商机按客群归并（各
   assert.ok(!out.spoken_insights!.includes("。。"), "不得出现双句号");
   assert.equal(endSentence("已有句号。"), "已有句号。");
   assert.equal(endSentence("  "), "", "空串不产出孤立句号");
-});
-
-test("⑧ 端到端：必读解读完整保留、同源商机只留「客群 + 主题」，统计对象可观测", async () => {
+}],
+    ["⑧ 端到端：必读解读完整保留、同源商机只留「客群 + 主题」，统计对象可观测", async () => {
   // 生产链路里 exec 进 assembleBriefingScript 前**已过 syncNarration**，故此处同样先派生。
   const ex = syncNarration(exec());
   const b = await assembleBriefingScript(report(), { exec: ex });
@@ -192,6 +229,17 @@ test("⑧ 端到端：必读解读完整保留、同源商机只留「客群 + �
   assert.ok(b.script.includes("美元货架与结汇窗口"), "商机主题在（不删条）");
   assert.ok(!b.script.includes("本周梳理美元存款与理财货架"), "2026-10-01：action 不再进口播");
   assert.ok(!b.script.includes("。。"), "不得出现双句号");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("⑨ 商机口播归并后不再触发 280 字截断（原逐条 520 上限会砍掉末条）", async () => {

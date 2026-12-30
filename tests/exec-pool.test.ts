@@ -72,7 +72,9 @@ const articles = [
   { url: "tg", publishedAt: `${TODAY}T09:30:00+08:00`, category: "gz" },
 ];
 
-test("2天窗口：纳入今+昨，排除前天/无关/无摘要", () => {
+test("2天窗口：纳入今+昨，排除前天/无关/无摘要 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["2天窗口：纳入今+昨，排除前天/无关/无摘要", async () => {
   process.env.REPORT_TZ = "Asia/Shanghai";
   const res = buildTwoDayExecPool({ history: mkHistory(), articles, report: mkReport(), today: TODAY, now: new Date() });
   const finUrls = res.finance.map((i) => i.url).sort();
@@ -81,18 +83,16 @@ test("2天窗口：纳入今+昨，排除前天/无关/无摘要", () => {
   assert.deepEqual(finUrls, ["tf", "yf"]);
   // gz：今日 tg + 昨日 yg，排除无摘要 ns
   assert.deepEqual(gzUrls, ["tg", "yg"]);
-});
-
-test("2天窗口：前天条目整体排除", () => {
+}],
+    ["2天窗口：前天条目整体排除", async () => {
   process.env.REPORT_TZ = "Asia/Shanghai";
   const res = buildTwoDayExecPool({ history: mkHistory(), articles, report: mkReport(), today: TODAY, now: new Date() });
   const all = [...res.finance, ...res.gz].map((i) => i.url);
   assert.ok(!all.includes("of"), "前天条目不应纳入");
   assert.ok(!all.includes("nr"), "不相关条目不应纳入");
   assert.ok(!all.includes("ns"), "无摘要条目不应纳入");
-});
-
-test("时区：UTC 凌晨时间戳在 Asia/Shanghai 下日期键正确", () => {
+}],
+    ["时区：UTC 凌晨时间戳在 Asia/Shanghai 下日期键正确", async () => {
   process.env.REPORT_TZ = "Asia/Shanghai";
   // 2026-08-22T16:00:00Z = 上海 2026-08-23 00:00 → 应归今天
   assert.equal(dateKeyOf("2026-08-22T16:00:00Z", "Asia/Shanghai"), "2026-08-23");
@@ -100,6 +100,17 @@ test("时区：UTC 凌晨时间戳在 Asia/Shanghai 下日期键正确", () => {
   assert.equal(dateKeyOf("2026-08-23T00:30:00Z", "Asia/Shanghai"), "2026-08-23");
   // 无效日期返回 undefined
   assert.equal(dateKeyOf("not-a-date", "Asia/Shanghai"), undefined);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 /**
@@ -116,7 +127,9 @@ test("时区：UTC 凌晨时间戳在 Asia/Shanghai 下日期键正确", () => {
  *    （用户实证）→ 现按 `it.date` 走 2 天窗；
  *  - 底部「广东IPO动态」完整列表仍是 7 天，本池不承担该职责。
  */
-test("IPO 池：2 天窗（与口播同窗），7 天内的过期条目必须排除", () => {
+test("IPO 池（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["IPO 池：2 天窗（与口播同窗），7 天内的过期条目必须排除", async () => {
   process.env.REPORT_TZ = "Asia/Shanghai";
   const report = mkReport();
   report.sections.ipo = [
@@ -169,9 +182,8 @@ test("IPO 池：2 天窗（与口播同窗），7 天内的过期条目必须排
   // 原有的 finance/gz 结果不受影响
   assert.deepEqual(res.finance.map((i) => i.url).sort(), ["tf", "yf"]);
   assert.deepEqual(res.gz.map((i) => i.url).sort(), ["tg", "yg"]);
-});
-
-test("IPO 池：缺发布时间的条目一律排除（时间红线）", () => {
+}],
+    ["IPO 池：缺发布时间的条目一律排除（时间红线）", async () => {
   process.env.REPORT_TZ = "Asia/Shanghai";
   const report = mkReport();
   // date 非 MM/DD（无法判定窗口）→ 不得进池
@@ -186,9 +198,8 @@ test("IPO 池：缺发布时间的条目一律排除（时间红线）", () => {
     now: new Date(),
   });
   assert.deepEqual(res.ipo, [], "无有效日期 → 不进池，绝不用抓取时间兜底");
-});
-
-test("IPO 池：无 IPO 条目时返回空数组（不报错）", () => {
+}],
+    ["IPO 池：无 IPO 条目时返回空数组（不报错）", async () => {
   process.env.REPORT_TZ = "Asia/Shanghai";
   const res = buildTwoDayExecPool({
     history: mkHistory(),
@@ -198,6 +209,17 @@ test("IPO 池：无 IPO 条目时返回空数组（不报错）", () => {
     now: new Date(),
   });
   assert.deepEqual(res.ipo, []);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("无 publishedAt 的条目被跳过", () => {
@@ -292,7 +314,9 @@ function prune(items: { title: string; summary?: string; url?: string; excerpt?:
   return pruneHomogeneousTopics(items);
 }
 
-test("S6：同主题簇只留信息量最大者（黄金 4 条 → 1 条，留事件稿）", () => {
+test("S6：同主题簇只留信息量最大者（黄金 4 条 → 1 条，留事件稿） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["S6：同主题簇只留信息量最大者（黄金 4 条 → 1 条，留事件稿）", async () => {
   const kept = prune([
     { title: S6_TITLES.goldComment1, url: "c1", excerpt: "四季度黄金交易机会分析。" },
     { title: S6_TITLES.goldEvent, url: "e1", excerpt: "港交所将推出人民币计价黄金期货。" },
@@ -301,22 +325,31 @@ test("S6：同主题簇只留信息量最大者（黄金 4 条 → 1 条，留�
   ]);
   assert.equal(kept.length, 1, "4 条同质黄金内容应只留 1 条");
   assert.equal(kept[0].url, "e1", "应保留分值最高的事件稿（港交所推人民币计价黄金期货）");
-});
-
-test("S6 反向守护：共享锚但不够同质 → 不合并（ETF 与新股破发是两件事）", () => {
+}],
+    ["S6 反向守护：共享锚但不够同质 → 不合并（ETF 与新股破发是两件事）", async () => {
   const items = [
     { title: S6_TITLES.etf, url: "a", excerpt: "个人投资者涌入新上市ETF。" },
     { title: S6_TITLES.新股, url: "b", excerpt: "A股新股首日零破发。" },
   ];
   assert.equal(prune(items).length, 2, "锚 Jaccard 0.5 < 0.8 → 不得合并");
-});
-
-test("S6 反向守护：只共享地域锚的广州民生稿不得被并成一类", () => {
+}],
+    ["S6 反向守护：只共享地域锚的广州民生稿不得被并成一类", async () => {
   const items = [
     { title: S6_TITLES.gzFestival1, url: "g1", excerpt: "国庆假期广州警方守护平安。" },
     { title: S6_TITLES.gzFestival2, url: "g2", excerpt: "国庆假期广州东至新塘建设者奋战一线。" },
   ];
   assert.equal(prune(items).length, 2, "「广州」是通用锚，不能单独构成同主题");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("S6：空池 / 单条直接返回，顺序保持不变", () => {
@@ -389,7 +422,9 @@ test("排序优先级：正文条目 > 非正文；同组内国家政策 > 高�
  * 方案 C（2026-10-29 sc 授权）：同事件「数值口径不同」不得漏并
  * ------------------------------------------------------------------ */
 
-test("S6 方案 C：同一事件的不同数值口径可合并（主体锚相同 + 标题 Dice ≥0.55）", () => {
+test("S6 方案 C：同一事件的不同数值口径可合并（主体锚相同 + 标题 Dice ≥0.55） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["S6 方案 C：同一事件的不同数值口径可合并（主体锚相同 + 标题 Dice ≥0.55）", async () => {
   const items = [
     { title: "8000亿元新型政策性金融工具投放完成，资金到位节奏快于预期", summary: "投放完成。", url: "a" },
     { title: "8000亿新型政策性金融工具投放完成，基建有望加速跑", summary: "投放完成。", url: "b" },
@@ -402,9 +437,8 @@ test("S6 方案 C：同一事件的不同数值口径可合并（主体锚相同
     { title: "2026年8000亿元新型政策性金融工具完成投放", summary: "投放完成。", url: "c" },
   ];
   assert.equal(pruneHomogeneousTopics(items2).length, 1, "数值锚不一致也要合并（Dice 0.58）");
-});
-
-test("S6 方案 C 反向守护：只共享粗体锚、讲不同事的不得被并（数字锚是区分力）", () => {
+}],
+    ["S6 方案 C 反向守护：只共享粗体锚、讲不同事的不得被并（数字锚是区分力）", async () => {
   const etf = [
     { title: "18只主动ETF开售在即 有望为A股带来360亿元增量资金", summary: "新基金发行。", url: "x" },
     { title: "最后10分钟进场！多只宽基ETF放量拉升近2000亿元入市", summary: "资金流入。", url: "y" },
@@ -416,4 +450,15 @@ test("S6 方案 C 反向守护：只共享粗体锚、讲不同事的不得被�
     { title: "中国人寿总裁利明光：推动普惠保险由风险补偿向风险减量转型", summary: "机构表态。", url: "n" },
   ];
   assert.equal(pruneHomogeneousTopics(insurance).length, 2, "保险簇不该被并（Dice 0.04）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

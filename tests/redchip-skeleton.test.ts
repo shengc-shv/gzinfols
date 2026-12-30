@@ -67,7 +67,9 @@ test("① 判定口径：离岸 ∧ 广东词频≥" + GD_CITY_HIT_THRESHOLD + "
   assert.equal(byId.get("SAMPLE-004")?.verdict, "unverified");
 });
 
-test("② 词表与阈值：离岸法域识别 + 广东城市计数（含实体语境门槛）", () => {
+test("② 词表与阈值：离岸法域识别 + 广东城市计数（含实体语境门槛） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["② 词表与阈值：离岸法域识别 + 广东城市计数（含实体语境门槛）", async () => {
   assert.equal(isOffshoreDomicile("Cayman Islands"), true);
   assert.equal(isOffshoreDomicile("Bermuda"), true);
   assert.equal(isOffshoreDomicile("People's Republic of China"), false);
@@ -77,18 +79,16 @@ test("② 词表与阈值：离岸法域识别 + 广东城市计数（含实体�
   assert.equal(countGdCityHits("北京 上海"), 0);
   // 裸提及保留可追溯（不受语境门槛影响）
   assert.equal(countGdCityMentions("广州 广州 广州"), 3);
-});
-
-test("③ diff：首次全量 added，二次幂等 0 变更", () => {
+}],
+    ["③ diff：首次全量 added，二次幂等 0 变更", async () => {
   const snap: RedchipSnapshot = { capturedAt: "2026-09-14T07:30:00+08:00", count: 4, projects: classifyAll() };
   const first = diffSnapshots(null, snap);
   assert.equal(first.length, 4);
   assert.ok(first.every((c) => c.type === "added"));
   const second = diffSnapshots(snap, snap);
   assert.equal(second.length, 0, "同一快照再次比对应无变更（幂等）");
-});
-
-test("④ 存储：快照与变更日志可写可读（临时目录隔离）", () => {
+}],
+    ["④ 存储：快照与变更日志可写可读（临时目录隔离）", async () => {
   const tmp = fsSync.mkdtempSync(path.join(os.tmpdir(), "redchip-skel-"));
   setRedchipBaseDir(tmp);
   try {
@@ -102,9 +102,22 @@ test("④ 存储：快照与变更日志可写可读（临时目录隔离）", (
     setRedchipBaseDir(undefined);
     fsSync.rmSync(tmp, { recursive: true, force: true });
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ 文档选取：取 ls[] 的「申请版本」，绝不用 w（警告页）", () => {
+test("⑤ 文档选取：取 ls[] 的「申请版本」，绝不用 w（警告页） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ 文档选取：取 ls[] 的「申请版本」，绝不用 w（警告页）", async () => {
   const rec: ListingRecord = {
     id: 108870,
     d: "13/09/2026",
@@ -147,9 +160,8 @@ test("⑤ 文档选取：取 ls[] 的「申请版本」，绝不用 w（警告�
     }),
     "https://www1.hkexnews.hk/app/sehk/2026/2/documents/sehk1_c.pdf",
   );
-});
-
-test("⑥ 注册地抽取：紧凑化可容忍词内插空格，并识别 PRC/离岸", () => {
+}],
+    ["⑥ 注册地抽取：紧凑化可容忍词内插空格，并识别 PRC/离岸", async () => {
   // PDF 抽取常在词内插空格（pypdf/pdfjs 同款问题）
   assert.equal(extractDomicile("Incorporated in the Cayman Isl ands with limited liability"), "开曼群岛");
   assert.equal(
@@ -163,17 +175,29 @@ test("⑥ 注册地抽取：紧凑化可容忍词内插空格，并识别 PRC/�
   // 正文远处的提及（超封面窗口）→ 不采信（防「股东基金在开曼」带偏注册地）
   const far = "x".repeat(25_000) + "incorporated in the Cayman Islands with limited liability";
   assert.equal(extractDomicile(far), undefined, "超封面窗口的正文提及不采信");
-});
-
-test("⑦ 英文通道：广东城市按英文词计数（英文版申请版本文本可用）", () => {
+}],
+    ["⑦ 英文通道：广东城市按英文词计数（英文版申请版本文本可用）", async () => {
   const en =
     "Our headquarters are in Shenzhen, with offices in Dongguan and Guangzhou. " +
     "The group operates in Guangdong Province.";
   assert.ok(countGdCityHits(en) >= GD_CITY_HIT_THRESHOLD, "英文城市名应被计数");
   assert.equal(countGdCityHits("Beijing and Shanghai only"), 0);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑧ 语义归属：董事住址 / 交易所名称不得计入广东连接", () => {
+test("⑧ 语义归属：董事住址 / 交易所名称不得计入广东连接 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑧ 语义归属：董事住址 / 交易所名称不得计入广东连接", async () => {
   // 实网原文（108870 招股书）：董事住址里的 Shenzhen 不是运营实体
   const 住址 =
     "Directors and senior management: Chen Yuqi, Unit 20B02, Building 11 Qinchengda Paradise Gongyuan Road Bao'an District Shenzhen Guangdong Province PRC Chinese Mr.";
@@ -191,9 +215,8 @@ test("⑧ 语义归属：董事住址 / 交易所名称不得计入广东连接"
     countGdCityMentions([住址, 交易所, 真证据].join(" ")) > countGdCityHits([住址, 交易所, 真证据].join(" ")),
     "裸提及应严格多于实体语境命中（差额即噪音）",
   );
-});
-
-test("⑨ 反例锁：离岸注册 + 广东词只出现在董事住址 → 必须 non-redchip", () => {
+}],
+    ["⑨ 反例锁：离岸注册 + 广东词只出现在董事住址 → 必须 non-redchip", async () => {
   const p = classifyProject({
     appId: "NEG-1",
     docText:
@@ -208,11 +231,21 @@ test("⑨ 反例锁：离岸注册 + 广东词只出现在董事住址 → 必�
   assert.ok((p.gdCityMentions ?? 0) >= 3, "裸提及仍记录（3 位董事住址）");
   assert.equal(p.isGdConnected, false);
   assert.equal(p.verdict, "non-redchip", "不得因住址噪音误判为红筹（阈值必须真正生效）");
-});
-
-test("⑩ 邻近窗口：同一句内但远离所属表达的城市名不计入", () => {
+}],
+    ["⑩ 邻近窗口：同一句内但远离所属表达的城市名不计入", async () => {
   // 实网形态（108866）：招股书表格被抽成一条超长「句子」，城市名离 `Our Group` 很远
   const far = "Our Group " + "x".repeat(400) + " Yangjiang";
   assert.equal(countGdCityHits(far), 0, "超窗口的远处城市名不计入");
   assert.equal(countGdCityHits("Our Group operates in Yangjiang, Guangdong Province."), 1, "邻近城市名应计入");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

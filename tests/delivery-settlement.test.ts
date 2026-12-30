@@ -42,17 +42,31 @@ function stagedStore(runId = "run-1"): EventMemoryStore {
   };
 }
 
-test("闸门：无交付记录 → 不结算（no-delivery，宁漏勿误）", () => {
+test("闸门（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["闸门：无交付记录 → 不结算（no-delivery，宁漏勿误）", async () => {
   const gate = deliverySettlementGate(stagedStore(), D1);
   assert.deepEqual(gate, { settle: false, reason: "no-delivery" });
-});
-
-test("闸门：有当日交付记录 → 结算（delivered）", () => {
+}],
+    ["闸门：有当日交付记录 → 结算（delivered）", async () => {
   const s = appendDelivery(stagedStore(), { date: D1, pushedAt: `${D1}T08:30:00+08:00` });
   assert.deepEqual(deliverySettlementGate(s, D1), { settle: true, reason: "delivered" });
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("闸门：交付指纹与暂存区指纹不一致 → 不结算（fingerprint-mismatch）", () => {
+test("闸门：交付指纹与暂存区指纹不一致 → 不结算（fingerprint-mismatch） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["闸门：交付指纹与暂存区指纹不一致 → 不结算（fingerprint-mismatch）", async () => {
   const s = appendDelivery(stagedStore("run-2"), {
     date: D1,
     pushedAt: `${D1}T08:30:00+08:00`,
@@ -68,9 +82,8 @@ test("闸门：交付指纹与暂存区指纹不一致 → 不结算（fingerpri
     reportRunId: "run-999",
   });
   assert.equal(deliverySettlementGate(s3, D1).settle, true);
-});
-
-test("beginDay 跨天：有交付 → 昨天暂存结算进 events；无交付 → 丢弃不结算", () => {
+}],
+    ["beginDay 跨天：有交付 → 昨天暂存结算进 events；无交付 → 丢弃不结算", async () => {
   const delivered = beginDay(appendDelivery(stagedStore(), { date: D1, pushedAt: `${D1}T08:30:00+08:00` }), D2);
   assert.ok(Object.keys(delivered.events).length > 0, "有交付应结算出事件");
   assert.equal(delivered.today?.date, D2);
@@ -79,9 +92,22 @@ test("beginDay 跨天：有交付 → 昨天暂存结算进 events；无交付 �
   const notDelivered = beginDay(stagedStore(), D2);
   assert.equal(Object.keys(notDelivered.events).length, 0, "未交付不得进长期记忆");
   assert.equal(notDelivered.today?.date, D2, "暂存区仍随新一天重置（昨日播报不结算）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("appendDelivery：同日重复推送覆盖 pushedAt，不追加重复记录", () => {
+test("appendDelivery：同日重复推送覆盖 pushedAt，不追加重复记录 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["appendDelivery：同日重复推送覆盖 pushedAt，不追加重复记录", async () => {
   let s = appendDelivery(stagedStore(), { date: D1, pushedAt: `${D1}T08:30:00+08:00` });
   s = appendDelivery(s, { date: D1, pushedAt: `${D1}T09:10:00+08:00`, reportSha: "abc1234" });
   assert.equal(s.deliveries?.length, 1, "同一天只有一条交付记录");
@@ -90,9 +116,8 @@ test("appendDelivery：同日重复推送覆盖 pushedAt，不追加重复记录
   // 不同日期各自独立
   s = appendDelivery(s, { date: D2, pushedAt: `${D2}T08:30:00+08:00` });
   assert.equal(s.deliveries?.length, 2);
-});
-
-test("mark-delivered 组合语义：写交付 + 当日即时结算（暂存清空、events 填充）", () => {
+}],
+    ["mark-delivered 组合语义：写交付 + 当日即时结算（暂存清空、events 填充）", async () => {
   const before = stagedStore();
   assert.equal(before.today?.entries.length, 3);
   let next = appendDelivery(before, { date: D1, pushedAt: `${D1}T08:30:00+08:00`, runId: "notify-run-1" });
@@ -103,6 +128,17 @@ test("mark-delivered 组合语义：写交付 + 当日即时结算（暂存清�
   // 同日再跑一次（无新内容）→ 不再产生新事件（幂等）
   const again = settleTodayIntoEvents(appendDelivery(next, { date: D1, pushedAt: `${D1}T09:00:00+08:00` }), D1);
   assert.deepEqual(Object.keys(again.events), Object.keys(next.events));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("落盘往返：deliveries 与结算结果持久化（临时目录隔离，不碰生产记忆库）", () => {

@@ -37,7 +37,9 @@ function item(over: Record<string, unknown> = {}): Record<string, unknown> {
   };
 }
 
-test("① 真实三份配置可加载：无损坏、无 error 级问题、生效清单与业务确认一致", () => {
+test("① 真实三份配置可加载：无损坏、无 error 级问题、生效清单与业务确认一致 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 真实三份配置可加载：无损坏、无 error 级问题、生效清单与业务确认一致", async () => {
   const files = readFocusConfigFiles();
   const r = loadFocusConfig(files, { today: TODAY });
   assert.equal(r.degraded, false, "三份配置文件都应存在且可解析");
@@ -60,9 +62,8 @@ test("① 真实三份配置可加载：无损坏、无 error 级问题、生效
     assert.ok(it.domains.length > 0, `${it.id} 缺关联领域`);
     assert.ok(it.core_keywords.length + it.keywords.length + it.synonyms.length > 0, `${it.id} 缺关键词`);
   }
-});
-
-test("② 生效窗口：窗口内参与，过期/未到期不参与，缺结束日视为长期", () => {
+}],
+    ["② 生效窗口：窗口内参与，过期/未到期不参与，缺结束日视为长期", async () => {
   assert.equal(isFocusInWindow({ start_date: "2026-10-01", end_date: "2026-12-31" }, "2026-11-28"), true);
   assert.equal(isFocusInWindow({ start_date: "2026-10-01", end_date: "2026-10-31" }, "2026-11-28"), false);
   assert.equal(isFocusInWindow({ start_date: "2026-12-01", end_date: "" }, "2026-11-28"), false);
@@ -72,18 +73,30 @@ test("② 生效窗口：窗口内参与，过期/未到期不参与，缺结束
   const r = loadFocusConfig([file("quarterly", [item({ id: "in", status: "active" }), item({ id: "out", end_date: "2026-10-31" }), item({ id: "off", status: "inactive" })])], { today: TODAY });
   assert.deepEqual(r.active.map((x) => x.id), ["in"], "只有 active 且在窗口内的才生效");
   assert.equal(r.items.length, 3, "未生效的仍在全量清单里（供页面显示已配置未启用）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 日期倒挂：跳过该条并告警，不影响同文件其它条目", () => {
+test("③ 日期倒挂：跳过该条并告警，不影响同文件其它条目 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 日期倒挂：跳过该条并告警，不影响同文件其它条目", async () => {
   const r = loadFocusConfig(
     [file("quarterly", [item({ id: "bad", start_date: "2026-12-31", end_date: "2026-10-01" }), item({ id: "ok" })])],
     { today: TODAY },
   );
   assert.deepEqual(r.items.map((x) => x.id), ["ok"]);
   assert.ok(r.issues.some((i) => i.id === "bad" && /晚于/.test(i.message)), "必须留下配置问题记录");
-});
-
-test("④ 非法字段逐条兜底：level/grade/status/priority/日期/领域/空关键词", () => {
+}],
+    ["④ 非法字段逐条兜底：level/grade/status/priority/日期/领域/空关键词", async () => {
   const r = loadFocusConfig(
     [
       file("quarterly", [
@@ -107,9 +120,22 @@ test("④ 非法字段逐条兜底：level/grade/status/priority/日期/领域/�
   assert.equal(r.items[4].start_date, "", "非法日期忽略该字段而不是整条丢弃");
   assert.deepEqual(r.active.map((x) => x.id), ["lvl", "grade", "prio", "date"], "只有 status 非法的条目被降级为不生效");
   assert.ok(r.issues.length >= 7, `问题记录应逐条留存，实际 ${r.issues.length}`);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ 跨文件 id 重复：保留先出现层级，后者丢弃并告警", () => {
+test("⑤ 跨文件 id 重复：保留先出现层级，后者丢弃并告警 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ 跨文件 id 重复：保留先出现层级，后者丢弃并告警", async () => {
   const r = loadFocusConfig(
     [
       file("annual", [item({ id: "dup", level: "annual", start_date: "2026-01-01" })]),
@@ -120,9 +146,8 @@ test("⑤ 跨文件 id 重复：保留先出现层级，后者丢弃并告警", 
   assert.equal(r.items.length, 1);
   assert.equal(r.items[0].layer, "annual");
   assert.ok(r.issues.some((i) => i.id === "dup" && /重复/.test(i.message)));
-});
-
-test("⑥ 文件缺失 / 损坏：degraded=true、active 为空、绝不抛错", () => {
+}],
+    ["⑥ 文件缺失 / 损坏：degraded=true、active 为空、绝不抛错", async () => {
   const missing: FocusFileInput = { file: "config/annual-focus.json", layer: "annual", state: "missing" };
   const corrupt: FocusFileInput = { file: "config/quarterly-focus.json", layer: "quarterly", state: "corrupt", error: "Unexpected token" };
   const ok = file("temporary", [item({ id: "t1", level: "temporary" })]);
@@ -131,9 +156,22 @@ test("⑥ 文件缺失 / 损坏：degraded=true、active 为空、绝不抛错",
   assert.deepEqual(r.active.map((x) => x.id), ["t1"], "坏层按空处理，好层照常生效");
   assert.ok(r.issues.some((i) => /不存在/.test(i.message)));
   assert.ok(r.issues.some((i) => /解析失败/.test(i.message)));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑦ 版本指纹：同内容稳定、改一处即变、告警不影响版本", () => {
+test("⑦ 版本指纹：同内容稳定、改一处即变、告警不影响版本 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑦ 版本指纹：同内容稳定、改一处即变、告警不影响版本", async () => {
   const a = loadFocusConfig([file("quarterly", [item()])], { today: TODAY });
   const b = loadFocusConfig([file("quarterly", [item()])], { today: TODAY });
   assert.equal(a.version, b.version, "同一份配置必须得到同一版本号");
@@ -141,9 +179,8 @@ test("⑦ 版本指纹：同内容稳定、改一处即变、告警不影响版�
   assert.notEqual(a.version, c.version, "改关键词必须换版本");
   const d = loadFocusConfig([file("quarterly", [item({ status: "inactive" })])], { today: TODAY });
   assert.notEqual(a.version, d.version, "启停重点必须换版本（否则历史无法追溯当时为何加权）");
-});
-
-test("⑧ 归一化不 mutate 入参配置，且缺省值可预期", () => {
+}],
+    ["⑧ 归一化不 mutate 入参配置，且缺省值可预期", async () => {
   const raw = item({ grade: undefined, status: undefined, highlight: undefined, description: undefined });
   const snapshot = JSON.stringify(raw);
   const out = normalizeFocusFile(file("quarterly", [raw]));
@@ -152,4 +189,15 @@ test("⑧ 归一化不 mutate 入参配置，且缺省值可预期", () => {
   assert.equal(out.items[0].status, "inactive");
   assert.equal(out.items[0].highlight, false);
   assert.equal(out.items[0].description, "");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

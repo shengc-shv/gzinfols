@@ -18,7 +18,9 @@ import { join } from "node:path";
 
 import { EDGAR_RETRY_DELAYS_MS } from "../lib/adapters/redchip/edgar-client";
 
-test("EDGAR_RETRY_DELAYS_MS：重试间隔已定义且递增（供退避守护）", () => {
+test("EDGAR_RETRY_DELAYS_MS：重试间隔已定义且递增（供退避守护） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["EDGAR_RETRY_DELAYS_MS：重试间隔已定义且递增（供退避守护）", async () => {
   assert.ok(Array.isArray(EDGAR_RETRY_DELAYS_MS) && EDGAR_RETRY_DELAYS_MS.length > 0, "应配置至少一次重试");
   for (let i = 1; i < EDGAR_RETRY_DELAYS_MS.length; i++) {
     assert.ok(
@@ -26,9 +28,8 @@ test("EDGAR_RETRY_DELAYS_MS：重试间隔已定义且递增（供退避守护�
       "重试间隔应递增（指数退避），实测：SEC 500 重试即恢复",
     );
   }
-});
-
-test("美股红筹源失败语义：源不可达时不得写成「0 命中」的空快照", () => {
+}],
+    ["美股红筹源失败语义：源不可达时不得写成「0 命中」的空快照", async () => {
   // 说明：真正的行为锁在 `redchip-us.ts` 的 try/catch —— 检索抛错时
   // `process.exitCode = 1` 并 `return`，**不调用 writeDatedSnapshot / writeLatest**。
   // 这里锁的是**契约**（源码级断言，因该分支需要真实网络才能触发，代价过高）：
@@ -52,6 +53,17 @@ test("美股红筹源失败语义：源不可达时不得写成「0 命中」的
     "catch 分支内不得写快照 —— 源失败时保持上一份有效数据",
   );
   assert.match(catchBlock, /exitCode = 1/, "源失败应以非零退出码告警（CI 可见）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("美股红筹源 meta.ok 口径：检索成功即 ok=true（零命中 ≠ 源失败）", () => {

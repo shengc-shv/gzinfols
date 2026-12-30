@@ -131,7 +131,9 @@ function withTmp<T>(fn: (dir: string) => Promise<T>): Promise<T> {
   });
 }
 
-test("B4-1 行情解析：A股走K线、港股取 f[6]、美股取 f[1]；卡脚渠道与取值日正确", async () => {
+test("B4-1 行情解析：A股走K线、港股取 f[6]、美股取 f[1]；卡脚渠道与取值日正确 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["B4-1 行情解析：A股走K线、港股取 f[6]、美股取 f[1]；卡脚渠道与取值日正确", async () => {
   await withTmp(async (tmp) => {
     const report = emptyReport();
     const articles: ArticleInput[] = [];
@@ -162,9 +164,8 @@ test("B4-1 行情解析：A股走K线、港股取 f[6]、美股取 f[1]；卡脚
     assert.deepEqual(recap.hk.sectors, ["科网股普涨"], "港股：只留真板块（指数句被剔除）");
     assert.ok(out.stock_recap!.us.overview.length > 0, "美股走 LLM 出 overview");
   });
-});
-
-test("B4-2 marketStatus：有隔夜行情时 note 为空、spokenNote 带日期；取数失败与真休市分开表述", () => {
+}],
+    ["B4-2 marketStatus：有隔夜行情时 note 为空、spokenNote 带日期；取数失败与真休市分开表述", async () => {
   const tradeDay = computeMarketStatus(REPORT_DAY, { aShare: QUOTE_DAY, hk: QUOTE_DAY, us: QUOTE_DAY });
   assert.equal(tradeDay.allStale, false, "gap=1 → 三市场均有隔夜行情");
   assert.equal(tradeDay.note, "", "有隔夜行情时页面不显示警示");
@@ -210,9 +211,22 @@ test("B4-2 marketStatus：有隔夜行情时 note 为空、spokenNote 带日期�
   assert.equal(holiday.allStale, true);
   assert.match(holiday.note!, /无隔夜行情/);
   assert.match(holiday.spokenNote!, /无隔夜行情/);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("B4-3 store.json 字段级落盘：stock_recap 与 executive 共存互不覆盖", async () => {
+test("B4-3 store.json 字段级落盘：stock_recap 与 executive 共存互不覆盖 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["B4-3 store.json 字段级落盘：stock_recap 与 executive 共存互不覆盖", async () => {
   await withTmp(async (tmp) => {
     const exec: ExecutiveSummary = {
       hero_line: "今日关注：财富管理",
@@ -237,9 +251,8 @@ test("B4-3 store.json 字段级落盘：stock_recap 与 executive 共存互不�
     assert.ok(store.stock_recap, "stock_recap 字段应写入");
     assert.ok(store.executive, "executive 字段应保留（read-modify-write 不覆盖）");
   });
-});
-
-test("B4-4 SKIP_AI：复用 store.json 的 stock_recap，零 LLM 调用", async () => {
+}],
+    ["B4-4 SKIP_AI：复用 store.json 的 stock_recap，零 LLM 调用", async () => {
   await withTmp(async (tmp) => {
     const ctx = mkCtx();
     // 先 AI 模式落盘
@@ -266,9 +279,22 @@ test("B4-4 SKIP_AI：复用 store.json 的 stock_recap，零 LLM 调用", async 
     assert.equal(llmCalls, 0, "SKIP_AI 不得触发 LLM");
     assert.ok(out.stock_recap, "应复用 store.json 的 stock_recap");
   });
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("B4-5 股市消息清单：主板块去重 + 美股港股弱相关过滤 + 每市场上限", async () => {
+test("B4-5 股市消息清单：主板块去重 + 美股港股弱相关过滤 + 每市场上限 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["B4-5 股市消息清单：主板块去重 + 美股港股弱相关过滤 + 每市场上限", async () => {
   await withTmp(async () => {
     const report = emptyReport();
     // 主板块已出现同 url 的宏观条目 → 股市动态应剔除
@@ -306,9 +332,8 @@ test("B4-5 股市消息清单：主板块去重 + 美股港股弱相关过滤 + 
     assert.ok(news.some((n) => n.market === "a-share"), "A股主战场不过滤");
     assert.ok(news.every((n) => n.market !== "us" || n.locale === "overseas"), "美股 locale 应为 overseas");
   });
-});
-
-test("B4-6 口播股市段：市场前缀含时区与交易日、板块要点纳入（buildStockSpoken 接入）", async () => {
+}],
+    ["B4-6 口播股市段：市场前缀含时区与交易日、板块要点纳入（buildStockSpoken 接入）", async () => {
   // gzinfo 口径：口播只消费 exec 的 spoken_*（此处模拟 syncNarration 的确定性派生产物）
   const exec: ExecutiveSummary = {
     hero_line: "今日关注：零售信贷与财富管理",
@@ -339,9 +364,22 @@ test("B4-6 口播股市段：市场前缀含时区与交易日、板块要点纳
   assert.ok(!b.script.includes("市场情绪"), "空洞套话板块应被 buildStockSpoken 丢弃");
   assert.ok((b.parts.stock_recap?.length ?? 0) > 0, "段落 parts 应含 stock_recap");
   assert.ok(b.segments.some((s) => s.id === "stock"), "段落时序应含 stock 段");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("B4-7 行情全失败降级：无 quotes 时仍不空卡（LLM 兜底/收评锚定路径）", async () => {
+test("B4-7 行情全失败降级：无 quotes 时仍不空卡（LLM 兜底/收评锚定路径） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["B4-7 行情全失败降级：无 quotes 时仍不空卡（LLM 兜底/收评锚定路径）", async () => {
   await withTmp(async () => {
     const ctx = mkCtx();
     const out = await buildStockRecap(
@@ -354,9 +392,8 @@ test("B4-7 行情全失败降级：无 quotes 时仍不空卡（LLM 兜底/收�
     assert.ok(out.stock_recap, "行情失败也应产出三卡（不阻断整页）");
     assert.equal(out.stock_recap!.quoteChannel, undefined, "无行情 → 无渠道标注");
   });
-});
-
-test("B4-8 卡脚标注「行情来源」而非「交叉验证」；旧 store 的 crossCheck 兼容回退", () => {
+}],
+    ["B4-8 卡脚标注「行情来源」而非「交叉验证」；旧 store 的 crossCheck 兼容回退", async () => {
   // 背景（2026-09-20 用户拍板）：卡脚原写「交叉验证：新浪行情」，但三市场点位实际全部取自
   // 新浪系接口（A股 K线 / 港股美股 hq.sinajs.cn），即点位提供者自己「验证」自己 → 同源自证。
   // 已如实更名为「行情来源」。本测试锁住：① 新数据用 quoteSource；② 旧字段 crossCheck 仍能回退渲染。
@@ -383,6 +420,17 @@ test("B4-8 卡脚标注「行情来源」而非「交叉验证」；旧 store �
   );
   assert.ok(legacy.includes("行情来源：新浪行情"), "旧字段 crossCheck 应回退渲染为行情来源");
   assert.ok(!legacy.includes("交叉验证"), "旧数据渲染也不得出现「交叉验证」");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("B4-9 口播：取数失败说「因网络异常未获取成功」，真休市才说「无隔夜行情」（2026-12-25）", async () => {

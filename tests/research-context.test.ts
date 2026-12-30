@@ -40,7 +40,9 @@ function fakeLog(): { log: Logger; infos: string[]; warns: string[] } {
   };
 }
 
-test("① 抓到条目 → 写出台账，firstSeen 与 updatedAt 都用报告日期", () => {
+test("① 抓到条目 → 写出台账，firstSeen 与 updatedAt 都用报告日期 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 抓到条目 → 写出台账，firstSeen 与 updatedAt 都用报告日期", async () => {
   const f = path.join(tmpDir(), "ledger.json");
   const { log } = fakeLog();
   recordResearchRun([item("银行深度A", "2026-11-27")], "2026-11-28", log, f);
@@ -50,9 +52,8 @@ test("① 抓到条目 → 写出台账，firstSeen 与 updatedAt 都用报告�
   assert.equal(r.ledger.items.length, 1);
   assert.equal(r.ledger.updatedAt, "2026-11-28");
   assert.equal(r.ledger.items[0].firstSeen, "2026-11-28");
-});
-
-test("② 没抓到条目 / 没有日期 → 一个字节都不写（不留空壳天）", () => {
+}],
+    ["② 没抓到条目 / 没有日期 → 一个字节都不写（不留空壳天）", async () => {
   const dir = tmpDir();
   const f = path.join(dir, "ledger.json");
   const { log } = fakeLog();
@@ -62,9 +63,22 @@ test("② 没抓到条目 / 没有日期 → 一个字节都不写（不留空�
   recordResearchRun([item("A", "2026-11-27")], "", log, f);
 
   assert.equal(fs.existsSync(f), false, "空输入不得创建文件");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 台账损坏 → 拒绝写回，原文件逐字保留（10-19 静默清空的防线）", () => {
+test("③ 台账损坏 → 拒绝写回，原文件逐字保留（10-19 静默清空的防线） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 台账损坏 → 拒绝写回，原文件逐字保留（10-19 静默清空的防线）", async () => {
   const dir = tmpDir();
   const f = path.join(dir, "ledger.json");
   const broken = '{"version":1,"updatedAt":"2026-11-27","items":[{"title":"A"';
@@ -76,9 +90,8 @@ test("③ 台账损坏 → 拒绝写回，原文件逐字保留（10-19 静默�
   assert.equal(fs.readFileSync(f, "utf8"), broken, "坏文件必须原样保留等人工处理");
   assert.equal(warns.length, 1);
   assert.match(warns[0], /拒绝写回/);
-});
-
-test("④ 跨期合并：已有条目保留首见日，updatedAt 推进到今天", () => {
+}],
+    ["④ 跨期合并：已有条目保留首见日，updatedAt 推进到今天", async () => {
   const f = path.join(tmpDir(), "ledger.json");
   const { log } = fakeLog();
 
@@ -95,9 +108,22 @@ test("④ 跨期合并：已有条目保留首见日，updatedAt 推进到今天
   assert.equal(r.ledger.updatedAt, "2026-11-28");
   const a = r.ledger.items.find((x) => x.title === "银行深度A");
   assert.equal(a?.firstSeen, "2026-11-26", "首见日不得被后续抓取推后");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ 日志统计：新增按主键差算，重复合并第二次报新增 0（不因窗口滚动算负数）", () => {
+test("⑤ 日志统计：新增按主键差算，重复合并第二次报新增 0（不因窗口滚动算负数） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ 日志统计：新增按主键差算，重复合并第二次报新增 0（不因窗口滚动算负数）", async () => {
   const f = path.join(tmpDir(), "ledger.json");
   const batch = [item("A", "2026-11-27"), item("B", "2026-11-27")];
 
@@ -109,9 +135,8 @@ test("⑤ 日志统计：新增按主键差算，重复合并第二次报新增 
   const second = fakeLog();
   recordResearchRun(batch, "2026-11-28", second.log, f);
   assert.match(second.infos[0], /新增 0 条/);
-});
-
-test("⑥ 窗口滚动：超 90 天的旧条目被裁掉，日志显式说明裁了几条", () => {
+}],
+    ["⑥ 窗口滚动：超 90 天的旧条目被裁掉，日志显式说明裁了几条", async () => {
   const f = path.join(tmpDir(), "ledger.json");
   const old = cutDate("2026-11-28", RESEARCH_LEDGER_DAYS + 5);
   const { log } = fakeLog();
@@ -127,6 +152,17 @@ test("⑥ 窗口滚动：超 90 天的旧条目被裁掉，日志显式说明裁
   assert.equal(r.ledger.items.length, 1);
   assert.equal(r.ledger.items[0].title, "今天的研报");
   assert.match(later.infos[0], /裁掉 1 条/);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("⑦ 写盘失败 → 只告警，不抛错（台账坏了不能拖垮当天日报）", () => {
@@ -142,7 +178,9 @@ test("⑦ 写盘失败 → 只告警，不抛错（台账坏了不能拖垮当�
 // 实测背景：用 REPORT_DATE=2026-09-11 跑了一次真实抓取，新浪首页 22 条研报（发布日在 11 月下旬）
 // 全被记成 firstSeen=09-11，台账里凭空多出一批「9 月就见过的 11 月研报」。
 
-test("⑧ 发布日期晚于报告日 → 判定用历史日期回跑，整批不入台账", () => {
+test("⑧ 发布日期晚于报告日 → 判定用历史日期回跑，整批不入台账 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑧ 发布日期晚于报告日 → 判定用历史日期回跑，整批不入台账", async () => {
   const dir = tmpDir();
   const f = path.join(dir, "ledger.json");
   const { log, warns } = fakeLog();
@@ -158,9 +196,8 @@ test("⑧ 发布日期晚于报告日 → 判定用历史日期回跑，整批�
   assert.equal(warns.length, 1);
   assert.match(warns[0], /晚于报告日/);
   assert.match(warns[0], /REPORT_DATE/);
-});
-
-test("⑨ 单条日期错标：只跳过该条，其余正常入账（不整批放弃）", () => {
+}],
+    ["⑨ 单条日期错标：只跳过该条，其余正常入账（不整批放弃）", async () => {
   const f = path.join(tmpDir(), "ledger.json");
   const { log, warns } = fakeLog();
 
@@ -175,4 +212,15 @@ test("⑨ 单条日期错标：只跳过该条，其余正常入账（不整批�
   assert.equal(r.ledger.items.length, 1, "未来条目跳过，正常条目照常入库");
   assert.equal(r.ledger.items[0].title, "正常研报");
   assert.match(warns[0], /1 条发布日期晚于报告日/);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

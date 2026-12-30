@@ -44,7 +44,9 @@ const FIXTURE: SlimDay[] = [
   ]),
 ];
 
-test("① 只保留跨期主题，节点按日期**降序**（最新在上）", () => {
+test("① 只保留跨期主题，节点按日期**降序**（最新在上） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 只保留跨期主题，节点按日期**降序**（最新在上）", async () => {
   const topics = clusterTopics(FIXTURE);
   assert.equal(topics.length, 1, "只有「跨境理财通」这一组跨期主题成立");
   const t = topics[0];
@@ -52,9 +54,8 @@ test("① 只保留跨期主题，节点按日期**降序**（最新在上）", 
   const dates = t.nodes.map((n) => n.date);
   assert.deepEqual([...dates].sort().reverse(), dates, "节点必须按日期降序（2026-10-19 sc：打开先看后来怎么样了）");
   assert.ok(t.spanDays >= 2, "跨度天数在构建期算好（页面不再解析日期）");
-});
-
-test("② 泛标签不参与建主题；单期主题被剔除", () => {
+}],
+    ["② 泛标签不参与建主题；单期主题被剔除", async () => {
   // 默认阈值下：「客群」出现率 47% 属泛标签 → 不建主题（否则会吞掉半个版面）
   const topics = clusterTopics(FIXTURE);
   assert.ok(
@@ -65,9 +66,22 @@ test("② 泛标签不参与建主题；单期主题被剔除", () => {
     !topics.some((t) => t.nodes.some((n) => n.t.includes("单期才有"))),
     "单期条目不得出现在跨期主题里",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 同名合并 + id/label 唯一 + label 取区分度最高的标签", () => {
+test("③ 同名合并 + id/label 唯一 + label 取区分度最高的标签 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 同名合并 + id/label 唯一 + label 取区分度最高的标签", async () => {
   const fixture = [
     ...FIXTURE,
     // 另一组同主题（共享 3 个标签），其高频标签与第一组重叠 → 合并后不得出现两个同名主题
@@ -84,9 +98,8 @@ test("③ 同名合并 + id/label 唯一 + label 取区分度最高的标签", (
     assert.ok(t.label.length > 0);
     assert.ok(t.nodes.length >= 2, "主题至少 2 个节点（去重后）");
   }
-});
-
-test("④ 同 url 跨期节点合并：留一条 + repeat 计数（A 型：按条目 id，不按标题）", () => {
+}],
+    ["④ 同 url 跨期节点合并：留一条 + repeat 计数（A 型：按条目 id，不按标题）", async () => {
   const deduped = dedupeById([
     { date: "2026-09-16", d: "09/16", i: "x", t: "跨境理财通额度扩容", k: "biz_insight", tags: ["跨境"] },
     { date: "2026-09-17", d: "09/17", i: "x", t: "跨境理财通新增试点城市", k: "biz_insight", tags: ["跨境"] },
@@ -100,9 +113,22 @@ test("④ 同 url 跨期节点合并：留一条 + repeat 计数（A 型：按�
   const t = topics[0];
   const repeated = t.nodes.find((n) => n.i === "itm-a1");
   assert.equal(repeated?.repeat, 2, "聚类结果里也要保留 repeat 计数");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ 页面：时间线渲染 + 类型安全（外部标题不拼 innerHTML）", () => {
+test("⑤ 页面：时间线渲染 + 类型安全（外部标题不拼 innerHTML） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ 页面：时间线渲染 + 类型安全（外部标题不拼 innerHTML）", async () => {
   const evil = {
     id: "tp-x",
     label: "<img onerror=1>恶性标题",
@@ -130,9 +156,8 @@ test("⑤ 页面：时间线渲染 + 类型安全（外部标题不拼 innerHTML
   // 空态不报错
   const empty = renderTopicsPage({ topics: [], latest: "2026-09-17" });
   assert.ok(empty.includes("topics-data"));
-});
-
-test("⑥ 页面：主题过滤按 id 唯一锚定，不按标签集合（2026-10-19 sc 实测反馈）", () => {
+}],
+    ["⑥ 页面：主题过滤按 id 唯一锚定，不按标签集合（2026-10-19 sc 实测反馈）", async () => {
   // 两张卡共享「财富」标签 —— 若按标签过滤，点「财富管理与产品」会把「监管合规动态」也带出来
   const mk = (id: string, label: string, tags: string[]) => ({
     id,
@@ -156,4 +181,15 @@ test("⑥ 页面：主题过滤按 id 唯一锚定，不按标签集合（2026-1
   assert.ok(!/state\.sec/.test(html), "不得残留 state.sec（板块过滤已移除）");
   assert.ok(!/state\.sort/.test(html), "不得残留 state.sort（排序控件已移除，固定质量分降序）");
   assert.ok(html.includes("只看本周有新进展"), "默认视图开关须保留");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

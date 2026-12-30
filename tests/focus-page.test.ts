@@ -50,7 +50,9 @@ function hit(over: Record<string, unknown>) {
   };
 }
 
-test("① 空台账 → 空态页：不崩、说清为什么空，不产出假数据", () => {
+test("① 空台账 → 空态页：不崩、说清为什么空，不产出假数据 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 空台账 → 空态页：不崩、说清为什么空，不产出假数据", async () => {
   const html = renderFocusPage({
     ledger: { days: [] },
     archive: { versions: [] },
@@ -64,9 +66,8 @@ test("① 空台账 → 空态页：不崩、说清为什么空，不产出假�
   assert.ok(html.includes(`href="./${TODAY}/${TODAY}.html"`), "返回按钮指向最新一期");
   // 缺文件（null）与空数组等价：不抛错
   assert.ok(renderFocusPage({ ledger: null, archive: null, latest: TODAY, today: TODAY }).includes("还没有实质命中记录"));
-});
-
-test("② 有命中：期次覆盖 / 命中条数 / 层级 / 依据 / 卡片标记 / 板块中文名", () => {
+}],
+    ["② 有命中：期次覆盖 / 命中条数 / 层级 / 依据 / 卡片标记 / 板块中文名", async () => {
   const html = renderFocusPage({
     ledger: {
       days: [
@@ -96,9 +97,22 @@ test("② 有命中：期次覆盖 / 命中条数 / 层级 / 依据 / 卡片标�
   assert.ok(html.includes("今日必读") && html.includes("风险条目") && html.includes("进商机") === false);
   assert.ok(html.includes("广州本地") && html.includes("政策与市场"), "板块名渲染中文（不是 key）");
   assert.ok(html.includes("关联领域 财富管理与AUM"), "领域名走调用方传入的真源，不显示英文 id");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ M1 只进「相关 N 条」，永不进时间线", () => {
+test("③ M1 只进「相关 N 条」，永不进时间线 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ M1 只进「相关 N 条」，永不进时间线", async () => {
   const html = renderFocusPage({
     ledger: {
       days: [
@@ -121,9 +135,8 @@ test("③ M1 只进「相关 N 条」，永不进时间线", () => {
   assert.ok(html.includes("实质命中 <b>0</b> 条"), "实质命中为 0");
   assert.ok(!html.includes('class="fh"'), "弱相关不占时间线");
   assert.ok(html.includes("所选时间窗内没有实质命中"), "给了下一步动作，不是白屏");
-});
-
-test("④ 定义按当日版本取（历史保真）：已下线重点仍能用当时的定义解释", () => {
+}],
+    ["④ 定义按当日版本取（历史保真）：已下线重点仍能用当时的定义解释", async () => {
   const html = renderFocusPage({
     ledger: {
       days: [
@@ -156,9 +169,22 @@ test("④ 定义按当日版本取（历史保真）：已下线重点仍能用�
   assert.ok(html.includes("旧季度重点") && html.includes("本季主攻"), "季度重点照常展示（专题页全层级）");
   assert.ok(html.includes("当时的词甲"), "用当日版本的词表解释，而不是最新版本");
   assert.ok(html.includes("当时的判定词表（2 个）"), "词表数量与当日定义一致");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ 孤儿命中不渲染；外部标题转义；无 url 不出链接", () => {
+test("⑤ 孤儿命中不渲染；外部标题转义；无 url 不出链接 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ 孤儿命中不渲染；外部标题转义；无 url 不出链接", async () => {
   const html = renderFocusPage({
     ledger: {
       days: [
@@ -184,9 +210,8 @@ test("⑤ 孤儿命中不渲染；外部标题转义；无 url 不出链接", ()
   assert.ok(!html.includes("<script>alert"), "标题转义");
   assert.ok(html.includes("&lt;script&gt;"), "转义后的可见文本");
   assert.ok(!html.includes('<a class="fh-t" href=""'), "无 url 不造空链接");
-});
-
-test("⑥ 时间线渲染全量（时间窗切换是前端显隐，「全部」才看得到更早期次）", () => {
+}],
+    ["⑥ 时间线渲染全量（时间窗切换是前端显隐，「全部」才看得到更早期次）", async () => {
   const html = renderFocusPage({
     ledger: {
       days: [
@@ -208,4 +233,15 @@ test("⑥ 时间线渲染全量（时间窗切换是前端显隐，「全部」�
   assert.ok(html.includes("两个月前的命中稿"), "超出默认窗口也要在 DOM 里（否则点「全部」是空的）");
   assert.ok(html.includes(`id="f-nowin"`), "默认 30 天窗口内无命中 → 给出提示块");
   assert.ok(/id="f-nowin" hidden/.test(html) === false, "窗口内确实没有命中，提示块默认可见");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

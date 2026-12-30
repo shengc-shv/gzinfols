@@ -51,41 +51,66 @@ function pick(list: Item[], store: EventMemoryStore = beginDay(emptyMemory(), TO
   });
 }
 
-test("① 基础 3 条不受扩展门槛约束，前 3 条即使标记为不合格也要入选", () => {
+test("① 基础 3 条不受扩展门槛约束，前 3 条即使标记为不合格也要入选 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 基础 3 条不受扩展门槛约束，前 3 条即使标记为不合格也要入选", async () => {
   const r = pick(items([false, false, false, false, false, false]));
   assert.equal(r.chosen.length, MUST_READ_BASE_TARGET);
   assert.deepEqual(r.chosen.map((c) => c.item.title), ["A1", "A2", "A3"]);
   assert.equal(r.gateRejected, 3, "后 3 条被扩展门槛拦下，与判重跳过分开记账");
   assert.equal(r.skipped.length, 3);
-});
-
-test("② 第 4/5 条只有过门槛的候补能进；不合格者跳过后继续顺延", () => {
+}],
+    ["② 第 4/5 条只有过门槛的候补能进；不合格者跳过后继续顺延", async () => {
   // A4 合格、A5 不合格、A6 合格 → 播出 A1/A2/A3/A4/A6，正好 5 条封顶
   const r = pick(items([false, false, false, true, false, true]));
   assert.deepEqual(r.chosen.map((c) => c.item.title), ["A1", "A2", "A3", "A4", "A6"]);
   assert.equal(r.gateRejected, 1, "A5 被门槛拦下");
   assert.equal(r.chosen.length, MUST_READ_PLAY_TARGET, "上限 5，不可再多");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 候选不足时不凑数：2 条就播 2 条；只有 1 条合格也不硬拉到 4", () => {
+test("③ 候选不足时不凑数：2 条就播 2 条；只有 1 条合格也不硬拉到 4 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 候选不足时不凑数：2 条就播 2 条；只有 1 条合格也不硬拉到 4", async () => {
   assert.equal(pick(items([false, false])).chosen.length, 2);
   const r = pick(items([false, false, false, true]));
   assert.equal(r.chosen.length, 4, "3 基础 + 1 合格扩展 = 4，不为凑 5 再放宽");
   assert.equal(r.chosen[3].item.title, "A4");
-});
-
-test("④ 不传扩展门槛时行为与旧版一致（商机路径零回归）", () => {
+}],
+    ["④ 不传扩展门槛时行为与旧版一致（商机路径零回归）", async () => {
   const r = pick(items([false, false, false, false, false, false]), beginDay(emptyMemory(), TODAY), false);
   assert.equal(r.chosen.length, MUST_READ_PLAY_TARGET, "旧版会选满 target");
   assert.equal(r.gateRejected, 0);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ 工作日与周末基础条数一致（周末 4 条旧档已覆盖）", () => {
+test("⑤ 工作日与周末基础条数一致（周末 4 条旧档已覆盖） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ 工作日与周末基础条数一致（周末 4 条旧档已覆盖）", async () => {
   assert.equal(mustReadTargetFor("2026-11-03"), MUST_READ_BASE_TARGET);
   assert.equal(mustReadTargetFor("2026-11-02"), MUST_READ_BASE_TARGET);
-});
-
-test("⑥ 口播跟随所见所得：syncNarration 对 3/4/5 条必读逐条派生，不截到 3", () => {
+}],
+    ["⑥ 口播跟随所见所得：syncNarration 对 3/4/5 条必读逐条派生，不截到 3", async () => {
   for (const n of [3, 4, 5]) {
     const mr = Array.from({ length: n }, (_, i) => ({
       title: `必读事件${i + 1}`,
@@ -101,4 +126,15 @@ test("⑥ 口播跟随所见所得：syncNarration 对 3/4/5 条必读逐条派�
       assert.ok(e.spoken_must_read?.includes(`必读事件${i}`), `${n} 条卡面时口播不得漏掉第 ${i} 条`);
     }
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

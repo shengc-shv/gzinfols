@@ -38,7 +38,9 @@ function report(over: Partial<DailyReport> = {}): DailyReport {
   } as DailyReport;
 }
 
-test("fallbackRiskOf：risk 为空 → 从终稿挑 importance≥3 且命中风险词的条目（source 固定 T2，不触发置顶）", () => {
+test("fallbackRiskOf（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["fallbackRiskOf：risk 为空 → 从终稿挑 importance≥3 且命中风险词的条目（source 固定 T2，不触发置顶）", async () => {
   const r = report();
   const risk = fallbackRiskOf(r);
   assert.ok(risk, "应兜底出 1 条风险");
@@ -46,9 +48,8 @@ test("fallbackRiskOf：risk 为空 → 从终稿挑 importance≥3 且命中风�
   assert.equal(risk!.source, "T2");
   assert.equal(risk!.url, "https://x/fine");
   assert.ok(risk!.evidence.length > 0);
-});
-
-test("fallbackRiskOf：已有 risk → 不覆盖；与 must_read 同事件 → 跳过；无合适条目 → undefined", () => {
+}],
+    ["fallbackRiskOf：已有 risk → 不覆盖；与 must_read 同事件 → 跳过；无合适条目 → undefined", async () => {
   const withRisk = report({ risk: { topic: "既有风险", evidence: "e", impact: "i" } });
   assert.equal(fallbackRiskOf(withRisk), undefined, "已有 risk 不覆盖");
 
@@ -84,4 +85,15 @@ test("fallbackRiskOf：已有 risk → 不覆盖；与 must_read 同事件 → �
     },
   });
   assert.ok(fallbackRiskOf(sameAsPriority)?.topic.includes("罚单"), "与 priorities 同事件是常态，仍兜底");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

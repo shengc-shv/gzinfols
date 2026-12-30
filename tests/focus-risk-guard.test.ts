@@ -148,16 +148,17 @@ function finalOf(it: { title: string; excerpt?: string; summary?: string }, focu
     .finalScore;
 }
 
-test("① 加权只改顺序、不删条：exec 池条目集合在加权前后完全相同", () => {
+test("① 加权只改顺序、不删条：exec 池条目集合在加权前后完全相同 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 加权只改顺序、不删条：exec 池条目集合在加权前后完全相同", async () => {
   const a = pool();
   const b = pool([focus()]);
   const urls = (p: ReturnType<typeof pool>) => p.gz.map((i) => i.url).sort();
   assert.deepEqual(urls(a), urls(b), "加权不得让任何条目掉出候选池");
   assert.equal(a.gz.length, 3);
   assert.equal(b.gz.length, 3);
-});
-
-test("② 池顺序 = 正文优先 / 国家政策优先 / (base+focus) 降序，没有第四种比较项", () => {
+}],
+    ["② 池顺序 = 正文优先 / 国家政策优先 / (base+focus) 降序，没有第四种比较项", async () => {
   const focuses = [focus()];
   const p = pool(focuses);
   // 三条都在正文、都不是国家政策稿 → 只应剩 base+focus 一个比较项
@@ -168,9 +169,22 @@ test("② 池顺序 = 正文优先 / 国家政策优先 / (base+focus) 降序，
   assert.equal(boosted.length, 1, "只有命中重点的那一条被提分");
   const plainOrder = pool().gz.map((i) => i.url);
   assert.notDeepEqual(p.gz.map((i) => i.url), plainOrder, "加权后顺序应有变化（否则引擎等于没接）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 风险条目加权后仍在池内，且不会被加权条目挤出候选", () => {
+test("③ 风险条目加权后仍在池内，且不会被加权条目挤出候选 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 风险条目加权后仍在池内，且不会被加权条目挤出候选", async () => {
   const withFocus = pool([focus()]);
   assert.ok(
     withFocus.gz.some((i) => i.url === RISK_URL),
@@ -179,9 +193,8 @@ test("③ 风险条目加权后仍在池内，且不会被加权条目挤出候�
   // 极端情形：命中重点的条目加分拉满，风险条基础分低 → 依然必须在池内（不删条）
   const heavy = pool([focus({ weight: 30, concepts: ["提前还款", "按揭", "余额"] })]);
   assert.ok(heavy.gz.some((i) => i.url === RISK_URL), "即使风险条自己也命中重点，其所在位置也不得改变其存在性");
-});
-
-test("④ 打标不动风险/必读/商机任何一个既有字段（只多一个 focus_hits）", () => {
+}],
+    ["④ 打标不动风险/必读/商机任何一个既有字段（只多一个 focus_hits）", async () => {
   const before = JSON.parse(JSON.stringify(REPORT)) as DailyReport;
   const after = annotateFocus(REPORT, [focus()], "f-00000001");
   assert.deepEqual(after.risk, before.risk, "report.risk 必须逐字不变");
@@ -199,4 +212,15 @@ test("④ 打标不动风险/必读/商机任何一个既有字段（只多一�
     before.sections.gz_local.map((i) => i.title_cn),
     "顺序与标题不变",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

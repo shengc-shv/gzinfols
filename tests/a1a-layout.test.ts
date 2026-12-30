@@ -35,20 +35,34 @@ const M = (i: number) => ({ url: `u${i}`, why: `理由${i}`, title: `标题${i}`
 const cards = (h: string) => (h.match(/<li class="must-card/g) ?? []).length;
 const folded = (h: string) => (h.match(/<li class="must-card[^"]*must-more/g) ?? []).length;
 
-test("① 首屏只留 Top3：第 4 条起折叠，并给出展开按钮", () => {
+test("① 首屏只留 Top3：第 4 条起折叠，并给出展开按钮 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 首屏只留 Top3：第 4 条起折叠，并给出展开按钮", async () => {
   const html = renderReportExec(report([M(1), M(2), M(3), M(4), M(5)]));
   assert.equal(cards(html), 5, "5 条都要渲染（折叠靠 CSS，不是不渲染）");
   assert.equal(folded(html), 2, "第 4、5 条折叠");
   assert.ok(html.includes("展开其余 2 条"), "展开按钮须带条数");
-});
-
-test("② 必读 ≤3 条时：不折叠、不出现展开按钮", () => {
+}],
+    ["② 必读 ≤3 条时：不折叠、不出现展开按钮", async () => {
   const html = renderReportExec(report([M(1), M(2), M(3)]));
   assert.equal(folded(html), 0);
   assert.ok(!html.includes("expand-btn"), "无多余条目时不该有展开按钮");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 窄视口下滚动容器必须保持横滑（按声明判定，不认写法）", () => {
+test("③ 窄视口下滚动容器必须保持横滑（按声明判定，不认写法） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 窄视口下滚动容器必须保持横滑（按声明判定，不认写法）", async () => {
   const html = renderHtml(report([M(1)]));
   const style = stripComments(styleOf(html));
   /** 五个横滑容器（今日必读 / 商机洞察 / 风险预警 / 广东IPO / 昨日股市）。 */
@@ -89,11 +103,21 @@ test("③ 窄视口下滚动容器必须保持横滑（按声明判定，不认�
       rulesOf(style).some((r) => /expanded .must-card\.must-more/.test(r.prelude)),
     "折叠展开态须保留（回退只针对布局，不针对折叠）",
   );
-});
-
-test("④ 横滑回来了 → 「左右滑动查看」提示必须恢复", () => {
+}],
+    ["④ 横滑回来了 → 「左右滑动查看」提示必须恢复", async () => {
   const html = renderReportExec(report([M(1), M(2)]));
   const head = /📌 今日必读[\s\S]{0,160}?<\/h3>/.exec(html)?.[0] ?? "";
   assert.ok(head.length > 0, "应存在今日必读标题");
   assert.ok(head.includes("左右滑动"), "横滑布局需要该提示（回退后同步恢复）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

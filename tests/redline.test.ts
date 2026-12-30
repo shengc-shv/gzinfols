@@ -57,7 +57,9 @@ function articleInput(over: Partial<ArticleInput>): ArticleInput {
 
 // ————— 红线①：无真实 publishedAt 一律丢弃，不进任何下游 —————
 
-test("红线① e2e：缺失 pubDate 的条目被丢弃，不进板块/HTML/历史库", async () => {
+test("红线① e2e：缺失 pubDate 的条目被丢弃，不进板块/HTML/历史库 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["红线① e2e：缺失 pubDate 的条目被丢弃，不进板块/HTML/历史库", async () => {
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>t</title>
 <item>
@@ -127,9 +129,8 @@ test("红线① e2e：缺失 pubDate 的条目被丢弃，不进板块/HTML/历�
     "有效条目应上榜（板块或必读其一）",
   );
   fsSync.rmSync(tmp, { recursive: true, force: true });
-});
-
-test("红线① 单元：Invalid Date 与缺失 publishedAt 均被 normalize 丢弃", () => {
+}],
+    ["红线① 单元：Invalid Date 与缺失 publishedAt 均被 normalize 丢弃", async () => {
   const ctx = createContext({
     date: "2026-09-11",
     mode: { kind: "ai" },
@@ -147,6 +148,17 @@ test("红线① 单元：Invalid Date 与缺失 publishedAt 均被 normalize 丢
   );
   assert.equal(r.dropped, 2, "Invalid Date 与缺失 publishedAt 均应被丢弃");
   assert.deepEqual(r.articles.map((a) => (a as { url: string }).url), ["ok"]);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ————— 红线②：板块归属由内容判定（tests/assignSection.test.ts 详细覆盖）—————
@@ -216,7 +228,9 @@ function scriptedRunner(keepMap: Map<string, boolean>): LlmRunner {
   };
 }
 
-test("红线③：与银行业务无关的条目（娱乐八卦）PASS1 keep=false 被丢弃", async () => {
+test("红线③：与银行业务无关的条目（娱乐八卦）PASS1 keep=false 被丢弃 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["红线③：与银行业务无关的条目（娱乐八卦）PASS1 keep=false 被丢弃", async () => {
   const gossipUrl = "https://example.com/gossip";
   const bankUrl = "https://example.com/bank";
   const inputs = [
@@ -239,12 +253,22 @@ test("红线③：与银行业务无关的条目（娱乐八卦）PASS1 keep=fal
     Object.values(report.sections).flat().some((it) => it.url === bankUrl),
     "keep=true 的相关条目应保留",
   );
-});
-
-test("红线③ 补充：PASS1 整批丢弃 → 合法空报告（不抛异常，gzinfo 同款）", async () => {
+}],
+    ["红线③ 补充：PASS1 整批丢弃 → 合法空报告（不抛异常，gzinfo 同款）", async () => {
   const inputs = [toPass1Input(articleInput({ url: "u1", title: "无关条目一" }))];
   const runner = scriptedRunner(new Map([["u1", false]]));
   const report = await generateDaily(inputs, "2026-09-11", { runner });
   assert.equal(report.hero_line, "今日暂无可推送重点，详见各板块资讯。", "gzinfo HERO_FALLBACK");
   assert.equal(Object.values(report.sections).flat().length, 0);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

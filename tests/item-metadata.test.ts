@@ -41,7 +41,9 @@ function item(over: Partial<ReportItem> = {}): ReportItem {
   };
 }
 
-test("① published_at 取真实发布时间 ISO，不用 fetchedAt 兜底", () => {
+test("① published_at 取真实发布时间 ISO，不用 fetchedAt 兜底 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① published_at 取真实发布时间 ISO，不用 fetchedAt 兜底", async () => {
   const a = article();
   const out = annotateItem(item(), indexArticlesByUrl([a]));
   assert.equal(out.published_at, "2026-11-27T15:10:00.000Z", "取 publishedAt 转 ISO");
@@ -49,18 +51,30 @@ test("① published_at 取真实发布时间 ISO，不用 fetchedAt 兜底", () 
   const noPub = { ...a, publishedAt: undefined as unknown as Date, fetchedAt: new Date("2026-11-28T01:00:00Z") };
   const out2 = annotateItem(item(), indexArticlesByUrl([noPub]));
   assert.equal(out2.published_at, undefined, "绝不拿抓取时间当发布时间");
-});
-
-test("② 领域归属只看内容，不看 sourceId/category/subcategory", () => {
+}],
+    ["② 领域归属只看内容，不看 sourceId/category/subcategory", async () => {
   const content = classifyBusinessDomain({ title: "广州首套房贷利率下调", summary: "按揭政策调整", tags: ["住房金融"] });
   assert.ok(content, "内容命中领域");
   assert.equal(content!.primary_domain, "retail_credit", "主领域=零售信贷与住房金融");
   // 同一内容换任意采集元数据，判定不变
   const a = classifyBusinessDomain({ title: "广州首套房贷利率下调", summary: "按揭政策调整", tags: ["住房金融"] });
   assert.deepEqual(a, content, "判定与采集元数据无关");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 每条一主多辅，无关联不硬凑，exclude 防跨词误配", () => {
+test("③ 每条一主多辅，无关联不硬凑，exclude 防跨词误配 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 每条一主多辅，无关联不硬凑，exclude 防跨词误配", async () => {
   const multi = classifyBusinessDomain({
     title: "证监会处罚银行理财代销违规，消费者保护新规落地",
     summary: "财富管理与消保监管",
@@ -71,17 +85,29 @@ test("③ 每条一主多辅，无关联不硬凑，exclude 防跨词误配", ()
   assert.equal(classifyBusinessDomain({ title: "今日天气转凉", summary: "气温下降" }), null, "无关不硬塞领域");
   const excluded = classifyBusinessDomain({ title: "财富世界500强榜单发布", summary: "" });
   assert.equal(excluded, null, "exclude 词命中后不得误判为财富管理");
-});
-
-test("④ 六大领域配置：id 唯一、六个、名称非早版简称", () => {
+}],
+    ["④ 六大领域配置：id 唯一、六个、名称非早版简称", async () => {
   assert.equal(BUSINESS_DOMAINS.length, 6);
   assert.equal(new Set(DOMAIN_IDS).size, 6, "id 唯一");
   for (const name of ["财富管理与AUM", "客户经营与客群增长", "零售信贷与住房金融", "渠道经营、数字化与AI", "风险管理与消费者保护", "区域经济与同业竞争"]) {
     assert.ok(BUSINESS_DOMAINS.some((d) => d.name === name), `缺领域：${name}`);
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ 幂等 + 不 mutate 入参 + 五大分类键不变", () => {
+test("⑤ 幂等 + 不 mutate 入参 + 五大分类键不变 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ 幂等 + 不 mutate 入参 + 五大分类键不变", async () => {
   const a = article();
   const r: DailyReport = {
     date: "2026-11-28",
@@ -97,9 +123,8 @@ test("⑤ 幂等 + 不 mutate 入参 + 五大分类键不变", () => {
   assert.deepEqual(twice, once, "幂等");
   // tags 不被领域值污染
   assert.ok(once.sections!.gz_local![0].tags.every((t) => !DOMAIN_IDS.includes(t)), "领域值不写进 tags");
-});
-
-test("⑥ 板块兜底：IPO 条目判不出领域时归客户经营（+关联财富），其他板块不兜底", () => {
+}],
+    ["⑥ 板块兜底：IPO 条目判不出领域时归客户经营（+关联财富），其他板块不兜底", async () => {
   const ipoItem = item({ title_cn: "深鹏科技：IPO问询中（拟北交所）", summary: "", tags: [] });
   const r: DailyReport = {
     date: "2026-11-28",
@@ -123,4 +148,15 @@ test("⑥ 板块兜底：IPO 条目判不出领域时归客户经营（+关联�
   const r3: DailyReport = { ...r, sections: { gz_local: [], biz_insight: [], policy_market: [], tech: [], ipo: [hitItem] } };
   const out3 = annotateItemMetadata(r3, [article({ url: hitItem.url })]);
   assert.equal(out3.sections!.ipo![0].primary_domain, "wealth_aum", "词表命中优先于兜底");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

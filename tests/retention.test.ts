@@ -16,7 +16,9 @@ function mkDateDir(root: string, name: string) {
   return d;
 }
 
-test("pruneHistoryDirs：仅删早于保留窗口的日期目录，非日期目录保留", () => {
+test("pruneHistoryDirs（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["pruneHistoryDirs：仅删早于保留窗口的日期目录，非日期目录保留", async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "gzinfols-ret-"));
   const now = Date.parse("2026-08-20T00:00:00Z"); // 午夜对齐，cutoff=08-13T00:00
   mkDateDir(root, "2026-08-10"); // < 7 天前 → 删
@@ -35,9 +37,8 @@ test("pruneHistoryDirs：仅删早于保留窗口的日期目录，非日期目�
   assert.equal(fs.existsSync(path.join(root, "2026-08-20")), true);
   assert.equal(fs.existsSync(path.join(root, "reports")), true, "非日期目录不应被删");
   fs.rmSync(root, { recursive: true, force: true });
-});
-
-test("pruneHistoryDirs：保留窗口可调（RETENTION_DAYS=3）", () => {
+}],
+    ["pruneHistoryDirs：保留窗口可调（RETENTION_DAYS=3）", async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "gzinfols-ret-"));
   const now = Date.parse("2026-08-20T00:00:00Z"); // cutoff=08-17T00:00
   mkDateDir(root, "2026-08-17"); // 3 天前 == cutoff → 保留
@@ -48,6 +49,17 @@ test("pruneHistoryDirs：保留窗口可调（RETENTION_DAYS=3）", () => {
   assert.deepEqual(removed.sort(), ["2026-08-16"]);
   assert.equal(fs.existsSync(path.join(root, "2026-08-17")), true);
   fs.rmSync(root, { recursive: true, force: true });
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("pruneHistoryDirs：根目录不存在时返回空、不报错", () => {

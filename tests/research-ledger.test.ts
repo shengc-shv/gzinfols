@@ -21,16 +21,17 @@ const it = (title: string, day: string, url = `https://r/${encodeURIComponent(ti
   publishedAt: day,
 });
 
-test("首次合并：条目入库并记首见日", () => {
+test("首次合并：条目入库并记首见日 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["首次合并：条目入库并记首见日", async () => {
   const led = mergeResearchLedger(emptyResearchLedger(), [it("银行深度A", "2026-10-19")], {
     today: "2026-10-19",
   });
   assert.equal(led.items.length, 1);
   assert.equal(led.items[0].firstSeen, "2026-10-19");
   assert.equal(led.updatedAt, "2026-10-19");
-});
-
-test("跨期去重：同一 url 被连续多天窗口重复捞到，只存一份且首见不变", () => {
+}],
+    ["跨期去重：同一 url 被连续多天窗口重复捞到，只存一份且首见不变", async () => {
   let led = mergeResearchLedger(emptyResearchLedger(), [it("银行深度A", "2026-10-18")], {
     today: "2026-10-18",
   });
@@ -38,6 +39,17 @@ test("跨期去重：同一 url 被连续多天窗口重复捞到，只存一份
   led = mergeResearchLedger(led, [it("银行深度A", "2026-10-18")], { today: "2026-10-20" });
   assert.equal(led.items.length, 1);
   assert.equal(led.items[0].firstSeen, "2026-10-18");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test(`窗口收敛：超过 ${RESEARCH_LEDGER_DAYS} 天的条目被裁掉，窗口内的保留`, () => {
@@ -50,7 +62,9 @@ test(`窗口收敛：超过 ${RESEARCH_LEDGER_DAYS} 天的条目被裁掉，窗�
   assert.equal(led.items[0].title, "昨天的研报");
 });
 
-test("元数据保留：同 url 再次入库不覆盖首见版本（防同文两版并存）", () => {
+test("元数据保留：同 url 再次入库不覆盖首见版本（防同文两版并存） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["元数据保留：同 url 再次入库不覆盖首见版本（防同文两版并存）", async () => {
   const sameUrl = "https://r/same-article";
   const first = { ...it("银行深度A", "2026-10-19", sameUrl), org: "首见机构" };
   let led = mergeResearchLedger(emptyResearchLedger(), [first], { today: "2026-10-19" });
@@ -58,9 +72,8 @@ test("元数据保留：同 url 再次入库不覆盖首见版本（防同文两
   led = mergeResearchLedger(led, [changed], { today: "2026-10-20" });
   assert.equal(led.items.length, 1);
   assert.equal(led.items[0].org, "首见机构");
-});
-
-test("排序与分组：按发布日期降序，groupByPublishedDate 同口径", () => {
+}],
+    ["排序与分组：按发布日期降序，groupByPublishedDate 同口径", async () => {
   const led = mergeResearchLedger(
     emptyResearchLedger(),
     [it("A", "2026-10-17"), it("B", "2026-10-19"), it("C", "2026-10-19")],
@@ -71,14 +84,24 @@ test("排序与分组：按发布日期降序，groupByPublishedDate 同口径",
   assert.equal(g.length, 2);
   assert.equal(g[0].date, "2026-10-19");
   assert.equal(g[0].items.length, 2);
-});
-
-test("同标题不同 infoCode（源重复发布）只留一条", () => {
+}],
+    ["同标题不同 infoCode（源重复发布）只留一条", async () => {
   const a = it("银行深度：RAROC 五因子", "2026-10-19", "https://r/infocode-1");
   const b = it("银行深度：RAROC五因子", "2026-10-19", "https://r/infocode-2"); // 空格差异 + 不同 url
   const led = mergeResearchLedger(emptyResearchLedger(), [a, b], { today: "2026-10-19" });
   assert.equal(led.items.length, 1);
   assert.equal(led.items[0].url, "https://r/infocode-1");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("幂等：同一批数据合并两次结果不变", () => {
@@ -101,21 +124,21 @@ function tmpLedgerFile(content?: string): string {
   return f;
 }
 
-test("台账不存在 → missing（首跑允许在空台账上合并）", () => {
+test("台账不存在 → missing（首跑允许在空台账上合并） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["台账不存在 → missing（首跑允许在空台账上合并）", async () => {
   const f = tmpLedgerFile();
   const r = readResearchLedger(f);
   assert.equal(r.state, "missing");
   assert.equal(r.ledger.items.length, 0);
-});
-
-test("台账正常 → ok，条目完整读回", () => {
+}],
+    ["台账正常 → ok，条目完整读回", async () => {
   const f = tmpLedgerFile(JSON.stringify({ version: 1, updatedAt: "2026-10-19", items: [it("A", "2026-10-19")] }));
   const r = readResearchLedger(f);
   assert.equal(r.state, "ok");
   assert.equal(r.ledger.items.length, 1);
-});
-
-test("台账坏 JSON / 半写截断 → corrupt（调用方据此拒绝写回）", () => {
+}],
+    ["台账坏 JSON / 半写截断 → corrupt（调用方据此拒绝写回）", async () => {
   const full = JSON.stringify({ version: 1, updatedAt: "2026-10-19", items: [it("A", "2026-10-19"), it("B", "2026-10-18")] });
   const f = tmpLedgerFile(full.slice(0, Math.floor(full.length * 0.7)));
   const r = readResearchLedger(f);
@@ -123,14 +146,26 @@ test("台账坏 JSON / 半写截断 → corrupt（调用方据此拒绝写回）
   assert.ok(r.error && r.error.length > 0, "corrupt 必须带错误原因供告警");
   // 关键：原文件必须原样保留（腐坏内容也比被空台账覆盖好）
   assert.equal(fs.readFileSync(f, "utf8"), full.slice(0, Math.floor(full.length * 0.7)));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("结构不符（items 非数组）→ corrupt，不冒充空台账", () => {
+test("结构不符（items 非数组）→ corrupt，不冒充空台账 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["结构不符（items 非数组）→ corrupt，不冒充空台账", async () => {
   const f = tmpLedgerFile(JSON.stringify({ version: 1, items: { oops: 1 } }));
   assert.equal(readResearchLedger(f).state, "corrupt");
-});
-
-test("写入可指定路径（测试注入），内容可回读", () => {
+}],
+    ["写入可指定路径（测试注入），内容可回读", async () => {
   const f = tmpLedgerFile();
   // 台账条目比面板条目多一个 firstSeen（首见抓取日）
   writeResearchLedger(
@@ -140,9 +175,8 @@ test("写入可指定路径（测试注入），内容可回读", () => {
   const r = readResearchLedger(f);
   assert.equal(r.state, "ok");
   assert.equal(r.ledger.items[0].title, "C");
-});
-
-test("老条目补缺失 pdfUrl（2026-10-21：确定性派生值，不覆盖已有值）", () => {
+}],
+    ["老条目补缺失 pdfUrl（2026-10-21：确定性派生值，不覆盖已有值）", async () => {
   const url = "https://data.eastmoney.com/report/zw_industry.jshtml?infocode=AP202610191830674433";
   const pdf = "https://pdf.dfcfw.com/pdf/H3_AP202610191830674433_1.pdf";
   // 老台账：同 url 已存在但无 pdfUrl
@@ -157,6 +191,17 @@ test("老条目补缺失 pdfUrl（2026-10-21：确定性派生值，不覆盖已
   assert.equal(again.items.length, 1, "同 url 不重复入库");
   assert.equal(again.items[0].pdfUrl, pdf, "缺失字段应被补上");
   assert.equal(again.items[0].firstSeen, "2026-10-19", "补字段不得改动首见日");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("老条目补 id 与 pdfUrl（2026-10-21：确定性派生值，幂等）", () => {

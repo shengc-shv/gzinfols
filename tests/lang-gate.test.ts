@@ -45,14 +45,15 @@ function reportWith(items: ReportItem[]): DailyReport {
   };
 }
 
-test("cjkRatio：纯中文=1、纯英文=0、中英混排以中文为主", () => {
+test("cjkRatio：纯中文=1、纯英文=0、中英混排以中文为主 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["cjkRatio：纯中文=1、纯英文=0、中英混排以中文为主", async () => {
   assert.equal(cjkRatio("广州房贷利率下调"), 1);
   assert.equal(cjkRatio("SpaceX IPO update"), 0);
   const mixed = cjkRatio("SpaceX IPO 追踪：估值创新高，投资者关注");
   assert.ok(mixed > 0.5 && mixed < 0.8, `混排占比 ${mixed}`);
-});
-
-test("isNonChinese：英文稿判非中文；中英混排 / 繁体不误判", () => {
+}],
+    ["isNonChinese：英文稿判非中文；中英混排 / 繁体不误判", async () => {
   assert.equal(
     isNonChinese(
       "Where Are They Now? SpaceX And Anthropic Up As 2026 Winds Down, But Other IPO Newcomers Posted Mixed Results",
@@ -66,9 +67,22 @@ test("isNonChinese：英文稿判非中文；中英混排 / 繁体不误判", ()
   assert.equal(isNonChinese("廣東企業IPO輔導備案名單更新，多家深圳企業入列"), false);
   // 拉丁词不足 4 个不判非中文
   assert.equal(isNonChinese("Anthropic IPO"), false);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("isValidTitle：单字「每」/纯符号/纯数字非法；正常中英文标题合法", () => {
+test("isValidTitle：单字「每」/纯符号/纯数字非法；正常中英文标题合法 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["isValidTitle：单字「每」/纯符号/纯数字非法；正常中英文标题合法", async () => {
   assert.equal(isValidTitle("每"), false);
   assert.equal(isValidTitle("——"), false);
   assert.equal(isValidTitle("12345"), false);
@@ -77,9 +91,8 @@ test("isValidTitle：单字「每」/纯符号/纯数字非法；正常中英文
   // 数字开头合法
   assert.equal(isValidTitle("2026年广州楼市政策落地"), true);
   assert.equal(isValidTitle("AI 大模型驱动银行智能风控升级"), true);
-});
-
-test("isTruncatedSummary：空/过短/省略号/日期残尾判截断，完整摘要放行", () => {
+}],
+    ["isTruncatedSummary：空/过短/省略号/日期残尾判截断，完整摘要放行", async () => {
   assert.equal(isTruncatedSummary(""), true);
   assert.equal(isTruncatedSummary("太短"), true);
   assert.equal(
@@ -90,9 +103,22 @@ test("isTruncatedSummary：空/过短/省略号/日期残尾判截断，完整�
   );
   assert.equal(isTruncatedSummary("央行开展5000亿元买断式逆回购，护航年末流动性…"), true);
   assert.equal(isTruncatedSummary("央行开展5000亿元买断式逆回购，资金面平稳对理财与存款定价的含义值得关注。"), false);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("stock_news 噪音：英文源黑名单 / 附股 / 非中文稿", () => {
+test("stock_news 噪音：英文源黑名单 / 附股 / 非中文稿 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["stock_news 噪音：英文源黑名单 / 附股 / 非中文稿", async () => {
   assert.equal(stockNoiseReason({ source: "Investing.com News", title_cn: "MillerKnoll slides" }), "英文源黑名单");
   assert.equal(stockNoiseReason({ source: "CNBC Investing", title_cn: "Anthropic joins Nasdaq-100" }), "英文源黑名单");
   assert.equal(stockNoiseReason({ source: "东方财富", title_cn: "豆包世界模型“接棒”Astra！物理AI站上风口(附股)" }), "A股题材附股");
@@ -103,18 +129,30 @@ test("stock_news 噪音：英文源黑名单 / 附股 / 非中文稿", () => {
   assert.equal(isStockNewsNoise({ source: "东方财富", title_cn: "沪指震荡整理，银行板块走强" }), false);
   // 中英混排中文标题不算噪音
   assert.equal(isStockNewsNoise({ source: "某源", title_cn: "SpaceX IPO 追踪：估值创新高" }), false);
-});
-
-test("validator R13：无中文且拉丁词≥4 → D4 默认 block；MATERIAL_GATE 关退回 warn", () => {
+}],
+    ["validator R13：无中文且拉丁词≥4 → D4 默认 block；MATERIAL_GATE 关退回 warn", async () => {
   const r = reportWith([mkItem({ title_cn: "The Quick Brown Fox Jump" })]);
   const gateOn = validateReport(r, pool);
   assert.ok(gateOn.some((i) => i.level === "block" && i.msg.includes("R13")));
   const gateOff = validateReport(r, pool, { materialGate: false });
   assert.ok(gateOff.some((i) => i.level === "warn" && i.msg.includes("R13")));
   assert.ok(!gateOff.some((i) => i.level === "block" && i.msg.includes("R13")));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("validator R14/R15：标题「每」与截断摘要 → block；关素材门禁不产出", () => {
+test("validator R14/R15：标题「每」与截断摘要 → block；关素材门禁不产出 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["validator R14/R15：标题「每」与截断摘要 → block；关素材门禁不产出", async () => {
   const r = reportWith([
     mkItem({ url: "https://example.com/1", title_cn: "每", summary: "" }),
     mkItem({
@@ -129,9 +167,8 @@ test("validator R14/R15：标题「每」与截断摘要 → block；关素材�
   assert.ok(on.some((i) => i.level === "block" && i.msg.includes("R15")));
   const off = validateReport(r, pool, { materialGate: false });
   assert.ok(!off.some((i) => i.msg.includes("R14") || i.msg.includes("R15")));
-});
-
-test("degrade 兜底（拍板 D=②）：标题残缺丢条；截断摘要保留标题清空摘要", () => {
+}],
+    ["degrade 兜底（拍板 D=②）：标题残缺丢条；截断摘要保留标题清空摘要", async () => {
   const r = reportWith([
     mkItem({
       url: "https://example.com/bad-title",
@@ -156,4 +193,15 @@ test("degrade 兜底（拍板 D=②）：标题残缺丢条；截断摘要保留
     !validateReport(out, pool).some((i) => i.msg.includes("R15")),
     "留痕后再次校验不重复记 R15（幂等）",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

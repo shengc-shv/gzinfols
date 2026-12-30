@@ -28,7 +28,9 @@ function rec(over: Partial<LlmCallRecord> = {}): LlmCallRecord {
   };
 }
 
-test("classifyError：超时 / 额度 / 鉴权 / 其它 / 空", () => {
+test("classifyError：超时 / 额度 / 鉴权 / 其它 / 空 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["classifyError：超时 / 额度 / 鉴权 / 其它 / 空", async () => {
   assert.equal(classifyError(""), null);
   assert.equal(classifyError("request timed out"), "timeout");
   assert.equal(classifyError("ETIMEDOUT"), "timeout");
@@ -39,9 +41,8 @@ test("classifyError：超时 / 额度 / 鉴权 / 其它 / 空", () => {
   assert.equal(classifyError("something exploded"), "other");
   // 判定优先级：同时命中超时与额度时按超时算
   assert.equal(classifyError("timeout and quota"), "timeout");
-});
-
-test("统计：时间窗口 / 字符累计 / 按后端分组 / 汇总", () => {
+}],
+    ["统计：时间窗口 / 字符累计 / 按后端分组 / 汇总", async () => {
   const now = new Date("2026-09-12T12:00:00+08:00").getTime();
   const calls = [
     rec({ ts: "2026-09-12T11:00:00+08:00", backend: "deepseek" }), // 1h 前
@@ -69,23 +70,48 @@ test("统计：时间窗口 / 字符累计 / 按后端分组 / 汇总", () => {
   assert.equal(cc.failures, 1);
   assert.deepEqual(cc.errors, { quota: 1 });
   assert.equal(cc.avgDurationMs, Math.round((3000 + 1200) / 2));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("fmtTokens：中文口径 1.5 字符 ≈ 1 token", () => {
+test("fmtTokens：中文口径 1.5 字符 ≈ 1 token 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["fmtTokens：中文口径 1.5 字符 ≈ 1 token", async () => {
   assert.equal(fmtTokens(300), "200");
   assert.equal(fmtTokens(30_000), "20.0K");
   assert.equal(fmtTokens(6_000_000), "4.00M");
-});
-
-test("estimateTokens：CJK ≈ 1/字、ASCII ≈ 1/4（中文感知，修正旧口径 /3 的低估）", () => {
+}],
+    ["estimateTokens：CJK ≈ 1/字、ASCII ≈ 1/4（中文感知，修正旧口径 /3 的低估）", async () => {
   assert.equal(estimateTokens(""), 0);
   assert.equal(estimateTokens("今日简报"), 4, "4 个汉字 = 4 token（旧口径只得 1）");
   assert.equal(estimateTokens("abcdefgh"), 2, "8 个 ASCII → ceil(8/4)=2");
   assert.equal(estimateTokens("广州ABCD"), 3, "2 CJK + 4 ASCII → 2 + 1");
   assert.equal(estimateTokens("，。"), 2, "中文/全角标点按 CJK 计 1 token/字");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("落盘往返：写入 → 读回（含开关与损坏行）", () => {
+test("落盘往返：写入 → 读回（含开关与损坏行） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["落盘往返：写入 → 读回（含开关与损坏行）", async () => {
   const tmp = fsSync.mkdtempSync(path.join(os.tmpdir(), "llm-log-"));
   setLlmLogDir(tmp);
   try {
@@ -117,10 +143,8 @@ test("落盘往返：写入 → 读回（含开关与损坏行）", () => {
     setLlmLogDir(undefined);
     fsSync.rmSync(tmp, { recursive: true, force: true });
   }
-});
-
-
-test("stage 层：recordAiCall 落盘按日文件 + loadStageCalls 读回（含损坏行容错）", () => {
+}],
+    ["stage 层：recordAiCall 落盘按日文件 + loadStageCalls 读回（含损坏行容错）", async () => {
   const tmp = fsSync.mkdtempSync(path.join(os.tmpdir(), "stage-metrics-"));
   setLlmLogDir(tmp);
   try {
@@ -157,4 +181,15 @@ test("stage 层：recordAiCall 落盘按日文件 + loadStageCalls 读回（含�
     setLlmLogDir(undefined);
     fsSync.rmSync(tmp, { recursive: true, force: true });
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

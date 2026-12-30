@@ -11,7 +11,9 @@ import assert from "node:assert/strict";
 
 import { dayGap, prevDateKey } from "../lib/utils/time";
 
-test("prevDateKey：前 N 个自然日（含跨月 / 跨年 / 闰年）", () => {
+test("prevDateKey：前 N 个自然日（含跨月 / 跨年 / 闰年） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["prevDateKey：前 N 个自然日（含跨月 / 跨年 / 闰年）", async () => {
   assert.equal(prevDateKey("2026-09-15"), "2026-09-14", "默认前 1 天");
   assert.equal(prevDateKey("2026-09-15", 2), "2026-09-13");
   assert.equal(prevDateKey("2026-09-01"), "2026-08-31", "跨月");
@@ -21,9 +23,8 @@ test("prevDateKey：前 N 个自然日（含跨月 / 跨年 / 闰年）", () => 
   // 非法输入不改写（宁可不改，也不编造日期）
   assert.equal(prevDateKey("2026/09/15"), "2026/09/15");
   assert.equal(prevDateKey(""), "");
-});
-
-test("dayGap：日差口径 = 今天-N ~ 今天（不是「含今天共 N 日」）", () => {
+}],
+    ["dayGap：日差口径 = 今天-N ~ 今天（不是「含今天共 N 日」）", async () => {
   assert.equal(dayGap("2026-09-13", "2026-09-15"), 2);
   assert.equal(dayGap("2026-09-15", "2026-09-15"), 0);
   assert.equal(dayGap("2026-09-20", "2026-09-15"), -5, "未来日期为负（调用方需自行判 ≥0）");
@@ -31,6 +32,17 @@ test("dayGap：日差口径 = 今天-N ~ 今天（不是「含今天共 N 日」
   assert.equal(dayGap("2026-09-03", "2026-09-10"), 7);
   // 跨月
   assert.equal(dayGap("2026-08-31", "2026-09-02"), 2);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("抓取窗口构造：今天 + 昨天 两天（红筹 2026-09-15 用户口径）", () => {

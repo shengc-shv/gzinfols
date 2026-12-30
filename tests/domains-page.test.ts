@@ -53,16 +53,17 @@ function idx(over: Record<string, unknown> = {}) {
   };
 }
 
-test("① 无索引 → 空态页，返回按钮指向最新一期", () => {
+test("① 无索引 → 空态页，返回按钮指向最新一期 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 无索引 → 空态页，返回按钮指向最新一期", async () => {
   for (const input of [null, { domains: [] }]) {
     const html = renderDomainsPage({ index: input as never, generatedAt: LATEST, latest: LATEST });
     assert.ok(html.includes("还没有可归入经营领域的资讯"), "空态说明");
     assert.ok(html.includes("语料随每期日报累积"), "说清数据从哪来");
     assert.ok(html.includes(`href="./${LATEST}/${LATEST}.html"`), "返回最新一期");
   }
-});
-
-test("② 三层结构：领域 tab（含计数）/ 二级主题 chip（含其他）/ 条目", () => {
+}],
+    ["② 三层结构：领域 tab（含计数）/ 二级主题 chip（含其他）/ 条目", async () => {
   const html = renderDomainsPage({ index: idx(), generatedAt: LATEST, latest: LATEST });
   assert.ok(html.includes("近 30 期 3 条中 3 条可归入领域"), "归类率说清口径");
   assert.ok(html.includes('data-filter-domain="wealth_aum"'), "领域筛选 chip");
@@ -75,9 +76,22 @@ test("② 三层结构：领域 tab（含计数）/ 二级主题 chip（含其�
   assert.ok(html.includes("相关产品：理财 / 基金"), "产品提示来自配置");
   // 空的领域不渲染区块（避免满页 0 条的空壳）
   assert.ok(!html.includes('id="d-channel_ai"'), "0 条领域不出区块");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 板块键显示中文：含语料额外落位键，未知键不泄漏英文", () => {
+test("③ 板块键显示中文：含语料额外落位键，未知键不泄漏英文 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 板块键显示中文：含语料额外落位键，未知键不泄漏英文", async () => {
   const html = renderDomainsPage({
     index: idx({
       domains: [
@@ -99,9 +113,8 @@ test("③ 板块键显示中文：含语料额外落位键，未知键不泄漏�
   });
   assert.ok(html.includes("今日必读"), "must 键翻成中文");
   assert.ok(!html.includes("mystery_key"), "未知板块键不上页面（宁可少一个标签，也不把英文键漏出去）");
-});
-
-test("④ 来源与板块同名时不重复（今日必读 · 今日必读）", () => {
+}],
+    ["④ 来源与板块同名时不重复（今日必读 · 今日必读）", async () => {
   const html = renderDomainsPage({
     index: idx({
       domains: [
@@ -121,6 +134,17 @@ test("④ 来源与板块同名时不重复（今日必读 · 今日必读）", 
   const meta = html.match(/<p class="di-m">([\s\S]*?)<\/p>/)?.[1] ?? "";
   assert.equal((meta.match(/今日必读/g) ?? []).length, 1, "同一词只出现一次（来源与板块重名）");
   assert.ok(meta.includes("11/28"), "日期照常展示");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("⑤ 标题转义、无 url 不造空链接", () => {

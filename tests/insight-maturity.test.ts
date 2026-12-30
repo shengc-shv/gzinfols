@@ -17,31 +17,44 @@ import { annotateMaturity, maturityMarkOf } from "../lib/services/assemble/matur
 import { MATURITY_CSS, renderMaturityBadge } from "../lib/services/render/maturity-badge";
 import type { DailyReport } from "../lib/contracts/report";
 
-test("① 三档判定：完成动作 → 落地；程序动作 → 推进；其余 → 线索", () => {
+test("① 三档判定：完成动作 → 落地；程序动作 → 推进；其余 → 线索 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 三档判定：完成动作 → 落地；程序动作 → 推进；其余 → 线索", async () => {
   assert.equal(maturityOf("广州某产业园正式开业运营").stage, "landed");
   assert.equal(maturityOf("该中心已竣工并交付使用").stage, "landed");
   assert.equal(maturityOf("项目完成公开招标").stage, "progress");
   assert.equal(maturityOf("该企业获批发债资格").stage, "progress");
   assert.equal(maturityOf("广州发布低空经济产业规划").stage, "clue");
   assert.equal(maturityOf("").stage, "clue");
-});
-
-test("② 未来时降级：规划态不得判成已完成（最易犯的错）", () => {
+}],
+    ["② 未来时降级：规划态不得判成已完成（最易犯的错）", async () => {
   // 含「开业」但是规划 —— 必须落回 clue
   assert.equal(maturityOf("拟于广州建设华南总部，计划 2027 年开业").stage, "clue");
   assert.equal(maturityOf("预计明年竣工投产").stage, "clue");
   assert.equal(maturityOf("有望于年内动工").stage, "clue");
   // 不含量词的确定表述仍应判 landed
   assert.equal(maturityOf("该项目已开业").stage, "landed");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 判定依据词随结果返回（读者能回原文核对，而不是只能相信机器）", () => {
+test("③ 判定依据词随结果返回（读者能回原文核对，而不是只能相信机器） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 判定依据词随结果返回（读者能回原文核对，而不是只能相信机器）", async () => {
   const v = maturityOf("广州某科技园正式开工");
   assert.equal(v.stage, "progress");
   assert.equal(v.evidence, "开工");
-});
-
-test("④ 阶段条与文案：顺序固定，徽章带进度点与可核对的 tooltip", () => {
+}],
+    ["④ 阶段条与文案：顺序固定，徽章带进度点与可核对的 tooltip", async () => {
   assert.deepEqual([...MATURITY_ORDER], ["clue", "progress", "landed"]);
   assert.equal(MATURITY_LABEL.landed, "落地");
 
@@ -57,17 +70,29 @@ test("④ 阶段条与文案：顺序固定，徽章带进度点与可核对的 
   // 向后兼容：老报告无 maturity → 不渲染
   assert.equal(renderMaturityBadge(undefined), "");
   assert.ok(MATURITY_CSS.includes(".maturity-landed"));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ ⛔ 已删除：「下一步」动作行不得复活（2026-10-01 sc 口径：全篇不给行动指引）", () => {
+test("⑤ ⛔ 已删除：「下一步」动作行不得复活（2026-10-01 sc 口径：全篇不给行动指引） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ ⛔ 已删除：「下一步」动作行不得复活（2026-10-01 sc 口径：全篇不给行动指引）", async () => {
   const m = maturityMarkOf({ topic: "广州某产业园开工", impact: "" });
   assert.equal(m.stage, "progress", "阶段判定仍保留（客观状态，非行动指令）");
   assert.equal("nextStep" in m, false, "不得再产出 nextStep（动作库已删）");
   assert.ok(!MATURITY_CSS.includes(".maturity-next"), "不得再有「下一步」行样式");
   assert.ok(!renderMaturityBadge(m).includes("下一步"), "徽章不得带行动指引");
-});
-
-test("⑥ 报告级标注：幂等、不 mutate 入参、不碰非商机字段", () => {
+}],
+    ["⑥ 报告级标注：幂等、不 mutate 入参、不碰非商机字段", async () => {
   const report = {
     date: "2026-09-17",
     hero_line: "定调",
@@ -86,6 +111,17 @@ test("⑥ 报告级标注：幂等、不 mutate 入参、不碰非商机字段",
   assert.equal(once.must_read[0].delta, undefined, "不碰必读条目");
   assert.equal(once.insights[0].maturity?.stage, "progress");
   assert.equal(once.insights[1].maturity?.stage, "clue");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("⑦ 两个实测坑：中文跨词误配 + 判定取材已结构性收窄", () => {

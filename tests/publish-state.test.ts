@@ -36,14 +36,15 @@ function sampleState(): PublishState {
   };
 }
 
-test("emptyPublishState：空库初始化", () => {
+test("emptyPublishState：空库初始化 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["emptyPublishState：空库初始化", async () => {
   const s = emptyPublishState();
   assert.equal(s.version, 1);
   assert.deepEqual(s.reports, {});
   assert.equal(s.updatedAt, "");
-});
-
-test("recordPublish：跨日新增、同日覆盖（最后一次发布为准）", () => {
+}],
+    ["recordPublish：跨日新增、同日覆盖（最后一次发布为准）", async () => {
   let s = emptyPublishState();
   s = recordPublish(s, "2026-09-03", { source: "manual", runId: "r1", publishedAt: "2026-09-03T00:30:00+08:00" });
   s = recordPublish(s, "2026-09-03", { source: "schedule", runId: "r2", publishedAt: "2026-09-03T07:07:00+08:00" }); // 同日覆盖
@@ -52,28 +53,38 @@ test("recordPublish：跨日新增、同日覆盖（最后一次发布为准）"
   assert.equal(s.reports["2026-09-03"].source, "schedule", "同日重复发布以最后一次为准");
   assert.equal(s.reports["2026-09-03"].runId, "r2");
   assert.equal(s.reports["2026-09-04"].runId, "r3");
-});
-
-test("isSchedulePublishedOn：只认 source=schedule 的正式首发", () => {
+}],
+    ["isSchedulePublishedOn：只认 source=schedule 的正式首发", async () => {
   const s = sampleState(); // 09-01=schedule、09-02=manual
   assert.equal(isSchedulePublishedOn(s, "2026-09-01"), true, "schedule 记录 → 已正式首发");
   assert.equal(isSchedulePublishedOn(s, "2026-09-02"), false, "manual 覆盖不构成正式首发");
   assert.equal(isSchedulePublishedOn(s, "2026-09-03"), false, "无记录 → 未首发");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("isSchedulePublishedOn：manual-final 终版阻断 cron 重复发布（2026-09-08 P0 修复）", () => {
+test("isSchedulePublishedOn（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["isSchedulePublishedOn：manual-final 终版阻断 cron 重复发布（2026-09-08 P0 修复）", async () => {
   let s = emptyPublishState();
   s = recordPublish(s, "2026-09-08", { source: "manual-final", runId: "r1", publishedAt: "2026-09-08T07:10:00+08:00" });
   assert.equal(isSchedulePublishedOn(s, "2026-09-08"), true, "手动终版 → cron 应跳过，不覆盖用户手动版");
-});
-
-test("isSchedulePublishedOn：manual-test 验证不阻断 cron 首发（保留 09-03 凌晨测试不吞正式首发）", () => {
+}],
+    ["isSchedulePublishedOn：manual-test 验证不阻断 cron 首发（保留 09-03 凌晨测试不吞正式首发）", async () => {
   let s = emptyPublishState();
   s = recordPublish(s, "2026-09-08", { source: "manual-test", runId: "r1", publishedAt: "2026-09-08T23:10:00+08:00" });
   assert.equal(isSchedulePublishedOn(s, "2026-09-08"), false, "手动验证 → cron 仍应发布正式版");
-});
-
-test("isSchedulePublishedOn：容错——null / 结构缺失一律视为未发布", () => {
+}],
+    ["isSchedulePublishedOn：容错——null / 结构缺失一律视为未发布", async () => {
   assert.equal(isSchedulePublishedOn(undefined, "2026-09-03"), false);
   assert.equal(isSchedulePublishedOn(null, "2026-09-03"), false);
   // 损坏结构：reports 缺失
@@ -85,9 +96,22 @@ test("isSchedulePublishedOn：容错——null / 结构缺失一律视为未发�
     reports: { "2026-09-03": { runId: "x" } },
   } as unknown as PublishState;
   assert.equal(isSchedulePublishedOn(dirty, "2026-09-03"), false, "脏记录不算正式首发");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("prunePublishState：仅保留最近 keepDays 个日期条目", () => {
+test("prunePublishState（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["prunePublishState：仅保留最近 keepDays 个日期条目", async () => {
   let s = emptyPublishState();
   for (let i = 1; i <= 10; i++) {
     const day = `2026-08-${String(i).padStart(2, "0")}`;
@@ -100,26 +124,37 @@ test("prunePublishState：仅保留最近 keepDays 个日期条目", () => {
   assert.equal(dates[dates.length - 1], "2026-08-10", "保留最新");
   assert.equal(pruned.updatedAt, "2026-09-01");
   assert.ok(!pruned.reports["2026-08-01"], "更早记录被裁剪");
-});
-
-test("prunePublishState：keepDays 至少保留 1 条（防御 0/负数）", () => {
+}],
+    ["prunePublishState：keepDays 至少保留 1 条（防御 0/负数）", async () => {
   const s = sampleState();
   const pruned = prunePublishState(s, 0, "2026-09-03");
   assert.equal(Object.keys(pruned.reports).length, 1, "0 → 至少保留最新 1 条");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ---------- record-publish 脚本落盘（经适配器 baseDir 隔离，真读写往返） ----------
 
-test("parseSource：合法来源通过，非法/缺失返回 undefined", () => {
+test("parseSource：合法来源通过，非法/缺失返回 undefined 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["parseSource：合法来源通过，非法/缺失返回 undefined", async () => {
   assert.equal(parseSource("schedule"), "schedule");
   assert.equal(parseSource("manual-final"), "manual-final");
   assert.equal(parseSource("manual-test"), "manual-test");
   assert.equal(parseSource("manual"), "manual");
   assert.equal(parseSource("bogus"), undefined);
   assert.equal(parseSource(undefined), undefined);
-});
-
-test("runRecordPublish：落盘 data/publish-state.json（读改写往返）", () => {
+}],
+    ["runRecordPublish：落盘 data/publish-state.json（读改写往返）", async () => {
   const dir = mkdtempSync(join(tmpdir(), "pubstate-"));
   try {
     const next = runRecordPublish({
@@ -142,9 +177,8 @@ test("runRecordPublish：落盘 data/publish-state.json（读改写往返）", (
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test("runRecordPublish：多次调用累积 + prune 至最近 7 天（落盘往返）", () => {
+}],
+    ["runRecordPublish：多次调用累积 + prune 至最近 7 天（落盘往返）", async () => {
   const dir = mkdtempSync(join(tmpdir(), "pubstate-"));
   try {
     for (let i = 1; i <= 10; i++) {
@@ -166,6 +200,17 @@ test("runRecordPublish：多次调用累积 + prune 至最近 7 天（落盘往�
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("runRecordPublish：非法 SOURCE 不写盘、返回 undefined 并告警", () => {

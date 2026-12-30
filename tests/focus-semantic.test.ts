@@ -74,7 +74,9 @@ function report(items: ReportItem[]): DailyReport {
   };
 }
 
-test("① 默认关：不传 semantic 时打标结果与规则版完全一致", () => {
+test("① 默认关：不传 semantic 时打标结果与规则版完全一致 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 默认关：不传 semantic 时打标结果与规则版完全一致", async () => {
   const rep = report([item("AUM 规模突破千亿"), item("代销基金费率下调")]);
   const a = annotateFocus(rep, [focus()], "f-1");
   const b = annotateFocus(rep, [focus()], "f-1", {});
@@ -82,9 +84,8 @@ test("① 默认关：不传 semantic 时打标结果与规则版完全一致", 
   // 空 Map 同理（调用方可能传空 map）
   const c = annotateFocus(rep, [focus()], "f-1", { semantic: new Map() });
   assert.deepEqual(JSON.stringify(a), JSON.stringify(c));
-});
-
-test("② buildSemanticPrompt：带重点定义与候选标题，候选超量在调用侧截断", async () => {
+}],
+    ["② buildSemanticPrompt：带重点定义与候选标题，候选超量在调用侧截断", async () => {
   const cands: FocusSemanticCandidate[] = [{ title: "日均资产规模增长 35%", level: "M2", focusIds: ["a26_aum"] }];
   const { system, prompt } = buildSemanticPrompt(cands, [focus()]);
   assert.ok(system.includes("只输出 JSON"));
@@ -92,9 +93,22 @@ test("② buildSemanticPrompt：带重点定义与候选标题，候选超量在
   assert.ok(prompt.includes("[0] 日均资产规模增长 35%"), "候选带序号，便于回填");
   assert.ok(prompt.includes("core") && prompt.includes("related"), "判定标准写进 prompt");
   assert.ok(prompt.includes("不要输出这条"), "明确「不相关不输出」，减少误报");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ parseSemanticVerdicts：未知 index / 未命中重点 / 非法等级一律丢弃", () => {
+test("③ parseSemanticVerdicts：未知 index / 未命中重点 / 非法等级一律丢弃 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ parseSemanticVerdicts：未知 index / 未命中重点 / 非法等级一律丢弃", async () => {
   const cands: FocusSemanticCandidate[] = [
     { title: "甲", level: "M2", focusIds: ["a26_aum"] },
     { title: "乙", level: "M1", focusIds: ["a26_aum"] },
@@ -122,9 +136,8 @@ test("③ parseSemanticVerdicts：未知 index / 未命中重点 / 非法等级�
   assert.equal(arr.get("甲")?.[0].level, "M2");
   // 垃圾输入
   assert.equal(parseSemanticVerdicts("not json", cands, allowed).size, 0);
-});
-
-test("④ applySemanticUpgrade：只升不降，且不动 bonus 字段", () => {
+}],
+    ["④ applySemanticUpgrade：只升不降，且不动 bonus 字段", async () => {
   const matches = [
     { focusId: "a", matchLevel: "M1" as const, reason: "命中 1 个概念", bonus: 3 },
     { focusId: "b", matchLevel: "M2" as const, reason: "领域+关键词", bonus: 10 },
@@ -143,9 +156,22 @@ test("④ applySemanticUpgrade：只升不降，且不动 bonus 字段", () => {
   assert.ok(!up[2].reason.includes("AI 语义确认"), "未升级的不追加理由");
   // 不 mutate 入参
   assert.equal(matches[0].matchLevel, "M1");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ refineFocusWithAi：成功出 map；抛错/空候选都安全", async () => {
+test("⑤ refineFocusWithAi：成功出 map；抛错/空候选都安全 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ refineFocusWithAi：成功出 map；抛错/空候选都安全", async () => {
   let calls = 0;
   const okLlm: LlmPort = {
     complete: async () => {
@@ -170,9 +196,8 @@ test("⑤ refineFocusWithAi：成功出 map；抛错/空候选都安全", async 
   const empty = await refineFocusWithAi({ candidates: [], focuses: [focus()], llm: okLlm });
   assert.equal(empty.size, 0);
   assert.equal(calls, 0, "无候选不调用模型");
-});
-
-test("⑥ collectSemanticCandidates：只收 M1/M2，M2 优先，标题去重", () => {
+}],
+    ["⑥ collectSemanticCandidates：只收 M1/M2，M2 优先，标题去重", async () => {
   const rep = report([
     item("AUM 规模突破千亿"), // 标题命中 core → M3，不进候选
     item("代销费率下调 资产配置需求上升"), // 关键词 + 概念 + 领域 → M2
@@ -189,6 +214,17 @@ test("⑥ collectSemanticCandidates：只收 M1/M2，M2 优先，标题去重", 
     assert.equal(cands[0].level, "M2", "M2 候选排在前面（截断时先保住更可能是真命中的）");
   }
   assert.ok(isSemanticCandidate("M2", ["a26_aum"]) && !isSemanticCandidate("M3", ["a26_aum"]));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("⑦ annotateFocus 带 semantic：升级体现在 focus_hits 与汇总 high，不动 focusRelevance", () => {

@@ -29,7 +29,9 @@ const res = (code: number, body = "") =>
   Promise.resolve({ ok: code >= 200 && code < 300, status: code, text: async () => body });
 const netErr = () => Promise.reject(new Error("ECONNRESET"));
 
-test("5xx：重试到 3 次后抛出（不无限重试）", async () => {
+test("5xx：重试到 3 次后抛出（不无限重试） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["5xx：重试到 3 次后抛出（不无限重试）", async () => {
   const s = stubFetch([() => res(503)]);
   try {
     await assert.rejects(() => new FetchAdapter().getText("https://x.test/a"), /HTTP 503/);
@@ -37,9 +39,8 @@ test("5xx：重试到 3 次后抛出（不无限重试）", async () => {
   } finally {
     s.restore();
   }
-});
-
-test("4xx（除 429）：只试 1 次 —— 客户端错误重试无意义", async () => {
+}],
+    ["4xx（除 429）：只试 1 次 —— 客户端错误重试无意义", async () => {
   const s = stubFetch([() => res(404)]);
   try {
     await assert.rejects(() => new FetchAdapter().getText("https://x.test/b"), /HTTP 404/);
@@ -47,9 +48,22 @@ test("4xx（除 429）：只试 1 次 —— 客户端错误重试无意义", as
   } finally {
     s.restore();
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("429（限流）：重试到 3 次", async () => {
+test("429（限流）：重试到 3 次 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["429（限流）：重试到 3 次", async () => {
   const s = stubFetch([() => res(429)]);
   try {
     await assert.rejects(() => new FetchAdapter().getText("https://x.test/c"), /HTTP 429/);
@@ -57,9 +71,8 @@ test("429（限流）：重试到 3 次", async () => {
   } finally {
     s.restore();
   }
-});
-
-test("网络错误：重试到 3 次", async () => {
+}],
+    ["网络错误：重试到 3 次", async () => {
   const s = stubFetch([netErr]);
   try {
     await assert.rejects(() => new FetchAdapter().getText("https://x.test/d"), /ECONNRESET/);
@@ -67,9 +80,22 @@ test("网络错误：重试到 3 次", async () => {
   } finally {
     s.restore();
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("首次成功：只调 1 次并返回正文", async () => {
+test("首次成功：只调 1 次并返回正文 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["首次成功：只调 1 次并返回正文", async () => {
   const s = stubFetch([() => res(200, "BODY")]);
   try {
     const out = await new FetchAdapter().getText("https://x.test/e");
@@ -78,9 +104,8 @@ test("首次成功：只调 1 次并返回正文", async () => {
   } finally {
     s.restore();
   }
-});
-
-test("第 2 次成功：共 2 次后成功（不继续重试）", async () => {
+}],
+    ["第 2 次成功：共 2 次后成功（不继续重试）", async () => {
   const s = stubFetch([() => res(500), () => res(200, "OK2")]);
   try {
     const out = await new FetchAdapter().getText("https://x.test/f");
@@ -89,6 +114,17 @@ test("第 2 次成功：共 2 次后成功（不继续重试）", async () => {
   } finally {
     s.restore();
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("单源 timeoutMs（2026-12-29）：按源超时透传到 fetch 的 AbortSignal，而非全局 30s", async () => {

@@ -27,22 +27,34 @@ import type { ArticleInput } from "../lib/contracts/article";
  *
  * 这条一旦回归，用户看到的就是「10月3日的新闻全都没写时间」——静默且难以归因。
  */
-test("isDateOnly：UTC 零点与北京零点两种存储形态都算「只有日期」", () => {
+test("isDateOnly：UTC 零点与北京零点两种存储形态都算「只有日期」 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["isDateOnly：UTC 零点与北京零点两种存储形态都算「只有日期」", async () => {
   assert.equal(isDateOnly(new Date("2026-10-03T00:00:00.000Z")), true, "国内源形态（= 北京 08:00，UTC 零点）");
   assert.equal(isDateOnly(new Date("2026-10-02T16:00:00.000Z")), true, "ftchinese 形态（= 北京 10-03 00:00）");
   assert.equal(isDateOnly(new Date("2026-10-03T16:00:00.000Z")), true, "同为北京零点（次日 00:00）也是 date-only");
   assert.equal(isDateOnly(new Date("2026-10-03T07:30:00.000Z")), false, "北京 15:30，有真实时分 → 展示时分");
   assert.equal(isDateOnly(new Date("2026-10-03T01:00:00.000Z")), false, "北京 09:00，有真实时分");
   assert.equal(isDateOnly(undefined), false, "缺时间按「不是 date-only」处理（不误降级）");
-});
-
-test("hasDeptTag：4 大零售部门标签映射（财富/私行/客群/信贷）", () => {
+}],
+    ["hasDeptTag：4 大零售部门标签映射（财富/私行/客群/信贷）", async () => {
   for (const sub of ["gz-wealth", "cn-wealth", "gz-credit", "cn-credit", "gz-private", "cn-private", "gz-customer", "cn-customer"]) {
     assert.equal(hasDeptTag({ subcategory: sub } as ArticleInput), true, `${sub} 应命中部门标签`);
   }
   assert.equal(hasDeptTag({ subcategory: "tech" } as ArticleInput), false, "非零售部门不命中");
   assert.equal(hasDeptTag({ subcategories: ["tech", "gz-credit"] } as ArticleInput), true, "多标签时任一命中即可");
   assert.equal(hasDeptTag({} as ArticleInput), false, "无标签不命中");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 /**

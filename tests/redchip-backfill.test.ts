@@ -38,7 +38,9 @@ function row(over: Partial<UpstreamListingRow> = {}): UpstreamListingRow {
   };
 }
 
-test("① 上游行映射：离岸 ∧ 词频达标 → 红筹线索（口径与 classifyProject 一致）", () => {
+test("① 上游行映射：离岸 ∧ 词频达标 → 红筹线索（口径与 classifyProject 一致） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 上游行映射：离岸 ∧ 词频达标 → 红筹线索（口径与 classifyProject 一致）", async () => {
   const p = projectFromUpstreamRow(row(), "2026-09-17T12:00:00+08:00");
   assert.equal(p.appId, "108804");
   assert.equal(p.isOffshore, true);
@@ -47,9 +49,8 @@ test("① 上游行映射：离岸 ∧ 词频达标 → 红筹线索（口径与
   assert.equal(p.verdict, "redchip");
   assert.equal(p.discoveredAt, "2026-09-17T12:00:00+08:00");
   assert.equal(p.vie, "none");
-});
-
-test("② 判定边界：非离岸 / 词频不足 → 一律 non-redchip（宁缺毋滥）", () => {
+}],
+    ["② 判定边界：非离岸 / 词频不足 → 一律 non-redchip（宁缺毋滥）", async () => {
   // 境内主体（H 股）：不因为「广东词频高」就成了红筹
   const domestic = projectFromUpstreamRow(
     row({ domicile: "中国(境内)", gdOpcoCount: 200 }),
@@ -74,9 +75,22 @@ test("② 判定边界：非离岸 / 词频不足 → 一律 non-redchip（宁�
   );
   assert.equal(unknown.isOffshore, false);
   assert.equal(unknown.verdict, "non-redchip");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 台账过滤：只留离岸 ∧ 词频 ≥ 3；境内主体整批不收", () => {
+test("③ 台账过滤：只留离岸 ∧ 词频 ≥ 3；境内主体整批不收 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 台账过滤：只留离岸 ∧ 词频 ≥ 3；境内主体整批不收", async () => {
   const rows = [
     row({ appId: "108804", domicile: "开曼群岛", gdOpcoCount: 149 }),
     row({ appId: "107812", domicile: "中国(境内)", gdOpcoCount: 300 }),
@@ -85,9 +99,8 @@ test("③ 台账过滤：只留离岸 ∧ 词频 ≥ 3；境内主体整批不�
   ];
   const picked = pickRedchipRows(rows).map((r) => r.appId);
   assert.deepEqual(picked, ["108804", "108860"]);
-});
-
-test("④ 累积合并：同 appId 覆盖判定字段，但 discoveredAt 保留最早（台账属性）", () => {
+}],
+    ["④ 累积合并：同 appId 覆盖判定字段，但 discoveredAt 保留最早（台账属性）", async () => {
   const older: RedchipProject = {
     ...projectFromUpstreamRow(row({ appId: "108804" }), "2026-08-22T09:00:00+08:00"),
   };
@@ -100,9 +113,22 @@ test("④ 累积合并：同 appId 覆盖判定字段，但 discoveredAt 保留�
   assert.equal(merged.length, 1, "同 appId 不得产生重复条目");
   assert.equal(merged[0]!.status, "已上市", "新数据须覆盖");
   assert.equal(merged[0]!.discoveredAt, "2026-08-22T09:00:00+08:00", "发现时间保留最早");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤ 累积合并：窗口外线索不被抹掉（原覆盖式写入的根因锁）", () => {
+test("⑤ 累积合并：窗口外线索不被抹掉（原覆盖式写入的根因锁） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤ 累积合并：窗口外线索不被抹掉（原覆盖式写入的根因锁）", async () => {
   // 台账里已有 3 家在册；今天窗口只抓到 1 家新递表的
   const prev = [
     projectFromUpstreamRow(
@@ -129,9 +155,8 @@ test("⑤ 累积合并：窗口外线索不被抹掉（原覆盖式写入的根�
     ["108870", "108804", "108259", "108290"],
     "按递表日倒序（稳定排序，便于 diff）",
   );
-});
-
-test("⑥ 合并确定性：同一输入两次合并结果逐字节一致", () => {
+}],
+    ["⑥ 合并确定性：同一输入两次合并结果逐字节一致", async () => {
   const prev = [projectFromUpstreamRow(row({ appId: "108804" }), "2026-08-22T09:00:00+08:00")];
   const next = [
     projectFromUpstreamRow(row({ appId: "108870" }), "2026-09-17T12:00:00+08:00"),
@@ -143,16 +168,28 @@ test("⑥ 合并确定性：同一输入两次合并结果逐字节一致", () =
   );
   // 空输入不炸
   assert.deepEqual(mergeProjects([], []), []);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑦ VIE 枚举映射：是/否/缺省 → current/none/unverified", () => {
+test("⑦ VIE 枚举映射：是/否/缺省 → current/none/unverified 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑦ VIE 枚举映射：是/否/缺省 → current/none/unverified", async () => {
   assert.equal(vieOfFlag("是"), "current");
   assert.equal(vieOfFlag("否"), "none");
   assert.equal(vieOfFlag(""), "unverified");
   assert.equal(vieOfFlag(undefined), "unverified");
-});
-
-test("⑧ 🔴 红线：模型与产物都不得含招股书原文（往来银行行名）", () => {
+}],
+    ["⑧ 🔴 红线：模型与产物都不得含招股书原文（往来银行行名）", async () => {
   // 上游原文片段里含行名（实测样例），这些字段**根本不在** UpstreamListingRow 类型里。
   // 本断言用「序列化后扫描」把它钉死：即便有人给行对象塞了额外字段，也不能流进产物。
   const hostile = {
@@ -169,6 +206,17 @@ test("⑧ 🔴 红线：模型与产物都不得含招股书原文（往来银�
   // 台账级同样扫一遍
   const ledger = JSON.stringify(mergeProjects([], [p]));
   assert.ok(!ledger.includes("银行"), "台账序列化后不得含银行字样");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("⑨ 无申请版本不进台账：sourceUrl 缺失的条目一律剔除（2026-11-17 用户口径）", () => {

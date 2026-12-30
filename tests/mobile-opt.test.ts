@@ -58,7 +58,9 @@ function report(over: Partial<DailyReport> = {}): DailyReport {
 
 // ── ① 产物 CSS 结构：不得有顶层裸声明 ────────────────────────────────
 
-test("① 产物 CSS 不得含顶层裸声明（规则体必须完整闭合）", () => {
+test("① 产物 CSS 不得含顶层裸声明（规则体必须完整闭合） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 产物 CSS 不得含顶层裸声明（规则体必须完整闭合）", async () => {
   const html = renderHtml(report());
   const style = stripComments(styleOf(html));
   assert.ok(style.length > 1000, "应取到 <style> 内容");
@@ -68,9 +70,8 @@ test("① 产物 CSS 不得含顶层裸声明（规则体必须完整闭合）",
     [],
     `产物 CSS 出现顶层裸声明（会被浏览器整块丢弃，对应样式静默失效）：\n  ${orphans.join("\n  ")}`,
   );
-});
-
-test("①-b .must-card 规则体内必须含卡片容器样式（防修复被回退）", () => {
+}],
+    ["①-b .must-card 规则体内必须含卡片容器样式（防修复被回退）", async () => {
   const style = stripComments(styleOf(renderHtml(report())));
   const body = rulesOf(style).find((r) => r.prelude === ".must-card")?.body ?? "";
   assert.ok(body.length > 0, "应存在 .must-card 规则");
@@ -80,18 +81,30 @@ test("①-b .must-card 规则体内必须含卡片容器样式（防修复被回
       `.must-card 规则体缺少 ${decl} —— 5 条声明曾在规则体外被浏览器丢弃（2026-09-18 P0），勿再移出`,
     );
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ── ② 覆盖顺序：最后生效的必须是预期值 ──────────────────────────────
 
-test("② --muted 的最后一次定义必须是达 AA 的取值（浅色 4.82:1）", () => {
+test("② --muted 的最后一次定义必须是达 AA 的取值（浅色 4.82:1） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["② --muted 的最后一次定义必须是达 AA 的取值（浅色 4.82:1）", async () => {
   const style = stripComments(styleOf(renderHtml(report())));
   const all = [...style.matchAll(/--muted:\s*([^;]+);/g)].map((m) => m[1].trim());
   assert.ok(all.length >= 1, "应存在 --muted 定义");
   assert.equal(all[0], "#6b6b78", "--muted 浅色取值应为 #6b6b78（#797986 仅 3.94:1 未达 AA）");
-});
-
-test("②-b tab 选中态最后生效的文字色必须可读（不得只靠分类色）", () => {
+}],
+    ["②-b tab 选中态最后生效的文字色必须可读（不得只靠分类色）", async () => {
   const style = stripComments(styleOf(renderHtml(report())));
   const active = rulesMatching(style, /^\.tabs\s+\.tab\.active$/);
   assert.ok(active.length >= 1, "应存在 tab 选中态规则");
@@ -100,9 +113,8 @@ test("②-b tab 选中态最后生效的文字色必须可读（不得只靠分�
     /color:\s*var\(--fg\)/.test(last),
     "tab 选中态文字色应为 var(--fg)（分类色低至 3.46:1）；分类色只留在 border-bottom-color 上",
   );
-});
-
-test("②-c 正文卡标题链接不得回落到浏览器默认链接色（死选择器已移除）", () => {
+}],
+    ["②-c 正文卡标题链接不得回落到浏览器默认链接色（死选择器已移除）", async () => {
   const style = stripComments(styleOf(renderHtml(report())));
   assert.ok(
     /\.brief h3 a\s*\{[^}]*color:\s*var\(--fg\)/.test(style),
@@ -112,6 +124,17 @@ test("②-c 正文卡标题链接不得回落到浏览器默认链接色（死�
     !/\.brief-title a/.test(style),
     ".brief-title 类名在 DOM 中不存在（死选择器），不得再作为标题链接色规则",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("②-d 深色模式下不达标文字色必须有深色覆盖", () => {
@@ -127,7 +150,9 @@ test("②-d 深色模式下不达标文字色必须有深色覆盖", () => {
 
 // ── ③ 移动端增强层：必须排在最后，且规则真的进了产物 ─────────────────
 
-test("③ 移动端增强层必须是 <style> 里的最后一块（否则会被同选择器规则静默压掉）", () => {
+test("③ 移动端增强层必须是 <style> 里的最后一块（否则会被同选择器规则静默压掉） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 移动端增强层必须是 <style> 里的最后一块（否则会被同选择器规则静默压掉）", async () => {
   const style = stripComments(styleOf(renderHtml(report())));
   const rules = rulesOf(style);
   assert.ok(rules.length > 0, "应能从产物里解析出 CSS 规则");
@@ -139,16 +164,14 @@ test("③ 移动端增强层必须是 <style> 里的最后一块（否则会被�
       "（例如 full.ts 内联的 .seg-chip），本层就会被静默压掉。" +
       `当前最后一块是：${last.prelude.slice(0, 80)}`,
   );
-});
-
-test("③-b 触摸热区规则存在（伪元素铺开，不靠撑高盒子）", () => {
+}],
+    ["③-b 触摸热区规则存在（伪元素铺开，不靠撑高盒子）", async () => {
   const style = stripComments(styleOf(renderHtml(report())));
   assert.ok(/\.card-actions button::after\s*\{[^}]*inset:/.test(style), "卡片工具条需铺开热区");
   assert.ok(/\.filter-chip::after/.test(style), "筛选 chip 需铺开热区");
   assert.ok(/\.player-card\.compact/.test(style), "粘性播放器需有紧凑态样式");
-});
-
-test("③-c 紧凑播放器脚本按需注入，且不读墙钟", () => {
+}],
+    ["③-c 紧凑播放器脚本按需注入，且不读墙钟", async () => {
   const script = generateCompactPlayerScript();
   const withAudio = renderHtml(report(), {
     audio: { src: "audio/a.mp3", duration: "约 1 分", segments: [] },
@@ -157,9 +180,22 @@ test("③-c 紧凑播放器脚本按需注入，且不读墙钟", () => {
   const noAudio = renderHtml(report());
   assert.ok(!noAudio.includes("var offAt = origin + 4"), "无音频的期次不得注入空脚本");
   assert.ok(!/\bDate\b/.test(script), "脚本不得读墙钟（服务层禁 Date.now / 裸 new Date）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③-d 紧凑态：只准按「同向净行程」切换，不得碰滚动、不得用绝对位置", () => {
+test("③-d 紧凑态：只准按「同向净行程」切换，不得碰滚动、不得用绝对位置 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③-d 紧凑态：只准按「同向净行程」切换，不得碰滚动、不得用绝对位置", async () => {
   const script = generateCompactPlayerScript();
   // 🔴 回归守卫 1：绝不能改滚动位置。程序化滚动改变滚动量、而滚动量若参与判据 = 反馈环，
   // 2026-09-18 真机（微信内置浏览器）表现为「一滚就死循环抖动」。
@@ -190,13 +226,23 @@ test("③-d 紧凑态：只准按「同向净行程」切换，不得碰滚动�
     /matchMedia\('\(max-width: 719\.98px\)'\)/.test(script),
     "脚本须先判小屏再介入（宽屏紧凑样式不生效）",
   );
-});
-
-test("③-e 播放器须排除滚动锚定（overflow-anchor: none）", () => {
+}],
+    ["③-e 播放器须排除滚动锚定（overflow-anchor: none）", async () => {
   const style = stripComments(styleOf(renderHtml(report())));
   assert.ok(
     /\.player-card\s*\{[^}]*overflow-anchor:\s*none/.test(style),
     "播放器尺寸会变，须 overflow-anchor: none —— 否则微信内核的滚动锚定会挪动滚动位置，" +
       "给切换判据制造干扰",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

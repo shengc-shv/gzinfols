@@ -11,7 +11,9 @@ import { CachedLlm, llmCacheKey } from "../lib/adapters/llm-cache";
 import { TtsAdapter, ttsCacheKey } from "../lib/adapters/tts";
 import { serializeIngest, deserializeIngest } from "../lib/pipeline/snapshot";
 
-test("CachedLlm：同 prompt 第二次命中缓存不再调 LLM；输入/后端变化则重新调用", async () => {
+test("CachedLlm：同 prompt 第二次命中缓存不再调 LLM；输入/后端变化则重新调用 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["CachedLlm：同 prompt 第二次命中缓存不再调 LLM；输入/后端变化则重新调用", async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "gz-llm-cache-"));
   try {
     let calls = 0;
@@ -36,9 +38,8 @@ test("CachedLlm：同 prompt 第二次命中缓存不再调 LLM；输入/后端�
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
-});
-
-test("TtsAdapter：同口播稿命中缓存直接复用 mp3，不再合成；不同稿 key 不同", async () => {
+}],
+    ["TtsAdapter：同口播稿命中缓存直接复用 mp3，不再合成；不同稿 key 不同", async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "gz-tts-cache-"));
   try {
     const script = "这是一段用于测试缓存命中的口播稿，长度超过二十个字，确保不会被过短校验拦住。";
@@ -63,6 +64,17 @@ test("TtsAdapter：同口播稿命中缓存直接复用 mp3，不再合成；不
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("输入快照：serialize/deserialize 往返保留 publishedAt/fetchedAt 为 Date，空/损坏返回 null", () => {

@@ -13,7 +13,9 @@ import {
 } from "../lib/services/assemble/insight-consistency";
 import type { DailyReport, ReportInsight } from "../lib/contracts/report";
 
-test("checkInsightContradiction：命中 12-18「来源称影响有限、洞察称需求上升/压力增加」", () => {
+test("checkInsightContradiction（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["checkInsightContradiction：命中 12-18「来源称影响有限、洞察称需求上升/压力增加」", async () => {
   const r = checkInsightContradiction(
     {
       topic: "银行板块集体回调",
@@ -28,18 +30,30 @@ test("checkInsightContradiction：命中 12-18「来源称影响有限、洞察�
   );
   assert.equal(r.contradicted, true);
   assert.ok(r.reasons.some((x) => x.includes("影响有限")));
-});
-
-test("checkInsightContradiction：洞察称影响有限、来源量级强 → 量级冲突", () => {
+}],
+    ["checkInsightContradiction：洞察称影响有限、来源量级强 → 量级冲突", async () => {
   const r = checkInsightContradiction(
     { topic: "某银行理财大面积破净", impact: "该事项对零售客户资产配置沟通影响有限。" },
     [{ title: "集体下跌 34家银行股回调", summary: "板块全面回调，多只产品大幅波动。" }],
   );
   assert.equal(r.contradicted, true);
   assert.ok(r.reasons.some((x) => x.includes("量级")));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("checkInsightContradiction：正常洞察不误报；无来源不判定", () => {
+test("checkInsightContradiction：正常洞察不误报；无来源不判定 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["checkInsightContradiction：正常洞察不误报；无来源不判定", async () => {
   assert.equal(
     checkInsightContradiction(
       { topic: "服务消费需求持续释放", impact: "服务类客群的经营贷与消费贷场景扩容，消费信贷需求的边际变化值得关注。" },
@@ -48,9 +62,8 @@ test("checkInsightContradiction：正常洞察不误报；无来源不判定", (
     false,
   );
   assert.equal(checkInsightContradiction({ topic: "X", impact: "影响有限" }, []).contradicted, false);
-});
-
-test("四期夹具冠军洞察：仅 12-18「银行板块集体回调」命中矛盾（误报 0）", () => {
+}],
+    ["四期夹具冠军洞察：仅 12-18「银行板块集体回调」命中矛盾（误报 0）", async () => {
   let total = 0;
   const hits: string[] = [];
   for (const d of ["2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19"]) {
@@ -72,9 +85,22 @@ test("四期夹具冠军洞察：仅 12-18「银行板块集体回调」命中�
   }
   assert.equal(total, 23);
   assert.deepEqual(hits, ["2026-12-18:银行板块集体回调"]);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("auditInsights：来源 ∈ sections 与越界计数（与 K1 同口径），watch 合并", () => {
+test("auditInsights：来源 ∈ sections 与越界计数（与 K1 同口径），watch 合并 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["auditInsights：来源 ∈ sections 与越界计数（与 K1 同口径），watch 合并", async () => {
   const r = {
     date: "2026-12-18",
     must_read: [],
@@ -125,9 +151,8 @@ test("auditInsights：来源 ∈ sections 与越界计数（与 K1 同口径）�
   assert.equal(audit.contradicted, 2, "A/C 的来源称影响有限而洞察含上升/承压；B 含越界来源且来源同 A");
   const merged = attachInsightAudit(r, audit);
   assert.equal(merged.insightFunnel?.audit?.total, 3);
-});
-
-test("INSIGHT_CONSIST=off：auditInsights 不跑矛盾检查（contradicted=0，来源计数仍保留）", () => {
+}],
+    ["INSIGHT_CONSIST=off：auditInsights 不跑矛盾检查（contradicted=0，来源计数仍保留）", async () => {
   const r = {
     date: "2026-12-18",
     must_read: [],
@@ -157,4 +182,15 @@ test("INSIGHT_CONSIST=off：auditInsights 不跑矛盾检查（contradicted=0，
   const off = auditInsights(r, { consistency: false });
   assert.equal(off.contradicted, 0);
   assert.equal(off.sourcesInSections, 1);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

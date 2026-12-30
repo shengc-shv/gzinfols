@@ -41,7 +41,9 @@ function emptyReport(): DailyReport {
   };
 }
 
-test("排序：importance 优先，同 importance 按 tier 降序", () => {
+test("排序：importance 优先，同 importance 按 tier 降序 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["排序：importance 优先，同 importance 按 tier 降序", async () => {
   const report = emptyReport();
   report.sections.policy_market = [
     item("甲一档", { importance: 1, tier: "T1" }),
@@ -58,9 +60,8 @@ test("排序：importance 优先，同 importance 按 tier 降序", () => {
     out.sections.policy_market.map((i) => i.rank),
     [1, 2, 3, 4],
   );
-});
-
-test("单源配额：同一来源最多保留 maxPerSourcePerSection 条", () => {
+}],
+    ["单源配额：同一来源最多保留 maxPerSourcePerSection 条", async () => {
   const report = emptyReport();
   report.sections.gz_local = Array.from({ length: 6 }, (_, i) =>
     item(`同源第${i + 1}`, { source: "单一来源", importance: 3 }),
@@ -68,19 +69,42 @@ test("单源配额：同一来源最多保留 maxPerSourcePerSection 条", () =>
   const out = assembleReport(report, ctx());
   assert.equal(out.sections.gz_local.length, 4, "6 条同源应只留 4 条");
   assert.ok(out.sections.gz_local.every((i) => i.source === "单一来源"));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("must_read 恒空：gzinfo 语义下 assemble 不兜底（必读由 side-outputs 旁路产出）", () => {
+test("must_read 恒空：gzinfo 语义下 assemble 不兜底（必读由 side-outputs 旁路产出） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["must_read 恒空：gzinfo 语义下 assemble 不兜底（必读由 side-outputs 旁路产出）", async () => {
   const report = emptyReport();
   report.sections.gz_local = [item("广州头条")];
   const out = assembleReport(report, ctx());
   assert.deepEqual(out.must_read, [], "assemble 不再生成兜底必读");
-});
-
-test("must_read 已有值时：不覆盖，原样保留", () => {
+}],
+    ["must_read 已有值时：不覆盖，原样保留", async () => {
   const report = emptyReport();
   report.must_read = [{ url: "https://example.com/mr", why: "AI 选定" }];
   report.sections.gz_local = [item("广州头条")];
   const out = assembleReport(report, ctx());
   assert.deepEqual(out.must_read, [{ url: "https://example.com/mr", why: "AI 选定" }]);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

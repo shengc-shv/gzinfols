@@ -46,7 +46,9 @@ function report(over: Partial<DailyReport> = {}): DailyReport {
   } as DailyReport;
 }
 
-test("口播稿：章节引导语 + 收尾语 + 段落时序（gzinfo 口径）", async () => {
+test("口播稿（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["口播稿：章节引导语 + 收尾语 + 段落时序（gzinfo 口径）", async () => {
   const b = await assembleBriefingScript(report(), { exec: exec() });
   assert.ok(b);
   assert.ok(
@@ -62,17 +64,15 @@ test("口播稿：章节引导语 + 收尾语 + 段落时序（gzinfo 口径）"
   for (let i = 1; i < b.segments.length; i++) {
     assert.ok(b.segments[i].startSec >= b.segments[i - 1].startSec);
   }
-});
-
-test("口播稿：全部章节缺失 → null（降级为无播放器，不阻断发布）", async () => {
+}],
+    ["口播稿：全部章节缺失 → null（降级为无播放器，不阻断发布）", async () => {
   const empty = report({ hero_line: undefined, must_read: [], insights: [] });
   assert.equal(await assembleBriefingScript(empty), null, "无 exec → 不产口播");
   // exec 存在但 spoken_* 全空 → 同样降级 null（gzinfo：口播只认 spoken_*）
   const emptyExec = exec({ spoken_hero: undefined, spoken_must_read: undefined, spoken_insights: undefined, must_read: [], insights: [] });
   assert.equal(await assembleBriefingScript(empty, { exec: emptyExec }), null);
-});
-
-test("口播稿：无 TTS 内容但 hero 存在 → 有稿；risk 段接入（exec.spoken_risk）", async () => {
+}],
+    ["口播稿：无 TTS 内容但 hero 存在 → 有稿；risk 段接入（exec.spoken_risk）", async () => {
   const withRisk = exec({
     spoken_risk: "今天有 1 个需要警惕：模型风险，合规压力。加强内控。",
     risk: { topic: "模型风险", evidence: "治理不足", impact: "合规压力", action: "加强内控" },
@@ -81,9 +81,22 @@ test("口播稿：无 TTS 内容但 hero 存在 → 有稿；risk 段接入（ex
   assert.ok(b);
   assert.ok(b.script.includes("最后是风险预警。"));
   assert.ok(b.parts.risk);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("口径锁定：章节预算（2026-09-28 重分配 + 2026-10-06 定调放宽到 90 字 ≈ 20 秒）", async () => {
+test("口径锁定：章节预算（2026-09-28 重分配 + 2026-10-06 定调放宽到 90 字 ≈ 20 秒） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["口径锁定：章节预算（2026-09-28 重分配 + 2026-10-06 定调放宽到 90 字 ≈ 20 秒）", async () => {
   assert.equal(AUDIO_SPEAK_LIMITS.hero, 90);
   assert.equal(AUDIO_SPEAK_LIMITS.must_read, 320);
   assert.equal(AUDIO_SPEAK_LIMITS.insights, 280);
@@ -91,29 +104,39 @@ test("口径锁定：章节预算（2026-09-28 重分配 + 2026-10-06 定调放�
   assert.equal(AUDIO_SPEAK_LIMITS.risk, 140);
   assert.equal(AUDIO_SPEAK_LIMITS.stock, 520);
   assert.equal(SCRIPT_MAX_CHARS, 1300); // 250s × 5.2
-});
-
-test("sanitize：URL / 易碎符号 / 句界粘连清理（gzinfo 原版行为）", async () => {
+}],
+    ["sanitize：URL / 易碎符号 / 句界粘连清理（gzinfo 原版行为）", async () => {
   assert.equal(sanitize("详见 https://x.com/a 的报道"), "详见  的报道");
   assert.equal(sanitize("# 标题 *重点*"), "标题 重点");
   assert.equal(sanitize("客户。；第二，。第三"), "客户。第二。第三");
-});
-
-test("truncateAtSentence：句界截断不念半句", async () => {
+}],
+    ["truncateAtSentence：句界截断不念半句", async () => {
   const t = "第一句。第二句。第三句。";
   assert.equal(truncateAtSentence(t, 6), "第一句。");
   assert.equal(truncateAtSentence(t, 60), t, "不超限不截断");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("detectGdIpo：「粤」标优先 + 进度词表 × 注册表双层判定", async () => {
+test("detectGdIpo：「粤」标优先 + 进度词表 × 注册表双层判定 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["detectGdIpo：「粤」标优先 + 进度词表 × 注册表双层判定", async () => {
   const items = [
     { title_cn: "粤芯半导体：注册申请材料已受理", summary: "", tags: ["粤"], url: "u1", rank: 1, source: "s", source_type: "official", date: "09/11", summary2: "", importance: 2 as const, tags2: undefined },
   ] as unknown as Parameters<typeof detectGdIpo>[0];
   assert.equal(detectGdIpo(items).length, 1, "粤标直接命中（标题无地域字样也不漏）");
   assert.equal(detectGdIpo([{ title_cn: "外地企业新股上市", summary: "", tags: [], url: "u2" } as never]).length, 0);
-});
-
-test("TTS 归档：返回的路径必须是持久路径且文件存在（回归 2026-09-15「页面无播放器」事故）", () => {
+}],
+    ["TTS 归档：返回的路径必须是持久路径且文件存在（回归 2026-09-15「页面无播放器」事故）", async () => {
   // 事故根因：synthesizeAudio 返回合成用的**临时路径**，而临时目录在返回前已由 finally 清理，
   // 下游 TtsAdapter 对它 statSync → ENOENT → 被管线 catch → audio 元数据为空 → 整页无播放器。
   const base = fsSync.mkdtempSync(path.join(os.tmpdir(), "tts-arch-"));
@@ -140,9 +163,8 @@ test("TTS 归档：返回的路径必须是持久路径且文件存在（回归 
   } finally {
     fsSync.rmSync(base, { recursive: true, force: true });
   }
-});
-
-test("听觉友好：车里听的稿子不得出现视觉指代词（该政策/上述/如下/见表）", async () => {
+}],
+    ["听觉友好：车里听的稿子不得出现视觉指代词（该政策/上述/如下/见表）", async () => {
   // 听众是早上在车里听的行领导：看不见屏幕、不能回看，「上述」「该政策」读出来等于没说。
   // 提示词已明令 LLM 不用这类词；此处是确定性兜底 + 成稿守门。
   assert.deepEqual(detectVisualRefs("该政策影响分行，上述判断如下"), ["该政策", "上述", "如下"]);
@@ -162,9 +184,22 @@ test("听觉友好：车里听的稿子不得出现视觉指代词（该政策/�
     !b!.script.includes("参见报告") && !b!.script.includes("详见报告"),
     "末句不得把听众引向报告（页面照常展示，口播必须自足）",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("定调补位：口播仍含「先看今天的整体定调」（2026-09-26 实证缺陷回归）", async () => {
+test("定调补位：口播仍含「先看今天的整体定调」（2026-09-26 实证缺陷回归） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["定调补位：口播仍含「先看今天的整体定调」（2026-09-26 实证缺陷回归）", async () => {
   // 复现 exec-guard 补位后的 exec：卡面换成补位标题、spoken_hero 被清空
   const patched = syncNarration(
     exec({ hero_line: "今日分行焦点：券商重罚落地暂停新开户3个月", spoken_hero: undefined }),
@@ -174,9 +209,8 @@ test("定调补位：口播仍含「先看今天的整体定调」（2026-09-26 
   assert.ok(b);
   assert.ok(b!.script.includes("先看今天的整体定调。"), "补位后不得丢定调口播");
   assert.ok(!b!.script.includes("今日分行焦点"), "口播不重复念卡面的补位前缀");
-});
-
-test("问候语安全网：LLM 稿自带问候 → 只念一次（2026-09-28 实测「早上好。各位早上好。」）", async () => {
+}],
+    ["问候语安全网：LLM 稿自带问候 → 只念一次（2026-09-28 实测「早上好。各位早上好。」）", async () => {
   const withGreeting = exec({
     spoken_hero: "各位早上好。今天主要看两个方面：汇率预期管理、消费场景获客。",
   });
@@ -188,4 +222,15 @@ test("问候语安全网：LLM 稿自带问候 → 只念一次（2026-09-28 实
   assert.equal(stripSpeechGreeting("各位早上好。今天看汇率。"), "今天看汇率。");
   assert.equal(stripSpeechGreeting("大家好，今天看汇率。"), "今天看汇率。");
   assert.equal(stripSpeechGreeting("今天看汇率。"), "今天看汇率。", "无问候原样返回");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

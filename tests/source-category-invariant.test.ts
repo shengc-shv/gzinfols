@@ -73,7 +73,9 @@ function loadSources(): Src[] {
   return Array.isArray(raw) ? raw : raw.sources;
 }
 
-test("源配置不变量：category ∈ {ipo, gd-ipo} 只能是结构化 IPO 采集源", () => {
+test("源配置不变量：category ∈ {ipo, gd-ipo} 只能是结构化 IPO 采集源 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["源配置不变量：category ∈ {ipo, gd-ipo} 只能是结构化 IPO 采集源", async () => {
   const offenders = loadSources()
     .filter((s) => s.enabled !== false)
     .filter((s) => s.category === "ipo" || s.category === "gd-ipo")
@@ -86,9 +88,8 @@ test("源配置不变量：category ∈ {ipo, gd-ipo} 只能是结构化 IPO 采
     "通用 RSS 不得配置为 ipo/gd-ipo —— 该 category 是结构化 IPO 采集源专用标记，" +
       "配错会绕过内容判定直通 IPO 板块（crunchbase-news 事故根因）",
   );
-});
-
-test("generic RSS 误配 gd-ipo：不进 IPO 板块、不打「粤」标（crunchbase 事故回归）", () => {
+}],
+    ["generic RSS 误配 gd-ipo：不进 IPO 板块、不打「粤」标（crunchbase 事故回归）", async () => {
   // 夹具刻意保留 category: "gd-ipo" —— 模拟误配的源；修复后仅 category 不再生效。
   const usNews: ArticleInput[] = [
     makeArticle({
@@ -113,9 +114,22 @@ test("generic RSS 误配 gd-ipo：不进 IPO 板块、不打「粤」标（crunc
     !JSON.stringify(out.sections.ipo ?? []).includes("粤"),
     "通用外文源不得被打「粤」标",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("结构化广东信号（registeredProvince）打「粤」标 —— 不依赖 category", () => {
+test("结构化广东信号（registeredProvince）打「粤」标 —— 不依赖 category 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["结构化广东信号（registeredProvince）打「粤」标 —— 不依赖 category", async () => {
   const arts: ArticleInput[] = [
     makeArticle({
       sourceId: "em-declare",
@@ -131,9 +145,8 @@ test("结构化广东信号（registeredProvince）打「粤」标 —— 不依
   const out = buildGdIpo(emptyReport(), arts, ctx);
   assert.equal(out.sections.ipo?.length, 1, "结构化 IPO 记录应进板块");
   assert.ok(out.sections.ipo![0].tags?.includes("粤"), "结构化广东信号应打「粤」标");
-});
-
-test("内容判定命中（标题含广东城市 + IPO 阶段词）打「粤」标", () => {
+}],
+    ["内容判定命中（标题含广东城市 + IPO 阶段词）打「粤」标", async () => {
   const arts: ArticleInput[] = [
     makeArticle({
       sourceId: "stcn-web",
@@ -146,9 +159,22 @@ test("内容判定命中（标题含广东城市 + IPO 阶段词）打「粤」�
   const out = buildGdIpo(emptyReport(), arts, ctx);
   assert.equal(out.sections.ipo?.length, 1, "媒体源内容判定命中应补位进 IPO 板块");
   assert.ok(out.sections.ipo![0].tags?.includes("粤"), "深圳企业内容判定命中应打「粤」标");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("港交所「全国参考」递表：进板块但不打「粤」标（既有设计不得回退）", () => {
+test("港交所「全国参考」递表：进板块但不打「粤」标（既有设计不得回退） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["港交所「全国参考」递表：进板块但不打「粤」标（既有设计不得回退）", async () => {
   const arts: ArticleInput[] = [
     makeArticle({
       sourceId: "hk-filing",
@@ -165,9 +191,8 @@ test("港交所「全国参考」递表：进板块但不打「粤」标（既�
     !out.sections.ipo![0].tags?.includes("粤"),
     "外省企业不得打「粤」标",
   );
-});
-
-test("站点专用解析器：category 必须跟随源配置，不得硬编码 gz（09-27 河南取水权事故）", () => {
+}],
+    ["站点专用解析器：category 必须跟随源配置，不得硬编码 gz（09-27 河南取水权事故）", async () => {
   const sina: SourceDef = {
     id: "sina-money",
     name: "新浪财经·理财",
@@ -203,4 +228,15 @@ test("站点专用解析器：category 必须跟随源配置，不得硬编码 g
     "全国性资讯不得被打成 gz —— 否则会以「广州商机」名义进定调候选池",
   );
   assert.ok(!JSON.stringify(jjOut[0]).includes('"gz"'), "不得出现任何 gz 归属");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

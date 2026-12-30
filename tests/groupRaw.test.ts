@@ -12,7 +12,9 @@ import type { } from "../lib/contracts/report";
 // 2.0：registry 由组合根 loadSources 从 sources.config.json 读（唯一真源）
 const registry = await loadSources(new NodeFsAdapter());
 
-test("groupRaw: subcategories 多值 → 同一 URL 进多个业务线子组", () => {
+test("groupRaw（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["groupRaw: subcategories 多值 → 同一 URL 进多个业务线子组", async () => {
   const url = "https://x/multi";
   const articles: ArticleInput[] = [
     {
@@ -37,9 +39,8 @@ test("groupRaw: subcategories 多值 → 同一 URL 进多个业务线子组", (
   const inCn = cnPolicy!.sources.some((src) => src.items.some((a) => a.url === url));
   assert.ok(inGz, "条目应出现在 gz-policy 组（多归桶）");
   assert.ok(inCn, "条目应出现在 cn-policy 组（多归桶）");
-});
-
-test("groupRaw: 无 AI 标签时回退注册表源级 subcategory（单桶）", () => {
+}],
+    ["groupRaw: 无 AI 标签时回退注册表源级 subcategory（单桶）", async () => {
   const url = "https://x/single";
   const articles: ArticleInput[] = [
     {
@@ -58,6 +59,17 @@ test("groupRaw: 无 AI 标签时回退注册表源级 subcategory（单桶）", 
   assert.ok(gzPolicy, "gz-gov 源按注册表归 gz-policy 组");
   const inGz = gzPolicy!.sources.some((src) => src.items.some((a) => a.url === url));
   assert.ok(inGz);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 上位法传导（「包含关系」）：finance（宏观政策）板块的全国/省政策 → 广州商机板块镜像 ——
@@ -65,7 +77,9 @@ function findSub(raw: ReturnType<typeof groupRaw>, cat: "gz" | "finance", subId:
   return raw[cat].find((s) => s.id === subId);
 }
 
-test("groupRaw: 全国公积金政策（finance/cn-policy）传导镜像到 广州商机·个人信贷", () => {
+test("groupRaw（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["groupRaw: 全国公积金政策（finance/cn-policy）传导镜像到 广州商机·个人信贷", async () => {
   const url = "https://x/gjj";
   const articles: ArticleInput[] = [
     {
@@ -95,9 +109,8 @@ test("groupRaw: 全国公积金政策（finance/cn-policy）传导镜像到 广�
   assert.equal(mirrored.length, 1, "广州商机合并流应恰好出现 1 条传导条目");
   assert.equal(mirrored[0]!.category, "gz", "镜像条目 category 应覆盖为 gz");
   assert.deepEqual(mirrored[0]!.subcategories, ["gz-credit"]);
-});
-
-test("groupRaw: 上位政策命中多个业务线 → 广州商机合并流传导", () => {
+}],
+    ["groupRaw: 上位政策命中多个业务线 → 广州商机合并流传导", async () => {
   const url = "https://x/multi-line";
   const articles: ArticleInput[] = [
     {
@@ -119,9 +132,8 @@ test("groupRaw: 上位政策命中多个业务线 → 广州商机合并流传�
     gzAll!.sources.some((src) => src.items.some((a) => a.url === url)),
     "命中多个业务线的上位政策应出现在 gz-all 合并流",
   );
-});
-
-test("groupRaw: 与广州业务线无关的 finance 条目不传导", () => {
+}],
+    ["groupRaw: 与广州业务线无关的 finance 条目不传导", async () => {
   const url = "https://x/forest";
   const articles: ArticleInput[] = [
     {
@@ -139,6 +151,17 @@ test("groupRaw: 与广州业务线无关的 finance 条目不传导", () => {
   const raw = groupRaw(articles, registry);
   const gzAny = raw.gz.some((sub) => sub.sources.some((src) => src.items.some((a) => a.url === url)));
   assert.ok(!gzAny, "无关政策不应出现在广州商机板块");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("groupRaw: relevant=false 的 finance 条目不传导也不进宏观面板", () => {
@@ -165,7 +188,9 @@ test("groupRaw: relevant=false 的 finance 条目不传导也不进宏观面板"
 });
 
 // —— 标签内主题去重（同主题 ≤2 条、2 条必须 tier 不同；2026-08-21 起在广州商机 gz-all 合并流内）——
-test("groupRaw: gz-all 内 4 条公积金同主题 → 只留 2 条且 tier 不同", () => {
+test("groupRaw（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["groupRaw: gz-all 内 4 条公积金同主题 → 只留 2 条且 tier 不同", async () => {
   const mk = (title: string, sourceId: string, source: string, tier: any, url: string): ArticleInput => ({
     sourceId, source, title, url, excerpt: "",
     category: "finance", subcategory: "cn-policy", tier,
@@ -186,9 +211,8 @@ test("groupRaw: gz-all 内 4 条公积金同主题 → 只留 2 条且 tier 不�
     assert.notEqual(items[0]!.tier, items[1]!.tier, "2 条必须来源等级不同");
   }
   assert.ok(items.some((a) => a.tier === "T1"), "应保留 T1 国务院原文");
-});
-
-test("groupRaw: gz-all 内同 tier 同主题只留 1 条", () => {
+}],
+    ["groupRaw: gz-all 内同 tier 同主题只留 1 条", async () => {
   const mk = (title: string, url: string, tier: any): ArticleInput => ({
     sourceId: "21jingji-finance", source: "21财经", title, url, excerpt: "",
     category: "finance", subcategory: "cn-policy", tier,
@@ -202,9 +226,8 @@ test("groupRaw: gz-all 内同 tier 同主题只留 1 条", () => {
   const gzAll = findSub(raw, "gz", "gz-all");
   const items = gzAll!.sources.flatMap((s) => s.items).filter((a) => a.title.includes("公积金"));
   assert.equal(items.length, 1, "同 tier 同主题只留 1 条");
-});
-
-test("groupRaw: 不同主题（公积金 vs 房贷）各自保留", () => {
+}],
+    ["groupRaw: 不同主题（公积金 vs 房贷）各自保留", async () => {
   const articles: ArticleInput[] = [
     {
       sourceId: "govcn-policy", source: "中国政府网",
@@ -224,9 +247,22 @@ test("groupRaw: 不同主题（公积金 vs 房贷）各自保留", () => {
   const urls = gzAll!.sources.flatMap((s) => s.items).map((a) => a.url);
   assert.ok(urls.includes("https://x/gjj"), "公积金主题保留");
   assert.ok(urls.includes("https://x/fangdai"), "房贷主题保留（不同主题不互删）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("groupRaw: 无主题词的条目不误删", () => {
+test("groupRaw（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["groupRaw: 无主题词的条目不误删", async () => {
   const articles: ArticleInput[] = [
     {
       sourceId: "govcn-policy", source: "中国政府网",
@@ -245,9 +281,8 @@ test("groupRaw: 无主题词的条目不误删", () => {
   const cnPolicy = findSub(raw, "finance", "cn-policy");
   const urls = cnPolicy!.sources.flatMap((s) => s.items).map((a) => a.url);
   assert.ok(urls.includes("https://x/f1") && urls.includes("https://x/f2"), "无主题词条目全部保留");
-});
-
-test("groupRaw: 历史条目无 tier → 按 registry 补齐后主题去重保留 2 条不同等级", () => {
+}],
+    ["groupRaw: 历史条目无 tier → 按 registry 补齐后主题去重保留 2 条不同等级", async () => {
   // 模拟历史库条目：不带 tier（真实历史条目 buildRolling 后 tier=undefined）
   const mk = (title: string, sourceId: string, source: string, url: string): ArticleInput => ({
     sourceId, source, title, url, excerpt: "",
@@ -266,9 +301,8 @@ test("groupRaw: 历史条目无 tier → 按 registry 补齐后主题去重保�
   const tiers = items.map((a) => a.tier).sort();
   assert.deepEqual(tiers, ["T1", "T1.5"], "应补 tier 并保留 T1 国务院 + T1.5 央视");
   assert.ok(items.some((a) => a.sourceId === "govcn-policy"), "T1 官方原文应保留");
-});
-
-test("groupRaw: 簇满时 tier 高的替换 tier 低的（T1 原文不被 T2 媒体挤掉）", () => {
+}],
+    ["groupRaw: 簇满时 tier 高的替换 tier 低的（T1 原文不被 T2 媒体挤掉）", async () => {
   // 时间序：T2（最新）→ T1.5 → T1（最旧）——cap 应保留 T1 + T1.5，而非时间优先的 T2 + T1.5
   const mk = (title: string, sourceId: string, source: string, tier: any, pub: string, url: string): ArticleInput => ({
     sourceId, source, title, url, excerpt: "",
@@ -287,4 +321,15 @@ test("groupRaw: 簇满时 tier 高的替换 tier 低的（T1 原文不被 T2 媒
   const hasT1 = items.some((a) => a.tier === "T1" && a.sourceId === "govcn-policy");
   const hasT15 = items.some((a) => a.tier === "T1.5");
   assert.ok(hasT1 && hasT15, "应保留 T1 国务院 + T1.5 央视（tier 优先替换 T2）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

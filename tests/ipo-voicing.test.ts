@@ -30,12 +30,13 @@ function item(title: string, opts: { tags?: string[]; summary?: string } = {}): 
     locale: "national" } as ReportItem;
 }
 
-test("companyNameOf 去掉（拟XX）/[派出机构]等修饰", () => {
+test("companyNameOf 去掉（拟XX）/[派出机构]等修饰 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["companyNameOf 去掉（拟XX）/[派出机构]等修饰", async () => {
   assert.equal(companyNameOf("尚睿科技：IPO已受理（拟A股）"), "尚睿科技");
   assert.equal(companyNameOf("粤芯半导体（广州）[派出机构]：注册生效"), "粤芯半导体");
-});
-
-test("buildGdIpoSpoken 跳过 skipCompanies 中的企业", () => {
+}],
+    ["buildGdIpoSpoken 跳过 skipCompanies 中的企业", async () => {
   const items = [
     item("尚睿科技：IPO已受理（拟A股）"),
     item("粤芯半导体：注册生效（拟科创板）"),
@@ -44,9 +45,22 @@ test("buildGdIpoSpoken 跳过 skipCompanies 中的企业", () => {
   const spoken = buildGdIpoSpoken(items, { skipCompanies: new Set(["尚睿科技"]) });
   assert.ok(spoken.includes("粤芯半导体"), "未被跳过企业应出现");
   assert.ok(!spoken.includes("尚睿科技"), "被跳过企业不应出现");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("pickGdIpoCompanies 返回跳过后的前 2 家", () => {
+test("pickGdIpoCompanies 返回跳过后的前 2 家 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["pickGdIpoCompanies 返回跳过后的前 2 家", async () => {
   const items = [
     item("尚睿科技：IPO已受理（拟A股）"),
     item("粤芯半导体：注册生效（拟科创板）"),
@@ -54,9 +68,8 @@ test("pickGdIpoCompanies 返回跳过后的前 2 家", () => {
   ];
   const picked = pickGdIpoCompanies(items, { skipCompanies: new Set(["尚睿科技"]) });
   assert.deepEqual(picked, ["粤芯半导体", "格林美"]);
-});
-
-test("buildGdIpoSpoken：季度例行报送不进口播（2026-10-19 sc）", () => {
+}],
+    ["buildGdIpoSpoken：季度例行报送不进口播（2026-10-19 sc）", async () => {
   // 「辅导工作进展报告（第 N 期）」= 老企业按季交作业，不是今天的新事件。
   // sc 口径：「例行的，都不配进入口播。让行长关注真正有价值的商机。」
   const routine = item("深圳昂湃技术 (辅导备案)", {
@@ -70,9 +83,22 @@ test("buildGdIpoSpoken：季度例行报送不进口播（2026-10-19 sc）", () 
   assert.ok(!spoken.includes("深圳昂湃"), "例行报送不得被念出来");
   assert.ok(spoken.includes("富兰克科技"), "辅导验收是里程碑，应播报");
   assert.ok(!spoken.includes("等2家"), "候选计数不得包含被排除的例行条目");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("ipoShouldSkip：窗口内口播满 2 天即跳过", () => {
+test("ipoShouldSkip（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["ipoShouldSkip：窗口内口播满 2 天即跳过", async () => {
   let mem = emptyMemory();
   mem = recordIpoVoicing(mem, ["尚睿科技"], "2026-09-09");
   mem = recordIpoVoicing(mem, ["尚睿科技"], "2026-09-10");
@@ -80,12 +106,22 @@ test("ipoShouldSkip：窗口内口播满 2 天即跳过", () => {
   assert.equal(ipoShouldSkip(mem, "尚睿科技", "2026-09-11"), true);
   // 另一企业从未口播 → 不跳过
   assert.equal(ipoShouldSkip(mem, "粤芯半导体", "2026-09-11"), false);
-});
-
-test("ipoShouldSkip：仅口播 1 天不跳过（允许连续 2 天播报）", () => {
+}],
+    ["ipoShouldSkip：仅口播 1 天不跳过（允许连续 2 天播报）", async () => {
   let mem = emptyMemory();
   mem = recordIpoVoicing(mem, ["尚睿科技"], "2026-09-10");
   assert.equal(ipoShouldSkip(mem, "尚睿科技", "2026-09-11"), false);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("recordIpoVoicing 超期日期被裁剪（>7 天）", () => {
@@ -136,7 +172,9 @@ const EXEC_HERO_ONLY = {
 const UBANG_SPOKEN =
   "广东企业优邦科技IPO注册生效，拟登陆创业板，保荐机构为申万宏源承销保荐，注册地为广东，可跟进其上市后募资与员工代发等综合金融需求。";
 
-test("口播IPO：窗口内无候选 → 整段不播（exec 槽位提到窗口外企业也丢弃）〔事故回归〕", async () => {
+test("口播IPO（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["口播IPO：窗口内无候选 → 整段不播（exec 槽位提到窗口外企业也丢弃）〔事故回归〕", async () => {
   const D = "2026-09-16";
   // 卡面日期 09/14：超出 2 日口播窗（09/15–09/16）
   const stale = { ...item("优邦科技：IPO注册生效（拟创业板）"), date: mmddFrom(D, 2) };
@@ -148,9 +186,8 @@ test("口播IPO：窗口内无候选 → 整段不播（exec 槽位提到窗口�
   assert.equal(res.parts.guangdong_ipo, undefined, "窗口内无候选 → 不得产出 IPO 口播段");
   assert.equal(res.segments.some((s) => s.id === "ipo"), false, "不得生成 ipo 音频段");
   assert.equal(res.script.includes("优邦科技"), false, "口播稿不得出现窗口外企业");
-});
-
-test("口播IPO：窗口内有候选 → 播报，且 ipo 段 refs 带上对应卡片 url", async () => {
+}],
+    ["口播IPO：窗口内有候选 → 播报，且 ipo 段 refs 带上对应卡片 url", async () => {
   const D = "2026-09-16";
   const fresh = { ...item("优邦科技：IPO注册生效（拟创业板）"), date: mmddFrom(D, 0) };
 
@@ -161,5 +198,16 @@ test("口播IPO：窗口内有候选 → 播报，且 ipo 段 refs 带上对应�
   const seg = res.segments.find((s) => s.id === "ipo");
   assert.ok(seg, "应生成 ipo 音频段");
   assert.deepEqual(seg.refs, [fresh.url], "IPO 段 refs 应为卡片 url（不再硬编码空数组）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 

@@ -30,7 +30,9 @@ function mk(url: string, over: Partial<HistoryEntry> = {}): HistoryEntry {
   };
 }
 
-test("pruneHistory: 抓取窗口边界——窗口内保留、窗口外剔除", () => {
+test("pruneHistory（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["pruneHistory: 抓取窗口边界——窗口内保留、窗口外剔除", async () => {
   const now = Date.now();
   const store: HistoryStore = {
     fresh: mk("fresh", { publishedAt: iso(now - 1 * DAY) }), // 1天 → 保留
@@ -41,9 +43,8 @@ test("pruneHistory: 抓取窗口边界——窗口内保留、窗口外剔除", 
   assert.ok(out.fresh, "1天前应保留");
   assert.ok(out.boundary, "昨天(日历窗口内)应保留");
   assert.ok(!out.stale, "3天前应剔除");
-});
-
-test("pruneHistory: 无 publishedAt 直接剔除（时间红线，不回退 lastSeenAt）", () => {
+}],
+    ["pruneHistory: 无 publishedAt 直接剔除（时间红线，不回退 lastSeenAt）", async () => {
   const now = Date.now();
   const out = pruneHistory({
     "seen-recent": mk("seen-recent", {
@@ -56,13 +57,25 @@ test("pruneHistory: 无 publishedAt 直接剔除（时间红线，不回退 last
     }),
   }, new Date(now));
   assert.deepEqual(out, {}, "无 publishedAt 不论 lastSeenAt 新旧均剔除");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("pruneHistory: 空输入返回空对象，不抛错", () => {
+test("pruneHistory: 空输入返回空对象，不抛错 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["pruneHistory: 空输入返回空对象，不抛错", async () => {
   assert.deepEqual(pruneHistory({}, new Date()), {});
-});
-
-test("buildRolling: 空历史 + 今日 → 仅今日（fetchedToday=true）", () => {
+}],
+    ["buildRolling: 空历史 + 今日 → 仅今日（fetchedToday=true）", async () => {
   const today = [
     {
       url: "a",
@@ -78,9 +91,22 @@ test("buildRolling: 空历史 + 今日 → 仅今日（fetchedToday=true）", ()
   const out = buildRolling(today, {}, new Date());
   assert.equal(out.length, 1);
   assert.equal(out[0].fetchedToday, true);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("buildRolling: 今日文章 publishedAt 超7天窗口 → 丢弃", () => {
+test("buildRolling（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["buildRolling: 今日文章 publishedAt 超7天窗口 → 丢弃", async () => {
   const today = [
     {
       url: "old",
@@ -94,9 +120,8 @@ test("buildRolling: 今日文章 publishedAt 超7天窗口 → 丢弃", () => {
     },
   ];
   assert.deepEqual(buildRolling(today, {}, new Date()), []);
-});
-
-test("buildRolling: URL 冲突今日胜出，并继承历史 AI 分析（subcategory/relevant/summary）", () => {
+}],
+    ["buildRolling: URL 冲突今日胜出，并继承历史 AI 分析（subcategory/relevant/summary）", async () => {
   const now = Date.now();
   const h: HistoryStore = {
     dup: mk("dup", {
@@ -126,9 +151,22 @@ test("buildRolling: URL 冲突今日胜出，并继承历史 AI 分析（subcate
   assert.deepEqual(out[0].subcategories, ["gz-credit", "gz-wealth"], "继承历史多标签 subcategories");
   assert.equal(out[0].relevant, true, "继承历史 relevant");
   assert.equal(out[0].summary, "历史AI摘要", "今日无摘要时继承历史摘要");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("buildRolling: 历史中重复 URL 只保留一条", () => {
+test("buildRolling（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["buildRolling: 历史中重复 URL 只保留一条", async () => {
   const now = Date.now();
   const h: HistoryStore = {
     dup1: mk("dup", { publishedAt: iso(now - 2 * DAY), title: "旧版" }),
@@ -137,9 +175,8 @@ test("buildRolling: 历史中重复 URL 只保留一条", () => {
   const out = buildRolling([], h, new Date());
   const dups = out.filter((a) => a.url === "dup");
   assert.equal(dups.length, 1, "重复 URL 在滚动列表应去重");
-});
-
-test("buildRolling: 历史条目 lastSeenAt=今天 → 标记 fetchedToday=true（预分析/当天早跑内容当天展示）", () => {
+}],
+    ["buildRolling: 历史条目 lastSeenAt=今天 → 标记 fetchedToday=true（预分析/当天早跑内容当天展示）", async () => {
   // ⚠️ 夹具口径修复（2026-09-11）：原来 lastSeenAt 用 `new Date().toISOString()`（**UTC**），
   //    而 `buildRolling` 用 `todayKey()`（**报告时区/本地**）比对 lastSeenAt 前缀 →
   //    北京时间 00:00–07:59 之间 UTC 日期比本地日期小一天，夹具表达的其实是「昨天」，
@@ -169,4 +206,15 @@ test("buildRolling: 历史条目 lastSeenAt=今天 → 标记 fetchedToday=true�
   assert.equal(pre?.fetchedToday, true, "lastSeenAt=今天 的历史条目应标记为当天展示");
   assert.ok(pre?.subcategory === "cn-policy" && pre?.summary === "公积金政策解读", "应继承 AI 分析字段");
   assert.equal(old?.fetchedToday, false, "lastSeenAt=昨天 的历史条目不标记当天");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

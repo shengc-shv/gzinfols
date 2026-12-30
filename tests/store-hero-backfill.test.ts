@@ -38,7 +38,9 @@ function tmpStore(executive: unknown): { base: string; store: string } {
   return { base, store };
 }
 
-test("writeExecHeroLineStore：只改 hero_line，保留 stock_recap / stock_news 与 exec 其余键", () => {
+test("writeExecHeroLineStore（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["writeExecHeroLineStore：只改 hero_line，保留 stock_recap / stock_news 与 exec 其余键", async () => {
   const { base, store } = tmpStore({
     hero_line: "旧定调",
     must_read: [{ topic: "必读" }],
@@ -53,9 +55,8 @@ test("writeExecHeroLineStore：只改 hero_line，保留 stock_recap / stock_new
   assert.deepEqual(s.stock_news, [{ title: "保留字段" }], "stock_news 不得被清空");
   assert.deepEqual(s.deliveries, ["2026-12-29"], "deliveries 不得被清空");
   assert.equal(s.date, DATE);
-});
-
-test("writeExecHeroLineStore：缺失 / 损坏 / executive 非法 → 拒写", () => {
+}],
+    ["writeExecHeroLineStore：缺失 / 损坏 / executive 非法 → 拒写", async () => {
   const missing = fs.mkdtempSync(path.join(os.tmpdir(), "gz-hero-missing-"));
   writeExecHeroLineStore(DATE, "新定调", { baseDir: missing });
   assert.equal(fs.existsSync(path.join(missing, "history", DATE, "store.json")), false, "missing → 不造库");
@@ -70,4 +71,15 @@ test("writeExecHeroLineStore：缺失 / 损坏 / executive 非法 → 拒写", (
   const { base, store } = tmpStore("not-an-object");
   writeExecHeroLineStore(DATE, "新定调", { baseDir: base });
   assert.equal(JSON.parse(fs.readFileSync(store, "utf8")).executive, "not-an-object", "executive 非法 → 拒写");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

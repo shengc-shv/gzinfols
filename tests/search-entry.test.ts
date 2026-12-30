@@ -20,14 +20,15 @@ function report() {
   } as unknown as DailyReport;
 }
 
-test("① 入口链接指向 ../search.html（报告页位于期次子目录）", () => {
+test("① 入口链接指向 ../search.html（报告页位于期次子目录） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 入口链接指向 ../search.html（报告页位于期次子目录）", async () => {
   const entry = renderSearchEntry();
   assert.ok(entry.includes('href="../search.html"'), "须用站点相对路径指向检索页");
   assert.ok(entry.includes("搜索全期简报"), "须有可识别的主文案");
   assert.ok(entry.includes("两期对比"), "须提示能力（关键词/板块/主题/对比）");
-});
-
-test("② 有音频：入口紧随「今日语音播报」卡片之后（用户指定位置）", () => {
+}],
+    ["② 有音频：入口紧随「今日语音播报」卡片之后（用户指定位置）", async () => {
   const page = renderHtml(report(), {
     webMode: true,
     audio: {
@@ -42,23 +43,46 @@ test("② 有音频：入口紧随「今日语音播报」卡片之后（用户�
   assert.ok(playerEnd > -1 && entry > playerEnd, "入口须在播放器之后");
   assert.ok(heroMark > entry, "入口须在报头之前（正下方，而非页面中部）");
   assert.ok(!page.includes('class="search-entry" data-stale'), "占位");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 无音频的日子：入口仍在页面顶部可见（不能因为没语音就找不到搜索）", () => {
+test("③ 无音频的日子：入口仍在页面顶部可见（不能因为没语音就找不到搜索） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 无音频的日子：入口仍在页面顶部可见（不能因为没语音就找不到搜索）", async () => {
   const page = renderHtml(report(), { webMode: true });
   const entry = page.indexOf('class="search-entry"');
   const heroMark = page.indexOf("<!-- 报头：今日定调 + 数据截至 -->");
   assert.ok(entry > -1, "无音频也须有入口");
   assert.ok(heroMark > entry, "无音频时入口在最顶部（报头之前）");
-});
-
-test("④ 交互反馈：hover 加深底色与边框、active 按压、箭头位移（用户要求视觉反馈）", () => {
+}],
+    ["④ 交互反馈：hover 加深底色与边框、active 按压、箭头位移（用户要求视觉反馈）", async () => {
   assert.ok(/\.search-entry:hover[^{]*\{[^}]*background[^}]*\}/.test(SEARCH_ENTRY_CSS), "hover 须变底色");
   assert.ok(SEARCH_ENTRY_CSS.includes(".search-entry:active"), "须有按压反馈");
   assert.ok(/\.search-entry:hover \.se-arrow/.test(SEARCH_ENTRY_CSS), "hover 须有箭头位移引导");
   assert.ok(SEARCH_ENTRY_CSS.includes("focus-visible"), "键盘聚焦也须有反馈（无障碍）");
   // 醒目性：与播放器同族的 accent 色描边（不是灰色细线）
   assert.ok(SEARCH_ENTRY_CSS.includes("--accent-brand"), "须用品牌 accent 色保证醒目");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("⑤ 发布根副本的链接改写规则已登记（防 ../ 越界 404 第三次同源事故）", async () => {

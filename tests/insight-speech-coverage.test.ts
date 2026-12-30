@@ -104,7 +104,9 @@ for (const [date, rows] of Object.entries(SAMPLES)) {
   });
 }
 
-test("11-08 事故样本：同组 4 条商机逐条念出（不再「等4条线索」）", () => {
+test("11-08 事故样本：同组 4 条商机逐条念出（不再「等4条线索」） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["11-08 事故样本：同组 4 条商机逐条念出（不再「等4条线索」）", async () => {
   const spoken = groupedInsightsSpeech(toInsights(SAMPLES["2026-11-08"]!));
   assert.equal(
     spoken,
@@ -112,11 +114,21 @@ test("11-08 事故样本：同组 4 条商机逐条念出（不再「等4条线�
       "湾区合作倡议落地带动跨境客群，外储平稳叠加海外利率预期扰动。" +
       "第二，普惠小微方面，普惠小微增量空间收窄，大行普惠市占达46%。",
   );
-});
-
-test("样本完整性：8 期 / 46 条真实卡片", () => {
+}],
+    ["样本完整性：8 期 / 46 条真实卡片", async () => {
   assert.equal(Object.keys(SAMPLES).length, 8);
   assert.equal(Object.values(SAMPLES).reduce((n, rows) => n + rows.length, 0), 46);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 /**

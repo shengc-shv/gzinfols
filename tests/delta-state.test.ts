@@ -55,7 +55,9 @@ const opts = { excludeDate: DAY };
 
 // —— 任务书 4.7 的九个场景 ——————————————————————————————
 
-test("① 历史没有相同事件 → 新增", () => {
+test("① 历史没有相同事件 → 新增 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 历史没有相同事件 → 新增", async () => {
   const mark = deltaOf(
     { title: "南沙推出跨境理财通便利化试点", text: "南沙推出跨境理财通便利化试点", url: "https://e.com/x" },
     store({ E1: record() }),
@@ -64,9 +66,8 @@ test("① 历史没有相同事件 → 新增", () => {
   assert.equal(mark.state, "new");
   assert.equal(mark.issueNo, undefined, "新增不给期号");
   assert.equal(mark.confidence, "high", "确实有历史基线、确实没匹配上 → 高置信的新增");
-});
-
-test("② 相同事件被不同媒体重复报道 → 续报", () => {
+}],
+    ["② 相同事件被不同媒体重复报道 → 续报", async () => {
   const mark = deltaOf(
     { title: "广州房贷贴息政策落地", text: "广州房贷贴息政策落地", url: "https://other.com/b" },
     store({ E1: record() }),
@@ -75,9 +76,8 @@ test("② 相同事件被不同媒体重复报道 → 续报", () => {
   assert.equal(mark.state, "followup", "同一事件换了一家媒体，不是新增");
   assert.equal(mark.issueNo, 2, "历史播报 1 次 → 本期第 2 期");
   assert.ok(!mark.highlights?.length, "续报不带新进展说明");
-});
-
-test("③ 同一政策从征求意见到正式印发 → 有进展", () => {
+}],
+    ["③ 同一政策从征求意见到正式印发 → 有进展", async () => {
   const s = store({
     E1: record({
       anchors: ["房贷", "贴息", "政策", "征求"],
@@ -105,9 +105,22 @@ test("③ 同一政策从征求意见到正式印发 → 有进展", () => {
     (mark.highlights ?? []).some((h) => h.includes("印发")),
     "新进展要指向具体事实（阶段推进到印发）",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("④ 同一政策新增实施细则与规模数据 → 有进展", () => {
+test("④ 同一政策新增实施细则与规模数据 → 有进展 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["④ 同一政策新增实施细则与规模数据 → 有进展", async () => {
   const mark = deltaOf(
     {
       title: "广州房贷贴息政策印发实施细则",
@@ -119,9 +132,8 @@ test("④ 同一政策新增实施细则与规模数据 → 有进展", () => {
   );
   assert.equal(mark.state, "changed", "新增细则+新数据 = 实质进展");
   assert.ok((mark.highlights ?? []).length > 0);
-});
-
-test("⑤ 同一主题但不同地区的独立政策 → 新增（政策工具不同）", () => {
+}],
+    ["⑤ 同一主题但不同地区的独立政策 → 新增（政策工具不同）", async () => {
   const mark = deltaOf(
     {
       title: "珠海将首套房公积金贷款额度上调至 80 万",
@@ -132,9 +144,8 @@ test("⑤ 同一主题但不同地区的独立政策 → 新增（政策工具�
     opts,
   );
   assert.equal(mark.state, "new", "不同城市、不同政策工具 → 不能因主题相近就并成一条");
-});
-
-test("⑤-b 同一政策工具、仅地区不同 → 仍判新增（地域互斥，不得并成一条）", () => {
+}],
+    ["⑤-b 同一政策工具、仅地区不同 → 仍判新增（地域互斥，不得并成一条）", async () => {
   // 修前：GEO_ANCHORS 只覆盖 广州/广东/大湾区/南沙/粤，珠海不进锚点也不参与互斥判断，
   // 「广州房贷贴息政策」与「珠海房贷贴息政策」共享锚点 → 判同一事件（且因「出台」这个
   // 阶段词被判成「有进展」，把两个城市的独立政策谎报成同一件事的进展）。
@@ -146,18 +157,30 @@ test("⑤-b 同一政策工具、仅地区不同 → 仍判新增（地域互斥
   );
   assert.equal(mark.state, "new", "不同城市的同主题政策是独立事件");
   assert.equal(mark.issueNo, undefined, "新增不给期号");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑤-c 地域互斥不得误伤：省级表述（广东/大湾区）与省内城市不冲突", () => {
+test("⑤-c 地域互斥不得误伤：省级表述（广东/大湾区）与省内城市不冲突 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑤-c 地域互斥不得误伤：省级表述（广东/大湾区）与省内城市不冲突", async () => {
   const mark = deltaOf(
     { title: "广东房贷贴息政策出台", text: "广东房贷贴息政策出台", url: "https://e.com/gd" },
     store({ E1: record() }),
     opts,
   );
   assert.equal(mark.state, "changed", "省级政策覆盖广州，不能因「广东≠广州」判成两件事");
-});
-
-test("⑥ 同一企业不同项目事件 → 新增", () => {
+}],
+    ["⑥ 同一企业不同项目事件 → 新增", async () => {
   const s = store({
     E1: record({
       anchors: ["集团", "数据中心", "开工"],
@@ -184,9 +207,8 @@ test("⑥ 同一企业不同项目事件 → 新增", () => {
     opts,
   );
   assert.equal(mark.state, "new", "同一企业的不同项目是独立事件");
-});
-
-test("⑦ 同一事件仅更换报道标题 → 续报", () => {
+}],
+    ["⑦ 同一事件仅更换报道标题 → 续报", async () => {
   const mark = deltaOf(
     { title: "穗房贷贴息新政实施", text: "穗房贷贴息新政实施", url: "https://e.com/a" },
     store({ E1: record() }),
@@ -194,9 +216,22 @@ test("⑦ 同一事件仅更换报道标题 → 续报", () => {
   );
   assert.equal(mark.state, "followup", "换了标题但仍是同一件事（同源 url）");
   assert.equal(mark.issueNo, 2);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑧ 同一事件新增关键数据 → 有进展", () => {
+test("⑧ 同一事件新增关键数据 → 有进展 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑧ 同一事件新增关键数据 → 有进展", async () => {
   const mark = deltaOf(
     {
       title: "广州房贷贴息政策落地",
@@ -211,20 +246,32 @@ test("⑧ 同一事件新增关键数据 → 有进展", () => {
     (mark.highlights ?? []).some((h) => /\d/.test(h)),
     "新进展要能看到新数据本身，而不是空泛表述",
   );
-});
-
-test("⑨ 历史记忆缺失 → 一律新增（绝不无依据标续报），且置信度降为 low", () => {
+}],
+    ["⑨ 历史记忆缺失 → 一律新增（绝不无依据标续报），且置信度降为 low", async () => {
   const empty = store({});
   for (const title of ["广州房贷贴息政策落地", "南沙跨境理财通试点", "佛山制造业贷款贴息"]) {
     const mark = deltaOf({ title, text: title, url: `https://e.com/${encodeURIComponent(title)}` }, empty, opts);
     assert.equal(mark.state, "new", `记忆库为空时不得标续报：${title}`);
     assert.equal(mark.confidence, "low", "没有基线可比 → 不能给高置信");
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 本次修复的两个根因 ————————————————————————————————
 
-test("⑩ 当天暂存区不算历史：同一次运行的播报不得把「自己」标成续报", () => {
+test("⑩ 当天暂存区不算历史：同一次运行的播报不得把「自己」标成续报 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑩ 当天暂存区不算历史：同一次运行的播报不得把「自己」标成续报", async () => {
   const title = "广州房贷贴息政策落地";
   const s = store({}, {
     date: DAY,
@@ -234,9 +281,8 @@ test("⑩ 当天暂存区不算历史：同一次运行的播报不得把「自�
   assert.equal(deltaOf({ title, text: title, url: "https://e.com/a" }, s).state, "followup");
   // 排除当天（修后）：当天播报不算历史 → 新增
   assert.equal(deltaOf({ title, text: title, url: "https://e.com/a" }, s, opts).state, "new");
-});
-
-test("⑪ 当天已结算进长期记忆的记录不算历史（否则当天这一期永远判不出新增）", () => {
+}],
+    ["⑪ 当天已结算进长期记忆的记录不算历史（否则当天这一期永远判不出新增）", async () => {
   const s = store({
     E1: record({
       firstBroadcastAt: DAY,
@@ -256,9 +302,8 @@ test("⑪ 当天已结算进长期记忆的记录不算历史（否则当天这�
     "new",
     "修后：整条只在当天播过的记录不算历史",
   );
-});
-
-test("⑫ 历史与当天样本混合：只用昨天证据判定，今天的新事实仍能被识别", () => {
+}],
+    ["⑫ 历史与当天样本混合：只用昨天证据判定，今天的新事实仍能被识别", async () => {
   // 修前：整条记录不排除，URL/锚点/事实全量参与 → 今天的「3.6万户」已在聚合字段里，
   //       要么 sameArticle 直接续报，要么 novelty 算不出新事实 → 真实进展被吞。
   const s = store({
@@ -304,6 +349,17 @@ test("⑫ 历史与当天样本混合：只用昨天证据判定，今天的新�
   assert.equal(mark.issueNo, 2, "历史只有昨天 1 次 → 本期第 2 期；当天已结算不再单独计一期");
   assert.ok(mark.highlights?.some((h) => /印发|36000户/.test(h)), "changed 要说出今天新在哪");
   assert.ok(!mark.highlights?.some((h) => /发布/.test(h)), "昨天已播的事实不得当成新事实");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("⑬ changed 必须带可核验新事实（凡 changed 必有 highlights）", () => {
@@ -359,7 +415,9 @@ function mixedRecord(): EventRecord {
   });
 }
 
-test("⑭ 候选 URL = 当天已写入的 URL：不得命中 sameArticle 吞掉新增数据", () => {
+test("⑭ 候选 URL = 当天已写入的 URL：不得命中 sameArticle 吞掉新增数据 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑭ 候选 URL = 当天已写入的 URL：不得命中 sameArticle 吞掉新增数据", async () => {
   const mark = deltaOf(
     {
       title: "广州房贷贴息政策正式印发，覆盖 36000 户",
@@ -371,9 +429,8 @@ test("⑭ 候选 URL = 当天已写入的 URL：不得命中 sameArticle 吞掉�
   );
   assert.equal(mark.state, "changed", "sameArticle 只能查历史样本，不能查当天写入的那条");
   assert.ok(mark.highlights?.some((h) => /36000户/.test(h)));
-});
-
-test("⑮ 样本窗口被当天占满但仍有历史：保守降级 followup + low（sc 拍板口径）", () => {
+}],
+    ["⑮ 样本窗口被当天占满但仍有历史：保守降级 followup + low（sc 拍板口径）", async () => {
   const todaySamples = Array.from({ length: 6 }, (_, i) => ({
     date: DAY,
     section: "must_read" as const,
@@ -405,9 +462,8 @@ test("⑮ 样本窗口被当天占满但仍有历史：保守降级 followup + l
   assert.equal(mark.confidence, "low");
   assert.equal(mark.issueNo, undefined, "核对不了历史次数 → 不给期号");
   assert.ok(!mark.highlights?.length, "证据不足不得输出新事实");
-});
-
-test("⑯ buildHistoricalEventView 是纯函数，且只保留 excludeDate 之前的证据", () => {
+}],
+    ["⑯ buildHistoricalEventView 是纯函数，且只保留 excludeDate 之前的证据", async () => {
   const original = mixedRecord();
   const before = JSON.stringify(original);
   const view = buildHistoricalEventView(original, DAY);
@@ -428,6 +484,17 @@ test("⑯ buildHistoricalEventView 是纯函数，且只保留 excludeDate 之�
     ],
   });
   assert.equal(buildHistoricalEventView(onlyToday, DAY), null, "全是当天样本 → 没有历史视图");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("⑰ 同一事件当天重复运行：当天暂存 + 当天结算都不算历史 → 新增", () => {

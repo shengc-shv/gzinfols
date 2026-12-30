@@ -80,7 +80,9 @@ function draftToRaw(
   });
 }
 
-test("fallbackJudge：4 期夹具均通过 L1~L8 且 KPI 达标（K1=0/K2 4/4/K3 0/4/K5 0/K6≥2/3/K7=0）", () => {
+test("fallbackJudge：4 期夹具均通过 L1~L8 且 KPI 达标（K1=0/K2 4/4/K3 0/4/K5 0/K6≥2/3/K7=0） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["fallbackJudge：4 期夹具均通过 L1~L8 且 KPI 达标（K1=0/K2 4/4/K3 0/4/K5 0/K6≥2/3/K7=0）", async () => {
   const reports: Record<string, JudgeReportLike> = {};
   for (const f of fixtures) {
     const report = fixtureReport(f.date);
@@ -114,9 +116,8 @@ test("fallbackJudge：4 期夹具均通过 L1~L8 且 KPI 达标（K1=0/K2 4/4/K3
   assert.equal(summary.kpi.k6.belowTwoThirdsDays, 0, "导语方面覆盖均应 ≥2/3");
   assert.equal(summary.kpi.k7.coreIssueDays, 0, "核心判断健康问题 0 天");
   assert.equal(summary.kpi.k7.takeawayEmptyDays, 0, "core_takeaway 不空");
-});
-
-test("parseJudgeV2：ref 解析回填真实 title/url/why，越界与未知 ref 不落地", () => {
+}],
+    ["parseJudgeV2：ref 解析回填真实 title/url/why，越界与未知 ref 不落地", async () => {
   const report = fixtureReport("2026-12-16");
   const cands = collectJudgeV2Candidates(report);
   const raw = JSON.stringify({
@@ -160,9 +161,8 @@ test("parseJudgeV2：ref 解析回填真实 title/url/why，越界与未知 ref 
   assert.equal(draft.insights.length, 1, "复述经营重点同一事实的洞察被丢弃");
   assert.deepEqual(draft.insights[0].sources?.map((s) => s.url), [cands[4].url]);
   assert.ok(draft.must_read[0].why.length > 0, "why 由系统回填");
-});
-
-test("validateJudge：L1~L8 逐条命中（同一份合法 draft 上做单点破坏）", () => {
+}],
+    ["validateJudge：L1~L8 逐条命中（同一份合法 draft 上做单点破坏）", async () => {
   const report = fixtureReport("2026-12-16");
   const base = fallbackJudge(report);
   const ctx = judgeLintContext(report);
@@ -222,9 +222,22 @@ test("validateJudge：L1~L8 逐条命中（同一份合法 draft 上做单点破
   const l8b = clone();
   l8b.insights[0].impact = "披露: 2026-12-";
   assert.ok(rulesOf(l8b).includes("L8"));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("runJudgeV2：首轮 lint 失败 → 定向修补（带原草稿+问题清单，不重跑完整候选）→ 通过（source=llm-repaired）", async () => {
+test("runJudgeV2：首轮 lint 失败 → 定向修补（带原草稿+问题清单，不重跑完整候选）→ 通过（source=llm-repaired） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["runJudgeV2：首轮 lint 失败 → 定向修补（带原草稿+问题清单，不重跑完整候选）→ 通过（source=llm-repaired）", async () => {
   const report = fixtureReport("2026-12-16");
   const cands = collectJudgeV2Candidates(report);
   const goodRaw = draftToRaw(fallbackJudge(report), cands, collectInsightCandidates(report, cands));
@@ -261,9 +274,8 @@ test("runJudgeV2：首轮 lint 失败 → 定向修补（带原草稿+问题清�
     "每次 LLM 返回都先留档（写前）",
   );
   assert.deepEqual(validateJudge(res.draft, judgeLintContext(report)), []);
-});
-
-test("runJudgeV2 免费清理：LLM 草稿仅带可机械修的毛病（超长/建议词）→ 不再调 LLM", async () => {
+}],
+    ["runJudgeV2 免费清理：LLM 草稿仅带可机械修的毛病（超长/建议词）→ 不再调 LLM", async () => {
   const report = fixtureReport("2026-12-16");
   const cands = collectJudgeV2Candidates(report);
   const goodRaw = draftToRaw(fallbackJudge(report), cands, collectInsightCandidates(report, cands));
@@ -283,9 +295,8 @@ test("runJudgeV2 免费清理：LLM 草稿仅带可机械修的毛病（超长/�
   assert.equal(res.source, "llm-salvaged");
   assert.deepEqual(res.salvagedFields, ["sanitize"]);
   assert.deepEqual(validateJudge(res.draft, judgeLintContext(report)), []);
-});
-
-test("fitCoreJudgment / parseJudgeV2：核心判断超长按句界收口到 ≤120，不回退整份判断层", () => {
+}],
+    ["fitCoreJudgment / parseJudgeV2：核心判断超长按句界收口到 ≤120，不回退整份判断层", async () => {
   const report = fixtureReport("2026-12-16");
   const cands = collectJudgeV2Candidates(report);
   const base = fallbackJudge(report).core_judgment;
@@ -307,9 +318,22 @@ test("fitCoreJudgment / parseJudgeV2：核心判断超长按句界收口到 ≤1
   const noBoundary = "长".repeat(130);
   const hard = fitCoreJudgment(noBoundary);
   assert.equal([...hard].length, 120);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("applyJudgeFallbackDraft：兜底不覆盖已成功的 exec 摘要（定调/必读/商机），只写 brief", () => {
+test("applyJudgeFallbackDraft：兜底不覆盖已成功的 exec 摘要（定调/必读/商机），只写 brief 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["applyJudgeFallbackDraft：兜底不覆盖已成功的 exec 摘要（定调/必读/商机），只写 brief", async () => {
   const report = fixtureReport("2026-12-17");
   assert.ok((report.hero_line ?? "").length > 0);
   assert.ok(report.must_read.length > 0);
@@ -337,9 +361,8 @@ test("applyJudgeFallbackDraft：兜底不覆盖已成功的 exec 摘要（定调
   assert.equal(filled.hero_line, fakeDraft.hero_line);
   assert.deepEqual(filled.must_read, fakeDraft.must_read);
   assert.deepEqual(filled.insights, fakeDraft.insights);
-});
-
-test("fallbackJudge 核心判断不再使用模板句：取自重点事实并覆盖至少 2 个重点簇", () => {
+}],
+    ["fallbackJudge 核心判断不再使用模板句：取自重点事实并覆盖至少 2 个重点簇", async () => {
   for (const f of fixtures) {
     const report = fixtureReport(f.date);
     const draft = fallbackJudge(report);
@@ -347,9 +370,8 @@ test("fallbackJudge 核心判断不再使用模板句：取自重点事实并覆
     assert.match(draft.core_judgment, /^今日主线：/);
     assert.ok([...draft.core_judgment].length <= 120);
   }
-});
-
-test("runJudgeV2：两轮均失败 / LLM 抛错 → fallbackJudge 兜底（source=fallback，产物仍过 lint）", async () => {
+}],
+    ["runJudgeV2：两轮均失败 / LLM 抛错 → fallbackJudge 兜底（source=fallback，产物仍过 lint）", async () => {
   const report = fixtureReport("2026-12-17");
   let calls = 0;
   const res = await runJudgeV2(report, {
@@ -368,17 +390,29 @@ test("runJudgeV2：两轮均失败 / LLM 抛错 → fallbackJudge 兜底（sourc
   assert.deepEqual(validateJudge(res.draft, judgeLintContext(report)), []);
   assert.ok(res.draft.core_judgment.length >= 60);
   assert.equal(res.draft.priorities.length, 4);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("shadow 体检（auditJudgeReport）：冠军 12-17 core 空/重点缺失命中 L4；兜底产物通过", () => {
+test("shadow 体检（auditJudgeReport）：冠军 12-17 core 空/重点缺失命中 L4；兜底产物通过 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["shadow 体检（auditJudgeReport）：冠军 12-17 core 空/重点缺失命中 L4；兜底产物通过", async () => {
   const bad = fixtureReport("2026-12-17");
   const badIssues = auditJudgeReport(bad);
   assert.ok(badIssues.some((x) => x.rule === "L4" && x.where === "core_judgment"));
   const good = applyJudgeDraft(bad, fallbackJudge(bad));
   assert.deepEqual(auditJudgeReport(good), []);
-});
-
-test("prompt：含候选项/固定 4 槽/每簇 ≤1 槽/必读不得同集合/hero-core 约束；反馈段可拼接", () => {
+}],
+    ["prompt：含候选项/固定 4 槽/每簇 ≤1 槽/必读不得同集合/hero-core 约束；反馈段可拼接", async () => {
   const report = fixtureReport("2026-12-19");
   const cands = collectJudgeV2Candidates(report);
   const { system, prompt } = buildJudgeV2Prompt(cands, { date: "2026-12-19" });
@@ -400,9 +434,8 @@ test("prompt：含候选项/固定 4 槽/每簇 ≤1 槽/必读不得同集合/h
   const withFb = buildJudgeV2Prompt(cands, { date: "2026-12-19", feedback: fb });
   assert.match(withFb.prompt, /上一版未通过校验/);
   assert.match(withFb.prompt, /\[L2\] priorities/);
-});
-
-test("外省区域性同业个案（如青海银行合并重组）不进判断层候选，广州本地同业条目保留", () => {
+}],
+    ["外省区域性同业个案（如青海银行合并重组）不进判断层候选，广州本地同业条目保留", async () => {
   const p = path.resolve(process.cwd(), "history/2026-12-20/2026-12-20.json");
   if (!fs.existsSync(p)) return;
   const report = JSON.parse(fs.readFileSync(p, "utf8")) as DailyReport;
@@ -442,10 +475,23 @@ test("外省区域性同业个案（如青海银行合并重组）不进判断�
     false,
     "其他领域不按外省同业拦截",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-23 事故回查补测：prompt/lint 漂移 + 超长字段 clip 反触发 L8 + 兜底文案去毒 ——
-test("buildJudgeV2Prompt：核心判断区间与 lint 常量一致，不再出现「不设上限」；禁用词清单覆盖 L7", () => {
+test("buildJudgeV2Prompt：核心判断区间与 lint 常量一致，不再出现「不设上限」；禁用词清单覆盖 L7 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["buildJudgeV2Prompt：核心判断区间与 lint 常量一致，不再出现「不设上限」；禁用词清单覆盖 L7", async () => {
   const report = fixtureReport("2026-12-16");
   const cands = collectJudgeV2Candidates(report);
   const { system, prompt } = buildJudgeV2Prompt(cands, { date: "2026-12-16" });
@@ -459,9 +505,8 @@ test("buildJudgeV2Prompt：核心判断区间与 lint 常量一致，不再出�
   assert.ok(!/core_judgment[^\n]*不设上限/.test(all));
   // L7 禁用词：prompt 明示禁止「建议」（priorities[].impact 除外），避免模型写「建议」直接触发兜底
   assert.match(system, /禁止「建议」/);
-});
-
-test("parseJudgeV2：what/impact 超长按句界收口（无省略号）→ 不再被 L8 误判截断而整份兜底", () => {
+}],
+    ["parseJudgeV2：what/impact 超长按句界收口（无省略号）→ 不再被 L8 误判截断而整份兜底", async () => {
   const report = fixtureReport("2026-12-16");
   const cands = collectJudgeV2Candidates(report);
   const raw = JSON.parse(draftToRaw(fallbackJudge(report), cands, collectInsightCandidates(report, cands))) as Record<string, unknown>;
@@ -475,9 +520,8 @@ test("parseJudgeV2：what/impact 超长按句界收口（无省略号）→ 不�
   assert.ok(!parsed.priorities.some((p) => /…/.test(p.what + p.impact)));
   const issues = validateJudge(parsed, judgeLintContext(report));
   assert.deepEqual(issues, [], "超长收口后仍过 L1~L8，不触发整份兜底");
-});
-
-test("fallbackJudge 文案去毒：不泄漏内部枚举、不产出省略号截断、必读理由用事实而非模板句", () => {
+}],
+    ["fallbackJudge 文案去毒：不泄漏内部枚举、不产出省略号截断、必读理由用事实而非模板句", async () => {
   const report = fixtureReport("2026-12-16");
   const cands = collectJudgeV2Candidates(report).map((c) => ({
     ...c,
@@ -494,6 +538,17 @@ test("fallbackJudge 文案去毒：不泄漏内部枚举、不产出省略号截
   assert.ok(draft.must_read.every((m) => !/簇内 \d+ 条材料指向/.test(m.why)), "必读理由不得再用「簇内 N 条材料指向」模板句");
   assert.ok(draft.must_read.some((m) => m.why.includes("事实由头")), "缺省 why 应回退到候选事实");
   assert.ok(draft.priorities.some((p) => p.impact.includes("政策与市场")), "簇板块用中文标签");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("parseJudgeV2：候选无 why 时必读理由回退到事实，不再产出「簇内 N 条材料指向…」模板句", () => {
@@ -567,7 +622,9 @@ test("方案 A′：洞察与重点同事件被 L5 拦截；同簇最多 1 条�
 });
 
 // —— 2026-12-30 修复：L5 结构性失败的解析阶段收口 + 新鲜度可行性门槛 ——
-test("parseJudgeV2 结构化收口：同重点簇只留 1 条洞察、超上限按新鲜优先裁到 6 条", () => {
+test("parseJudgeV2 结构化收口：同重点簇只留 1 条洞察、超上限按新鲜优先裁到 6 条 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["parseJudgeV2 结构化收口：同重点簇只留 1 条洞察、超上限按新鲜优先裁到 6 条", async () => {
   const report = fixtureReport("2026-12-16");
   const cands = collectJudgeV2Candidates(report);
   const ic = collectInsightCandidates(report, cands);
@@ -607,9 +664,8 @@ test("parseJudgeV2 结构化收口：同重点簇只留 1 条洞察、超上限�
     d2.insights.some((i) => i.sources?.some((s) => s.url === freshOne.url)),
     "裁剪后保留引用当日新鲜候选的洞察",
   );
-});
-
-test("L5 fresh 可行性门槛：与重点同事件的 fresh 候选不计入可用数", () => {
+}],
+    ["L5 fresh 可行性门槛：与重点同事件的 fresh 候选不计入可用数", async () => {
   const report = fixtureReport("2026-12-16");
   const base = fallbackJudge(report);
   const p0 = base.priorities[0];
@@ -631,10 +687,23 @@ test("L5 fresh 可行性门槛：与重点同事件的 fresh 候选不计入可�
     msg!.reason.includes("≥1") && msg!.reason.includes("可用新鲜候选仅 1 条"),
     `同事件 fresh 候选（不可用）不得抬高门槛：${msg!.reason}`,
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-30 口径：有新鲜就必用、没有就不阻断；要求条数 = min(2, 可用新鲜数)，prompt 与 lint 同口径 ——
-test("L5 fresh 门槛：仅有 1 条可用新鲜候选时也要求 ≥1（不再因 freshUrls.size<2 整条规则被跳过）", () => {
+test("L5 fresh 门槛（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["L5 fresh 门槛：仅有 1 条可用新鲜候选时也要求 ≥1（不再因 freshUrls.size<2 整条规则被跳过）", async () => {
   const report = fixtureReport("2026-12-16");
   const base = fallbackJudge(report);
   const freshItem = { url: "https://fresh.example/only-one", title: "独立的新线索" };
@@ -660,9 +729,8 @@ test("L5 fresh 门槛：仅有 1 条可用新鲜候选时也要求 ≥1（不再
     !validateJudge(used, ctx).some((x) => x.reason.includes("当日新增")),
     "用了这 1 条即满足，不再追加要求",
   );
-});
-
-test("L5 fresh 门槛：无可用新鲜候选（0 条）绝不阻断；prompt 不硬凑新", () => {
+}],
+    ["L5 fresh 门槛：无可用新鲜候选（0 条）绝不阻断；prompt 不硬凑新", async () => {
   const report = fixtureReport("2026-12-16");
   const cands = collectJudgeV2Candidates(report);
   const base = fallbackJudge(report);
@@ -692,10 +760,23 @@ test("L5 fresh 门槛：无可用新鲜候选（0 条）绝不阻断；prompt �
   const twoFresh = candsNoFresh.map((c, i) => (i < 2 ? { ...c, freshness: "fresh" as const } : c));
   const p2 = buildJudgeV2Prompt(twoFresh, { date: "2026-12-16" }).system;
   assert.ok(p2.includes("至少 2 条洞察来自标「新」"), "≥2 条新鲜候选时要求至少 2 条");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-29 方案 B：核心判断覆盖 ≥3 簇（4 槽）+ 落点出处校验 ——
-test("方案 B：核心判断 4 槽时只覆盖 2 簇 → L4 拦截；覆盖 3 簇通过", () => {
+test("方案 B（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["方案 B：核心判断 4 槽时只覆盖 2 簇 → L4 拦截；覆盖 3 簇通过", async () => {
   const report = fixtureReport("2026-12-16");
   const base = fallbackJudge(report);
   const ctx = judgeLintContext(report);
@@ -727,9 +808,8 @@ test("方案 B：核心判断 4 槽时只覆盖 2 簇 → L4 拦截；覆盖 3 �
     validateJudge(bad, ctx).some((x) => x.rule === "L4" && x.where === "core_judgment" && x.reason.includes("≥3")),
     "只覆盖 2 个重点簇必须被拦",
   );
-});
-
-test("方案 B：落点无出处（新主题 / 新数字）→ L4 拦截且解析阶段丢弃", () => {
+}],
+    ["方案 B：落点无出处（新主题 / 新数字）→ L4 拦截且解析阶段丢弃", async () => {
   const report = fixtureReport("2026-12-16");
   const cands = collectJudgeV2Candidates(report);
   const base = fallbackJudge(report);
@@ -748,6 +828,17 @@ test("方案 B：落点无出处（新主题 / 新数字）→ L4 拦截且解�
   const raw = JSON.parse(draftToRaw({ ...base, core_takeaway: "跨境电商与养老金融是年末两条主线。" }, cands, collectInsightCandidates(report, cands))) as Record<string, unknown>;
   const parsed = parseJudgeV2(JSON.stringify(raw), cands, { insightCands: collectInsightCandidates(report, cands) })!;
   assert.equal(parsed.core_takeaway, undefined, "无出处落点在解析阶段被丢弃");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-29 可行性门槛：可用新鲜候选不足 2 时按 min(2, 可用数) 要求（12-27 素材少场景）——
@@ -806,7 +897,9 @@ test("L5 fresh 门槛：可用新鲜候选 0 条不强制、1 条要求 ≥1、�
 });
 
 // —— 2026-12-29 方案 C：同簇材料不得进读者可见文案 ——
-test("方案 C：what 里的「同簇材料…」句在解析阶段剥离；lint L7 兜底拦截", () => {
+test("方案 C：what 里的「同簇材料…」句在解析阶段剥离；lint L7 兜底拦截 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["方案 C：what 里的「同簇材料…」句在解析阶段剥离；lint L7 兜底拦截", async () => {
   const report = fixtureReport("2026-12-16");
   const cands = collectJudgeV2Candidates(report);
   const ic = collectInsightCandidates(report, cands);
@@ -832,10 +925,8 @@ test("方案 C：what 里的「同簇材料…」句在解析阶段剥离；lint
     validateJudge(bad, ctx).some((x) => x.rule === "L7" && x.reason.includes("同簇材料")),
     "lint L7 兜底拦截同簇材料泄漏",
   );
-});
-
-
-test("salvageJudgeDraft：只替换不合格字段组，LLM 其余合格字段原样保留", () => {
+}],
+    ["salvageJudgeDraft：只替换不合格字段组，LLM 其余合格字段原样保留", async () => {
   const report = fixtureReport("2026-12-16");
   const fb = fallbackJudge(report);
   // 制造「仅 must_read 不合格」的草稿：其余字段带自定义非兜底内容，用于验证不被覆盖
@@ -849,4 +940,15 @@ test("salvageJudgeDraft：只替换不合格字段组，LLM 其余合格字段�
   assert.deepEqual(sal.residual, []);
   assert.equal(sal.draft.priorities[0]?.short, "自定义保留短句", "LLM 合格字段不得被整份覆盖");
   assert.deepEqual(sal.draft.must_read, fb.must_read);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

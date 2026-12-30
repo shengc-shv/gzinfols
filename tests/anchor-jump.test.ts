@@ -52,7 +52,9 @@ function report(): DailyReport {
 
 const html = renderHtml(report());
 
-test("场景复现：目标卡片确实落在「折叠区」(more)，且面板默认可非激活", () => {
+test("场景复现：目标卡片确实落在「折叠区」(more)，且面板默认可非激活 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["场景复现：目标卡片确实落在「折叠区」(more)，且面板默认可非激活", async () => {
   const $ = cheerio.load(html);
   const anchor = $("a.must-inbody").first();
   assert.ok(anchor.length > 0, "必读条目已在正文 → 应生成「见正文」锚点");
@@ -66,9 +68,8 @@ test("场景复现：目标卡片确实落在「折叠区」(more)，且面板�
     $target.hasClass("more"),
     "该场景下目标卡片带 more（折叠）→ 脚本必须先展开，否则 scrollIntoView 无效",
   );
-});
-
-test("脚本必须齐备三件事：切面板、展开折叠、滚动 + 高亮", () => {
+}],
+    ["脚本必须齐备三件事：切面板、展开折叠、滚动 + 高亮", async () => {
   const s = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? "";
   assert.ok(s.includes("function gotoItem"), "跳转逻辑应抽成 gotoItem 以便复用");
   // ① 切面板
@@ -81,18 +82,41 @@ test("脚本必须齐备三件事：切面板、展开折叠、滚动 + 高亮",
   // ③ 滚动 + 高亮
   assert.ok(s.includes("scrollIntoView"), "须滚动到目标");
   assert.ok(s.includes("'flash'"), "须高亮提示，避免用户以为没响应");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("详情页返回也能定位：须监听 hashchange 并在加载时处理锚点", () => {
+test("详情页返回也能定位：须监听 hashchange 并在加载时处理锚点 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["详情页返回也能定位：须监听 hashchange 并在加载时处理锚点", async () => {
   const s = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? "";
   assert.ok(s.includes("hashchange"), "返回/前进带 #itm- 时也要定位");
   assert.ok(/onHash\(\)/.test(s), "首次加载即带锚点（从详情页返回）时须立即定位");
-});
-
-test("事件委托：动态内容也能命中锚点（不再逐个绑定）", () => {
+}],
+    ["事件委托：动态内容也能命中锚点（不再逐个绑定）", async () => {
   const s = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? "";
   assert.ok(
     s.includes("document.addEventListener('click'") && s.includes("closest('a[href^=\"#itm-\"]')"),
     "改用事件委托，避免新增/筛选后锚点失效",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

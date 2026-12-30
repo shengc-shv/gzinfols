@@ -56,7 +56,9 @@ function report(): DailyReport {
   };
 }
 
-test("brief 候选：只取 must_read，回填正文与同 URL 商机影响", () => {
+test("brief 候选：只取 must_read，回填正文与同 URL 商机影响 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["brief 候选：只取 must_read，回填正文与同 URL 商机影响", async () => {
   const c = collectBriefCandidates(report());
   assert.equal(c.length, 3);
   assert.equal(c[0].ref, "m1");
@@ -64,9 +66,8 @@ test("brief 候选：只取 must_read，回填正文与同 URL 商机影响", ()
   assert.match(c[0].fact, /首套房贷利率/);
   assert.match(c[0].impact, /按揭咨询/);
   assert.equal(c[1].impact, "", "无同 URL 商机影响时留空，不编");
-});
-
-test("brief prompt：带候选编号与三段式字段，禁止 URL/领域/状态", () => {
+}],
+    ["brief prompt：带候选编号与三段式字段，禁止 URL/领域/状态", async () => {
   const { system, prompt } = buildBriefPrompt(collectBriefCandidates(report()));
   assert.match(system, /只能使用给定候选/);
   assert.match(system, /不写操作建议/);
@@ -74,9 +75,22 @@ test("brief prompt：带候选编号与三段式字段，禁止 URL/领域/状�
   assert.match(prompt, /core_judgment/);
   assert.match(prompt, /priorities/);
   assert.match(prompt, /what.*impact.*watch/s);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("brief 解析：只认合法 ref 与字数，保留 URL 回填", () => {
+test("brief 解析：只认合法 ref 与字数，保留 URL 回填 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["brief 解析：只认合法 ref 与字数，保留 URL 回填", async () => {
   const cands = collectBriefCandidates(report());
   const raw = JSON.stringify({
     core_judgment: "今日主要看住房金融与跨境结算两条线，房贷利率下调带动按揭咨询升温，跨境试点扩容改变客群结算路径。",
@@ -119,9 +133,8 @@ test("brief 解析：只认合法 ref 与字数，保留 URL 回填", () => {
   // 2026-12-17 sc：只约束上限，短核心也通过（不再要求 ≥15 字）
   const short = parseBrief(JSON.stringify({ core_judgment: "信贷与财富双线承压。", priorities: [] }), cands);
   assert.equal(short?.core_judgment, "信贷与财富双线承压。");
-});
-
-test("buildBrief：一次 LLM 调用，回填候选标题/URL", async () => {
+}],
+    ["buildBrief：一次 LLM 调用，回填候选标题/URL", async () => {
   let calls = 0;
   const raw = JSON.stringify({
     core_judgment: "今日主要看住房金融与跨境结算两条线，房贷利率下调带动按揭咨询升温，跨境试点扩容改变客群结算路径。",
@@ -156,9 +169,22 @@ test("buildBrief：一次 LLM 调用，回填候选标题/URL", async () => {
   assert.ok(b);
   assert.equal(b.priorities[0].title, "房贷利率下调");
   assert.equal(b.priorities[0].url, "https://e.com/a");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("重大风险硬兜底：T1 新增风险未被 brief 选中 → promotedRisk，已选中则打 riskLevel", () => {
+test("重大风险硬兜底：T1 新增风险未被 brief 选中 → promotedRisk，已选中则打 riskLevel 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["重大风险硬兜底：T1 新增风险未被 brief 选中 → promotedRisk，已选中则打 riskLevel", async () => {
   const base = report();
   const risk = {
     topic: "监管处罚风险",
@@ -188,9 +214,8 @@ test("重大风险硬兜底：T1 新增风险未被 brief 选中 → promotedRis
   const marked = promoteCriticalRisk({ ...r, brief: briefWithRisk });
   assert.equal(marked.promotedRisk, undefined, "已在第二层则不重复插入");
   assert.equal(marked.brief?.priorities[0].riskLevel, "critical", "已纳入也要显式打红标");
-});
-
-test("brief 解析：核心判断超长且重点不足 3 条 → 整体回退；全空返回 undefined", () => {
+}],
+    ["brief 解析：核心判断超长且重点不足 3 条 → 整体回退；全空返回 undefined", async () => {
   const cands = collectBriefCandidates(report());
   const longCore = "核".repeat(120);
   const raw = JSON.stringify({
@@ -209,10 +234,23 @@ test("brief 解析：核心判断超长且重点不足 3 条 → 整体回退；
   assert.equal(b, undefined, "只有 1 条重点 + core 非法 → 不用半成品");
   assert.equal(parseBrief("{}", cands), undefined);
   assert.equal(parseBrief("not json", cands), undefined);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-15 事故：12-14 已播的旧稿（续报）不能主导今日核心判断 ——
-test("续报风险不进核心判断材料：T2 followup 不出现在 prompt 里，新增风险仍出现", async () => {
+test("续报风险不进核心判断材料：T2 followup 不出现在 prompt 里，新增风险仍出现 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["续报风险不进核心判断材料：T2 followup 不出现在 prompt 里，新增风险仍出现", async () => {
   const followup = {
     topic: "银行业双罚制进一步落实",
     evidence: "上月银行业罚单数量环比翻倍，双罚制落实到人。",
@@ -245,9 +283,8 @@ test("续报风险不进核心判断材料：T2 followup 不出现在 prompt 里
   // isCriticalRisk 行为零回归：T1 新增仍 critical，T1 续报仍不 critical
   assert.equal(isCriticalRisk({ ...followup, source: "T1" as const, delta: { state: "new" as const } }), true);
   assert.equal(isCriticalRisk({ ...followup, source: "T1" as const }), false);
-});
-
-test("核心判断拒收：warn 带原始值与长度 + 整块 brief 回退（2026-12-17 sc 拍板）", () => {
+}],
+    ["核心判断拒收：warn 带原始值与长度 + 整块 brief 回退（2026-12-17 sc 拍板）", async () => {
   const cands = collectBriefCandidates(report());
   const warns: string[] = [];
   const log = { info: () => {}, warn: (_s: string, m: string) => warns.push(m), error: () => {} } as any;
@@ -276,4 +313,15 @@ test("核心判断拒收：warn 带原始值与长度 + 整块 brief 回退（20
   });
   parseBrief(good, cands, log);
   assert.equal(warns.length, 0, "合规输入不该报警");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

@@ -58,21 +58,34 @@ function ipo(over: Partial<ReportItem> & { title_cn: string }): ReportItem {
 
 // —— 1. inferStage 收敛 ——
 
-test("inferStage：提交注册归「注册发行」而非「在审」（与官方源状态字典统一）", () => {
+test("inferStage（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["inferStage：提交注册归「注册发行」而非「在审」（与官方源状态字典统一）", async () => {
   assert.equal(inferStage("某某：IPO提交注册（拟创业板）"), "stage-registered");
-});
-
-test("inferStage：注册生效归「注册发行」（待发行，非已上市）", () => {
+}],
+    ["inferStage：注册生效归「注册发行」（待发行，非已上市）", async () => {
   assert.equal(inferStage("钶锐锶：IPO注册生效（拟科创板）"), "stage-registered");
   assert.equal(inferStage("某某：IPO过会（拟主板）"), "stage-registered");
-});
-
-test("inferStage：上市委会议通过 = 过会 → 注册发行；上市委审议（未过）→ 在审", () => {
+}],
+    ["inferStage：上市委会议通过 = 过会 → 注册发行；上市委审议（未过）→ 在审", async () => {
   assert.equal(inferStage("某某：上市委会议通过（拟主板）"), "stage-registered");
   assert.equal(inferStage("某某：上市委审议中（拟主板）"), "stage-reviewing");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("inferStage：辅导验收 → 辅导完成（2026-10-19 与「辅导备案」拆开）", () => {
+test("inferStage：辅导验收 → 辅导完成（2026-10-19 与「辅导备案」拆开） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["inferStage：辅导验收 → 辅导完成（2026-10-19 与「辅导备案」拆开）", async () => {
   // 此前 rule 4 把「辅导验收」和「辅导备案」判成同一个 stage-tutoring ——
   // 实测「富兰克科技（辅导验收）」被归进「辅导进展」组，商机排序也把「已完成辅导」
   // 当成「刚起步」。两者是两个进程节点（刚起步 vs 即将申报）。
@@ -84,9 +97,8 @@ test("inferStage：辅导验收 → 辅导完成（2026-10-19 与「辅导备案
     "stage-coach-done",
   );
   assert.equal(inferStage("某某：辅导备案（广东省）"), "stage-tutoring", "首次备案仍是辅导备案");
-});
-
-test("gdIpoDisplayStageOf：辅导工作进展报告（第 N 期）→ 季度例行阶段", () => {
+}],
+    ["gdIpoDisplayStageOf：辅导工作进展报告（第 N 期）→ 季度例行阶段", async () => {
   const it = ipo({
     title_cn: "深圳昂湃技术股份有限公司 (辅导备案) [深圳证监局]",
     summary: "IPO辅导备案 | 辅导机构: 国信证券 | 报告: 辅导进展情况报告 | 披露: 2026-10-19",
@@ -98,32 +110,53 @@ test("gdIpoDisplayStageOf：辅导工作进展报告（第 N 期）→ 季度例
   const first = ipo({ title_cn: "某某：辅导备案（广东省）", summary: "状态：辅导备案" });
   assert.equal(gdIpoDisplayStageOf(first), "stage-tutoring");
   assert.equal(isRoutineIpoItem(first), false);
-});
-
-test("GD_IPO_STAGE_BIZ：每个合法阶段都有商机文案（枚举同步守卫）", () => {
+}],
+    ["GD_IPO_STAGE_BIZ：每个合法阶段都有商机文案（枚举同步守卫）", async () => {
   // 2026-10-19 实锤：`stage-coach-done` 自 09-11 进入契约后本表漏键，
   // 渲染层 `GD_IPO_STAGE_BIZ[stage] || ""` 静默吞掉 → 辅导验收卡的商机文案恒为空，不报错。
   for (const s of GD_STAGES) {
     assert.ok(GD_IPO_STAGE_BIZ[s], "阶段 " + s + " 缺商机文案（新增阶段须同步 cards.GD_IPO_STAGE_BIZ）");
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2. gdIpoStageOf 单一入口 ——
 
-test("gdIpoStageOf：官方结构化字段优先于标题关键词", () => {
+test("gdIpoStageOf（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["gdIpoStageOf：官方结构化字段优先于标题关键词", async () => {
   // 标题像「已上市」，但官方给的结构化阶段是注册发行 → 采用结构化字段
   const it = ipo({ title_cn: "某某：IPO注册生效并上市（拟科创板）", ipoStage: "stage-registered" });
   assert.equal(gdIpoStageOf(it), "stage-registered");
-});
-
-test("gdIpoStageOf：无结构化字段 → 回退 inferStage（同一张词表）", () => {
+}],
+    ["gdIpoStageOf：无结构化字段 → 回退 inferStage（同一张词表）", async () => {
   assert.equal(gdIpoStageOf(ipo({ title_cn: "某某：IPO已受理（拟科创板）", summary: "" })), "stage-reviewing");
   assert.equal(gdIpoStageOf(ipo({ title_cn: "某某：辅导备案（广东省）", summary: "" })), "stage-tutoring");
-});
-
-test("gdIpoStageOf：无任何阶段信号 → 空（不落回 stage-tutoring，避免顶到横滑前排）", () => {
+}],
+    ["gdIpoStageOf：无任何阶段信号 → 空（不落回 stage-tutoring，避免顶到横滑前排）", async () => {
   const it = ipo({ title_cn: "某某科技有限公司公告", summary: "公司发布人事调整公告" });
   assert.equal(gdIpoStageOf(it), "");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 3. P0-1 核心：分栏与徽章口径一致 ——
@@ -142,7 +175,9 @@ test("P0-1：同一张卡「分栏归属」与「阶段文案」读同一判定�
 
 // —— 4. 四阶段分栏 ——
 
-test("renderIpoPanelHtml：按商机价值顺序分栏，空阶段整组不渲染", () => {
+test("renderIpoPanelHtml（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["renderIpoPanelHtml：按商机价值顺序分栏，空阶段整组不渲染", async () => {
   const items = [
     ipo({ title_cn: "A：辅导备案", ipoStage: "stage-tutoring" }),
     ipo({ title_cn: "B：IPO已受理", ipoStage: "stage-reviewing" }),
@@ -158,9 +193,8 @@ test("renderIpoPanelHtml：按商机价值顺序分栏，空阶段整组不渲�
     GD_STAGES.size,
     "展示顺序应覆盖全部合法阶段（新增阶段须同步 gdIpo.GD_STAGES 与 render.IPO_STAGE_ORDER）",
   );
-});
-
-test("renderIpoPanelHtml：无阶段信号条目进「阶段待定」组，且排在最后", () => {
+}],
+    ["renderIpoPanelHtml：无阶段信号条目进「阶段待定」组，且排在最后", async () => {
   const items = [
     ipo({ title_cn: "A：IPO已受理", ipoStage: "stage-reviewing" }),
     ipo({ title_cn: "某公司发布公告", summary: "无阶段信息", ipoStage: undefined }),
@@ -168,18 +202,30 @@ test("renderIpoPanelHtml：无阶段信号条目进「阶段待定」组，且�
   const html = renderIpoPanelHtml(items);
   assert.match(html, /阶段待定/);
   assert.ok(html.indexOf("在审") < html.indexOf("阶段待定"), "「阶段待定」应排在四阶段之后");
-});
-
-test("renderIpoPanelHtml：组头带家数", () => {
+}],
+    ["renderIpoPanelHtml：组头带家数", async () => {
   const items = [
     ipo({ title_cn: "A：IPO已受理", ipoStage: "stage-reviewing" }),
     ipo({ title_cn: "B：IPO问询中", ipoStage: "stage-reviewing" }),
   ];
   const html = renderIpoPanelHtml(items);
   assert.match(html, /<span class="ipo-group-n">2<\/span>/);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("renderIpoPanelHtml：季度例行报送沉底 + 默认折叠 + 组头标注「非新增备案」", () => {
+test("renderIpoPanelHtml：季度例行报送沉底 + 默认折叠 + 组头标注「非新增备案」 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["renderIpoPanelHtml：季度例行报送沉底 + 默认折叠 + 组头标注「非新增备案」", async () => {
   const items = [
     ipo({ title_cn: "甲公司：辅导备案（广东省）", summary: "状态：辅导备案" }),
     ipo({ title_cn: "乙公司：IPO已受理", summary: "", ipoStage: "stage-reviewing" }),
@@ -195,9 +241,8 @@ test("renderIpoPanelHtml：季度例行报送沉底 + 默认折叠 + 组头标�
   );
   assert.doesNotMatch(html, /data-routine="1"[^>]*\sopen/, "默认必须收起");
   assert.match(html, /季度例行报送 · 非新增备案/, "组头须点明这是季度例行，不是今天新增");
-});
-
-test("gdIpoCandidates：excludeRoutine 排除例行；底部列表默认保留（仅不进口播/横滑）", () => {
+}],
+    ["gdIpoCandidates：excludeRoutine 排除例行；底部列表默认保留（仅不进口播/横滑）", async () => {
   const items = [
     ipo({ title_cn: "甲公司 (辅导备案)", summary: "报告: 辅导进展情况报告 | 披露: 2026-10-19" }),
     ipo({ title_cn: "乙公司：IPO已受理", summary: "" }),
@@ -206,11 +251,24 @@ test("gdIpoCandidates：excludeRoutine 排除例行；底部列表默认保留�
   const voiced = gdIpoCandidates(items, undefined, 7, { excludeRoutine: true });
   assert.equal(voiced.length, 1);
   assert.match(voiced[0].title_cn, /已受理/);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 5. 阶段筛选条（复用同级「官方/媒体」机制） ——
 
-test("renderIpoFilterBar：来源维度固定 + 阶段维度只渲染有数据的阶段", () => {
+test("renderIpoFilterBar（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["renderIpoFilterBar：来源维度固定 + 阶段维度只渲染有数据的阶段", async () => {
   const items = [
     ipo({ title_cn: "A：IPO已受理", ipoStage: "stage-reviewing" }),
     ipo({ title_cn: "B：辅导备案", ipoStage: "stage-tutoring" }),
@@ -224,9 +282,8 @@ test("renderIpoFilterBar：来源维度固定 + 阶段维度只渲染有数据�
   assert.match(html, /data-group="stage" data-filter="stage-tutoring"/);
   assert.doesNotMatch(html, /data-filter="stage-listed"/, "无数据的阶段不出 chip");
   assert.match(html, /filter-reset/, "应带重置按钮");
-});
-
-test("renderIpoFilterBar：存在无阶段条目时才出现「阶段待定」chip（__none__）", () => {
+}],
+    ["renderIpoFilterBar：存在无阶段条目时才出现「阶段待定」chip（__none__）", async () => {
   const withNone = renderIpoFilterBar([
     ipo({ title_cn: "A：IPO已受理", ipoStage: "stage-reviewing" }),
     ipo({ title_cn: "无阶段条目", summary: "无", ipoStage: undefined }),
@@ -234,11 +291,24 @@ test("renderIpoFilterBar：存在无阶段条目时才出现「阶段待定」ch
   assert.match(withNone, /data-filter="__none__"/);
   const without = renderIpoFilterBar([ipo({ title_cn: "A：IPO已受理", ipoStage: "stage-reviewing" })]);
   assert.doesNotMatch(without, /__none__/);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 6. 卡片层 ——
 
-test("relativeDayLabel：今天 / 昨天 / N 天前；超 30 天或无日期返回空", () => {
+test("relativeDayLabel：今天 / 昨天 / N 天前；超 30 天或无日期返回空 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["relativeDayLabel：今天 / 昨天 / N 天前；超 30 天或无日期返回空", async () => {
   const today = "2026-09-10";
   assert.equal(relativeDayLabel("09/10", today), "今天");
   assert.equal(relativeDayLabel("09/09", today), "昨天");
@@ -246,9 +316,8 @@ test("relativeDayLabel：今天 / 昨天 / N 天前；超 30 天或无日期返�
   assert.equal(relativeDayLabel("07/01", today), "");
   assert.equal(relativeDayLabel("", today), "");
   assert.equal(relativeDayLabel("garbage", today), "");
-});
-
-test("renderReportItemHtml：IPO 卡带 data-stage、相对时距，且用 ipoMeta 而非 50 字截断", () => {
+}],
+    ["renderReportItemHtml：IPO 卡带 data-stage、相对时距，且用 ipoMeta 而非 50 字截断", async () => {
   const it = ipo({
     title_cn: "钶锐锶：IPO注册生效（拟科创板）",
     ipoStage: "stage-registered",
@@ -263,13 +332,23 @@ test("renderReportItemHtml：IPO 卡带 data-stage、相对时距，且用 ipoMe
   assert.match(html, /受理 2025-06-27/, "应展示结构化 ipoMeta（保留受理日，不被 50 字截断吞掉）");
   assert.match(html, /交易所官方源|官方源：/, "应带官方源双链接");
   assert.match(html, /https:\/\/www\.sse\.com\.cn\/listing\/renewal\/ipo\//);
-});
-
-test("renderReportItemHtml：非 IPO 卡保持原样（无 data-stage、无官方源行）", () => {
+}],
+    ["renderReportItemHtml：非 IPO 卡保持原样（无 data-stage、无官方源行）", async () => {
   const it = ipo({ title_cn: "普通资讯", summary: "一句话摘要", ipoStage: undefined, officialUrl: undefined });
   const html = renderReportItemHtml(it, true);
   assert.match(html, /data-stage=""/);
   assert.doesNotMatch(html, /official-src/);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 7. 企业级去重（P1-4） ——
@@ -310,7 +389,9 @@ function article(over: Partial<ArticleInput> & { title: string }): ArticleInput 
     ...over } as ArticleInput;
 }
 
-test("buildGdIpo 媒体补位：媒体源报道的广东 IPO 事件（category=finance）也能入池", () => {
+test("buildGdIpo 媒体补位：媒体源报道的广东 IPO 事件（category=finance）也能入池 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["buildGdIpo 媒体补位：媒体源报道的广东 IPO 事件（category=finance）也能入池", async () => {
   const out = buildGdIpo(
     emptyReport(),
     [
@@ -322,9 +403,8 @@ test("buildGdIpo 媒体补位：媒体源报道的广东 IPO 事件（category=f
   );
   assert.equal(out.sections.ipo?.length, 1, "内容判定命中的媒体稿应补位进 IPO 板块");
   assert.deepEqual(out.sections.ipo![0].tags, ["粤"]);
-});
-
-test("buildGdIpo：已上市公司资本运作公告即便含广东地名也不入池", () => {
+}],
+    ["buildGdIpo：已上市公司资本运作公告即便含广东地名也不入池", async () => {
   const out = buildGdIpo(
     emptyReport(),
     [
@@ -335,11 +415,24 @@ test("buildGdIpo：已上市公司资本运作公告即便含广东地名也不�
     ctx,
   );
   assert.equal(out.sections.ipo?.length ?? 0, 0, "定增类公告不得进 IPO 板块");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 9. 口播素材池：广东预过滤（P1-1，防外省企业进「广东IPO」口播） ——
 
-test("buildIpoPool（经 buildTwoDayExecPool）：港交所全国递表（外省）不进广东 IPO 池", () => {
+test("buildIpoPool（经 buildTwoDayExecPool）：港交所全国递表（外省）不进广东 IPO 池 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["buildIpoPool（经 buildTwoDayExecPool）：港交所全国递表（外省）不进广东 IPO 池", async () => {
   process.env.REPORT_TZ = "Asia/Shanghai";
   const report = emptyReport();
   report.sections.ipo = [
@@ -355,9 +448,8 @@ test("buildIpoPool（经 buildTwoDayExecPool）：港交所全国递表（外省
   const urls = res.ipo.map((i) => i.url);
   assert.ok(urls.includes("gd-1"), "广东条目应进池");
   assert.ok(!urls.includes("cn-1"), "外省条目不得进「广东IPO」口播素材池");
-});
-
-test("buildIpoPool：季度例行报送不进 exec 池（推送「广东IPO」段与口播同口径）", () => {
+}],
+    ["buildIpoPool：季度例行报送不进 exec 池（推送「广东IPO」段与口播同口径）", async () => {
   // 该池喂给 exec 的 guangdong_ipo 槽位，其产出（spoken）直接进企微推送。
   // 若不排除例行条目，会出现「口播稿不念、推送仍在说『多家企业披露辅导进展』」的口径打架。
   process.env.REPORT_TZ = "Asia/Shanghai";
@@ -380,10 +472,23 @@ test("buildIpoPool：季度例行报送不进 exec 池（推送「广东IPO」�
   const urls = res.ipo.map((i) => i.url);
   assert.ok(urls.includes("milestone-1"), "辅导验收是里程碑，应进池");
   assert.ok(!urls.includes("routine-1"), "季度例行报送不得进 exec 池");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 10. 同企业阶段进展条（P2-6：把 uniqueCompany:false 保留的多阶段素材渲染为推进过程） ——
-test("renderIpoProgress：同企业多阶段 → 按日期升序连成进展条，且仅最新一条卡渲染", () => {
+test("renderIpoProgress：同企业多阶段 → 按日期升序连成进展条，且仅最新一条卡渲染 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["renderIpoProgress：同企业多阶段 → 按日期升序连成进展条，且仅最新一条卡渲染", async () => {
   const items = [
     ipo({ title_cn: "某某科技：IPO问询中（拟创业板）", date: mmdd(-5), ipoStage: "stage-reviewing" }),
     ipo({ title_cn: "某某科技：IPO注册生效（拟创业板）", date: mmdd(-1), ipoStage: "stage-registered" }),
@@ -396,9 +501,8 @@ test("renderIpoProgress：同企业多阶段 → 按日期升序连成进展条�
   assert.equal(single, "", "单阶段企业不渲染进展条");
   assert.ok(latest.includes("ipo-progress"), "最新一条应渲染进展条");
   assert.ok(latest.indexOf("在审") < latest.indexOf("注册发行"), "链条按日期升序：在审 → 注册发行");
-});
-
-test("renderIpoProgress：同阶段多次更新合并为一步（保留最新日期）", () => {
+}],
+    ["renderIpoProgress：同阶段多次更新合并为一步（保留最新日期）", async () => {
   const items = [
     ipo({ title_cn: "某某科技：IPO已受理（拟创业板）", date: mmdd(-6), ipoStage: "stage-reviewing" }),
     ipo({ title_cn: "某某科技：IPO问询中（拟创业板）", date: mmdd(-4), ipoStage: "stage-reviewing" }),
@@ -408,9 +512,8 @@ test("renderIpoProgress：同阶段多次更新合并为一步（保留最新日
   const steps = html.match(/ipo-progress-step(?![-])/g) ?? [];
   assert.equal(steps.length, 2, "在审两次更新合并为一步 → 共 2 步（在审 → 注册发行）");
   assert.ok(html.includes("ipo-progress-step--cur"), "最后一步标记为当前阶段");
-});
-
-test("renderIpoPanelHtml：进展条随卡片一并渲染（数据-stage 仍在，筛选不受影响）", () => {
+}],
+    ["renderIpoPanelHtml：进展条随卡片一并渲染（数据-stage 仍在，筛选不受影响）", async () => {
   const items = [
     ipo({ title_cn: "某某科技：IPO问询中（拟创业板）", date: mmdd(-5), ipoStage: "stage-reviewing" }),
     ipo({ title_cn: "某某科技：IPO注册生效（拟创业板）", date: mmdd(-1), ipoStage: "stage-registered" }),
@@ -418,6 +521,17 @@ test("renderIpoPanelHtml：进展条随卡片一并渲染（数据-stage 仍在�
   const html = renderIpoPanelHtml(items);
   assert.ok(html.includes("ipo-progress"), "面板应含进展条");
   assert.ok(html.includes('data-stage="stage-registered"'), "卡片仍带 data-stage（阶段筛选依赖）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-17 sc：页面只展示「对业务最有帮助」的阶段（底层枚举/排序/口播不动）——

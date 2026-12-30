@@ -71,7 +71,9 @@ const sample = (broadcastAt: string | undefined, title = "t"): BroadcastSample =
   ...(broadcastAt ? { broadcastAt } : {}),
 });
 
-test("formatBroadcastAt：输出带 +08:00 偏移的 ISO 8601，非 UTC（Z）", () => {
+test("formatBroadcastAt：输出带 +08:00 偏移的 ISO 8601，非 UTC（Z） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["formatBroadcastAt：输出带 +08:00 偏移的 ISO 8601，非 UTC（Z）", async () => {
   const d = new Date("2026-09-02T15:39:47.000Z"); // = 北京 23:39:47
   const s = formatBroadcastAt(d, TZ);
   assert.match(s, /^2026-09-02T23:39:47\+08:00$/);
@@ -80,9 +82,8 @@ test("formatBroadcastAt：输出带 +08:00 偏移的 ISO 8601，非 UTC（Z）",
   // 无时间戳 / 非法 → null
   assert.equal(parseBroadcastAt(undefined), null);
   assert.equal(parseBroadcastAt("not-a-date"), null);
-});
-
-test("broadcastAtFromDateAndSeconds：日期+当天秒数 → 正确时刻，秒数进位自动跨日", () => {
+}],
+    ["broadcastAtFromDateAndSeconds：日期+当天秒数 → 正确时刻，秒数进位自动跨日", async () => {
   assert.equal(
     broadcastAtFromDateAndSeconds("2026-09-02", 23 * 3600 + 39 * 60 + 47, TZ),
     "2026-09-02T23:39:47+08:00",
@@ -90,9 +91,22 @@ test("broadcastAtFromDateAndSeconds：日期+当天秒数 → 正确时刻，秒
   // 超过 24h 自动进位到下一天
   const next = broadcastAtFromDateAndSeconds("2026-09-02", 25 * 3600, TZ);
   assert.match(next, /^2026-09-03T01:00:00\+08:00$/);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("partitionByHour：以 9:00 为界——<9 演示、>=9 测试、未知单独分区", () => {
+test("partitionByHour：以 9:00 为界——<9 演示、>=9 测试、未知单独分区 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["partitionByHour：以 9:00 为界——<9 演示、>=9 测试、未知单独分区", async () => {
   const store = storeWithSamples(
     [
       {
@@ -116,9 +130,8 @@ test("partitionByHour：以 9:00 为界——<9 演示、>=9 测试、未知单�
   assert.deepEqual(titles(p.before), ["演示1", "演示2"]);
   assert.deepEqual(titles(p.after), ["测试1", "测试2", "today测试"]);
   assert.deepEqual(titles(p.unknown), ["未知时刻"]);
-});
-
-test("filterByTimeRange：闭区间筛选；无时间戳默认保留、可显式排除", () => {
+}],
+    ["filterByTimeRange：闭区间筛选；无时间戳默认保留、可显式排除", async () => {
   const store = storeWithSamples([
     {
       id: "e1",
@@ -150,9 +163,22 @@ test("filterByTimeRange：闭区间筛选；无时间戳默认保留、可显式
   // 空区间（什么都不给）→ 全部保留
   const all = filterByTimeRange(store, {});
   assert.equal(Object.values(all.events ?? {})[0].samples.length, 4);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("pruneByTimeRange：删除区间内留痕，无时间戳保守保留（不误删）", () => {
+test("pruneByTimeRange：删除区间内留痕，无时间戳保守保留（不误删） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["pruneByTimeRange：删除区间内留痕，无时间戳保守保留（不误删）", async () => {
   const store = storeWithSamples([
     {
       id: "e1",
@@ -175,9 +201,8 @@ test("pruneByTimeRange：删除区间内留痕，无时间戳保守保留（不�
   ]);
   const allGone = pruneByTimeRange(noUnknown, { from: "2026-09-02T00:00:00+08:00" });
   assert.equal(Object.keys(allGone.events ?? {}).length, 0);
-});
-
-test("summarizeByHour：统计口径含 events.samples 与 today.entries", () => {
+}],
+    ["summarizeByHour：统计口径含 events.samples 与 today.entries", async () => {
   const store = storeWithSamples(
     [
       {
@@ -193,17 +218,29 @@ test("summarizeByHour：统计口径含 events.samples 与 today.entries", () =>
     after: { events: 1, samples: 2 },
     unknown: { events: 0, samples: 0 },
   });
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("inTimeRange / broadcastHour：非法或缺失时刻不参与判定", () => {
+test("inTimeRange / broadcastHour：非法或缺失时刻不参与判定 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["inTimeRange / broadcastHour：非法或缺失时刻不参与判定", async () => {
   assert.equal(inTimeRange("2026-09-02T10:00:00+08:00", { from: "2026-09-02T09:00:00+08:00" }), true);
   assert.equal(inTimeRange("2026-09-02T08:00:00+08:00", { from: "2026-09-02T09:00:00+08:00" }), false);
   assert.equal(inTimeRange(undefined, { from: "2026-09-02T09:00:00+08:00" }), false);
   assert.equal(broadcastHour("2026-09-02T23:39:47+08:00", TZ), 23);
   assert.equal(broadcastHour(undefined, TZ), null);
-});
-
-test("beginDay 结算：无交付信号 → 昨天播报一律不结算（9:00 启发式已退役）", () => {
+}],
+    ["beginDay 结算：无交付信号 → 昨天播报一律不结算（9:00 启发式已退役）", async () => {
   // 2026-09-03 语义更新：微信推送改手动后，「是否真交付」以 deliveries 为准，
   // 时刻（9 点前后）不再判定正式性 —— 9 点前的 build 重试与 9 点后的人工补发
   // 都可能是正式版本。无交付记录 = 昨天从未被人工确认推送 → 一律不结算
@@ -232,6 +269,17 @@ test("beginDay 结算：无交付信号 → 昨天播报一律不结算（9:00 �
   assert.ok(out.today, "today 应存在");
   assert.equal(out.today!.date, "2026-09-03");
   assert.equal(out.today!.entries.length, 0);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("rememberBroadcast 集成：调用方注入的 broadcastAt 被原样记录（服务层不隐式读时钟）", () => {

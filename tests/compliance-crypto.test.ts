@@ -30,7 +30,9 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-test("① 静态：实现面无加密板块（coingecko / fear-greed / crypto_fear_greed）", () => {
+test("① 静态：实现面无加密板块（coingecko / fear-greed / crypto_fear_greed） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 静态：实现面无加密板块（coingecko / fear-greed / crypto_fear_greed）", async () => {
   // 只扫「实现面」：lib / scripts / .github / 根配置。
   // 文档（docs、AGENTS.md）与本文档会以「禁止项」名义提到这些名字，属预期，不参与扫描。
   const scanDirs = ["lib", "scripts", ".github"]
@@ -50,9 +52,8 @@ test("① 静态：实现面无加密板块（coingecko / fear-greed / crypto_fe
     }
   }
   assert.deepEqual(hits, [], `发现加密板块残留：\n${hits.join("\n")}`);
-});
-
-test("② 词表：BANNED_WORDS 覆盖全部加密变体", () => {
+}],
+    ["② 词表：BANNED_WORDS 覆盖全部加密变体", async () => {
   const required = [
     "比特币",
     "BTC",
@@ -68,9 +69,22 @@ test("② 词表：BANNED_WORDS 覆盖全部加密变体", () => {
   for (const w of required) {
     assert.ok(BANNED_WORDS.includes(w), `BANNED_WORDS 缺少加密违禁词：${w}`);
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("④ 静态（补强）：加密实现的**变体命名**残留 —— 驼峰键名 / CSS 类名 / i18n 文案", () => {
+test("④ 静态（补强）：加密实现的**变体命名**残留 —— 驼峰键名 / CSS 类名 / i18n 文案 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["④ 静态（补强）：加密实现的**变体命名**残留 —— 驼峰键名 / CSS 类名 / i18n 文案", async () => {
   // 为什么补这一条：2026-09-14 实测发现 `i18n.ts` 仍有 5 条加密 widget 文案
   // （`widgetCryptoFearGreed`「加密恐慌贪婪」/ `widgetBtcDom`「BTC 主导率」…），
   // `theme.ts` 仍有 `.crypto-widget.fg-fear*` 整块「恐慌贪婪」样式 —— 而 ① 的标记词
@@ -110,9 +124,8 @@ test("④ 静态（补强）：加密实现的**变体命名**残留 —— 驼�
     }
   }
   assert.deepEqual(hits, [], `发现加密实现残留（变体命名）：\n${hits.join("\n")}`);
-});
-
-test("③ 行为：命中违禁词的必读/洞察在回流时被丢弃", () => {
+}],
+    ["③ 行为：命中违禁词的必读/洞察在回流时被丢弃", async () => {
   const base: DailyReport = {
     date: "2026-09-12",
     hero_line: "",
@@ -152,6 +165,17 @@ test("③ 行为：命中违禁词的必读/洞察在回流时被丢弃", () => 
   assert.ok(!topics.includes("加密货币"), `加密洞察未被剔除：${topics}`);
   assert.ok(titles.includes("正常必读"), "正常必读被误杀");
   assert.ok(topics.includes("正常洞察"), "正常洞察被误杀");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("④ 行为：站内详情页也不得产出加密条目（2026-09-17 实证漏网）", () => {

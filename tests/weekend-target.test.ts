@@ -19,7 +19,9 @@ import {
   INSIGHT_PLAY_TARGET,
 } from "../lib/services/memory/event-types";
 
-test("周末版判定：周六/周日/周一为周末版，周二至周五为正常版", () => {
+test("周末版判定：周六/周日/周一为周末版，周二至周五为正常版 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["周末版判定：周六/周日/周一为周末版，周二至周五为正常版", async () => {
   // 2026-11-01 周日 / 11-02 周一 / 10-31 周六 / 10-30 周五 / 10-29 周四
   const cases: Array<[string, boolean]> = [
     ["2026-10-29", false],
@@ -35,15 +37,25 @@ test("周末版判定：周六/周日/周一为周末版，周二至周五为正
   for (const [d, expected] of cases) {
     assert.equal(isWeekendEdition(d), expected, `${d} 周末版应为 ${expected}`);
   }
-});
-
-test("必读基础恒为 3；商机周末版减 1（工作日 6，周末 5）", () => {
+}],
+    ["必读基础恒为 3；商机周末版减 1（工作日 6，周末 5）", async () => {
   for (const d of ["2026-11-03", "2026-11-02", "2026-11-07", "2026-11-08"]) {
     assert.equal(mustReadTargetFor(d), MUST_READ_BASE_TARGET, `${d} 必读基础应为 3`);
   }
   assert.equal(insightTargetFor("2026-11-03"), INSIGHT_PLAY_TARGET);
   assert.equal(insightTargetFor("2026-11-02"), INSIGHT_PLAY_TARGET - 1);
   assert.ok(MUST_READ_BASE_TARGET < MUST_READ_PLAY_TARGET, "基础 3 < 上限 5，留出扩展位");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("非法日期按最保守处理（降档，不得抛错）", () => {

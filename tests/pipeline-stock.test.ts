@@ -108,7 +108,9 @@ function withTmp<T>(fn: (dir: string) => Promise<T>): Promise<T> {
   });
 }
 
-test("runPipeline 主链：股市复盘三卡 + 股市消息清单真实产出并落 HTML/store", async () => {
+test("runPipeline 主链（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["runPipeline 主链：股市复盘三卡 + 股市消息清单真实产出并落 HTML/store", async () => {
   await withTmp(async (tmp) => {
     const fs = new MemFs();
     fs.setJson("sources.config.json", { sources });
@@ -163,9 +165,8 @@ test("runPipeline 主链：股市复盘三卡 + 股市消息清单真实产出�
     // 5) 口播稿含股市段（exec 驱动 + buildStockSpoken）
     assert.ok(out.speech.length > 0, "口播稿应非空");
   });
-});
-
-test("runPipeline 主链：无爬虫端口时股市旁路优雅降级（不阻断整页）", async () => {
+}],
+    ["runPipeline 主链：无爬虫端口时股市旁路优雅降级（不阻断整页）", async () => {
   await withTmp(async () => {
     const fs = new MemFs();
     fs.setJson("sources.config.json", { sources });
@@ -186,6 +187,17 @@ test("runPipeline 主链：无爬虫端口时股市旁路优雅降级（不阻�
     assert.ok(out.report, "管线应正常完成");
     assert.ok(out.html.length > 0, "HTML 应正常产出");
   });
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("老版本下线：默认不生成旧版口播/TTS，但新版播报与共用链路照常", async () => {

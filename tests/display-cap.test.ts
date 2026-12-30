@@ -46,7 +46,9 @@ function mkReport(sections: Record<string, ReportItem[]>, stockNews?: ReportItem
 
 const ctx = { log: new SilentLog(), config: { maxStockNewsPerMarket: 5 } } as any;
 
-test("每源 ≤4：同源 6 条只留 4 条（按价值排序），板块总量 ≤ 上限", () => {
+test("每源 ≤4：同源 6 条只留 4 条（按价值排序），板块总量 ≤ 上限 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["每源 ≤4：同源 6 条只留 4 条（按价值排序），板块总量 ≤ 上限", async () => {
   const six = [1, 2, 3, 4, 5, 6].map((i) =>
     item({ url: `u${i}`, source: "源A", importance: (i > 3 ? 3 : 1) as 1 | 2 | 3 }),
   );
@@ -57,9 +59,8 @@ test("每源 ≤4：同源 6 条只留 4 条（按价值排序），板块总量
   assert.ok(fromA.length <= 4, `每源 ≤4，实际 ${fromA.length}`);
   // 价值排序：3 条 importance=3 的必须全部保留（第 4 席给次优）
   assert.equal(fromA.filter((i) => i.importance === 3).length, 3, "价值最高的 3 条应全部保留");
-});
-
-test("gz 保底：gz 不足 3 条时从 biz/policy 移入 locale=gz 条目，未选中者放回原板块", () => {
+}],
+    ["gz 保底：gz 不足 3 条时从 biz/policy 移入 locale=gz 条目，未选中者放回原板块", async () => {
   const gz = [item({ url: "g1", locale: "gz" as const })];
   const biz = [
     item({ url: "b-gz1", locale: "gz" as const, importance: 3 as const }),
@@ -86,9 +87,8 @@ test("gz 保底：gz 不足 3 条时从 biz/policy 移入 locale=gz 条目，未
       out.sections.gz_local.some((i) => i.url === "b-gz2"),
     "未选中的 gz 候选应放回原板块（宁缺毋滥，不丢失）",
   );
-});
-
-test("宁缺毋滥：无 locale=gz 候选时不补，也绝不引入不相关条目", () => {
+}],
+    ["宁缺毋滥：无 locale=gz 候选时不补，也绝不引入不相关条目", async () => {
   const r = mkReport({
     gz_local: [item({ url: "g1", locale: "national" as const })],
     biz_insight: [item({ url: "b1", locale: "national" as const })],
@@ -96,9 +96,22 @@ test("宁缺毋滥：无 locale=gz 候选时不补，也绝不引入不相关条
   const out = applyDisplayCaps(r, ctx);
   assert.ok(out.sections.gz_local.every((i) => i.locale === "national"), "gz 板块不得混入非 gz 候选以外的来源（不移动 national 条目）");
   assert.equal(out.sections.gz_local.length, 1, "无候选时不补足");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("stock_news 每市场 ≤5", () => {
+test("stock_news 每市场 ≤5 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["stock_news 每市场 ≤5", async () => {
   const news = [
     ...["a-share", "hk", "us"].flatMap((m) =>
       Array.from({ length: 8 }, (_, i) => ({ market: m, url: `${m}-${i}`, title_cn: `t${i}` })),
@@ -111,9 +124,8 @@ test("stock_news 每市场 ≤5", () => {
     assert.ok(n <= 5, `${m} 应 ≤5，实际 ${n}`);
   }
   assert.equal(out.stock_news!.length, 15);
-});
-
-test("F3（2026-09-16）：股市面板每市场上限可配（ctx.config.maxStockNewsPerMarket）", () => {
+}],
+    ["F3（2026-09-16）：股市面板每市场上限可配（ctx.config.maxStockNewsPerMarket）", async () => {
   const news = [
     ...["a-share", "hk", "us"].flatMap((m) =>
       Array.from({ length: 8 }, (_, i) => ({ market: m, url: `${m}-${i}`, title_cn: `t${i}` })),
@@ -128,13 +140,23 @@ test("F3（2026-09-16）：股市面板每市场上限可配（ctx.config.maxSto
   // 缺失/非法配置 → 回落默认 5（向后兼容：老 ctx 不崩）
   const fallback = applyDisplayCaps(r, { log: new SilentLog() } as any);
   assert.equal(fallback.stock_news!.length, 9, "无 config 时回落默认 3（三市场合计 ≤9）");
-});
-
-test("不 mutate 入参", () => {
+}],
+    ["不 mutate 入参", async () => {
   const r = mkReport({ gz_local: [item({ url: "g1" })] });
   const before = JSON.stringify(r.sections.gz_local.length);
   applyDisplayCaps(r, ctx);
   assert.equal(JSON.stringify(r.sections.gz_local.length), before, "入参不得被修改");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 高分豁免（2026-10-19 sc：花了成本算出来的高价值资讯，最后一道不许再砍）——
@@ -148,26 +170,37 @@ const HI_TITLES = [
   "六大行下调存款利率，零售客户加速转向理财与保险",
 ];
 
-test("fixture 校准：HI_TITLES 确实达到豁免线（防评分器改动后测试失真）", () => {
+test("fixture 校准：HI_TITLES 确实达到豁免线（防评分器改动后测试失真） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["fixture 校准：HI_TITLES 确实达到豁免线（防评分器改动后测试失真）", async () => {
   for (const t of HI_TITLES) {
     const s = relevanceScoreOf(item({ url: `https://x/${encodeURIComponent(t)}`, title_cn: t, source: "源A" }));
     assert.ok(s >= EXEMPT_SCORE, `「${t}」应 ≥${EXEMPT_SCORE}，实际 ${s}`);
   }
-});
-
-test("高分豁免：同源 6 条时，超出每源 4 条的高分条不被砍", () => {
+}],
+    ["高分豁免：同源 6 条时，超出每源 4 条的高分条不被砍", async () => {
   const normal = [1, 2, 3, 4].map((i) => item({ url: `https://x/n${i}`, title_cn: `源A稿件${i}`, source: "源A", rank: i }));
   const high = HI_TITLES.slice(0, 2).map((t, i) =>
     item({ url: `https://x/h${i}`, title_cn: t, source: "源A", rank: 10 + i }),
   );
   const out = applyDisplayCaps(mkReport({ biz_insight: [...normal, ...high] }), ctx);
   assert.equal(out.sections.biz_insight.length, 6, "4 条常规 + 2 条高分豁免");
-});
-
-test("低分仍受每源 4 条限制（豁免只看分数，不看豁免本身）", () => {
+}],
+    ["低分仍受每源 4 条限制（豁免只看分数，不看豁免本身）", async () => {
   const six = [1, 2, 3, 4, 5, 6].map((i) => item({ url: `https://x/n${i}`, title_cn: `源A稿件${i}`, source: "源A", rank: i }));
   const out = applyDisplayCaps(mkReport({ biz_insight: six }), ctx);
   assert.equal(out.sections.biz_insight.length, 4, "全低分时行为不变：只留 4 条");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("板块溢出有界：高分再多也只放宽 SECTION_OVERFLOW_MAX 条", () => {

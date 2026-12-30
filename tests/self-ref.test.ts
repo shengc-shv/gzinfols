@@ -22,7 +22,9 @@ function loadReport(date: string): DailyReport | null {
   return JSON.parse(fs.readFileSync(p, "utf8")) as DailyReport;
 }
 
-test("stripSelfOrgRefs：删自指机构/条线称谓，直接保留动作；外部同业机构名不动", () => {
+test("stripSelfOrgRefs：删自指机构/条线称谓，直接保留动作；外部同业机构名不动 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["stripSelfOrgRefs：删自指机构/条线称谓，直接保留动作；外部同业机构名不动", async () => {
   assert.equal(
     stripSelfOrgRefs("建议广州分行零售条线梳理与华发体系及关联客户的存量授信、代销与财富客户敞口"),
     "建议梳理与华发体系及关联客户的存量授信、代销与财富客户敞口",
@@ -49,9 +51,8 @@ test("stripSelfOrgRefs：删自指机构/条线称谓，直接保留动作；外
   assert.equal(stripSelfOrgRefs(""), "");
   // 不留下重复标点
   assert.equal(stripSelfOrgRefs("建议广州分行零售条线，梳理客户名单。"), "建议梳理客户名单。");
-});
-
-test("stripSelfOrgRefsInReport：只清生成字段、不碰 sections 新闻正文，且不改入参", () => {
+}],
+    ["stripSelfOrgRefsInReport：只清生成字段、不碰 sections 新闻正文，且不改入参", async () => {
   const r = loadReport("2026-12-20");
   if (!r) return;
   const before = JSON.stringify(r);
@@ -66,9 +67,22 @@ test("stripSelfOrgRefsInReport：只清生成字段、不碰 sections 新闻正�
   }
   // sections 原样
   assert.deepEqual(out.sections, r.sections);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("12-20 实测报告：口播经营重点建议不含「广州分行 / 广州分行零售条线」，并直接进入动作", () => {
+test("12-20 实测报告：口播经营重点建议不含「广州分行 / 广州分行零售条线」，并直接进入动作 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["12-20 实测报告：口播经营重点建议不含「广州分行 / 广州分行零售条线」，并直接进入动作", async () => {
   const r = loadReport("2026-12-20");
   if (!r) return;
   const out = assembleDecisionBriefingScript(r)!;
@@ -77,15 +91,25 @@ test("12-20 实测报告：口播经营重点建议不含「广州分行 / 广�
   assert.ok(!prio.includes("广州分行"), `口播建议不得出现「广州分行」：${prio.slice(0, 120)}`);
   assert.ok(!prio.includes("零售条线"), `口播建议不得出现「零售条线」：${prio.slice(0, 120)}`);
   assert.ok(prio.includes("建议梳理与华发体系"), "清理后直接进入动作：建议梳理…");
-});
-
-test("页面渲染：管线清理后的报告，经营重点建议卡不含自指称谓", () => {
+}],
+    ["页面渲染：管线清理后的报告，经营重点建议卡不含自指称谓", async () => {
   const r = loadReport("2026-12-20");
   if (!r) return;
   const clean = stripSelfOrgRefsInReport(r);
   const html = renderDecisionView(recalibrateImportance(clean), "2026-12-20", "");
   assert.ok(!html.includes("广州分行零售条线"), "页面建议不得出现「广州分行零售条线」");
   assert.ok(!html.includes("建议广州分行"), "页面建议不得出现「建议广州分行」");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("生成侧 prompt 已写死「自指称谓」约束（judge-v2 / attention / takeaway / 旧版 brief）", () => {

@@ -35,22 +35,33 @@ const A_OVERVIEW = "三大指数缩量收跌，沪指跌0.97%、深成指跌1.88
 
 // ——— 1. 板块解析 ———
 
-test("parseSectorLine：按首个「：」拆分为板块名与描述", () => {
+test("parseSectorLine（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["parseSectorLine：按首个「：」拆分为板块名与描述", async () => {
   const r = parseSectorLine("半导体：英伟达财报后大涨");
   assert.equal(r?.name, "半导体");
   assert.equal(r?.desc, "英伟达财报后大涨");
-});
-
-test("parseSectorLine：无分隔符时整段作为描述", () => {
+}],
+    ["parseSectorLine：无分隔符时整段作为描述", async () => {
   const r = parseSectorLine("贵金属板块整体走强");
   assert.equal(r?.name, "");
   assert.equal(r?.desc, "贵金属板块整体走强");
-});
-
-test("parseSectorLine：描述过短视为数据不足 → 跳过", () => {
+}],
+    ["parseSectorLine：描述过短视为数据不足 → 跳过", async () => {
   assert.equal(parseSectorLine("房地产：走弱"), null, "2 字描述不足以支撑，应跳过");
   assert.equal(parseSectorLine(""), null);
   assert.equal(parseSectorLine("   "), null);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("parseSectorLine：清洗 Markdown 与链接", () => {
@@ -62,25 +73,38 @@ test("parseSectorLine：清洗 Markdown 与链接", () => {
 
 // ——— 2. 打分排序（用户要求 1：按重要性与市场关注度排序）———
 
-test("scoreSector：资金流向权重最高，优于普通涨跌描述", () => {
+test("scoreSector（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["scoreSector：资金流向权重最高，优于普通涨跌描述", async () => {
   const fund = scoreSector("南向资金", "北水净买入近41亿港元，加仓友邦超9亿");
   const plain = scoreSector("消费", "板块小幅波动");
   assert.ok(fund > plain, `资金流(${fund}) 应高于泛泛描述(${plain})`);
-});
-
-test("scoreSector：空洞套话 → 淘汰（负分）", () => {
+}],
+    ["scoreSector：空洞套话 → 淘汰（负分）", async () => {
   assert.ok(scoreSector("港股", "多家公司密集披露年报") < 0);
   assert.ok(scoreSector("市场", "整体平稳，交投清淡") < 0);
-});
-
-test("scoreSector：纯展望建议降权，但不淘汰", () => {
+}],
+    ["scoreSector：纯展望建议降权，但不淘汰", async () => {
   const advice = scoreSector("配置", "中信建议关注稳健运营资产的超跌机会");
   const fact = scoreSector("AI算力", "中金称开源模型带动云厂商需求增长");
   assert.ok(advice >= 0, "建议类仍是有内容，不淘汰");
   assert.ok(advice < fact, "建议类应排在事实类之后");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("selectSectors：按分数降序，资金流向类排到最前", () => {
+test("selectSectors（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["selectSectors：按分数降序，资金流向类排到最前", async () => {
   const lines = selectSectors(
     [
       "消费：板块小幅波动",
@@ -97,39 +121,60 @@ test("selectSectors：按分数降序，资金流向类排到最前", () => {
   for (let i = 1; i < lines.length; i++) {
     assert.ok(lines[i - 1].score >= lines[i].score, "应保持降序");
   }
-});
-
-test("selectSectors：同分时保持卡片原顺序（不打乱 LLM 的强弱排列）", () => {
+}],
+    ["selectSectors：同分时保持卡片原顺序（不打乱 LLM 的强弱排列）", async () => {
   const lines = selectSectors(["甲：涨1%领涨两市", "乙：跌2%领跌两市"], "");
   assert.deepEqual(
     lines.map((l) => l.name),
     ["甲", "乙"],
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ——— 3. 跳过无效板块（用户要求 5）———
 
-test("selectSectors：跳过空描述 / 太短 / 空洞套话", () => {
+test("selectSectors（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["selectSectors：跳过空描述 / 太短 / 空洞套话", async () => {
   const lines = selectSectors(
     ["空板块：", "太短：走弱", "套话：多家公司密集披露年报", "正常：受政策提振，板块大涨3%"],
     A_OVERVIEW,
   );
   assert.equal(lines.length, 1);
   assert.ok(lines[0].text.includes("正常"));
-});
-
-test("selectSectors：与大盘高度重复的板块跳过（用户要求 4：控制冗余）", () => {
+}],
+    ["selectSectors：与大盘高度重复的板块跳过（用户要求 4：控制冗余）", async () => {
   const overview = "地面兵装板块逆市大涨，成盘面最强主线";
   const dup = "地面兵装：逆市大涨，成盘面最强主线";
   assert.ok(similarity("逆市大涨，成盘面最强主线", overview) >= 0.5, "前置：确实判定为重复");
   const lines = selectSectors([dup, "AI算力：中金称开源模型带动需求增长"], overview);
   assert.equal(lines.length, 1, "重复项应被跳过");
   assert.ok(lines[0].text.includes("AI算力"));
-});
-
-test("selectSectors：尊重 maxSectors 上限", () => {
+}],
+    ["selectSectors：尊重 maxSectors 上限", async () => {
   const many = Array.from({ length: 8 }, (_, i) => `板块${i}：受利好刺激大涨${i}%`);
   assert.equal(selectSectors(many, "", 2).length, 2);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("selectSectors：完全重复的文本只保留一条", () => {
@@ -139,39 +184,61 @@ test("selectSectors：完全重复的文本只保留一条", () => {
 
 // ——— 4. 口语化：消除「板块」同句重复 ———
 
-test("selectSectors：名称已带「板块」时，清掉描述里重复的「板块」", () => {
+test("selectSectors（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["selectSectors：名称已带「板块」时，清掉描述里重复的「板块」", async () => {
   const [line] = selectSectors(["中资券商：板块普遍下跌，成为盘面主要拖累"], "");
   assert.equal(line.text, "中资券商板块，普遍下跌，成为盘面主要拖累");
   assert.equal(line.text.match(/板块/g)?.length, 1, "整句只应出现一次「板块」");
-});
-
-test("selectSectors：名称为「XX股/资金」时不补后缀，描述里的「板块」保留", () => {
+}],
+    ["selectSectors：名称为「XX股/资金」时不补后缀，描述里的「板块」保留", async () => {
   const [line] = selectSectors(["科网股：恒科跌0.74%，板块整体走弱拖累大市"], "");
   assert.ok(line.text.startsWith("科网股，"), `实际：${line.text}`);
   assert.ok(line.text.includes("板块整体走弱"), "描述中的「板块」是必要主语，不应删");
-});
-
-test("selectSectors：清洗后无内容则跳过", () => {
+}],
+    ["selectSectors：清洗后无内容则跳过", async () => {
   const lines = selectSectors(["某板块：板块"], "");
   assert.equal(lines.length, 0);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ——— 5. 过渡句（用户要求 2：自然串联）———
 
-test("pickTransition：有强有弱 → 强调分化", () => {
+test("pickTransition（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["pickTransition：有强有弱 → 强调分化", async () => {
   const lines = selectSectors(["甲：领涨两市大涨3%", "乙：领跌两市大跌2%"], "");
   assert.ok(pickTransition(lines).includes("分化"));
-});
-
-test("pickTransition：只有强势 → 领涨方向", () => {
+}],
+    ["pickTransition：只有强势 → 领涨方向", async () => {
   const lines = selectSectors(["甲：主力净买入，大涨3%领涨", "乙：受财报提振走强2%"], "");
   const t = pickTransition(lines);
   assert.ok(!t.includes("分化") && !t.includes("拖累"), `实际：${t}`);
-});
-
-test("pickTransition：只有弱势 → 拖累来源", () => {
+}],
+    ["pickTransition：只有弱势 → 拖累来源", async () => {
   const lines = selectSectors(["甲：领跌两市大跌3%", "乙：承压走弱2%"], "");
   assert.ok(pickTransition(lines).includes("拖累") || pickTransition(lines).includes("走弱"));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("pickTransition：变体轮换，连续三个市场过渡语互不相同", () => {
@@ -184,7 +251,9 @@ test("pickTransition：变体轮换，连续三个市场过渡语互不相同", 
 
 // ——— 6. 单市场三段式拼装（用户要求 2）———
 
-test("buildMarketSpoken：输出为「大盘。过渡句：板块；板块。」三段式", () => {
+test("buildMarketSpoken（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["buildMarketSpoken：输出为「大盘。过渡句：板块；板块。」三段式", async () => {
   const out = buildMarketSpoken(
     mkCard(A_OVERVIEW, [
       "地面兵装：主力1.81亿大单封板，逆市爆发",
@@ -196,19 +265,30 @@ test("buildMarketSpoken：输出为「大盘。过渡句：板块；板块。」
   assert.ok(out.endsWith("。"));
   assert.ok(/。[^。：]{4,20}：/.test(out), `大盘后应有过渡句，实际：${out}`);
   assert.ok(out.includes("地面兵装板块"), "应含板块要点");
-});
-
-test("buildMarketSpoken：无板块时只念大盘，不生硬补充", () => {
+}],
+    ["buildMarketSpoken：无板块时只念大盘，不生硬补充", async () => {
   const out = buildMarketSpoken(mkCard(A_OVERVIEW, []), { budget: 200 });
   assert.equal(out, `${A_OVERVIEW.slice(0, -1)}。`);
-});
-
-test("buildMarketSpoken：overview 为空 → 整段跳过", () => {
+}],
+    ["buildMarketSpoken：overview 为空 → 整段跳过", async () => {
   assert.equal(buildMarketSpoken(mkCard("", ["甲：大涨3%"]), { budget: 200 }), "");
   assert.equal(buildMarketSpoken(mkCard("   ", []), { budget: 200 }), "");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("buildMarketSpoken：预算不足时按序舍弃板块，绝不超预算", () => {
+test("buildMarketSpoken（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["buildMarketSpoken：预算不足时按序舍弃板块，绝不超预算", async () => {
   const sectors = [
     "甲：主力净买入10亿，大涨3%领涨两市",
     "乙：受财报提振，板块走强2%",
@@ -222,19 +302,28 @@ test("buildMarketSpoken：预算不足时按序舍弃板块，绝不超预算", 
     );
     assert.ok(out.includes("沪指"), "再紧也要保住大盘行情");
   }
-});
-
-test("buildMarketSpoken：预算极小（连大盘都放不下）时截断大盘而非丢弃", () => {
+}],
+    ["buildMarketSpoken：预算极小（连大盘都放不下）时截断大盘而非丢弃", async () => {
   const out = buildMarketSpoken(mkCard(A_OVERVIEW, ["甲：大涨3%领涨"]), { budget: 25 });
   assert.ok(out.length > 0 && out.length <= 26, `实际 ${out.length} 字：${out}`);
-});
-
-test("buildMarketSpoken：labelChars 计入预算，标签不吃掉板块额度", () => {
+}],
+    ["buildMarketSpoken：labelChars 计入预算，标签不吃掉板块额度", async () => {
   const card = mkCard(A_OVERVIEW, ["甲：主力净买入10亿，大涨3%领涨两市"]);
   const noLabel = buildMarketSpoken(card, { budget: 140 });
   const withLabel = buildMarketSpoken(card, { budget: 140, labelChars: 24 });
   assert.ok(withLabel.length <= noLabel.length, "有标签前缀时正文应更短");
   assert.ok(noLabel.includes("主力净买入"), "无标签时板块应能进来");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ——— 7. 跨市场预算分配 ———
@@ -254,7 +343,9 @@ const FOUR = [
   "丁板块：成交放大，北向加仓超5亿",
 ];
 
-test("buildStockSpoken：顺序为 A股 → 港股 → 美股，且总字数不超预算", () => {
+test("buildStockSpoken（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["buildStockSpoken：顺序为 A股 → 港股 → 美股，且总字数不超预算", async () => {
   const r = buildStockSpoken(
     mkRecap(mkCard(A_OVERVIEW, FOUR), mkCard(HK_OVERVIEW, FOUR), mkCard(US_OVERVIEW, FOUR)),
     { budget: 400 },
@@ -265,9 +356,8 @@ test("buildStockSpoken：顺序为 A股 → 港股 → 美股，且总字数不�
   for (const k of ["aShare", "hk", "us"] as MarketKey[]) {
     assert.ok(r.texts[k].length > 0, `${k} 应有内容`);
   }
-});
-
-test("buildStockSpoken：A股优先 —— 预算紧张时 A股板块数不少于美股", () => {
+}],
+    ["buildStockSpoken：A股优先 —— 预算紧张时 A股板块数不少于美股", async () => {
   const r = buildStockSpoken(
     mkRecap(mkCard(A_OVERVIEW, FOUR), mkCard(HK_OVERVIEW, FOUR), mkCard(US_OVERVIEW, FOUR)),
     { budget: 260 },
@@ -276,18 +366,30 @@ test("buildStockSpoken：A股优先 —— 预算紧张时 A股板块数不少�
     r.sectorCounts.aShare >= r.sectorCounts.us,
     `A股(${r.sectorCounts.aShare}) 应 ≥ 美股(${r.sectorCounts.us})`,
   );
-});
-
-test("buildStockSpoken：预算充足时尽可能纳入板块要点", () => {
+}],
+    ["buildStockSpoken：预算充足时尽可能纳入板块要点", async () => {
   const r = buildStockSpoken(
     mkRecap(mkCard(A_OVERVIEW, FOUR), mkCard(HK_OVERVIEW, FOUR), mkCard(US_OVERVIEW, FOUR)),
     { budget: 900 },
   );
   const sum = r.sectorCounts.aShare + r.sectorCounts.hk + r.sectorCounts.us;
   assert.equal(sum, 12, `预算充足时应纳入全部 12 条，实际 ${sum}`);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("buildStockSpoken：maxSectors=2 → 每市场只详述打分最高 2 板块（2026-09-03 晚间压缩）", () => {
+test("buildStockSpoken（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["buildStockSpoken：maxSectors=2 → 每市场只详述打分最高 2 板块（2026-09-03 晚间压缩）", async () => {
   // 对应 audio.ts 生产调用 maxSectors: 2。FOUR 打分：甲(资金流+大涨)与丁(资金流+加仓)同为最高，
   // 丙(领跌 8 分)排最末 → 截断后丙不得进入口播正文；卡面 sectors 3-5 条展示不受此函数影响。
   const r = buildStockSpoken(
@@ -306,9 +408,8 @@ test("buildStockSpoken：maxSectors=2 → 每市场只详述打分最高 2 板�
       `${k} 不应出现打分最低的第三条板块「丙板块」`,
     );
   }
-});
-
-test("buildStockSpoken：无有效板块的市场只念大盘，不影响其他市场", () => {
+}],
+    ["buildStockSpoken：无有效板块的市场只念大盘，不影响其他市场", async () => {
   const r = buildStockSpoken(
     mkRecap(mkCard(A_OVERVIEW, []), mkCard(HK_OVERVIEW, FOUR), mkCard(US_OVERVIEW, [])),
     { budget: 500 },
@@ -318,9 +419,8 @@ test("buildStockSpoken：无有效板块的市场只念大盘，不影响其他�
   assert.ok(r.sectorCounts.hk > 0, "港股有板块应正常纳入");
   assert.ok(r.texts.aShare.includes("沪指"), "无板块的市场仍要念大盘");
   assert.ok(!r.texts.aShare.includes("："), "无板块时不应出现过渡句冒号");
-});
-
-test("buildStockSpoken：某市场 overview 为空 → 整段跳过", () => {
+}],
+    ["buildStockSpoken：某市场 overview 为空 → 整段跳过", async () => {
   const r = buildStockSpoken(
     mkRecap(mkCard("", FOUR), mkCard(HK_OVERVIEW, FOUR), mkCard(US_OVERVIEW, FOUR)),
     { budget: 500 },
@@ -328,9 +428,22 @@ test("buildStockSpoken：某市场 overview 为空 → 整段跳过", () => {
   assert.equal(r.texts.aShare, "");
   assert.equal(r.sectorCounts.aShare, 0);
   assert.ok(r.texts.hk.length > 0);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("buildStockSpoken：预算极小 → 三市场只念大盘且不超预算", () => {
+test("buildStockSpoken（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["buildStockSpoken：预算极小 → 三市场只念大盘且不超预算", async () => {
   const r = buildStockSpoken(
     mkRecap(mkCard(A_OVERVIEW, FOUR), mkCard(HK_OVERVIEW, FOUR), mkCard(US_OVERVIEW, FOUR)),
     { budget: 60 },
@@ -343,9 +456,8 @@ test("buildStockSpoken：预算极小 → 三市场只念大盘且不超预算",
     0,
     "预算不足时不应强行塞板块",
   );
-});
-
-test("buildStockSpoken：市场标签计入预算，标签变长时正文相应缩短", () => {
+}],
+    ["buildStockSpoken：市场标签计入预算，标签变长时正文相应缩短", async () => {
   const recap = mkRecap(
     mkCard(A_OVERVIEW, FOUR),
     mkCard(HK_OVERVIEW, FOUR),
@@ -356,9 +468,8 @@ test("buildStockSpoken：市场标签计入预算，标签变长时正文相应�
   const sumShort = short.texts.aShare.length + short.texts.hk.length + short.texts.us.length;
   const sumLong = long.texts.aShare.length + long.texts.hk.length + long.texts.us.length;
   assert.ok(sumLong < sumShort, `标签更长时正文应更短：${sumLong} vs ${sumShort}`);
-});
-
-test("buildStockSpoken：过渡语在三市场间不重复（预算足够时）", () => {
+}],
+    ["buildStockSpoken：过渡语在三市场间不重复（预算足够时）", async () => {
   const r = buildStockSpoken(
     mkRecap(mkCard(A_OVERVIEW, FOUR), mkCard(HK_OVERVIEW, FOUR), mkCard(US_OVERVIEW, FOUR)),
     { budget: 900 },
@@ -371,6 +482,17 @@ test("buildStockSpoken：过渡语在三市场间不重复（预算足够时）"
     transitions.filter(Boolean).length,
     `过渡语重复：${transitions.join(" | ")}`,
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("buildStockSpoken：recap 为 null/undefined → 空结果不抛错", () => {
@@ -394,16 +516,17 @@ test("similarity：完全相同的文本相似度为 1，无关文本接近 0", 
 // overview 由行情合成（`恒生指数收报24834.12点（-1.01%）`）→ 原样朗读就是一串大数。
 // 故把规则收到口播拼装层做兜底。
 
-test("toSpokenOverview：剥掉收盘点位、只留涨跌幅（正负号转「涨/跌」）", () => {
+test("toSpokenOverview：剥掉收盘点位、只留涨跌幅（正负号转「涨/跌」） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["toSpokenOverview：剥掉收盘点位、只留涨跌幅（正负号转「涨/跌」）", async () => {
   assert.equal(
     toSpokenOverview("恒生指数收报24834.12点（-1.01%）；恒生科技收报4379.07点（-1.33%）。"),
     "恒生指数跌1.01%；恒生科技跌1.33%。",
   );
   assert.equal(toSpokenOverview("标普500收报7650.50点（+0.17%）"), "标普500涨0.17%");
   assert.equal(toSpokenOverview("道指报收 45544.88 点（-0.20%）"), "道指跌0.20%");
-});
-
-test("toSpokenOverview：无点位的正常大盘句必须原样保留（不得误伤）", () => {
+}],
+    ["toSpokenOverview：无点位的正常大盘句必须原样保留（不得误伤）", async () => {
   for (const s of [
     "A股三大指数集体收跌，成交额不足1.8万亿，复合集流体概念逆市走强。",
     "美股三大指数集体收跌，纳指跌1.13%领跌，Meta新品引发AI颠覆担忧。",
@@ -413,9 +536,8 @@ test("toSpokenOverview：无点位的正常大盘句必须原样保留（不得�
   }
   // 「收」后面不接数字时不能被吃掉（收跌/收涨是常用词）
   assert.equal(toSpokenOverview("三大指数集体收跌"), "三大指数集体收跌");
-});
-
-test("小盘股口播：锚定通道给的点位概览，落进 spoken 后不含具体点位", () => {
+}],
+    ["小盘股口播：锚定通道给的点位概览，落进 spoken 后不含具体点位", async () => {
   const card = mkCard("恒生指数收报24834.12点（-1.01%）；恒生科技收报4379.07点（-1.33%）。", [
     "AI应用股下挫",
     "内房股逆势走强",
@@ -429,4 +551,15 @@ test("小盘股口播：锚定通道给的点位概览，落进 spoken 后不含
     { budget: 300, maxSectors: 2, labelChars: { hk: 0 } },
   );
   assert.ok(!/\d{4,}\.\d+\s*点/.test(all.texts.hk), `多市场路径同样不带点位：${all.texts.hk}`);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

@@ -88,7 +88,9 @@ function fakeLlm(reply: string | Error, seen?: { prompt?: string }): LlmPort {
 
 // —— ① 候选 ——————————————————————————————————————
 
-test("① 候选来自必读/商机/风险，且带上已打标的经营领域", () => {
+test("① 候选来自必读/商机/风险，且带上已打标的经营领域 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 候选来自必读/商机/风险，且带上已打标的经营领域", async () => {
   const cands = collectAttentionCandidates(report());
   assert.deepEqual(
     cands.map((c) => c.kind),
@@ -97,9 +99,8 @@ test("① 候选来自必读/商机/风险，且带上已打标的经营领域",
   assert.deepEqual(cands[0].domains, ["wealth_aum", "customer_growth"], "必读候选带主领域+相关领域");
   assert.equal(cands[3].kind, "risk");
   assert.ok(cands.every((c) => c.urls.length > 0), "无 url 的条目不进候选（来源无法回溯）");
-});
-
-test("② 没有候选时 buildAttention 直接返回空数组（不调用 LLM）", async () => {
+}],
+    ["② 没有候选时 buildAttention 直接返回空数组（不调用 LLM）", async () => {
   let called = false;
   const llm: LlmPort = {
     async complete() {
@@ -113,11 +114,24 @@ test("② 没有候选时 buildAttention 直接返回空数组（不调用 LLM�
   );
   assert.deepEqual(items, []);
   assert.equal(called, false, "没候选就不该烧一次调用");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— ② 校验 ——————————————————————————————————————
 
-test("③ 合法条目通过校验，并带上稳定 id", () => {
+test("③ 合法条目通过校验，并带上稳定 id 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 合法条目通过校验，并带上稳定 id", async () => {
   const cands = collectAttentionCandidates(report());
   const items = parseAttention(
     JSON.stringify([
@@ -136,9 +150,8 @@ test("③ 合法条目通过校验，并带上稳定 id", () => {
   assert.equal(items[0].id, "att-1");
   assert.deepEqual(items[0].domains, ["wealth_aum", "customer_growth"]);
   assert.deepEqual(items[0].source_urls, [U1, U2]);
-});
-
-test("④ 凭空来源（不在候选里）→ 整条剔除", () => {
+}],
+    ["④ 凭空来源（不在候选里）→ 整条剔除", async () => {
   const cands = collectAttentionCandidates(report());
   const items = parseAttention(
     JSON.stringify([
@@ -153,9 +166,8 @@ test("④ 凭空来源（不在候选里）→ 整条剔除", () => {
     cands,
   );
   assert.deepEqual(items, [], "来源必须能在当日候选里找到，否则判为编造");
-});
-
-test("⑤ 非法领域 id → 过滤；全非法则用来源条目已有领域兜底", () => {
+}],
+    ["⑤ 非法领域 id → 过滤；全非法则用来源条目已有领域兜底", async () => {
   const cands = collectAttentionCandidates(report());
   const link = "财富管理与客户经营在代销费率调整与黄金配置区间上调中同步变化";
   const items = parseAttention(
@@ -187,9 +199,22 @@ test("⑤ 非法领域 id → 过滤；全非法则用来源条目已有领域�
     cands,
   );
   assert.ok(fallback[0].domains.includes("wealth_aum"), "LLM 不给领域时用来源条目已打标的领域兜底");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑥ 与必读高度重复且只引那一条 → 判为复述，剔除", () => {
+test("⑥ 与必读高度重复且只引那一条 → 判为复述，剔除 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑥ 与必读高度重复且只引那一条 → 判为复述，剔除", async () => {
   const cands = collectAttentionCandidates(report());
   const items = parseAttention(
     JSON.stringify([
@@ -204,9 +229,8 @@ test("⑥ 与必读高度重复且只引那一条 → 判为复述，剔除", ()
     cands,
   );
   assert.deepEqual(items, [], "这就是必读那条的摘要，不能算管理关注");
-});
-
-test("⑦ 只引风险那一条、且不带额外领域 → 剔除（风险模块已说过）", () => {
+}],
+    ["⑦ 只引风险那一条、且不带额外领域 → 剔除（风险模块已说过）", async () => {
   const cands = collectAttentionCandidates(report());
   const items = parseAttention(
     JSON.stringify([
@@ -221,9 +245,8 @@ test("⑦ 只引风险那一条、且不带额外领域 → 剔除（风险模�
     cands,
   );
   assert.deepEqual(items, [], "纯风险复述不算管理关注");
-});
-
-test("⑧ 命令式 / 越界措辞 → 剔除（管理关注不是行内指令）", () => {
+}],
+    ["⑧ 命令式 / 越界措辞 → 剔除（管理关注不是行内指令）", async () => {
   const cands = collectAttentionCandidates(report());
   for (const wording of ["必须立即开展客户排查", "要求各部门本周落实", "责成各支行整改"]) {
     const items = parseAttention(
@@ -241,9 +264,22 @@ test("⑧ 命令式 / 越界措辞 → 剔除（管理关注不是行内指令�
     );
     assert.deepEqual(items, [], `命令式措辞必须被拦下：${wording}`);
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑨ 主题自身重复 → 只留先出现的；超过上限 → 截断", () => {
+test("⑨ 主题自身重复 → 只留先出现的；超过上限 → 截断 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑨ 主题自身重复 → 只留先出现的；超过上限 → 截断", async () => {
   const cands = collectAttentionCandidates(report());
   const topics = [
     "财富客户配置需求变化",
@@ -285,27 +321,37 @@ test("⑨ 主题自身重复 → 只留先出现的；超过上限 → 截断", 
     cands,
   );
   assert.equal(dup.length, 1, "同主题不重复展示");
-});
-
-test("⑩ 解析失败 / 空数组 → 空（宁缺毋滥，不造 3 条）", () => {
+}],
+    ["⑩ 解析失败 / 空数组 → 空（宁缺毋滥，不造 3 条）", async () => {
   const cands = collectAttentionCandidates(report());
   assert.deepEqual(parseAttention("这不是 JSON", cands), []);
   assert.deepEqual(parseAttention("[]", cands), []);
   assert.deepEqual(parseAttention("", cands), []);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— ③ 降级 ——————————————————————————————————————
 
-test("⑪ LLM 抛错 → 返回空数组，绝不冒错（不能拖垮发布）", async () => {
+test("⑪ LLM 抛错 → 返回空数组，绝不冒错（不能拖垮发布） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑪ LLM 抛错 → 返回空数组，绝不冒错（不能拖垮发布）", async () => {
   const items = await buildAttention(report(), { llm: fakeLlm(new Error("timeout")) });
   assert.deepEqual(items, []);
-});
-
-test("⑫ 无 LLM 端口 → 空数组（不展示模块）", async () => {
+}],
+    ["⑫ 无 LLM 端口 → 空数组（不展示模块）", async () => {
   assert.deepEqual(await buildAttention(report(), {}), []);
-});
-
-test("⑬ 正常路径：采用 LLM 产出，prompt 含领域枚举与来源约束", async () => {
+}],
+    ["⑬ 正常路径：采用 LLM 产出，prompt 含领域枚举与来源约束", async () => {
   const seen: { prompt?: string } = {};
   const items = await buildAttention(report(), {
     llm: fakeLlm(
@@ -326,11 +372,24 @@ test("⑬ 正常路径：采用 LLM 产出，prompt 含领域枚举与来源约�
   assert.ok((seen.prompt ?? "").includes("wealth_aum"), "prompt 必须给出合法领域枚举");
   assert.ok((seen.prompt ?? "").includes("source_urls"), "prompt 必须约束来源");
   assert.ok(/不得虚构本行经营数据/.test(buildAttentionPrompt(collectAttentionCandidates(report())).system));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 第二轮修订 3.2/3.3/3.4/3.5：领域必须由来源支撑 ——————————
 
-test("⑭ 合法但不相关的领域 ID 必须与来源领域取交集，不得凭空造跨条线", () => {
+test("⑭ 合法但不相关的领域 ID 必须与来源领域取交集，不得凭空造跨条线 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑭ 合法但不相关的领域 ID 必须与来源领域取交集，不得凭空造跨条线", async () => {
   const items = parseAttention(
     JSON.stringify([
       {
@@ -346,9 +405,8 @@ test("⑭ 合法但不相关的领域 ID 必须与来源领域取交集，不得
   );
   assert.equal(items.length, 1);
   assert.deepEqual(items[0].domains, ["wealth_aum", "customer_growth"], "来源不支持的合法 ID 必须被剔除");
-});
-
-test("⑮ 一条候选自带多个标签不构成跨条线；跨条线需两条候选分别支撑", () => {
+}],
+    ["⑮ 一条候选自带多个标签不构成跨条线；跨条线需两条候选分别支撑", async () => {
   const cands = collectAttentionCandidates(report());
   const one = parseAttention(
     JSON.stringify([
@@ -377,9 +435,8 @@ test("⑮ 一条候选自带多个标签不构成跨条线；跨条线需两条�
     cands,
   );
   assert.deepEqual(noLink, [], "两条来源支撑但没有实际关联说明 → 不生成");
-});
-
-test("⑯ confidence 分档：事实全可核 → high；夹带无法核到的摘录 → medium；全不可核 → 不生成", () => {
+}],
+    ["⑯ confidence 分档：事实全可核 → high；夹带无法核到的摘录 → medium；全不可核 → 不生成", async () => {
   const cands = collectAttentionCandidates(report());
   const base = {
     topic: "财富业务沟通口径值得进一步了解",
@@ -408,9 +465,22 @@ test("⑯ confidence 分档：事实全可核 → high；夹带无法核到的�
     cands,
   );
   assert.deepEqual(none, [], "事实支撑不足 → 整条剔除");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑰ 与商机洞察重复 → 剔除；多条商机合并成管理议题 → 保留全部来源", () => {
+test("⑰ 与商机洞察重复 → 剔除；多条商机合并成管理议题 → 保留全部来源 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑰ 与商机洞察重复 → 剔除；多条商机合并成管理议题 → 保留全部来源", async () => {
   const cands = collectAttentionCandidates(report());
   const restate = parseAttention(
     JSON.stringify([
@@ -460,18 +530,16 @@ test("⑰ 与商机洞察重复 → 剔除；多条商机合并成管理议题 �
   );
   assert.equal(merged.length, 1);
   assert.deepEqual(merged[0].source_urls, [U2, U4], "多商机合并必须保留全部来源");
-});
-
-test("⑱ prompt 要求 candidate_id / supporting_facts / 跨条线关联说明", () => {
+}],
+    ["⑱ prompt 要求 candidate_id / supporting_facts / 跨条线关联说明", async () => {
   const { prompt, system } = buildAttentionPrompt(collectAttentionCandidates(report()));
   assert.ok(prompt.includes("[c1]"), "候选必须编号，LLM 才能回引");
   assert.ok(prompt.includes("source_candidate_ids"), "prompt 必须约束候选编号");
   assert.ok(prompt.includes("supporting_facts"), "prompt 必须约束事实摘录");
   assert.ok(prompt.includes("cross_domain_link"), "prompt 必须约束跨条线说明");
   assert.ok(/一条候选本身带多个标签，不构成跨条线/.test(system));
-});
-
-test("⑲ prompt 不搬运整篇正文：长标题只截断展示，判定用候选仍保留全文", () => {
+}],
+    ["⑲ prompt 不搬运整篇正文：长标题只截断展示，判定用候选仍保留全文", async () => {
   const longTitle = "中国证监会严肃查处编造传播证券市场误导性信息案件".repeat(6);
   const c = {
     id: "c1",
@@ -487,9 +555,22 @@ test("⑲ prompt 不搬运整篇正文：长标题只截断展示，判定用候
   assert.ok(!prompt.includes(longTitle), "prompt 不得塞进整篇正文");
   assert.ok(prompt.includes("…"), "超长标题应有截断标记");
   assert.equal(c.title.length, longTitle.length, "候选对象本身不 mutate，titleSim 口径不变");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑳ 与经营重点同事件的候选不进池（重点专题命中例外）；单条线事件不成管理议题", () => {
+test("⑳ 与经营重点同事件的候选不进池（重点专题命中例外）；单条线事件不成管理议题 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑳ 与经营重点同事件的候选不进池（重点专题命中例外）；单条线事件不成管理议题", async () => {
   const r = report({
     brief: {
       core_judgment: "判断",
@@ -522,11 +603,21 @@ test("⑳ 与经营重点同事件的候选不进池（重点专题命中例外�
     collectAttentionCandidates(report()),
   );
   assert.deepEqual(single, [], "单条线、非重点专题命中、非风险 → 不构成管理议题");
-});
-
-test("管理关注 prompt：涉及具体同业机构必须点名，不得用「同业」泛称规避", () => {
+}],
+    ["管理关注 prompt：涉及具体同业机构必须点名，不得用「同业」泛称规避", async () => {
   const { system } = buildAttentionPrompt(collectAttentionCandidates(report()));
   assert.match(system, /直接点名机构/);
   assert.match(system, /不得用/);
   assert.match(system, /不得编造数字或机构/, "原有「不得编造机构」约束仍在");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

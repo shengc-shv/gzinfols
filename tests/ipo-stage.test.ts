@@ -35,7 +35,9 @@ function ipo(
   };
 }
 
-test("normalizeIpoStatus：状态词表归一化", () => {
+test("normalizeIpoStatus：状态词表归一化 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["normalizeIpoStatus：状态词表归一化", async () => {
   assert.equal(normalizeIpoStatus("IPO注册生效"), "注册生效");
   assert.equal(normalizeIpoStatus("状态：上市委会议通过"), "过会");
   assert.equal(normalizeIpoStatus("IPO过会"), "过会");
@@ -48,9 +50,8 @@ test("normalizeIpoStatus：状态词表归一化", () => {
   assert.equal(normalizeIpoStatus("辅导备案"), "辅导备案");
   assert.equal(normalizeIpoStatus("上市交易"), "上市");
   assert.equal(normalizeIpoStatus("拟创业板"), "其他");
-});
-
-test("ipoStatusOf：摘要「状态:」优先，标题括号/关键字次之", () => {
+}],
+    ["ipoStatusOf：摘要「状态:」优先，标题括号/关键字次之", async () => {
   assert.equal(
     ipoStatusOf({
       title_cn: "龙行天下：IPO注册生效（拟主板）",
@@ -70,9 +71,22 @@ test("ipoStatusOf：摘要「状态:」优先，标题括号/关键字次之", (
     ipoStatusOf({ title_cn: "盛凌电子：IPO已受理（拟北交所）", summary: "状态：IPO已受理" }),
     "已受理",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("ipoImportanceOf：3 档（注册生效/上市/过会）> 2 档（提交注册/问询/招股/申购）> 1 档（辅导/受理）", () => {
+test("ipoImportanceOf：3 档（注册生效/上市/过会）> 2 档（提交注册/问询/招股/申购）> 1 档（辅导/受理） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["ipoImportanceOf：3 档（注册生效/上市/过会）> 2 档（提交注册/问询/招股/申购）> 1 档（辅导/受理）", async () => {
   assert.equal(ipoImportanceOf("注册生效"), 3);
   assert.equal(ipoImportanceOf("上市"), 3);
   assert.equal(ipoImportanceOf("过会"), 3);
@@ -83,9 +97,8 @@ test("ipoImportanceOf：3 档（注册生效/上市/过会）> 2 档（提交注
   assert.equal(ipoImportanceOf("辅导验收"), 1);
   assert.equal(ipoImportanceOf("辅导备案"), 1);
   assert.equal(ipoImportanceOf("已受理"), 1);
-});
-
-test("applyIpoLayer（12-18 形状）：imp=3 每日≤1、tags 状态:xx、按状态分层排序", () => {
+}],
+    ["applyIpoLayer（12-18 形状）：imp=3 每日≤1、tags 状态:xx、按状态分层排序", async () => {
   const items: ReportItem[] = [
     ipo("广东彩龙新材料股份有限公司 (辅导备案) [广东证监局]", "IPO辅导备案 | 状态: 辅导备案"),
     ipo("云洲智能：IPO问询中（拟科创板）", "注册地：广东珠海市｜状态：IPO问询中"),
@@ -111,9 +124,22 @@ test("applyIpoLayer（12-18 形状）：imp=3 每日≤1、tags 状态:xx、按�
   assert.deepEqual([...impSeq].sort((a, b) => b - a), impSeq, "importance 降序分层");
   // rank 连续 1..n
   assert.deepEqual(out.map((i) => i.rank), out.map((_, i) => i + 1));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("applyIpoLayer：两条注册生效 → 仅一条 imp=3；幂等", () => {
+test("applyIpoLayer：两条注册生效 → 仅一条 imp=3；幂等 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["applyIpoLayer：两条注册生效 → 仅一条 imp=3；幂等", async () => {
   const items: ReportItem[] = [
     ipo("科金明：IPO注册生效（拟北交所）", "状态：IPO注册生效", { date: "12/11" }),
     ipo("龙行天下：IPO注册生效（拟主板）", "状态：IPO注册生效", { date: "12/15" }),
@@ -128,9 +154,8 @@ test("applyIpoLayer：两条注册生效 → 仅一条 imp=3；幂等", () => {
     once.map((i) => [i.title_cn, i.importance, i.tags, i.rank]),
     "重复应用结果必须一致",
   );
-});
-
-test("recalibrateImportance 不重标已分层的 IPO 板块（保留状态分层）", () => {
+}],
+    ["recalibrateImportance 不重标已分层的 IPO 板块（保留状态分层）", async () => {
   const items = applyIpoLayer([
     ipo("龙行天下：IPO注册生效（拟主板）", "状态：IPO注册生效"),
     ipo("云洲智能：IPO问询中（拟科创板）", "状态：IPO问询中"),
@@ -144,6 +169,17 @@ test("recalibrateImportance 不重标已分层的 IPO 板块（保留状态分�
   };
   const out = recalibrateImportance(r);
   assert.deepEqual(out.sections.ipo.map((i) => i.importance), items.map((i) => i.importance));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("夹具 4 期 IPO：applyIpoLayer 后每天至少 2 档且仅 1 条 imp=3", () => {

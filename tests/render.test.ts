@@ -39,7 +39,9 @@ function baseReport(): DailyReport {
   };
 }
 
-test("XSS 防护：标题含 <script> 时输出被转义，无可执行注入标签", () => {
+test("XSS 防护：标题含 <script> 时输出被转义，无可执行注入标签 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["XSS 防护：标题含 <script> 时输出被转义，无可执行注入标签", async () => {
   const report = baseReport();
   report.sections.tech = [item('<script>alert(1)</script>')];
   const html = renderHtml(report);
@@ -47,9 +49,8 @@ test("XSS 防护：标题含 <script> 时输出被转义，无可执行注入标
   assert.ok(html.includes("&lt;script&gt;"), "标题应被 HTML 转义");
   const md = renderMarkdown(report);
   assert.ok(md.includes("<script>alert"), "Markdown 是纯文本归档，保留原文");
-});
-
-test("五板块面板齐全（完整版渲染：panel id 与 gzinfo 同款）", () => {
+}],
+    ["五板块面板齐全（完整版渲染：panel id 与 gzinfo 同款）", async () => {
   const report = baseReport();
   // gzinfo 语义：空板块不渲染（alwaysShow：gz 常驻 + D5 后 tech 空态常驻）；各板块填 1 条以断言面板齐全
   const one = (url: string, title: string): any => ({
@@ -72,6 +73,17 @@ test("五板块面板齐全（完整版渲染：panel id 与 gzinfo 同款）", 
   const last = html.indexOf('id="p-ipo"');
   // 注：p-stock（股市动态）常排第二，非五板块断言范围
   assert.ok(first >= 0 && first < last, "面板顺序应遵循 gzinfo 版面顺序");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("must_read 区渲染：含标题、链接与理由", () => {

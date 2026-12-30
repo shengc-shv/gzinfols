@@ -49,13 +49,14 @@ const history: CrossDayHistoryDay[] = [
   },
 ];
 
-test("normalizeCrossDayTitle：忽略标点/空格差异", () => {
+test("normalizeCrossDayTitle：忽略标点/空格差异 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["normalizeCrossDayTitle：忽略标点/空格差异", async () => {
   const a = normalizeCrossDayTitle("发债重启释放政策暖意，多家房企化债取得新进展");
   const b = normalizeCrossDayTitle("发债重启释放政策暖意 多家房企化债取得新进展");
   assert.equal(a, b);
-});
-
-test("非 IPO 跨日重复（mark 默认）：保留并强制打 delta 续报标", () => {
+}],
+    ["非 IPO 跨日重复（mark 默认）：保留并强制打 delta 续报标", async () => {
   const r = report([
     mk({
       url: "https://www.stcn.com/article/detail/4382698.html",
@@ -75,9 +76,22 @@ test("非 IPO 跨日重复（mark 默认）：保留并强制打 delta 续报标
   assert.equal(marked.length, 2);
   const fresh = out.sections.biz_insight.find((i) => i.url === "https://example.com/new");
   assert.equal(fresh?.delta, undefined, "新事件不得误标续报");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("非 IPO 跨日重复（drop）：移除条目并清理悬空 must_read 引用", () => {
+test("非 IPO 跨日重复（drop）：移除条目并清理悬空 must_read 引用 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["非 IPO 跨日重复（drop）：移除条目并清理悬空 must_read 引用", async () => {
   const r = report([
     mk({
       url: "https://www.stcn.com/article/detail/4382698.html",
@@ -96,9 +110,8 @@ test("非 IPO 跨日重复（drop）：移除条目并清理悬空 must_read 引
   assert.equal(out.sections.biz_insight[0].url, "https://example.com/new");
   assert.equal(out.must_read.length, 1, "指向被删条目的 must_read 引用必须清理");
   assert.equal(out.must_read[0].url, "https://example.com/new");
-});
-
-test("off：不处理（不改任何条目）", () => {
+}],
+    ["off：不处理（不改任何条目）", async () => {
   const r = report([
     mk({
       url: "https://www.stcn.com/article/detail/4382698.html",
@@ -109,6 +122,17 @@ test("off：不处理（不改任何条目）", () => {
   assert.equal(matches.length, 0);
   assert.equal(out.sections.biz_insight.length, 1);
   assert.equal(out.sections.biz_insight[0].delta, undefined);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("IPO 跨日重复：保留并打续报标（不复用 drop）", () => {

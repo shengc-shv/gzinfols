@@ -49,7 +49,9 @@ async function runSelect(
   return select(articles, ctx, { fs, history });
 }
 
-test("Stage1 pre-window：窗外条目被丢弃（gzinfo 日历日窗口，无 +1 宽限）", async () => {
+test("Stage1 pre-window：窗外条目被丢弃（gzinfo 日历日窗口，无 +1 宽限） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["Stage1 pre-window：窗外条目被丢弃（gzinfo 日历日窗口，无 +1 宽限）", async () => {
   const now = new Date("2026-09-11T08:00:00Z");
   const inWindow = article({ url: "in", publishedAt: new Date(now.getTime() - 86_400_000) });
   const outOfWindow = article({
@@ -58,16 +60,14 @@ test("Stage1 pre-window：窗外条目被丢弃（gzinfo 日历日窗口，无 +
   });
   const r = await runSelect([inWindow, outOfWindow], makeCtx({ startTime: now, windowDays: 2 }));
   assert.deepEqual(r.articles.map((a) => a.url), ["in"]);
-});
-
-test("Stage1 窗口口径：前天（第 3 个日历日）出窗——gzinfo 日历日语义，无 windowDays+1 宽限", async () => {
+}],
+    ["Stage1 窗口口径：前天（第 3 个日历日）出窗——gzinfo 日历日语义，无 windowDays+1 宽限", async () => {
   const now = new Date("2026-09-11T08:00:00Z");
   const edge = article({ url: "edge", publishedAt: new Date(now.getTime() - 3 * 86_400_000) });
   const r = await runSelect([edge], makeCtx({ startTime: now, windowDays: 2 }));
   assert.equal(r.articles.length, 0);
-});
-
-test("Stage1 IPO 豁免：isIpo 条目按 7 天窗口（2 天窗外仍保留）", async () => {
+}],
+    ["Stage1 IPO 豁免：isIpo 条目按 7 天窗口（2 天窗外仍保留）", async () => {
   const now = new Date("2026-09-11T08:00:00Z");
   const ipo = article({
     url: "ipo",
@@ -78,9 +78,22 @@ test("Stage1 IPO 豁免：isIpo 条目按 7 天窗口（2 天窗外仍保留）"
   });
   const r = await runSelect([ipo], makeCtx({ startTime: now, windowDays: 2 }));
   assert.equal(r.articles.length, 1);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("Stage2 单机构过滤：单家非白名单银行新闻被丢（IPO 豁免）", async () => {
+test("Stage2 单机构过滤：单家非白名单银行新闻被丢（IPO 豁免） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["Stage2 单机构过滤：单家非白名单银行新闻被丢（IPO 豁免）", async () => {
   const single = article({
     url: "single-bank",
     title: "成都银行发布中报业绩",
@@ -93,16 +106,14 @@ test("Stage2 单机构过滤：单家非白名单银行新闻被丢（IPO 豁免
   });
   const r = await runSelect([single, whitelist], makeCtx());
   assert.deepEqual(r.articles.map((a) => a.url), ["gz-bank"]);
-});
-
-test("Stage3 股市单股过滤：非巨头单股异动被丢，宏观/巨头保留", async () => {
+}],
+    ["Stage3 股市单股过滤：非巨头单股异动被丢，宏观/巨头保留", async () => {
   const macro = article({ url: "macro", category: "stocks", title: "A股三大指数收涨，北向资金流入" });
   const single = article({ url: "small", category: "stocks", title: "某科技公司股价大涨创历史新高" });
   const r = await runSelect([macro, single], makeCtx());
   assert.deepEqual(r.articles.map((a) => a.url), ["macro"]);
-});
-
-test("Stage4 keyword-funnel：L0 硬排除（标题命中黑名单即丢）", async () => {
+}],
+    ["Stage4 keyword-funnel：L0 硬排除（标题命中黑名单即丢）", async () => {
   const kw = {
     global_exclude: { hard_exclude: ["彩票"] },
     dimensions: {},
@@ -115,9 +126,22 @@ test("Stage4 keyword-funnel：L0 硬排除（标题命中黑名单即丢）", as
   const good = article({ url: "good", title: "普惠小微贷款支持工具落地" });
   const r = await select([bad, good], makeCtx(), { fs });
   assert.deepEqual(r.articles.map((a) => a.url), ["good"]);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("Stage5 标题相似度判重：同主题同 tier 只留 1（内容价值分高者胜出）；不同 tier 各留 1", async () => {
+test("Stage5 标题相似度判重：同主题同 tier 只留 1（内容价值分高者胜出）；不同 tier 各留 1 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["Stage5 标题相似度判重：同主题同 tier 只留 1（内容价值分高者胜出）；不同 tier 各留 1", async () => {
   // 为什么要让两条**跨天**（2026-11-28 校准）：
   // 簇内取舍口径是「tier 升序 → 内容价值分降序，⛔ 不看 publishedAt」，同分则保持输入顺序。
   // 原样本把两条放在同一天（07:00Z / 06:00Z，均落在 ≤1 天档 ×1.00）→ 实测**都是 87 分**，
@@ -150,9 +174,8 @@ test("Stage5 标题相似度判重：同主题同 tier 只留 1（内容价值�
   // 同 T2 只留分值更高的 t1（输入顺序是 t2 在前，故这不是「先来先得」）；
   // T1 与 T2 不同档 → 各留 1（gzinfo「政府留 1 + 媒体留 1」）
   assert.deepEqual(r.articles.map((a) => a.url).sort(), ["t1", "t3"]);
-});
-
-test("Stage6 跨天判重：历史库已有相似标题（先来后到），新条目同 tier 被丢", async () => {
+}],
+    ["Stage6 跨天判重：历史库已有相似标题（先来后到），新条目同 tier 被丢", async () => {
   const now = new Date("2026-09-11T08:00:00Z");
   const fresh = article({
     url: "fresh",
@@ -175,9 +198,8 @@ test("Stage6 跨天判重：历史库已有相似标题（先来后到），新�
   };
   const r = await runSelect([fresh], makeCtx({ startTime: now }), history);
   assert.deepEqual(r.articles.map((a) => a.url), [], "历史先来者占同 tier 位 → 新条目被丢");
-});
-
-test("Stage7 全局相关性 Top200 + 每源软上限 20：同一源超过 20 条被截断", async () => {
+}],
+    ["Stage7 全局相关性 Top200 + 每源软上限 20：同一源超过 20 条被截断", async () => {
   process.env.DEDUP_SIMILAR = "off"; // 隔离 Stage5/6（本测试只验证 Stage7 配额）
   try {
     const now = new Date("2026-09-11T08:00:00Z");
@@ -197,6 +219,17 @@ test("Stage7 全局相关性 Top200 + 每源软上限 20：同一源超过 20 �
   } finally {
     delete process.env.DEDUP_SIMILAR;
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("B-1 filterResults：商机/风险命中条目建表（risks-only 超集，供回检与 side-outputs）", async () => {

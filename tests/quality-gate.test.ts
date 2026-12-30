@@ -48,18 +48,32 @@ function report(over: Partial<DailyReport> = {}): DailyReport {
   } as unknown as DailyReport;
 }
 
-test("qualityGateIssues：正常报告（LLM 路径）→ 0 问题", () => {
+test("qualityGateIssues（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["qualityGateIssues：正常报告（LLM 路径）→ 0 问题", async () => {
   assert.deepEqual(qualityGateIssues(report()), []);
-});
-
-test("qualityGateIssues：qualityWarnings 非空（judge-fallback）→ 拦截", () => {
+}],
+    ["qualityGateIssues：qualityWarnings 非空（judge-fallback）→ 拦截", async () => {
   const issues = qualityGateIssues(report({ qualityWarnings: ["judge-fallback"] }));
   assert.equal(issues.length, 1);
   assert.equal(issues[0].code, "DEGRADED");
   assert.match(issues[0].detail, /judge-fallback/);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("qualityGateIssues：用户可见字段出现内部枚举 / 省略号截断 → 拦截（即使无降级标记）", () => {
+test("qualityGateIssues（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["qualityGateIssues：用户可见字段出现内部枚举 / 省略号截断 → 拦截（即使无降级标记）", async () => {
   const r = report();
   r.brief!.priorities[0].impact = "该事项涉及policy_market板块，可能影响对应客群。";
   r.must_read[0].why = "簇内 1 条材料指向「某标题截断…」；关注其后续落地与影响面。";
@@ -69,9 +83,8 @@ test("qualityGateIssues：用户可见字段出现内部枚举 / 省略号截断
   assert.ok(codes.includes("ENUM_LEAK@brief.priorities[0].impact"));
   assert.ok(codes.includes("ELLIPSIS@must_read[0].why"));
   assert.ok(codes.includes("ELLIPSIS@brief.priorities[0].short"));
-});
-
-test("qualityGateIssues：两套定调并存（store.executive.hero_line ≠ report.hero_line）→ HERO_SPLIT 拦截", () => {
+}],
+    ["qualityGateIssues：两套定调并存（store.executive.hero_line ≠ report.hero_line）→ HERO_SPLIT 拦截", async () => {
   const r = report();
   assert.equal(
     qualityGateIssues(r, { storeHeroLine: r.hero_line }).length,
@@ -81,4 +94,15 @@ test("qualityGateIssues：两套定调并存（store.executive.hero_line ≠ rep
   assert.equal(qualityGateIssues(r).length, 0, "未传 store 定调时不检查（离线回放兼容）");
   const issues = qualityGateIssues(r, { storeHeroLine: "今天主要看三个方面：另一个版本的定调。" });
   assert.ok(issues.some((x) => x.code === "HERO_SPLIT" && x.where === "hero_line"));
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

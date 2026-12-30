@@ -41,7 +41,9 @@ function report(over: Partial<DailyReport> = {}): DailyReport {
 const BODY_URL = "https://example.com/in-body";
 const FRESH_URL = "https://example.com/only-in-summary";
 
-test("F2①：必读条目已在正文 → 不再给第二遍外链，改标「见正文」", () => {
+test("F2①：必读条目已在正文 → 不再给第二遍外链，改标「见正文」 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["F2①：必读条目已在正文 → 不再给第二遍外链，改标「见正文」", async () => {
   const r = report({
     sections: { gz_local: [], biz_insight: [], policy_market: [item({ url: BODY_URL })], tech: [], ipo: [] },
     must_read: [
@@ -56,9 +58,8 @@ test("F2①：必读条目已在正文 → 不再给第二遍外链，改标「�
   assert.ok(html.includes("must-inbody"), "应标注「见正文」");
   // 不在正文的那条：仍是外链（摘要独有入口）
   assert.ok(html.includes(`href="${FRESH_URL}"`), "正文未覆盖的条目应保留外链");
-});
-
-test("F2②：洞察/风险的来源标记只保留「正文未覆盖」的来源", () => {
+}],
+    ["F2②：洞察/风险的来源标记只保留「正文未覆盖」的来源", async () => {
   const r = report({
     sections: {
       gz_local: [],
@@ -83,9 +84,22 @@ test("F2②：洞察/风险的来源标记只保留「正文未覆盖」的来�
   const html = renderReportExec(r);
   assert.ok(html.includes(`href="${FRESH_URL}"`), "增量来源应保留");
   assert.ok(!html.includes(`href="${BODY_URL}"`), "正文已覆盖的来源应剔除");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("F2③（修正 2026-09-16 用户反馈）：来源全在正文 → 仍渲染站内锚点，不再删空", () => {
+test("F2③（修正 2026-09-16 用户反馈）：来源全在正文 → 仍渲染站内锚点，不再删空 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["F2③（修正 2026-09-16 用户反馈）：来源全在正文 → 仍渲染站内锚点，不再删空", async () => {
   const r = report({
     sections: { gz_local: [], biz_insight: [], policy_market: [item({ url: BODY_URL })], tech: [], ipo: [] },
     insights: [
@@ -97,9 +111,8 @@ test("F2③（修正 2026-09-16 用户反馈）：来源全在正文 → 仍渲�
   assert.ok(html.includes("insight-src-inbody"), "已在正文的来源应为站内锚点标记");
   assert.ok(html.includes(`href="#${itemAnchorId(BODY_URL)}"`), "锚点必须指向正文卡片 id");
   assert.ok(!html.includes(`href="${BODY_URL}"`), "仍不给重复外链");
-});
-
-test("F2④（用户反馈修正）：必读的「见正文」必须是**可点击锚点**", () => {
+}],
+    ["F2④（用户反馈修正）：必读的「见正文」必须是**可点击锚点**", async () => {
   const r = report({
     sections: { gz_local: [], biz_insight: [], policy_market: [item({ url: BODY_URL })], tech: [], ipo: [] },
     must_read: [{ url: BODY_URL, why: "增量" }],
@@ -109,9 +122,22 @@ test("F2④（用户反馈修正）：必读的「见正文」必须是**可点�
     html.includes(`<a class="must-inbody" href="#${itemAnchorId(BODY_URL)}">见正文</a>`),
     "「见正文」必须是 a[href=#itm-…]，而不是纯文本（此前点不动）",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("F2⑤：来源标记带条目日期（陈旧来源可见）", () => {
+test("F2⑤：来源标记带条目日期（陈旧来源可见） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["F2⑤：来源标记带条目日期（陈旧来源可见）", async () => {
   const r = report({
     sections: {
       gz_local: [],
@@ -126,15 +152,27 @@ test("F2⑤：来源标记带条目日期（陈旧来源可见）", () => {
   });
   const html = renderReportExec(r);
   assert.ok(html.includes("09/14"), "来源标记应带日期，便于判断新旧");
-});
-
-test("F2⑥ itemAnchorId：同 url 稳定、不同 url 不同（跨渲染可对齐）", () => {
+}],
+    ["F2⑥ itemAnchorId：同 url 稳定、不同 url 不同（跨渲染可对齐）", async () => {
   assert.equal(itemAnchorId(BODY_URL), itemAnchorId(BODY_URL));
   assert.notEqual(itemAnchorId(BODY_URL), itemAnchorId(FRESH_URL));
   assert.ok(/^itm-[0-9a-z]+$/.test(itemAnchorId(BODY_URL)), "形如 itm-<base36>");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("A5①：来源分布按「抓取 → 收录」渲染，缺失源显式列出", () => {
+test("A5①：来源分布按「抓取 → 收录」渲染，缺失源显式列出 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["A5①：来源分布按「抓取 → 收录」渲染，缺失源显式列出", async () => {
   const r = report({
     sourceStats: [
       { sourceId: "stcn", inflow: 30, kept: 20, avgScore: 28 },
@@ -147,13 +185,23 @@ test("A5①：来源分布按「抓取 → 收录」渲染，缺失源显式列�
   assert.ok(html.includes("19 → 4"), "低位源应可见");
   assert.ok(html.includes("govcn-policy"), "缺失源必须显式列出");
   assert.ok(html.includes("本期未采集到内容的已启用源"));
-});
-
-test("F3①：0 条板块显式标注「本期无」，不静默消失", () => {
+}],
+    ["F3①：0 条板块显式标注「本期无」，不静默消失", async () => {
   const html = renderCoverage(report(), [["广州本地", 4], ["科技前沿", 0], ["股市动态", 10]]);
   assert.ok(html.includes("cov-zero"), "0 条板块应有专门的标注样式");
   assert.ok(html.includes("本期无"));
   assert.ok(html.includes("确实没有"), "应说明「不是漏采」");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("A5②：无 sourceStats（历史期次）→ 渲染板块部分并说明，不崩", () => {

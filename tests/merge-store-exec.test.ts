@@ -78,7 +78,9 @@ const storeExec = {
   ],
 };
 
-test("must_read 按标题回匹配 url（Dice≥0.5），无匹配丢弃", () => {
+test("must_read 按标题回匹配 url（Dice≥0.5），无匹配丢弃 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["must_read 按标题回匹配 url（Dice≥0.5），无匹配丢弃", async () => {
   const report = mergeStoredExecutive(
     JSON.parse(JSON.stringify(emptyReport)),
     JSON.parse(JSON.stringify(storeExec)),
@@ -86,9 +88,8 @@ test("must_read 按标题回匹配 url（Dice≥0.5），无匹配丢弃", () =>
   assert.equal(report.must_read.length, 1, "仅 1 条回匹配成功（加密/无匹配被滤）");
   assert.equal(report.must_read[0].url, "https://a/lpr");
   assert.ok(report.must_read[0].why.includes("LPR"));
-});
-
-test("insights 适配 tag[]→tags[]，违禁词过滤", () => {
+}],
+    ["insights 适配 tag[]→tags[]，违禁词过滤", async () => {
   const report = mergeStoredExecutive(
     JSON.parse(JSON.stringify(emptyReport)),
     JSON.parse(JSON.stringify(storeExec)),
@@ -99,17 +100,29 @@ test("insights 适配 tag[]→tags[]，违禁词过滤", () => {
   assert.ok(topics.includes("黄金资产配置"));
   assert.deepEqual(report.insights[0].tags, ["信贷"]);
   assert.ok(!JSON.stringify(report.insights).includes("加密"), "加密内容不回流");
-});
-
-test("hero_line 仅当 report 缺省时回填", () => {
+}],
+    ["hero_line 仅当 report 缺省时回填", async () => {
   const noHero = { ...emptyReport, hero_line: "" };
   const r1 = mergeStoredExecutive(JSON.parse(JSON.stringify(noHero)), JSON.parse(JSON.stringify(storeExec)));
   assert.equal(r1.hero_line, "今日主线：LPR 预期与黄金避险。");
   const r2 = mergeStoredExecutive(JSON.parse(JSON.stringify(emptyReport)), JSON.parse(JSON.stringify(storeExec)));
   assert.equal(r2.hero_line, emptyReport.hero_line, "已有 hero_line 不被覆盖");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("store 无 hero_line 时用 must_read 首条生成今日定调（替代 SKIP_AI 弱兜底）", () => {
+test("store 无 hero_line 时用 must_read 首条生成今日定调（替代 SKIP_AI 弱兜底） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["store 无 hero_line 时用 must_read 首条生成今日定调（替代 SKIP_AI 弱兜底）", async () => {
   const noHeroExec = { ...storeExec, hero_line: "" };
   const noHeroReport = { ...emptyReport, hero_line: "" };
   const r = mergeStoredExecutive(JSON.parse(JSON.stringify(noHeroReport)), JSON.parse(JSON.stringify(noHeroExec)));
@@ -117,16 +130,14 @@ test("store 无 hero_line 时用 must_read 首条生成今日定调（替代 SKI
   assert.ok(r.hero_line.includes("今日关注"), "以「今日关注」开头");
   assert.ok(r.hero_line.includes("LPR"), "引用 must_read 首条标题");
   assert.ok(!r.hero_line.includes("今日更新"), "不再是 SKIP_AI 弱兜底");
-});
-
-test("report 已有 SKIP_AI 弱兜底「今日更新 N 条资讯」时也覆盖为 store 定调", () => {
+}],
+    ["report 已有 SKIP_AI 弱兜底「今日更新 N 条资讯」时也覆盖为 store 定调", async () => {
   const weakHero = { ...emptyReport, hero_line: "今日更新 5 条资讯：直击WRC丨智平方张鹏" };
   const r = mergeStoredExecutive(JSON.parse(JSON.stringify(weakHero)), JSON.parse(JSON.stringify(storeExec)));
   assert.equal(r.hero_line, "今日主线：LPR 预期与黄金避险。", "store 有 hero_line 时覆盖弱兜底");
   assert.ok(!r.hero_line.includes("今日更新"), "弱兜底被替换");
-});
-
-test("report 已有 HERO_FALLBACK「今日暂无可推送重点」时也覆盖为 must_read 首条定调", () => {
+}],
+    ["report 已有 HERO_FALLBACK「今日暂无可推送重点」时也覆盖为 must_read 首条定调", async () => {
   const fallbackHero = { ...emptyReport, hero_line: "今日暂无可推送重点，详见各板块资讯。" };
   const noHeroExec = { ...storeExec, hero_line: "" };
   const r = mergeStoredExecutive(JSON.parse(JSON.stringify(fallbackHero)), JSON.parse(JSON.stringify(noHeroExec)));
@@ -134,9 +145,22 @@ test("report 已有 HERO_FALLBACK「今日暂无可推送重点」时也覆盖�
   assert.ok(r.hero_line.includes("今日关注"), "用 must_read 首条生成今日定调");
   assert.ok(r.hero_line.includes("LPR"));
   assert.ok(!r.hero_line.includes("今日暂无可推送"), "HERO_FALLBACK 被替换");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("store 全违禁/全无匹配 → 不污染 report", () => {
+test("store 全违禁/全无匹配 → 不污染 report 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["store 全违禁/全无匹配 → 不污染 report", async () => {
   const bad = {
     hero_line: "",
     must_read: [{ title: "加密资产疯涨", why: "加密市场大涨" }],
@@ -145,9 +169,8 @@ test("store 全违禁/全无匹配 → 不污染 report", () => {
   const report = mergeStoredExecutive(JSON.parse(JSON.stringify(emptyReport)), bad as never);
   assert.equal(report.must_read.length, 0);
   assert.equal(report.insights.length, 0);
-});
-
-test("insights 的 sources 从 store 原样透传（生成时已回链，不臆造）", () => {
+}],
+    ["insights 的 sources 从 store 原样透传（生成时已回链，不臆造）", async () => {
   // store 无 sources → 不挂来源（避免挂错链接）
   const r = mergeStoredExecutive(JSON.parse(JSON.stringify(emptyReport)), JSON.parse(JSON.stringify(storeExec)));
   for (const i of r.insights) assert.equal(i.sources, undefined, "store 无 sources 则不臆造来源");
@@ -157,6 +180,17 @@ test("insights 的 sources 从 store 原样透传（生成时已回链，不臆�
     { hero_line: "", must_read: [], insights: [{ topic: "x", impact: "y", action: "z", sources: [{ title: "手填", url: "https://manual/1" }] }] },
   );
   assert.equal(explicit.insights[0].sources?.[0].url, "https://manual/1");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // —— 2026-12-01 sc：商机事实由头在 SKIP_AI/REGEN_EXEC=0 复用 store 路径也透传 ——

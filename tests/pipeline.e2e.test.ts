@@ -41,7 +41,9 @@ const sources: SourceDef[] = [
   },
 ];
 
-test("runPipeline 端到端（注入内存适配器，不联网/不调真实 LLM）", async () => {
+test("runPipeline 端到端（注入内存适配器，不联网/不调真实 LLM） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["runPipeline 端到端（注入内存适配器，不联网/不调真实 LLM）", async () => {
   // 历史库/记忆库落盘走真实 fs（gzinfo 同步语义），注入临时目录做测试隔离
   const tmp = fsSync.mkdtempSync(path.join(os.tmpdir(), "gzinfols-e2e-"));
   setPersistenceBaseDir(tmp);
@@ -111,9 +113,8 @@ test("runPipeline 端到端（注入内存适配器，不联网/不调真实 LLM
   assert.ok(Array.isArray(pool), "data/fetched-articles.json 全量池应导出（FileStore 落盘）");
   assert.ok(pool.length >= 1, "全量池应含漏斗后条目");
   }
-});
-
-test("前置质量门（2026-12-30 省钱）：判断层降级 → 管线立即失败，不调 attention/takeaway/TTS，且已付费输出落盘", async () => {
+}],
+    ["前置质量门（2026-12-30 省钱）：判断层降级 → 管线立即失败，不调 attention/takeaway/TTS，且已付费输出落盘", async () => {
   const tmp = fsSync.mkdtempSync(path.join(os.tmpdir(), "gzinfols-gate-"));
   setPersistenceBaseDir(tmp);
   try {
@@ -165,4 +166,15 @@ test("前置质量门（2026-12-30 省钱）：判断层降级 → 管线立即�
     setPersistenceBaseDir(undefined);
     fsSync.rmSync(tmp, { recursive: true, force: true });
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

@@ -64,7 +64,9 @@ function withTmpDir(fn: (dir: string) => void): void {
   }
 }
 
-test("① latestLeadAt：取 lastChangedAt / discoveredAt 的最大值（不拿抓取时刻兜底）", () => {
+test("① latestLeadAt：取 lastChangedAt / discoveredAt 的最大值（不拿抓取时刻兜底） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① latestLeadAt：取 lastChangedAt / discoveredAt 的最大值（不拿抓取时刻兜底）", async () => {
   assert.equal(
     latestLeadAt([
       lead({ discoveredAt: "2026-08-20T08:00:00+08:00" }),
@@ -74,9 +76,8 @@ test("① latestLeadAt：取 lastChangedAt / discoveredAt 的最大值（不拿�
     "2026-10-03T06:38:05+08:00",
   );
   assert.equal(latestLeadAt([]), undefined, "无线索 → undefined（呈现层须说「无时间戳」，不得编造）");
-});
-
-test("② ledgerMarketCounts：只统计可展示线索，`market` 缺省视为 hk（与 ledgerCount 同口径）", () => {
+}],
+    ["② ledgerMarketCounts：只统计可展示线索，`market` 缺省视为 hk（与 ledgerCount 同口径）", async () => {
   const counts = ledgerMarketCounts([
     lead(),
     lead({ leadId: "b", appId: "b" }),
@@ -84,9 +85,8 @@ test("② ledgerMarketCounts：只统计可展示线索，`market` 缺省视为 
     lead({ leadId: "d", appId: "d", verdict: "non-redchip" }), // 不打标 → 不计数
   ]);
   assert.deepEqual(counts, { hk: 2, us: 1 }, "non-redchip 进不了『在册』，否则两个数字对不上");
-});
-
-test("③ 窗口判据必须认 lastChangedAt（8 月递表、10 月被受理 → 仍在窗内）", () => {
+}],
+    ["③ 窗口判据必须认 lastChangedAt（8 月递表、10 月被受理 → 仍在窗内）", async () => {
   const moved = lead({ submitDate: "2026-08-21", lastChangedAt: "2026-10-03T06:38:05+08:00" });
   assert.deepEqual(leadWindowKeys(moved).sort(), ["2026-08-21", "2026-10-03"]);
   assert.ok(inRedchipListWindow(moved, TODAY), "只有递表日 → 恒出窗（这正是线上「动向恒空」的根因）");
@@ -98,9 +98,22 @@ test("③ 窗口判据必须认 lastChangedAt（8 月递表、10 月被受理 �
   const noDate = lead({ submitDate: undefined, discoveredAt: "", lastChangedAt: undefined });
   assert.deepEqual(leadWindowKeys(noDate), []);
   assert.equal(inRedchipListWindow(noDate, TODAY), false, "无任何日期 → 不进窗口（时间红线）");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("④ 新鲜度口径：正常 → 无提示；过期 / 源失败 / 无时间戳 → 必须显式说明", () => {
+test("④ 新鲜度口径：正常 → 无提示；过期 / 源失败 / 无时间戳 → 必须显式说明 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["④ 新鲜度口径：正常 → 无提示；过期 / 源失败 / 无时间戳 → 必须显式说明", async () => {
   assert.equal(
     redchipFreshnessNote({ capturedAt: "2026-10-03T06:38:05+08:00", today: TODAY }),
     undefined,
@@ -119,9 +132,8 @@ test("④ 新鲜度口径：正常 → 无提示；过期 / 源失败 / 无时�
     /未取得红筹数据时间戳/,
     "拿不到时间就如实说拿不到，不编造",
   );
-});
-
-test("⑤ capturedAt 解析链：meta（入库）优先 → latest → 台账派生（措辞降级）", () => {
+}],
+    ["⑤ capturedAt 解析链：meta（入库）优先 → latest → 台账派生（措辞降级）", async () => {
   // ① 三者都在 → 取**较新**的抓取时刻，来源标记 snapshot
   withTmpDir((root) => {
     fsSync.mkdirSync(path.join(root, "data/redchip"), { recursive: true });
@@ -195,9 +207,8 @@ test("⑤ capturedAt 解析链：meta（入库）优先 → latest → 台账派
     );
     assert.deepEqual(resolveRedchipCaptured([lead()]).failedSources, ["us"]);
   });
-});
-
-test("⑥ 面板 provenance：在册 / 数据时刻 / 市场分布 / 降级一次齐备", () => {
+}],
+    ["⑥ 面板 provenance：在册 / 数据时刻 / 市场分布 / 降级一次齐备", async () => {
   const panel = buildRedchipPanel(
     {
       leads: [lead({ submitDate: "2026-08-21", lastChangedAt: "2026-10-03T06:38:05+08:00" })],
@@ -218,6 +229,17 @@ test("⑥ 面板 provenance：在册 / 数据时刻 / 市场分布 / 降级一�
   assert.match(panel.freshnessNote ?? "", /本期未取到美股数据/);
   assert.equal(panel.entries.length, 1, "认 lastChangedAt 后，8 月递表的在册线索也能作为「本期动向」露出");
   assert.equal(panel.entries[0].changedAt, "2026-10-03T06:38:05+08:00");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("⑦ 渲染措辞：ledger 派生写「台账更新至」，snapshot 写「数据截至」（不得混用）", () => {
@@ -248,7 +270,9 @@ test("⑦ 渲染措辞：ledger 派生写「台账更新至」，snapshot 写「
 
 // ---------- 2026-10-03：台账 schema 归一 + 按 appId 逐条合并 ----------
 
-test("⑧ mergeLeadSets：并集不丢条目 + 同 appId 取新者 + 字段互补 + discoveredAt 取最早", () => {
+test("⑧ mergeLeadSets：并集不丢条目 + 同 appId 取新者 + 字段互补 + discoveredAt 取最早 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑧ mergeLeadSets：并集不丢条目 + 同 appId 取新者 + 字段互补 + discoveredAt 取最早", async () => {
   // 线下爬虫那一份（较新：10-03 提交，但字段较少 —— 现实里新脚本常只写自己关心的字段）
   const crawler = [
     lead({
@@ -278,14 +302,12 @@ test("⑧ mergeLeadSets：并集不丢条目 + 同 appId 取新者 + 字段互�
     ["C", "B"],
     "排序须稳定：递表日倒序",
   );
-});
-
-test("⑨ mergeLeadSets：单份输入也归一 `market`（这就是「统一 schema」的落地）", () => {
+}],
+    ["⑨ mergeLeadSets：单份输入也归一 `market`（这就是「统一 schema」的落地）", async () => {
   const merged = mergeLeadSets([[lead({ market: undefined }), lead({ leadId: "b", appId: "b", market: "us" })]]);
   assert.deepEqual(merged.map((l) => l.market).sort(), ["hk", "us"], "缺省 hk，已显式写出的保持原值");
-});
-
-test("⑩ 面板：近窗内「非红筹但广东相关」进 gdAdjacent（不进 entries / 不打徽章）", () => {
+}],
+    ["⑩ 面板：近窗内「非红筹但广东相关」进 gdAdjacent（不进 entries / 不打徽章）", async () => {
   const panel = buildRedchipPanel(
     {
       leads: [
@@ -337,6 +359,17 @@ test("⑩ 面板：近窗内「非红筹但广东相关」进 gdAdjacent（不�
   assert.deepEqual(panel.gdAdjacent?.map((g) => g.leadId), ["G"], "只有「非红筹 ∧ 广东实体语境达标 ∧ 在窗内」三条同时成立者");
   assert.equal(panel.gdAdjacent?.[0].domicile, "中国(境内)", "须写清它们为何不是红筹");
   assert.equal(panel.gdAdjacent?.[0].gdCityHits, 9);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("⑪ 渲染：广东相关申请以折叠清单呈现，且明确「不参与卡片与口播」", () => {

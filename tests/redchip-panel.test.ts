@@ -67,7 +67,9 @@ function report(items: ReportItem[]): DailyReport {
 
 const TODAY = "2026-09-15";
 
-test("① 线索归并：leadId / lastChangedAt（取最大 at）/ 报告引用", () => {
+test("① 线索归并：leadId / lastChangedAt（取最大 at）/ 报告引用 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 线索归并：leadId / lastChangedAt（取最大 at）/ 报告引用", async () => {
   const changes: RedchipChange[] = [
     { at: "2026-09-14T08:00:00+08:00", type: "added", appId: "108870" },
     { at: "2026-09-15T08:00:00+08:00", type: "changed", appId: "108870", field: "状态", from: "a", to: "b" },
@@ -90,9 +92,8 @@ test("① 线索归并：leadId / lastChangedAt（取最大 at）/ 报告引用"
   assert.equal(leads[0].lastChangedAt, "2026-09-16T08:00:00+08:00");
   assert.equal(leads[0].reports?.[0].kind, "deep");
   assert.equal(leads[0].verdict, "redchip", "判定字段原样透传");
-});
-
-test("② 报告探测：manual > deep > r 优先级，且只报告真实存在的文件", () => {
+}],
+    ["② 报告探测：manual > deep > r 优先级，且只报告真实存在的文件", async () => {
   const root = fsSync.mkdtempSync(path.join(os.tmpdir(), "redchip-site-"));
   try {
     const mk = (dir: string, id: string) => {
@@ -113,9 +114,8 @@ test("② 报告探测：manual > deep > r 优先级，且只报告真实存在�
   } finally {
     fsSync.rmSync(root, { recursive: true, force: true });
   }
-});
-
-test("③ T2：匹配到条目 → 挂徽章（含报告入口与按钮文案）", () => {
+}],
+    ["③ T2：匹配到条目 → 挂徽章（含报告入口与按钮文案）", async () => {
   const out = applyRedchip(report([hkItem("108870")]), {
     leads: [lead()],
     changes: [],
@@ -128,9 +128,22 @@ test("③ T2：匹配到条目 → 挂徽章（含报告入口与按钮文案）
   assert.equal(it.redchip.reportUrl, "../redchip/r/108870.html", "缺 depth/manual 时回落确定性会前版路径（期次页基准）");
   assert.equal(it.redchip.reportKind, "pre-meeting");
   assert.deepEqual([...out.matchedIds], ["108870"]);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("④ T6：存在深度版 → 卡片入口指向深度版（覆盖会前版本）", () => {
+test("④ T6：存在深度版 → 卡片入口指向深度版（覆盖会前版本） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["④ T6：存在深度版 → 卡片入口指向深度版（覆盖会前版本）", async () => {
   const reports = new Map([
     ["108870", [{ kind: "deep" as const, url: "../redchip/deep/108870.html", title: "t", generatedAt: "x" }]],
   ]);
@@ -142,9 +155,8 @@ test("④ T6：存在深度版 → 卡片入口指向深度版（覆盖会前版
   });
   assert.equal(out.report.sections.ipo[0].redchip?.reportUrl, "../redchip/deep/108870.html");
   assert.equal(out.report.sections.ipo[0].redchip?.reportKind, "deep");
-});
-
-test("⑤ T7：匹配失败 → 条目不打标，但线索仍进面板（matched=false）", () => {
+}],
+    ["⑤ T7：匹配失败 → 条目不打标，但线索仍进面板（matched=false）", async () => {
   const unrelated = lead({
     leadId: "555555",
     appId: "555555",
@@ -161,9 +173,8 @@ test("⑤ T7：匹配失败 → 条目不打标，但线索仍进面板（matche
   assert.equal(out.sections.ipo[0].redchip, undefined, "无状态源红线：编号与名称都对不上就不打标");
   assert.equal(out.redchipPanel?.entries.length, 1, "线索不得静默消失");
   assert.equal(out.redchipPanel?.entries[0].matched, false);
-});
-
-test("⑤b 兜底生效：编号不同但企业名相同 → 仍算匹配（证明企业名兜底可用）", () => {
+}],
+    ["⑤b 兜底生效：编号不同但企业名相同 → 仍算匹配（证明企业名兜底可用）", async () => {
   const sameName = lead({ leadId: "555555", appId: "555555" });
   const out = applyRedchip(report([hkItem("108870")]), {
     leads: [sameName],
@@ -173,9 +184,22 @@ test("⑤b 兜底生效：编号不同但企业名相同 → 仍算匹配（证�
   });
   assert.ok(out.report.sections.ipo[0].redchip, "同名企业应经归一化企业名兜底命中");
   assert.deepEqual([...out.matchedIds], ["555555"]);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑥ 面板：窗口过滤（日差 ≤ 7）+ 判定档过滤 + 递表日倒序", () => {
+test("⑥ 面板：窗口过滤（日差 ≤ 7）+ 判定档过滤 + 递表日倒序 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑥ 面板：窗口过滤（日差 ≤ 7）+ 判定档过滤 + 递表日倒序", async () => {
   const inputs = {
     leads: [
       lead({ leadId: "A", appId: "A", submitDate: "2026-09-14" }),
@@ -192,9 +216,8 @@ test("⑥ 面板：窗口过滤（日差 ≤ 7）+ 判定档过滤 + 递表日�
   assert.deepEqual(panel.entries.map((e) => e.leadId), ["A", "B"], "倒序 + 出窗/不打标者被排除");
   assert.equal(panel.capturedAt, "2026-09-15T08:00:00+08:00");
   assert.equal(panel.entries[0].matched, true);
-});
-
-test("⑦ 降级：无线索 / 无 IPO 条目 → 原样返回（不产空面板、不报错）", () => {
+}],
+    ["⑦ 降级：无线索 / 无 IPO 条目 → 原样返回（不产空面板、不报错）", async () => {
   const r = report([hkItem("108870")]);
   const noLeads = buildRedchip(r, { leads: [], changes: [], reports: new Map(), today: TODAY });
   assert.equal(noLeads, r, "无线索 → 同一对象返回");
@@ -206,9 +229,8 @@ test("⑦ 降级：无线索 / 无 IPO 条目 → 原样返回（不产空面板
     today: TODAY,
   });
   assert.equal(emptyIpo.redchipPanel?.entries.length, 1, "无 IPO 条目时线索仍应进面板可见");
-});
-
-test("⑧ added/changed 标记透传到徽章与面板", () => {
+}],
+    ["⑧ added/changed 标记透传到徽章与面板", async () => {
   const changes: RedchipChange[] = [
     { at: "2026-09-15T08:00:00+08:00", type: "added", appId: "108870" },
     { at: "2026-09-15T08:00:00+08:00", type: "changed", appId: "108870", field: "状态", from: "处理中", to: "已受理" },
@@ -223,9 +245,22 @@ test("⑧ added/changed 标记透传到徽章与面板", () => {
   assert.deepEqual(out.sections.ipo[0].redchip?.changedFields, ["状态"]);
   assert.equal(out.redchipPanel?.entries[0].isNew, true);
   assert.deepEqual(out.redchipPanel?.entries[0].changedFields, ["状态"]);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑨ 台账入口：窗口内无动向时，面板转为「安静态」但必须给出台账计数与入口", () => {
+test("⑨ 台账入口：窗口内无动向时，面板转为「安静态」但必须给出台账计数与入口 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑨ 台账入口：窗口内无动向时，面板转为「安静态」但必须给出台账计数与入口", async () => {
   // 回填基线后的真实形态：台账有在册线索，但都不在 7 天展示窗口内。
   // 此时若整块消失，读者会把「近期无新动向」误读成「没有红筹商机」。
   const archived = lead({
@@ -249,9 +284,8 @@ test("⑨ 台账入口：窗口内无动向时，面板转为「安静态」但�
   assert.ok(html.includes("../redchip/index.html"), "入口须指向站点红筹总览页");
   assert.ok(!html.includes("redchip-list"), "安静态不得渲染空列表");
   assert.ok(html.includes("非结论"), "红线文案（线索 ≠ 结论）不得丢");
-});
-
-test("⑩ 台账为空 → 不渲染任何红筹区块（与「空板块自动隐藏」口径一致）", () => {
+}],
+    ["⑩ 台账为空 → 不渲染任何红筹区块（与「空板块自动隐藏」口径一致）", async () => {
   const out = buildRedchip(report([]), {
     leads: [],
     changes: [],
@@ -262,4 +296,15 @@ test("⑩ 台账为空 → 不渲染任何红筹区块（与「空板块自动�
   assert.equal(renderRedchipPanel(undefined), "");
   assert.equal(renderRedchipPanel({ entries: [] }), "");
   assert.equal(renderRedchipPanel({ entries: [], ledgerCount: 0 }), "");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

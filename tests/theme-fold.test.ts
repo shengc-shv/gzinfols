@@ -43,7 +43,9 @@ const five = [
   art(5, `某行财报披露：${THEME_TITLE}`, "T2"),
 ];
 
-test("① 与 capByThemeAndTier 的 kept 逐条一致（委托单一实现）", () => {
+test("① 与 capByThemeAndTier 的 kept 逐条一致（委托单一实现） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 与 capByThemeAndTier 的 kept 逐条一致（委托单一实现）", async () => {
   for (const items of [five, five.slice(0, 3), five.slice(0, 2), []]) {
     const plain = capByThemeAndTier(items, 2);
     const folded = capByThemeAndTierWithFold(items, 2).kept;
@@ -53,9 +55,8 @@ test("① 与 capByThemeAndTier 的 kept 逐条一致（委托单一实现）", 
       "带折叠的版本不得改变 kept 集合（否则会悄悄改变主卡版式）",
     );
   }
-});
-
-test("② 被裁剪的同主题报道降级为进展节点，不再静默丢弃", () => {
+}],
+    ["② 被裁剪的同主题报道降级为进展节点，不再静默丢弃", async () => {
   const { kept, nodesByUrl } = capByThemeAndTierWithFold(five, 2);
   const nodeCount = [...nodesByUrl.values()].reduce((n, l) => n + l.length, 0);
   assert.ok(kept.length >= 1, "至少留一张主卡");
@@ -73,17 +74,29 @@ test("② 被裁剪的同主题报道降级为进展节点，不再静默丢弃"
   const nodeTitles = [...nodesByUrl.values()].flat().map((n) => n.title);
   assert.ok(nodeTitles.some((t) => t.includes("监管摸底")), "原被丢弃的报道应出现在节点里");
   assert.ok(nodeTitles.some((t) => t.includes("小微客群")), "同 tier 的多余报道也应保留为节点");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 收纳上限 4 只对「主卡 + 节点」合计生效，超出才截断", () => {
+test("③ 收纳上限 4 只对「主卡 + 节点」合计生效，超出才截断 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 收纳上限 4 只对「主卡 + 节点」合计生效，超出才截断", async () => {
   const many = [...five, art(6, `${THEME_TITLE}：追加解读`, "T2"), art(7, `${THEME_TITLE}：境外视角`, "T2")];
   const { kept, nodesByUrl } = capByThemeAndTierWithFold(many, 2);
   const total = kept.length + [...nodesByUrl.values()].reduce((n, l) => n + l.length, 0);
   assert.equal(total, THEME_MAX_ITEMS, "上限 4：7 篇同主题只收纳 4 篇，其余才丢弃");
   assert.equal(THEME_MAX_ITEMS, 4, "上限值即用户拍板值（改它需重新拍板）");
-});
-
-test("④ 无主题词的条目独立成卡，不产生节点；tier 替换时换下的条目也保留", () => {
+}],
+    ["④ 无主题词的条目独立成卡，不产生节点；tier 替换时换下的条目也保留", async () => {
   const unrelated = [art(11, "完全无关的一条消息", "T2"), art(12, "另一条无关消息", "T2")];
   const r1 = capByThemeAndTierWithFold(unrelated, 2);
   assert.equal(r1.kept.length, 2, "无主题词条目不参与聚类");
@@ -99,6 +112,17 @@ test("④ 无主题词的条目独立成卡，不产生节点；tier 替换时�
     3,
     "3 篇都在 4 条上限内 → 一条不丢",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("⑤ 渲染：节点折叠在卡片内（details），带日期与来源", () => {

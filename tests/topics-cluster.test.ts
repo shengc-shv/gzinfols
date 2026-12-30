@@ -36,7 +36,9 @@ const NOISE: SlimItem[] = Array.from({ length: 12 }, (_, i) =>
   ({ i: `itm-noise${i}`, t: `无关条目${i}`, s: "源", d: "10/19", m: 1, k: "biz_insight", g: [`噪声标签${i}`], x: "", u: "" }),
 );
 
-test("A 型去重：正文卡与商机洞察同 url（标题被 LLM 改写）→ 只保留一个节点", () => {
+test("A 型去重：正文卡与商机洞察同 url（标题被 LLM 改写）→ 只保留一个节点 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["A 型去重：正文卡与商机洞察同 url（标题被 LLM 改写）→ 只保留一个节点", async () => {
   // 同一 url 派生同 id；两条标题差异极大（模拟 LLM 两次改写）
   const days: SlimDay[] = [
     day("2026-10-14", [
@@ -55,9 +57,8 @@ test("A 型去重：正文卡与商机洞察同 url（标题被 LLM 改写）→
   const node = withX[0].nodes.find((n) => n.i === "itm-x1")!;
   assert.ok(node.repeat && node.repeat >= 2, "应记录跨期出现次数");
   assert.equal(node.t, "黄金类产品客户浮亏风险", "应保留信息量更高（摘要更长）的那一版标题");
-});
-
-test("A 型去重：同一主题内同 id 不重复计数（密度因子才可信）", () => {
+}],
+    ["A 型去重：同一主题内同 id 不重复计数（密度因子才可信）", async () => {
   const days: SlimDay[] = [
     day("2026-10-14", [
       item({ i: "itm-a", t: "某监管新规出台", g: ["监管合规"] }),
@@ -73,9 +74,8 @@ test("A 型去重：同一主题内同 id 不重复计数（密度因子才可�
   const t = topics.find((x) => x.label === "监管合规动态");
   assert.ok(t, "应产出监管合规主题");
   assert.equal(t!.nodes.filter((n) => n.i === "itm-a").length, 1, "同 id 只能有一个节点");
-});
-
-test("禁裸标签：「市场」「客群」等机器标签不得成为主题名", () => {
+}],
+    ["禁裸标签：「市场」「客群」等机器标签不得成为主题名", async () => {
   const days: SlimDay[] = [
     day("2026-10-14", [item({ t: "A股收评", g: ["市场", "客群"] })]),
     day("2026-10-15", [item({ t: "港股收评", g: ["市场", "客群"] })]),
@@ -87,9 +87,22 @@ test("禁裸标签：「市场」「客群」等机器标签不得成为主题�
   for (const b of BANNED_TOPIC_LABELS) {
     assert.equal(TOPIC_LABELS[b], undefined, `禁名单标签「${b}」不应出现在主题名白名单里`);
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("地域/板块标签不得作为主题名：「粤」不得成主题（sc 2026-10-19 指出）", () => {
+test("地域/板块标签不得作为主题名：「粤」不得成主题（sc 2026-10-19 指出） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["地域/板块标签不得作为主题名：「粤」不得成主题（sc 2026-10-19 指出）", async () => {
   // 只有地域标签的条目 → 无业务标签 → 不成主题（宁缺毋滥）
   const days: SlimDay[] = [
     day("2026-10-14", [
@@ -105,9 +118,8 @@ test("地域/板块标签不得作为主题名：「粤」不得成主题（sc 2
   assert.ok(labels.every((l) => l !== "粤"), "不得出现裸地域标签主题名");
   // 白名单本身也不得含地域/板块标签
   assert.equal(TOPIC_LABELS["粤"], undefined, "TOPIC_LABELS 不得包含「粤」（板块冒充主题）");
-});
-
-test("IPO 条目带业务标签时，按业务主题归入（不是被丢弃）", () => {
+}],
+    ["IPO 条目带业务标签时，按业务主题归入（不是被丢弃）", async () => {
   // 带「科技金融」的 IPO 条目 → 应进入「科技金融」主题，与同标签的业务条目同簇
   const days: SlimDay[] = [
     day("2026-10-14", [
@@ -127,9 +139,8 @@ test("IPO 条目带业务标签时，按业务主题归入（不是被丢弃）"
     t!.nodes.some((n) => n.k === "ipo"),
     "IPO 条目应作为节点出现在业务主题里（IPO 是板块不是主题，但它的内容属于业务脉络）",
   );
-});
-
-test("B 型：TopicNode 必须带 MM/DD（旧版漏传致全部节点日期 undefined）", () => {
+}],
+    ["B 型：TopicNode 必须带 MM/DD（旧版漏传致全部节点日期 undefined）", async () => {
   const days: SlimDay[] = [
     day("2026-10-14", [item({ t: "房贷利率下调", d: "10/14", g: ["住房金融"] })]),
     day("2026-10-15", [item({ t: "贴息细则落地", d: "10/15", g: ["住房金融"] })]),
@@ -140,9 +151,22 @@ test("B 型：TopicNode 必须带 MM/DD（旧版漏传致全部节点日期 unde
   for (const n of nodes) {
     assert.ok(n.d && /^\d{2}\/\d{2}$/.test(n.d), `节点必须带 MM/DD，实际 ${JSON.stringify(n.d)}`);
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("节点默认不截断（2026-10-19 sc：数据全量，折叠交给渲染层）；maxNodes 仍可显式收口", () => {
+test("节点默认不截断（2026-10-19 sc：数据全量，折叠交给渲染层）；maxNodes 仍可显式收口 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["节点默认不截断（2026-10-19 sc：数据全量，折叠交给渲染层）；maxNodes 仍可显式收口", async () => {
   const items: SlimItem[] = [];
   for (let i = 0; i < 30; i++) {
     items.push(item({ i: `itm-cap${i}`, t: `房贷进展${i}`, g: ["住房金融"], k: "biz_insight" }));
@@ -151,9 +175,8 @@ test("节点默认不截断（2026-10-19 sc：数据全量，折叠交给渲染�
   // 旧口径默认截 12，会把时间线中段整段砍掉（房贷主题 9-18~10-12 曾因此消失）
   assert.equal(clusterTopics(days)[0].nodes.length, 30, "默认保留全部节点");
   assert.equal(clusterTopics(days, { maxNodes: 20 })[0].nodes.length, 20, "显式 maxNodes 仍生效（保首尾）");
-});
-
-test("质量分：大主题不得被小主题靠「连续性饱和」反超（实测信用卡 3 节点曾拿 99 分第一）", () => {
+}],
+    ["质量分：大主题不得被小主题靠「连续性饱和」反超（实测信用卡 3 节点曾拿 99 分第一）", async () => {
   const days: SlimDay[] = [
     day("2026-10-15", [
       item({ i: "itm-b1", t: "信用卡盗刷案通报", g: ["信用卡"] }),
@@ -171,9 +194,8 @@ test("质量分：大主题不得被小主题靠「连续性饱和」反超（�
   const cc = topics.find((t) => t.label === "信用卡业务")!;
   const house = topics.find((t) => t.label === "房贷与住房金融")!;
   assert.ok(house.q > cc.q, `大主题分数应更高：房贷 ${house.q} vs 信用卡 ${cc.q}`);
-});
-
-test("默认视图：只含本周有进展且未沉底的主题", () => {
+}],
+    ["默认视图：只含本周有进展且未沉底的主题", async () => {
   const days: SlimDay[] = [
     day("2026-09-01", [item({ t: "很久以前的事", g: ["养老"] })]),
     day("2026-09-02", [item({ t: "更久以前的事", g: ["养老"] })]),
@@ -185,19 +207,30 @@ test("默认视图：只含本周有进展且未沉底的主题", () => {
   assert.ok(act.every((t) => t.active && !t.dormant), "默认视图不得含沉底主题");
   assert.ok(act.some((t) => t.label === "房贷与住房金融"), "本周有进展的主题应在默认视图");
   assert.ok(!act.some((t) => t.label === "养老金融"), "90 天无进展的「养老」应被排除");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("minDates 门槛：只跨 1 期的「主题」不得输出", () => {
+test("minDates 门槛：只跨 1 期的「主题」不得输出 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["minDates 门槛：只跨 1 期的「主题」不得输出", async () => {
   const days: SlimDay[] = [day("2026-10-14", [item({ t: "单期事件甲", g: ["消费贷"] })])];
   assert.deepEqual(clusterTopics(days), [], "单期不得成主题");
-});
-
-test("空语料 / 空条目不炸", () => {
+}],
+    ["空语料 / 空条目不炸", async () => {
   assert.deepEqual(clusterTopics([]), []);
   assert.deepEqual(clusterTopics([day("2026-10-14", [])]), []);
-});
-
-test("节点数门槛：一条新闻跨多期（同 id）不算主题 —— 那是重复报道，不是跟踪", () => {
+}],
+    ["节点数门槛：一条新闻跨多期（同 id）不算主题 —— 那是重复报道，不是跟踪", async () => {
   const days: SlimDay[] = [
     day("2026-10-14", [item({ i: "itm-only", t: "同一条新闻", g: ["住房金融"] })]),
     day("2026-10-15", [item({ i: "itm-only", t: "同一条新闻（改写）", g: ["住房金融"] })]),
@@ -208,6 +241,17 @@ test("节点数门槛：一条新闻跨多期（同 id）不算主题 —— 那
     !topics.some((t) => t.label === "房贷与住房金融"),
     `单条新闻跨 3 期不应成为主题（读者看时间线会看到同一件事刷三遍）：${JSON.stringify(topics.map((t) => t.label))}`,
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("节点截断：超容量时**保留首尾**（不得把最新进展全砍掉）", () => {
@@ -258,7 +302,9 @@ function floodFixture(): SlimDay[] {
   ];
 }
 
-test("主题 id：只由主标签派生 → 语料增删后同一主题 id 不变（hash 锚点才可收藏/分享）", () => {
+test("主题 id：只由主标签派生 → 语料增删后同一主题 id 不变（hash 锚点才可收藏/分享） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["主题 id：只由主标签派生 → 语料增删后同一主题 id 不变（hash 锚点才可收藏/分享）", async () => {
   const base = floodFixture();
   const a = clusterTopics(base);
   // 同主题再加一天新节点（每天语料都会变，首节点必然变）
@@ -282,9 +328,8 @@ test("主题 id：只由主标签派生 → 语料增删后同一主题 id 不�
   // id 唯一（页面过滤靠它精确锚定）
   const ids = a.map((t) => t.id);
   assert.equal(new Set(ids).size, ids.length, "主题 id 必须唯一");
-});
-
-test("相关标签：泛滥词（全局占比 ≥15%）不得出现在任何主题的 chips 里", () => {
+}],
+    ["相关标签：泛滥词（全局占比 ≥15%）不得出现在任何主题的 chips 里", async () => {
   const topics = clusterTopics(floodFixture());
   const labels = topics.map((t) => t.label);
   assert.ok(labels.includes("房贷与住房金融"), `应有房贷主题：${labels.join("/")}`);
@@ -296,12 +341,22 @@ test("相关标签：泛滥词（全局占比 ≥15%）不得出现在任何主�
       `「${t.label}」的相关标签不得含泛滥词「财富」：${JSON.stringify(t.tags)}`,
     );
   }
-});
-
-test("主题卡标签：主标签固定在首位（页面靠 slice(1) 区分「相关标签」，不重复渲染标题）", () => {
+}],
+    ["主题卡标签：主标签固定在首位（页面靠 slice(1) 区分「相关标签」，不重复渲染标题）", async () => {
   for (const t of clusterTopics(floodFixture())) {
     assert.ok((t.tags || []).length >= 1, `「${t.label}」至少要带主标签`);
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("主题内时间线：一律**降序**（最新在最上），且首尾都不能丢", () => {

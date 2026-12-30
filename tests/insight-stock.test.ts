@@ -41,16 +41,17 @@ function storeOf(entries: InsightStockEntry[], usedEvents?: InsightStockStore["u
   return { version: 1, updatedAt: "", entries, ...(usedEvents ? { usedEvents } : {}) };
 }
 
-test("日期工具：龄期与相对日标签（昨天 / 前天 / 空）", () => {
+test("日期工具：龄期与相对日标签（昨天 / 前天 / 空） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["日期工具：龄期与相对日标签（昨天 / 前天 / 空）", async () => {
   assert.equal(insightStockDayGap("2026-12-19", "2026-12-20"), 1);
   assert.equal(insightStockDayGap("2026-12-18", "2026-12-20"), 2);
   assert.equal(carryRelativeDay("2026-12-19", "2026-12-20"), "昨天");
   assert.equal(carryRelativeDay("2026-12-18", "2026-12-20"), "前天");
   assert.equal(carryRelativeDay("2026-12-17", "2026-12-20"), "");
   assert.equal(carryRelativeDay(undefined, "2026-12-20"), "");
-});
-
-test("配额硬规则：新鲜达标 0~2→2；3~4→1；≥5→0，仅高出第 5 高分 ≥12 才换 1 条", () => {
+}],
+    ["配额硬规则：新鲜达标 0~2→2；3~4→1；≥5→0，仅高出第 5 高分 ≥12 才换 1 条", async () => {
   assert.equal(resolveCarryQuota({ freshOkCount: 0 }), 2);
   assert.equal(resolveCarryQuota({ freshOkCount: 2 }), 2);
   assert.equal(resolveCarryQuota({ freshOkCount: 3 }), 1);
@@ -59,9 +60,22 @@ test("配额硬规则：新鲜达标 0~2→2；3~4→1；≥5→0，仅高出第
   assert.equal(resolveCarryQuota({ freshOkCount: 5, fifthFreshScore: 72, topCarryRank: 83 }), 0);
   assert.equal(resolveCarryQuota({ freshOkCount: 5, fifthFreshScore: 72, topCarryRank: 84 }), 1);
   assert.equal(resolveCarryQuota({ freshOkCount: 6, fifthFreshScore: 72, topCarryRank: 85 }), 1);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("遗珠候选：龄期/门槛/今日终稿/内部同簇/排序衰减 全部按口径排除", () => {
+test("遗珠候选（2 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["遗珠候选：龄期/门槛/今日终稿/内部同簇/排序衰减 全部按口径排除", async () => {
   const s = storeOf([
     entry({ url: "u-today", title: "保险业务新规", date: "2026-12-20" }),
     entry({ url: "u-old", title: "基金业务新规", date: "2026-12-17", baseScore: 95 }),
@@ -102,9 +116,8 @@ test("遗珠候选：龄期/门槛/今日终稿/内部同簇/排序衰减 全部
   );
   assert.equal(dup.length, 1);
   assert.equal(dup[0].entry.url, "a");
-});
-
-test("遗珠候选：不与已推送日已用事件同簇；未推送日用过的不算消费/不算同簇", () => {
+}],
+    ["遗珠候选：不与已推送日已用事件同簇；未推送日用过的不算消费/不算同簇", async () => {
   const s = storeOf(
     [
       entry({ url: "u-old", title: "理财业务新规", date: "2026-12-19", baseScore: 78 }),
@@ -120,9 +133,22 @@ test("遗珠候选：不与已推送日已用事件同簇；未推送日用过�
     ["u-new"],
     "12-19 已推送 → 同题遗珠让位",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("遗珠候选：与今日新鲜条目同簇时让位；候选池上限 4", () => {
+test("遗珠候选：与今日新鲜条目同簇时让位；候选池上限 4 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["遗珠候选：与今日新鲜条目同簇时让位；候选池上限 4", async () => {
   const titles = ["理财业务新规", "保险业务新规", "基金业务新规", "黄金业务新规", "存款业务新规", "信用卡业务新规"];
   const s = storeOf(
     titles.map((title, i) => entry({ url: `u${i}`, title, date: "2026-12-19", baseScore: 90 - i * 2 })),
@@ -137,9 +163,8 @@ test("遗珠候选：与今日新鲜条目同簇时让位；候选池上限 4", 
     got.map((c) => c.entry.url),
     ["u1", "u2", "u3", "u4"],
   );
-});
-
-test("updateInsightStock：入账门槛 70、TTL 3 天、消费口径、使用标记与在库上限", () => {
+}],
+    ["updateInsightStock：入账门槛 70、TTL 3 天、消费口径、使用标记与在库上限", async () => {
   const dir = path.resolve(process.cwd(), "history/2026-12-18");
   if (!fs.existsSync(path.join(dir, "2026-12-18.json"))) return;
   const report = JSON.parse(fs.readFileSync(path.join(dir, "2026-12-18.json"), "utf8")) as DailyReport;
@@ -190,9 +215,22 @@ test("updateInsightStock：入账门槛 70、TTL 3 天、消费口径、使用�
   });
   assert.equal(capped.entries.length, INSIGHT_STOCK_MAX_ENTRIES);
   assert.equal(capped.entries[0].url, "cap-39");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("enforceCarryInsights：只留配额内前 N 条遗珠，并统一排在新鲜条目之后", () => {
+test("enforceCarryInsights：只留配额内前 N 条遗珠，并统一排在新鲜条目之后 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["enforceCarryInsights：只留配额内前 N 条遗珠，并统一排在新鲜条目之后", async () => {
   const fresh = (t: string) => ({ topic: t, sources: [{ url: `f-${t}` }] });
   const carry = (t: string, from: string) => ({
     topic: t,
@@ -218,9 +256,8 @@ test("enforceCarryInsights：只留配额内前 N 条遗珠，并统一排在新
     { maxCarry: 0, carryUrls: new Set(["k-old"]) },
   );
   assert.deepEqual(byUrl.insights.map((i) => i.topic), ["n1"]);
-});
-
-test("sanitizeInsightStock：损坏/缺字段宽容退回空账本，合法条目保留", () => {
+}],
+    ["sanitizeInsightStock：损坏/缺字段宽容退回空账本，合法条目保留", async () => {
   assert.deepEqual(sanitizeInsightStock(null), emptyInsightStock());
   assert.deepEqual(sanitizeInsightStock({ entries: "bad" }), emptyInsightStock());
   const s = sanitizeInsightStock({
@@ -237,6 +274,17 @@ test("sanitizeInsightStock：损坏/缺字段宽容退回空账本，合法条�
   assert.equal(s.entries.length, 1);
   assert.deepEqual(s.entries[0].usedOn, ["2026-12-19"]);
   assert.equal(s.usedEvents?.length, 1);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("真实数据回放 12-18→12-20（每日已推送）：12-20 配额 2，遗珠含越秀地产（昨天）与前日高分线索", () => {

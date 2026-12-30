@@ -50,7 +50,9 @@ function capReport(mut: Partial<Record<"us" | "aShare" | "hk", unknown>> = {}): 
   return { ...report([]), stock_recap: recap };
 }
 
-test("红线：stock_news 里的加密条目被剔除（不渲染）", () => {
+test("红线（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["红线：stock_news 里的加密条目被剔除（不渲染）", async () => {
   const r = stripCryptoNews(
     report([
       { title: "加密货币市场遭遇重大利空！里程碑法案遭否决", url: "u-crypto" },
@@ -59,15 +61,13 @@ test("红线：stock_news 里的加密条目被剔除（不渲染）", () => {
   );
   assert.equal(r.stock_news?.length, 1, "加密条目必须剔除，正常行情保留");
   assert.equal((r.stock_news?.[0] as { url: string }).url, "u-normal");
-});
-
-test("红线：渲染产物中不得出现加密词（端到端）", () => {
+}],
+    ["红线：渲染产物中不得出现加密词（端到端）", async () => {
   const html = renderHtml(report([{ title: "比特币大涨引发关注", url: "u3" }]));
   assert.ok(!html.includes("比特币"), "渲染产物不得包含加密资产内容");
   assert.ok(!html.includes("u3"), "该条目整体不得被渲染");
-});
-
-test("红线：摘要/正文里的加密词同样无处可渲染（正常条目不受影响）", () => {
+}],
+    ["红线：摘要/正文里的加密词同样无处可渲染（正常条目不受影响）", async () => {
   const r = stripCryptoNews(
     report([{ title: "某行推出Token贷支持小微", url: "u-token" }]),
   );
@@ -76,23 +76,48 @@ test("红线：摘要/正文里的加密词同样无处可渲染（正常条目�
     1,
     "Token贷是银行信贷产品，与加密无关，必须保留（勿误删）",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("不误伤：「偏上行/偏下行」是话术词，不得因加密过滤删除行情条目", () => {
+test("不误伤：「偏上行/偏下行」是话术词，不得因加密过滤删除行情条目 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["不误伤：「偏上行/偏下行」是话术词，不得因加密过滤删除行情条目", async () => {
   const r = stripCryptoNews(report([{ title: "指数偏上行", url: "u4" }]));
   assert.equal(r.stock_news?.length, 1);
   assert.ok(!hitsCrypto({ title: "指数偏上行" }), "偏上行不在加密词表");
-});
-
-test("词表一致性：CRYPTO_WORDS 是 BANNED_WORDS 的子集（避免两份词表漂移）", () => {
+}],
+    ["词表一致性：CRYPTO_WORDS 是 BANNED_WORDS 的子集（避免两份词表漂移）", async () => {
   for (const w of CRYPTO_WORDS) {
     assert.ok(BANNED_WORDS.includes(w), `加密词 ${w} 必须同步在 BANNED_WORDS 中`);
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 // ---------- 2026-10-03：股票复盘（stock_recap）同样零容忍 ----------
 
-test("红线：stock_recap 的加密板块句被剔除（其余板块句保留、顺序不变）", () => {
+test("红线（3 项合并）", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["红线：stock_recap 的加密板块句被剔除（其余板块句保留、顺序不变）", async () => {
   const { report: r, stats } = sanitizeCrypto(capReport());
   assert.equal(stats.sectors, 1, "恰好剔除 1 条板块句");
   assert.deepEqual(r.stock_recap?.us?.sectors, [
@@ -100,22 +125,33 @@ test("红线：stock_recap 的加密板块句被剔除（其余板块句保留�
     "欧洲冬季能源紧张或已启动，CNBC点名两只受益美股。",
   ]);
   assert.equal(r.stock_recap?.aShare?.sectors.length, 1, "无关卡不得被改动");
-});
-
-test("红线：overview 命中加密 → 只剥离命中句，不整段删除", () => {
+}],
+    ["红线：overview 命中加密 → 只剥离命中句，不整段删除", async () => {
   const { report: r, stats } = sanitizeCrypto(
     capReport({ us: { overview: "纳指收涨。比特币突破新高。债市收益率上行。" } }),
   );
   assert.equal(stats.sentences, 1);
   assert.equal(r.stock_recap?.us?.overview, "纳指收涨。债市收益率上行。", "未命中的句子必须保留");
-});
-
-test("红线：overview 整段只剩加密句 → 清空而非留半句", () => {
+}],
+    ["红线：overview 整段只剩加密句 → 清空而非留半句", async () => {
   const { report: r } = sanitizeCrypto(capReport({ us: { overview: "比特币突破新高。" } }));
   assert.equal(r.stock_recap?.us?.overview, "");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("红线：spoken 命中加密 → 剥句；清空后去掉字段（让口播回落到 overview/sectors 派生）", () => {
+test("红线：spoken 命中加密 → 剥句；清空后去掉字段（让口播回落到 overview/sectors 派生） 等3项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["红线：spoken 命中加密 → 剥句；清空后去掉字段（让口播回落到 overview/sectors 派生）", async () => {
   const partial = sanitizeCrypto(
     capReport({ us: { spoken: "美股收涨。比特币走强。" } }),
   ).report;
@@ -126,9 +162,8 @@ test("红线：spoken 命中加密 → 剥句；清空后去掉字段（让口�
     !("spoken" in (emptied.stock_recap?.us ?? {})),
     "整段被剥空时必须移除字段 —— 否则旧值会被 `...card` 带回来",
   );
-});
-
-test("红线：素材来源标题命中加密 → 抹除该引用（meta 其余字段不受影响）", () => {
+}],
+    ["红线：素材来源标题命中加密 → 抹除该引用（meta 其余字段不受影响）", async () => {
   const rec = sanitizeCrypto(
     capReport({
       us: {
@@ -139,9 +174,8 @@ test("红线：素材来源标题命中加密 → 抹除该引用（meta 其余�
   ).report;
   assert.equal(rec.stock_recap?.us?.sourceReport, undefined);
   assert.equal(rec.stock_recap?.us?.meta?.source, "s", "meta 其余字段不得丢");
-});
-
-test("幂等 + 不 mutate + 无命中时引用相等", () => {
+}],
+    ["幂等 + 不 mutate + 无命中时引用相等", async () => {
   const clean = report([{ title: "港股收评：恒指涨0.19%", url: "u" }]);
   const once = sanitizeCrypto(clean);
   assert.equal(once.report, clean, "无命中必须原对象返回（调用方无需判等）");
@@ -151,6 +185,17 @@ test("幂等 + 不 mutate + 无命中时引用相等", () => {
   const twice = sanitizeCrypto(dirty.report);
   assert.deepEqual(twice.stats, { stockNews: 0, sectors: 0, sentences: 0 }, "二次过滤应无事可做");
   assert.equal(twice.report, dirty.report);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("红线（端到端）：渲染产物里不得出现加密词（stock_news 与 stock_recap 双路径）", () => {
@@ -165,7 +210,9 @@ test("红线（端到端）：渲染产物里不得出现加密词（stock_news 
  * 2026-11-02 事故回归：10-30 / 11-01 / 11-02 三天加密内容已渲染上线
  * ------------------------------------------------------------------ */
 
-test("红线（2026-11-02 事故）：加密安全事件 / 币安 / 加密盗窃 / 加密股 必须命中", () => {
+test("红线（2026-11-02 事故）：加密安全事件 / 币安 / 加密盗窃 / 加密股 必须命中 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["红线（2026-11-02 事故）：加密安全事件 / 币安 / 加密盗窃 / 加密股 必须命中", async () => {
   // 实测漏网原句（已出现在线上页面 stock_recap.us）
   const leaked = [
     "纳指跌2.86%，标普跌1.82%，AI交易现裂痕叠加加密安全事件拖累。",
@@ -192,9 +239,8 @@ test("红线（2026-11-02 事故）：加密安全事件 / 币安 / 加密盗窃
   assert.ok(dirty.stats.sectors + dirty.stats.sentences > 0, "事故报告应被清洗");
   assert.ok(!JSON.stringify(dirty.report).includes("加密"), "清洗后不得残留加密字样");
   assert.ok(JSON.stringify(dirty.report).includes("AMD"), "同一张卡的正常板块句仍保留");
-});
-
-test("红线反向守护：银行科技稿的「数据加密/加密算法/加密传输」不得被误杀", () => {
+}],
+    ["红线反向守护：银行科技稿的「数据加密/加密算法/加密传输」不得被误杀", async () => {
   const safe = [
     "该行完成数据加密传输改造，全部通道启用国密算法",
     "量子加密技术试点落地，加密芯片进入测试阶段",
@@ -204,4 +250,15 @@ test("红线反向守护：银行科技稿的「数据加密/加密算法/加密
   for (const s of safe) {
     assert.ok(!hitsCrypto({ title: s }), `不得误杀：${s}`);
   }
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

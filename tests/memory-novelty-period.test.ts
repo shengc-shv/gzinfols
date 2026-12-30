@@ -52,7 +52,9 @@ function store(r: EventRecord): EventMemoryStore {
 const HERO_10月 =
   "美联储10月加息概率逼近七成，美元存款利率超4%，广州分行外币货架与结售汇窗口同步打开。";
 
-test("新时点：9 月已播 → 10 月新信息，应判为「新一期」并放行", () => {
+test("新时点：9 月已播 → 10 月新信息，应判为「新一期」并放行 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["新时点：9 月已播 → 10 月新信息，应判为「新一期」并放行", async () => {
   const r = rec();
   const cand = { title: HERO_10月 };
   const n = computeNovelty(cand, r);
@@ -65,18 +67,30 @@ test("新时点：9 月已播 → 10 月新信息，应判为「新一期」并�
   const d = evaluateCandidate({ cand, section: "hero", today: "2026-09-24", store: store(r) });
   assert.equal(d.allow, true, `应放行（verdict=${d.verdict}，增量 ${n.novelty.toFixed(3)}）`);
   assert.notEqual(d.verdict, "duplicate", "不得判为重复表述");
-});
-
-test("新时点是**自限**的：同一期（记录已有 #10月）再报 → 不再享受加成，按重复拦下", () => {
+}],
+    ["新时点是**自限**的：同一期（记录已有 #10月）再报 → 不再享受加成，按重复拦下", async () => {
   const r = rec({ broadcastedFacts: [...rec().broadcastedFacts, "#10月"] });
   const cand = { title: HERO_10月 };
   const n = computeNovelty(cand, r);
   assert.equal(n.newPeriod, false, "记录里已有 #10月 → 不是新一期");
   const d = evaluateCandidate({ cand, section: "hero", today: "2026-09-24", store: store(r) });
   assert.equal(d.allow, false, "同一期内重复表述仍应拦下");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("纯重复仍然拦得死（对照组：标题逐字相同 → novelty 0）", () => {
+test("纯重复仍然拦得死（对照组：标题逐字相同 → novelty 0） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["纯重复仍然拦得死（对照组：标题逐字相同 → novelty 0）", async () => {
   const r = rec({
     id: "利率|美联储",
     lastBroadcastAt: "2026-09-21",
@@ -91,12 +105,22 @@ test("纯重复仍然拦得死（对照组：标题逐字相同 → novelty 0）
   assert.equal(n.newPeriod, false);
   const d = evaluateCandidate({ cand, section: "hero", today: "2026-09-24", store: store(r) });
   assert.equal(d.allow, false);
-});
-
-test("时点识别只认「时点」：时长类数字（10个月 / 3年）不得算新一期", () => {
+}],
+    ["时点识别只认「时点」：时长类数字（10个月 / 3年）不得算新一期", async () => {
   const r = rec();
   const n = computeNovelty({ title: "美联储本轮政策观察期还有10个月，未来3年利率路径待定" }, r);
   assert.equal(n.newPeriod, false, "「10个月」「3年」是时长，不是时点 → 不得触发 newPeriod");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("新时点不是「无脑放行」：仅有新月份、无其他新增内容时仍不足", () => {

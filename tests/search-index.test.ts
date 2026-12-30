@@ -44,7 +44,9 @@ function report(): DailyReport {
   } as unknown as DailyReport;
 }
 
-test("① 条目 ID 与页面锚点同源（检索结果不能是死链）", () => {
+test("① 条目 ID 与页面锚点同源（检索结果不能是死链） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 条目 ID 与页面锚点同源（检索结果不能是死链）", async () => {
   const r = report();
   const slim = buildSlimDay(r);
   const prepared = assignItemIds(r);
@@ -54,9 +56,8 @@ test("① 条目 ID 与页面锚点同源（检索结果不能是死链）", () 
   assert.equal(gz?.i, anchor, "索引 id 必须等于页面锚点 id");
   // 不在 sections 内的（必读/风险/商机）用 url 派生，与卡片同源
   assert.equal(slim.items.find((it) => it.k === "must")?.i, itemIdOf("https://example.com/m1"));
-});
-
-test("② 加密资产内容不得进检索页（红线：渲染同源过滤）", () => {
+}],
+    ["② 加密资产内容不得进检索页（红线：渲染同源过滤）", async () => {
   const slim = buildSlimDay(report());
   const all = JSON.stringify(slim.items);
   assert.ok(!all.includes("加密"), "加密资产条目必须被 stripCryptoNews 拦截（与渲染同一条链）");
@@ -64,9 +65,22 @@ test("② 加密资产内容不得进检索页（红线：渲染同源过滤）"
     !slim.items.some((it) => it.u === URL_CRYPTO),
     "加密条目不得出现在索引中",
   );
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 板块/必读/商机/风险都进索引，且摘要截断", () => {
+test("③ 板块/必读/商机/风险都进索引，且摘要截断 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 板块/必读/商机/风险都进索引，且摘要截断", async () => {
   const slim = buildSlimDay({
     ...report(),
     sections: {
@@ -94,9 +108,8 @@ test("③ 板块/必读/商机/风险都进索引，且摘要截断", () => {
   // 客群段位并入商机条目标签（C1 客群视图同一数据源）
   const ins = slim.items.find((it) => it.k === "insight");
   assert.ok(ins?.g.includes("中高端客群(过亿资产)"), "商机条目须带客群段位标签");
-});
-
-test("⑤ 只索引页面上真有锚点的条目（防死链）；老页面（无锚点）整期降级不丢", () => {
+}],
+    ["⑤ 只索引页面上真有锚点的条目（防死链）；老页面（无锚点）整期降级不丢", async () => {
   const slim = buildSlimDay(report());
   const anchors = anchorsOfHtml(
     '<article id="itm-aaa"></article><li id="itm-bbb"></li><div id="not-an-item"></div>',
@@ -112,9 +125,22 @@ test("⑤ 只索引页面上真有锚点的条目（防死链）；老页面（�
   // 检索结果只链到当期页；此处锁「过滤函数本身不擅自丢整期」
   const noAnchorHtml = anchorsOfHtml("<html><body>no ids here</body></html>");
   assert.equal(noAnchorHtml.size, 0);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("⑥ 两期对比（B1 补）：模式切换 + 双期选择 + 三组呈现", () => {
+test("⑥ 两期对比（B1 补）：模式切换 + 双期选择 + 三组呈现 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["⑥ 两期对比（B1 补）：模式切换 + 双期选择 + 三组呈现", async () => {
   const day = (date: string, items: SearchPageDay["items"]): SearchPageDay => ({ date, hero: "", items, anchored: true });
   const mk = (i: string, t: string, g: string[]) => ({ i, t, s: "源", d: "09/17", m: 2, k: "biz_insight", g, x: "", u: "u" });
   const html = renderSearchPage({
@@ -138,9 +164,8 @@ test("⑥ 两期对比（B1 补）：模式切换 + 双期选择 + 三组呈现"
   assert.ok(!script.includes("Date.now"), "脚本不得读墙钟（日期来自索引数据）");
   // 两条能力都在同一页：检索仍可用
   assert.ok(html.includes('id="search-pane"') && html.includes('id="q"'), "检索面板不得被对比模式挤掉");
-});
-
-test("④ 检索页：数据内联 + XSS 转义（外部源标题不得裸奔）", () => {
+}],
+    ["④ 检索页：数据内联 + XSS 转义（外部源标题不得裸奔）", async () => {
   const evil = {
     date: "2026-09-17",
     hero: "h",
@@ -153,4 +178,15 @@ test("④ 检索页：数据内联 + XSS 转义（外部源标题不得裸奔）
   assert.ok(html.includes('id="search-data"'), "须内联索引数据（不依赖 fetch）");
   assert.ok(html.includes('href="./search.html"') === false, "检索页自身不需要自链");
   assert.ok(html.includes("./index.html"), "须给出回到最新一期的入口");
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });

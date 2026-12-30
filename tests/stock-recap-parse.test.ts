@@ -29,14 +29,15 @@ const TRUNCATED = `{${US},${ASHARE},"hk":{"overview":"恒指收报18234点，跌
 /** 未转义双引号（裸 "科技股领涨"）→ JSON.parse 报 Colon expected */
 const UNESCAPED = `{"us":{"overview":"美股集体收涨，纳指涨1.2%"科技股领涨"","sectors":["半导体：英伟达财报后大涨"],"spoken":"美股集体收涨。"},${ASHARE},${HK}}`;
 
-test("① 正常 JSON：三市场齐全", async () => {
+test("① 正常 JSON：三市场齐全 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["① 正常 JSON：三市场齐全", async () => {
   const r = await parseRecapLoose(GOOD);
   const hk = r?.hk as { sectors: string[] };
   assert.equal((r?.us as { overview: string }).overview, "美股三大指数集体收涨");
   assert.deepEqual(hk.sectors, ["内房股：龙湖跌3%"]);
-});
-
-test("② 输出截断（#147 形态）：已生成市场的 sectors 必须被救回，不整包丢弃", async () => {
+}],
+    ["② 输出截断（#147 形态）：已生成市场的 sectors 必须被救回，不整包丢弃", async () => {
   const r = await parseRecapLoose(TRUNCATED);
   assert.ok(r, "截断文本不得整体返回 null");
   const us = r!.us as { overview: string; sectors: string[] };
@@ -44,27 +45,51 @@ test("② 输出截断（#147 形态）：已生成市场的 sectors 必须被�
   assert.deepEqual(us.sectors, ["半导体：英伟达财报后大涨", "能源：油价回落走弱"], "美股板块应保留");
   assert.deepEqual(hk.sectors, ["内房股：龙湖跌3%"], "港股板块应保留");
   assert.match(hk.overview, /恒指收报18234点/);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("③ 未转义引号（Colon expected 类）：解析不抛错且内容不丢", async () => {
+test("③ 未转义引号（Colon expected 类）：解析不抛错且内容不丢 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["③ 未转义引号（Colon expected 类）：解析不抛错且内容不丢", async () => {
   const r = await parseRecapLoose(UNESCAPED);
   assert.ok(r);
   const us = r!.us as { overview: string; sectors: string[] };
   assert.match(us.overview, /美股集体收涨/);
   assert.deepEqual(us.sectors, ["半导体：英伟达财报后大涨"]);
   assert.ok(r!.aShare, "后续市场不应被连带丢弃");
-});
-
-test("④ 完全非 JSON：返回 null，交由上层降级为指数合成三卡", async () => {
+}],
+    ["④ 完全非 JSON：返回 null，交由上层降级为指数合成三卡", async () => {
   assert.equal(await parseRecapLoose("抱歉，我无法生成该 JSON。"), null);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
-test("extractBalancedObject：括号未闭合返回 null（表示该市场正好被截断）", () => {
+test("extractBalancedObject：括号未闭合返回 null（表示该市场正好被截断） 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["extractBalancedObject：括号未闭合返回 null（表示该市场正好被截断）", async () => {
   assert.equal(extractBalancedObject(TRUNCATED, "hk"), null);
   assert.ok(extractBalancedObject(TRUNCATED, "us"), "us 平衡可提取");
-});
-
-test("salvageMarketByFields：从截断片段救回 overview + sectors", () => {
+}],
+    ["salvageMarketByFields：从截断片段救回 overview + sectors", async () => {
   const hk = salvageMarketByFields(TRUNCATED, "hk") as { overview: string; sectors: string[] };
   assert.equal(hk.overview, "恒指收报18234点，跌0.62%");
   assert.deepEqual(hk.sectors, ["内房股：龙湖跌3%"]);
@@ -72,6 +97,17 @@ test("salvageMarketByFields：从截断片段救回 overview + sectors", () => {
   const us = salvageMarketByFields(TRUNCATED, "us") as { overview: string; sectors: string[] };
   assert.equal(us.overview, "美股三大指数集体收涨");
   assert.equal(us.sectors.length, 2);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("提示词压缩：三市场规则只说一遍，长度锁上限（防回退膨胀）", () => {

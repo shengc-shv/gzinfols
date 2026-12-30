@@ -58,7 +58,9 @@ function risingRaw(n: number, price: number): TickerRawData {
   };
 }
 
-test("② analyzeTicker：上涨序列判多头 + 超买 + 接近 52 周高", () => {
+test("② analyzeTicker：上涨序列判多头 + 超买 + 接近 52 周高 等2项", async () => {
+  const cases: Array<[string, () => unknown]> = [
+    ["② analyzeTicker：上涨序列判多头 + 超买 + 接近 52 周高", async () => {
   const a = analyzeTicker(WATCHLIST[0], risingRaw(220, 200));
   assert.equal(a.trend, "bullish");
   assert.ok(a.rsi14 !== null && a.rsi14 > 70, `RSI 应超买，实际 ${a.rsi14}`);
@@ -67,9 +69,8 @@ test("② analyzeTicker：上涨序列判多头 + 超买 + 接近 52 周高", ()
   assert.ok(types.includes("rsi-overbought"), `应含 rsi-overbought，实际 ${types}`);
   assert.ok(types.includes("near-52w-high"), `应含 near-52w-high，实际 ${types}`);
   assert.ok(types.includes("above-sma50-sma200"), `应含多头排列，实际 ${types}`);
-});
-
-test("② detectRecentCross：交叉检测返回天数", () => {
+}],
+    ["② detectRecentCross：交叉检测返回天数", async () => {
   const fast = [1, 1, 3, 4];
   const slow = [2, 2, 2, 2];
   const d = detectRecentCross(fast, slow);
@@ -78,6 +79,17 @@ test("② detectRecentCross：交叉检测返回天数", () => {
   assert.ok(d!.daysAgo >= 0);
   // 无交叉（快慢线始终同向）→ null
   assert.equal(detectRecentCross([3, 4, 5], [1, 2, 3]), null);
+}],
+  ];
+  const failures: string[] = [];
+  for (const [name, fn] of cases) {
+    try {
+      await fn();
+    } catch (e) {
+      failures.push(`${name} → ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
 });
 
 test("③ 合规：watchlist 与分组标签不含 crypto", () => {
