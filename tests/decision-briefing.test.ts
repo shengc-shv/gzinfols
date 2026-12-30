@@ -831,7 +831,8 @@ test("股市段口语化：带真实收盘日期、去括号正负号与重复�
   };
   const script = assembleDecisionBriefingScript(r)!.script;
   assert.match(script, /股市方面，12月28日收盘，A股沪指放量上行；/);
-  assert.match(script, /港股恒生指数收报22383\.55，跌1\.38%；恒生科技收报3495\.72，跌3\.48%/);
+  assert.match(script, /港股主要指数收跌/, "指标罗列改口播总结，不再逐个念指数点位");
+  assert.ok(!script.includes("收报22383"), "不得把指数点位念给听众");
   assert.ok(!script.includes("点（-"), "不得把括号负号原样送 TTS");
   assert.ok(!script.includes("负百分之"), "不得念出「负百分之」");
 }],
@@ -877,4 +878,50 @@ test("股市段口语化：带真实收盘日期、去括号正负号与重复�
     }
   }
   if (failures.length) throw new Error(`${failures.length} 项用例失败：\n` + failures.join("\n"));
+});
+
+test("股市口播总结化（2026-12-30 sc）：A股/港股指标罗列改说方向+特殊板块，美股总结保持原样", async () => {
+  const reportMod = await import("../lib/services/voice/decision-briefing");
+  const r = report();
+  r.stock_recap = {
+    ...freshStock,
+    marketStatus: {
+      ...freshStock.marketStatus!,
+      allStale: false,
+      markets: {
+        aShare: { fresh: true, dataDate: "2026-12-30" },
+        hk: { fresh: true, dataDate: "2026-12-30" },
+        us: { fresh: true, dataDate: "2026-12-30" },
+      },
+    },
+    aShare: {
+      overview: "上证指数收报3562.50点（+0.25%）；深证成指收报10317.81点（+0.42%）；创业板指收报2199.48点（+0.23%）。",
+      sectors: ["网络安全概念掀涨停潮"],
+      indices: [
+        { name: "上证指数", value: "3562.50", changePct: "+0.25%" },
+        { name: "深证成指", value: "10317.81", changePct: "+0.42%" },
+        { name: "创业板指", value: "2199.48", changePct: "+0.23%" },
+      ],
+    },
+    hk: {
+      overview: "恒生指数收报22496.09点（+0.50%）；恒生科技收报3512.56点（+0.48%）。",
+      sectors: ["光通信板块强势", "中际旭创涨超6%"],
+      indices: [
+        { name: "恒生指数", value: "22496.09", changePct: "+0.50%" },
+        { name: "恒生科技", value: "3512.56", changePct: "+0.48%" },
+      ],
+    },
+    us: {
+      overview: "纳指跌0.61%领跌，三大指数小幅收低，科技股承压。",
+      sectors: [],
+    },
+  };
+  assert.equal(reportMod.isIndicatorOnlyOverview(r.stock_recap.aShare!.overview!), true);
+  assert.equal(reportMod.isIndicatorOnlyOverview(r.stock_recap.hk!.overview!), true);
+  assert.equal(reportMod.isIndicatorOnlyOverview(r.stock_recap.us!.overview!), false);
+  const script = reportMod.assembleDecisionBriefingScript(r)!.script;
+  assert.ok(script.includes("A股三大指数小幅收涨，网络安全概念掀涨停潮"), "A股改说方向+特殊板块");
+  assert.ok(script.includes("港股主要指数小幅收涨，光通信板块强势，中际旭创涨超6%"), "港股改说方向+特殊板块");
+  assert.ok(script.includes("美股纳指跌0.61%领跌，三大指数小幅收低，科技股承压"), "美股既有总结保持原样");
+  assert.ok(!script.includes("收报3562") && !script.includes("收报22496"), "不得逐个念指数点位");
 });

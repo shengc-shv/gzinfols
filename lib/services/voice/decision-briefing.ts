@@ -48,6 +48,10 @@ export interface DecisionBriefingOptions {
 }
 
 /** 去 URL / Markdown / 易碎符号，压缩空白与重复句号。听不清的东西一律不念。 */
+function stripTrailingPeriod(s: string): string {
+  return s.replace(/[。.!！？?；;、,，]+$/g, "").trim();
+}
+
 function clean(s: string): string {
   return (s ?? "")
     .replace(/https?:\/\/\S+/g, "")
@@ -96,6 +100,63 @@ function whatOf(p: ReportBriefPriority): string {
   const raw = p.what || p.short || p.title || "";
   const main = raw.replace(/[，,；;。]?\s*同簇材料[^。]*。?$/g, "");
   return clip(stripSelfOrgRefs(main), 90);
+}
+
+/**
+ * 判断 overview 是否只是「指数名 + 点位 + 涨跌幅」的指标罗列（锚定行情通道合成）。
+ * 页面上指标一眼可见；口播不该把三四个指数的点位逐个念一遍，应改说方向总结 + 特殊板块。
+ */
+export function isIndicatorOnlyOverview(overview: string): boolean {
+  const s = clean(overview).replace(/[。.]$/, "");
+  if (!s) return false;
+  const clauses = s.split(/[；;]/).map((x) => x.trim()).filter(Boolean);
+  if (clauses.length < 2) return false;
+  return clauses.every(
+    (c) =>
+      /^[^，,。；;]{2,14}(?:收报|报收|收于|收在)?\s*[\d,]+(?:\.\d+)?\s*点?\s*[（(]\s*[+-]?\d+(?:\.\d+)?\s*%\s*[）)]$/.test(c) ||
+      /^[^，,。；;]{2,14}(?:涨|跌)\s*\d+(?:\.\d+)?\s*%$/.test(c),
+  );
+}
+
+function parsePct(v: unknown): number | null {
+  const m = String(v ?? "").match(/([+-]?\d+(?:\.\d+)?)\s*%/);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * 指标罗列 → 口播总结（2026-12-30 sc）：不念指数明细，改「方向总结 + 当日特殊板块」，
+ * 例如「A股三大指数小幅收涨，网络安全概念掀涨停潮」「港股主要指数小幅收涨，光通信板块强势」。
+ * 方位/幅度来自 indices（与页面同源），特殊内容取 sectors；无指数数据返回空串由旧路径兜底。
+ */
+export function summarizeIndexMove(
+  card: { overview?: string; indices?: Array<{ changePct?: string }>; sectors?: string[] } | undefined,
+  label: string,
+): string {
+  let pcts = (card?.indices ?? []).map((i) => parsePct(i.changePct)).filter((n): n is number => n !== null);
+  if (!pcts.length && card?.overview) {
+    // 兼容只有 overview、没有 indices 的旧卡（如历史归档）：直接从指标句里取百分比
+    pcts = [...card.overview.matchAll(/[+-]?\d+(?:\.\d+)?\s*%/g)]
+      .map((m) => Number(m[0].replace(/[^0-9.+-]/g, "")))
+      .filter((n) => Number.isFinite(n));
+  }
+  if (!pcts.length) return "";
+  const up = pcts.filter((p) => p > 0).length;
+  const down = pcts.filter((p) => p < 0).length;
+  const maxAbs = Math.max(...pcts.map(Math.abs));
+  let dir: string;
+  if (up === 0 && down === 0) dir = "基本收平";
+  else if (up > 0 && down === 0) dir = maxAbs <= 0.8 ? "小幅收涨" : "收涨";
+  else if (down > 0 && up === 0) dir = maxAbs <= 0.8 ? "小幅收跌" : "收跌";
+  else dir = "涨跌互现";
+  // 调用方会在行首拼「A股/港股/美股」，这里只给主体，避免念成「A股A股三大指数」
+  const subject = label === "A股" ? "三大指数" : "主要指数";
+  const parts = [`${subject}${dir}`];
+  for (const raw of (card?.sectors ?? []).map((x) => clean(x)).filter(Boolean).slice(0, 2)) {
+    parts.push(stripTrailingPeriod(raw));
+  }
+  return `${parts.join("，")}。`;
 }
 
 /** 股市段口语化（2026-12-29）：去指数单位「点」与括号正负号，改「跌/涨x%」，杜绝「点 负百分之」。 */
@@ -324,9 +385,17 @@ export function assembleDecisionBriefingScript(
     const lines: string[] = [];
     for (const m of freshMarkets) {
       const card = recap[m.key];
-      const body = spokenStockBody(
-        clip(card?.overview || card?.spoken || card?.sectors?.[0] || "", 86),
-      );
+      const overview = clean(card?.overview || "");
+      let body = "";
+      // 2026-12-30 sc：锚定行情合成的纯指标 overview（A股/港股常见）不再逐个念指数点位，
+      // 改成方向总结 + 特殊板块；LLM 总结型 overview（如美股）保持原样。
+      if (isIndicatorOnlyOverview(overview)) {
+        const summary = summarizeIndexMove(card, m.label);
+        if (summary) body = spokenStockBody(clip(summary, 86));
+      }
+      if (!body) {
+        body = spokenStockBody(clip(overview || card?.spoken || card?.sectors?.[0] || "", 86));
+      }
       if (!body) continue;
       const d = ms?.markets?.[m.key]?.dataDate;
       const perMarketDate = !sameDate && d ? `${formatCnDateShort(d)}收盘，` : "";
