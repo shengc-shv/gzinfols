@@ -1,15 +1,92 @@
 {
   "version": 1,
-  "fetchedAt": "2026-12-31T07:07:31+08:00",
+  "fetchedAt": "2027-01-01T07:08:57+08:00",
   "generator": "local-ipo-sync",
   "windowDays": 7,
   "sourceCounts": {
-    "gd-bse-audit": 3,
-    "gd-csrc-tutoring": 4,
-    "gd-sse-audit": 3,
-    "gd-szse-audit": 13
+    "gd-bse-audit": 7,
+    "gd-csrc-tutoring": 7,
+    "gd-sse-audit": 7,
+    "gd-szse-audit": 16
   },
   "items": [
+    {
+      "title": "深圳市鑫精诚传感技术股份有限公司 (辅导备案) [深圳证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2027/1/1/PREIPO_F0101_V01_20270101_37730_Q/0A72105B94054E15BACDA4DC1727CA47/关于深圳市鑫精诚传感技术股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 国泰海通证券股份有限公司 | 备案时间: 2026-12-31 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2027-01-01",
+      "publishedAt": "2027-01-01",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-tutoring"
+    },
+    {
+      "title": "倍思奇创新科技（深圳）股份有限公司 (辅导备案) [深圳证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2027/1/1/PREIPO_F0101_V01_20270101_37731_Q/25A599C846A34B86B4B64F6608E8B287/关于倍思奇创新科技（深圳）股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 国信证券股份有限公司 | 备案时间: 2026-12-31 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2027-01-01",
+      "publishedAt": "2027-01-01",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-tutoring"
+    },
+    {
+      "title": "深圳市大成精密设备股份有限公司 (辅导备案) [深圳证监局]",
+      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2027/1/1/PREIPO_F0101_V01_20270101_37732_Q/8E963BAD0CB94335A36F98861F006C53/关于深圳市大成精密设备股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
+      "excerpt": "IPO辅导备案 | 辅导机构: 中信建投证券股份有限公司 | 备案时间: 2026-12-31 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2027-01-01",
+      "publishedAt": "2027-01-01",
+      "source": "证监会辅导企业(csrcfd)",
+      "sourceId": "gd-csrc-tutoring",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-tutoring"
+    },
+    {
+      "title": "天华机器：IPO已受理（拟北交所）",
+      "url": "https://www.bse.cn/audit/project_news_select.html#874203@P01",
+      "excerpt": "注册地：广东省深圳市｜保荐：招商证券股份有限公司｜代码：874203｜状态：IPO已受理｜更新：2026-12-31",
+      "publishedAt": "2026-12-31",
+      "source": "北交所IPO审核动态",
+      "sourceId": "gd-bse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "斯比特：IPO已受理（拟北交所）",
+      "url": "https://www.bse.cn/audit/project_news_select.html#874699@P01",
+      "excerpt": "注册地：广东省深圳市｜保荐：中国银河证券股份有限公司｜代码：874699｜状态：IPO已受理｜更新：2026-12-31",
+      "publishedAt": "2026-12-31",
+      "source": "北交所IPO审核动态",
+      "sourceId": "gd-bse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "兴盛迪：IPO问询中（拟北交所）",
+      "url": "https://www.bse.cn/audit/project_news_select.html#874776@P02",
+      "excerpt": "注册地：广东省东莞市｜保荐：国联民生证券承销保荐有限公司｜代码：874776｜状态：IPO问询中｜更新：2026-12-31",
+      "publishedAt": "2026-12-31",
+      "source": "北交所IPO审核动态",
+      "sourceId": "gd-bse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "腾龙健康：IPO问询中（拟北交所）",
+      "url": "https://www.bse.cn/audit/project_news_select.html#874823@P02",
+      "excerpt": "注册地：广东省广州市｜保荐：国信证券股份有限公司｜代码：874823｜状态：IPO问询中｜更新：2026-12-31",
+      "publishedAt": "2026-12-31",
+      "source": "北交所IPO审核动态",
+      "sourceId": "gd-bse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
     {
       "title": "深圳亚士德科技股份有限公司 (辅导备案) [深圳证监局]",
       "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/31/PREIPO_F0101_V01_20261231_37724_Q/0C6E2EF19D7743DAB29B707A8518DD54/关于深圳亚士德科技股份有限公司首次公开发行股票并上市辅导备案报告.pdf",
@@ -31,6 +108,72 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-tutoring"
+    },
+    {
+      "title": "好盈科技：IPO问询中（拟科创板）",
+      "url": "https://www.sse.com.cn/listing/renewal/ipo/#2111@2",
+      "excerpt": "注册地：广东深圳市｜保荐：国联民生证券承销保荐有限公司｜受理：2025-10-23｜状态：IPO问询中｜更新：2026-12-31｜行业：电气机械和器材制造业",
+      "publishedAt": "2026-12-31",
+      "source": "上交所IPO审核动态",
+      "sourceId": "gd-sse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "中图科技：IPO问询中（拟科创板）",
+      "url": "https://www.sse.com.cn/listing/renewal/ipo/#2133@2",
+      "excerpt": "注册地：广东东莞市｜保荐：国泰海通证券股份有限公司｜受理：2025-12-31｜状态：IPO问询中｜更新：2026-12-31｜行业：计算机、通信和其他电子设备制造业",
+      "publishedAt": "2026-12-31",
+      "source": "上交所IPO审核动态",
+      "sourceId": "gd-sse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "中科宇航：IPO问询中（拟科创板）",
+      "url": "https://www.sse.com.cn/listing/renewal/ipo/#2180@2",
+      "excerpt": "注册地：广东广州市｜保荐：国泰海通证券股份有限公司｜受理：2026-03-31｜状态：IPO问询中｜更新：2026-12-31｜行业：铁路、船舶、航空航天和其他运输设备制造业",
+      "publishedAt": "2026-12-31",
+      "source": "上交所IPO审核动态",
+      "sourceId": "gd-sse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "普生医疗：IPO问询中（拟科创板）",
+      "url": "https://www.sse.com.cn/listing/renewal/ipo/#2205@2",
+      "excerpt": "注册地：广东珠海市｜保荐：中信证券股份有限公司｜受理：2026-06-22｜状态：IPO问询中｜更新：2026-12-31｜行业：专用设备制造业",
+      "publishedAt": "2026-12-31",
+      "source": "上交所IPO审核动态",
+      "sourceId": "gd-sse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "中导光电：IPO问询中（拟科创板）",
+      "url": "https://www.sse.com.cn/listing/renewal/ipo/#2229@2",
+      "excerpt": "注册地：广东肇庆市｜保荐：国联民生证券承销保荐有限公司｜受理：2026-06-28｜状态：IPO问询中｜更新：2026-12-31｜行业：专用设备制造业",
+      "publishedAt": "2026-12-31",
+      "source": "上交所IPO审核动态",
+      "sourceId": "gd-sse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "道元工业：IPO已受理（拟北交所）",
+      "url": "https://www.bse.cn/audit/project_news_select.html#874824@P01",
+      "excerpt": "注册地：广东省深圳市｜保荐：国联民生证券承销保荐有限公司｜代码：874824｜状态：IPO已受理｜更新：2026-12-30",
+      "publishedAt": "2026-12-30",
+      "source": "北交所IPO审核动态",
+      "sourceId": "gd-bse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
     },
     {
       "title": "玩视科技：IPO已受理（拟北交所）",
@@ -108,6 +251,39 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "珠海越亚半导体：注册申请材料已受理（拟创业板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj3886372",
+      "excerpt": "注册地：广东｜保荐：中信证券股份有限公司｜状态：已收到注册申请材料｜更新：2026-12-30",
+      "publishedAt": "2026-12-30",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-registered"
+    },
+    {
+      "title": "深圳市华普微电子：注册申请材料已受理（拟创业板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj80838587",
+      "excerpt": "注册地：广东｜保荐：国泰海通证券股份有限公司｜状态：已收到注册申请材料｜更新：2026-12-30",
+      "publishedAt": "2026-12-30",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-registered"
+    },
+    {
+      "title": "深圳市柳鑫实业：注册申请材料已受理（拟创业板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj87942169",
+      "excerpt": "注册地：广东｜保荐：中信建投证券股份有限公司｜状态：已收到注册申请材料｜更新：2026-12-30",
+      "publishedAt": "2026-12-30",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-registered"
     },
     {
       "title": "四维材料：IPO问询中（拟北交所）",
@@ -240,28 +416,6 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-tutoring"
-    },
-    {
-      "title": "风华股份：IPO问询中（拟北交所）",
-      "url": "https://www.bse.cn/audit/project_news_select.html#875018@P02",
-      "excerpt": "注册地：广东省肇庆市｜保荐：中信证券股份有限公司｜代码：875018｜状态：IPO问询中｜更新：2026-12-25",
-      "publishedAt": "2026-12-25",
-      "source": "北交所IPO审核动态",
-      "sourceId": "gd-bse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-reviewing"
-    },
-    {
-      "title": "中星微：IPO已受理（拟科创板）",
-      "url": "https://www.sse.com.cn/listing/renewal/ipo/#10039@1",
-      "excerpt": "注册地：广东珠海市｜保荐：中国银河证券股份有限公司｜受理：2026-12-25｜状态：IPO已受理｜更新：2026-12-25｜行业：计算机、通信和其他电子设备制造业",
-      "publishedAt": "2026-12-25",
-      "source": "上交所IPO审核动态",
-      "sourceId": "gd-sse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-reviewing"
     }
   ]
 }
