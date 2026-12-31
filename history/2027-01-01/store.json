@@ -1,0 +1,855 @@
+{
+  "date": "2027-01-01",
+  "updatedAt": "2026-12-31T23:12:26.287Z",
+  "executive": {
+    "hero_line": "今天主要看四个方面：南沙深化粤港澳合作规划落地；基金销售费率新规实施；楼市政策红利释放；境外AI攻击蔓延至个人信用卡。",
+    "spoken_hero": "今天主要看三个方面：基金销售费率新规明起实施，代销格局生变；广东汽车以旧换新启动，车贷消费贷场景打开；制造业PMI49.5%，小微经营贷需求与风险信号并存。",
+    "must_read": [
+      {
+        "title": "南沙深化粤港澳合作规划印发",
+        "why": "跨境金融与政银合作空间打开，南沙相关项目的金融接口在增加。",
+        "url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202612/t20261231_1410976.html"
+      },
+      {
+        "title": "广州银行资产规模迈入万亿",
+        "why": "本地同业竞争格局生变，其在零售与对公条线的后续动作值得关注。",
+        "url": "https://www.stcn.com/article/detail/4404570.html"
+      },
+      {
+        "title": "基金销售费率新规明起实施",
+        "why": "银行与三方平台代销格局生变，财富条线代销收入与客户留存面临重新定价。",
+        "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-31/doc-inkfzure0851015.shtml"
+      }
+    ],
+    "spoken_must_read": "南沙深化粤港澳合作规划印发。跨境金融与政银合作空间打开，南沙相关项目的金融接口在增加。其次，广州银行资产规模迈入万亿。本地同业竞争格局生变，其在零售与对公条线的后续动作值得关注。此外，基金销售费率新规明起实施。银行与三方平台代销格局生变，财富条线代销收入与客户留存面临重新定价。",
+    "insights": [
+      {
+        "topic": "基金代销费率新规明起实施",
+        "impact": "代销收入与客户留存面临重新定价，零售AUM客群的货架配置与费率敏感度在变化。",
+        "tag": [
+          "财富"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "基金销售费率新规明起实施，银行与三方平台代销格局生变",
+            "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-31/doc-inkfzure0851015.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "制造业PMI49.5%小微承压",
+        "impact": "小微与制造业客群经营贷需求与风险信号并存，普惠小微贷款客户的经营现金流压力在累积。",
+        "tag": [
+          "信贷"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "12月份我国制造业PMI为49.5%",
+            "url": "https://www.cnfin.com/yw-lb/detail/20261231/4516628_1.html"
+          }
+        ]
+      },
+      {
+        "topic": "金融促消费转向供给端",
+        "impact": "小微商户经营贷与消费场景结合出现新线索，普惠小微贷款客户的场景化融资需求在增加。",
+        "tag": [
+          "信贷",
+          "客群"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "茶馆拓店、香企拓市 金融促消费如何发力供给端",
+            "url": "https://www.cnfin.com/hg-lb/detail/20261231/4516732_1.html"
+          }
+        ]
+      },
+      {
+        "topic": "广东汽车以旧换新今日启动",
+        "impact": "车贷与消费贷场景打开，本地汽车经销商合作窗口在元旦后集中释放，消费信贷客群购车需求在启动。",
+        "tag": [
+          "信贷"
+        ],
+        "group": "本地消费场景",
+        "sources": [
+          {
+            "title": "2027年广东汽车以旧换新工作自1月1日起启动",
+            "url": "https://www.stcn.com/article/detail/4404368.html"
+          }
+        ]
+      },
+      {
+        "topic": "个税专项附加扣除确认今日截止",
+        "impact": "代发工资客群出现集中触达窗口，手机银行活跃度与代发客户留存面临一次集中检验。",
+        "tag": [
+          "代发",
+          "客群"
+        ],
+        "group": "代发客群",
+        "sources": [
+          {
+            "title": "事关明年到手工资！2027年度个税专项附加扣除确认最后一天",
+            "url": "https://www.guancha.cn/GuanJinRong/2026_12_31_914715.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "信用卡猜号撞库风险抬头",
+        "impact": "信用卡条线交易监测与客户风险提示压力上升，持卡人账户安全感知受影响。",
+        "tag": [
+          "科技金融",
+          "监管"
+        ],
+        "group": "信用卡安全",
+        "sources": [
+          {
+            "title": "境外AI攻击从企业蔓延至个人，信用卡“猜号撞库”风险抬头",
+            "url": "https://m.21jingji.com/article/20261231/herald/5600420c12b3312b911e31f8dfa95d2f.html"
+          }
+        ]
+      }
+    ],
+    "spoken_insights": "第一，零售AUM方面，基金代销费率新规明起实施，代销收入与客户留存面临重新定价。第二，普惠小微方面，制造业PMI49.5%小微承压、金融促消费转向供给端，小微与制造业客群经营贷需求与风险信号并存。第三，本地消费场景方面，广东汽车以旧换新今日启动，车贷与消费贷场景打开。第四，代发客群方面，个税专项附加扣除确认今日截止，代发工资客群出现集中触达窗口。第五，信用卡安全方面，信用卡猜号撞库风险抬头，信用卡条线交易监测与客户风险提示压力上升。",
+    "risk": {
+      "topic": "互金协会通报11款应用违规",
+      "evidence": "互金协会通报11款应用违规，网易严选、转转、当当等被点名。",
+      "impact": "合作渠道与导流类应用的合规审查压力上升，信用卡与消费信贷条线的合作渠道准入、客户信息保护面临监管关注。",
+      "source": "T1.5",
+      "sources": [
+        {
+          "title": "互金协会通报11款应用违规，网易严选、转转、当当等被点名",
+          "url": "https://www.guancha.cn/GuanJinRong/2026_12_31_914694.shtml"
+        }
+      ]
+    },
+    "spoken_risk": "今天有 1 个需要警惕：互金协会通报11款应用违规，合作渠道与导流类应用的合规审查压力上升，信用卡与消费信贷条线的合作渠道准入、客户信息保护面临监管关注。",
+    "guangdong_ipo": {
+      "spoken": "广州两家企业IPO有新进展：腾龙健康拟北交所上市，已进入问询阶段，保荐机构为国信证券；中科宇航拟科创板上市，同样处于问询阶段，保荐机构为国泰海通证券。",
+      "push_line": "鑫精诚传感技术辅导备案"
+    }
+  },
+  "stock_recap": {
+    "us": {
+      "overview": "三大指数集体收跌，道指跌0.88%，科技股承压。",
+      "sectors": [
+        "纳斯达克跌0.96%，大型科技股走弱拖累指数。",
+        "标普500跌0.90%，市场整体风险偏好回落。",
+        "预测市场2026年因体育赛事增长，2027年监管走向待观察。",
+        "Sports Entertainment Gaming Global收到纳斯达克退市通知并实施反向拆股。"
+      ],
+      "spoken": "美股三大指数集体收跌，道指跌0.88%，纳指跌0.96%，标普500跌0.90%，科技股承压。个股方面，Sports Entertainment Gaming Global收到纳斯达克退市通知并实施反向拆股，预测市场2026年受体育赛事推动增长，2027年监管走向待观察。",
+      "meta": {
+        "source": "CNBC Investing",
+        "quoteSource": "新浪行情",
+        "date": "2027-01-01"
+      },
+      "indices": [
+        {
+          "name": "道琼斯",
+          "value": "49520.78",
+          "changePct": "-0.88%"
+        },
+        {
+          "name": "纳斯达克",
+          "value": "24493.17",
+          "changePct": "-0.96%"
+        },
+        {
+          "name": "标普500",
+          "value": "7265.61",
+          "changePct": "-0.90%"
+        }
+      ]
+    },
+    "aShare": {
+      "overview": "三大指数集体收涨，上证涨0.76%，超4700股飘红收官。",
+      "sectors": [
+        "军工电子爆发，重磅利好催化，军贸或打开空间。",
+        "人形机器人量产交付提速，多股获杠杆资金抢筹。",
+        "微短剧迎政策东风，AI视频应用提速，6股业绩倍增可期。",
+        "光通信深度回撤，融资客逆势加仓14股。",
+        "网安事件密集爆发，谷歌代码被盗、Anthropic遇袭，行业战略机遇期已至。"
+      ],
+      "spoken": "A股收官日三大指数集体收涨，上证涨0.76%，深成指涨1.68%，创业板指涨1.45%，超4700股飘红。板块方面，军工电子受重磅利好催化爆发，人形机器人量产交付提速获杠杆资金抢筹，微短剧迎政策东风，光通信深度回撤但融资客逆势加仓。",
+      "meta": {
+        "source": "东方财富",
+        "quoteSource": "新浪行情",
+        "date": "2027-01-01"
+      },
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": "3610.97",
+          "changePct": "+0.76%"
+        },
+        {
+          "name": "深证成指",
+          "value": "10497.77",
+          "changePct": "+1.68%"
+        },
+        {
+          "name": "创业板指",
+          "value": "2227.20",
+          "changePct": "+1.45%"
+        }
+      ]
+    },
+    "hk": {
+      "overview": "港股收官恒指涨0.22%，全年累跌逾11%，防御性资产亮眼。",
+      "sectors": [
+        "恒生科技涨0.09%，全年累跌36%，科技股表现疲弱。",
+        "港股IPO募资超4100亿港元，重返全球第二，创2010年以来新高。",
+        "多只新股临门暂缓上市，IPO从抢规模转向重质量，全年折戟8单。",
+        "高盛维持万洲国际买入评级，目标价8.8港元。",
+        "中金予百济神州等优于大市评级，单抗类生物药集采落地。"
+      ],
+      "spoken": "港股收官日恒指涨0.22%，恒生科技涨0.09%，但全年恒指累跌逾11%，恒生科技累跌36%，防御性资产表现亮眼。IPO方面，全年募资超4100亿港元，重返全球第二，创2010年以来新高，但多只新股临门暂缓上市，市场从抢规模转向重质量。",
+      "meta": {
+        "source": "新浪财经·港股",
+        "quoteSource": "新浪行情",
+        "date": "2026-12-31"
+      },
+      "indices": [
+        {
+          "name": "恒生指数",
+          "value": "22773.48",
+          "changePct": "+0.22%"
+        },
+        {
+          "name": "恒生科技",
+          "value": "3528.55",
+          "changePct": "+0.09%"
+        }
+      ]
+    },
+    "quoteChannel": "新浪行情",
+    "quoteDate": "2026-12-31",
+    "marketStatus": {
+      "reportDate": "2027-01-01",
+      "markets": {
+        "aShare": {
+          "fresh": true,
+          "dataDate": "2026-12-31"
+        },
+        "hk": {
+          "fresh": true,
+          "dataDate": "2026-12-31"
+        },
+        "us": {
+          "fresh": true,
+          "dataDate": "2026-12-31"
+        }
+      },
+      "allStale": false,
+      "note": "",
+      "spokenNote": "A股为 12月31日 周四 收盘；港股为 12月31日 周四 收盘；美股为 12月31日 周四 收盘"
+    }
+  },
+  "stock_news": [
+    {
+      "url": "https://finance.eastmoney.com/a/202612313968639438.html",
+      "title_cn": "上海方案点名全光算力网！光通信深度回撤融资客逆势加仓这14股(名单)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "上海发布方案点名全光算力网建设，光通信板块此前深度回撤，融资客逆势加仓14只相关个股。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "光通信",
+        "算力",
+        "政策",
+        "融资"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612313969222119.html",
+      "title_cn": "2026收官！A股先扬后抑全年40只股翻倍",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "A股2026年收官，全年走势先扬后抑，共有40只个股全年涨幅翻倍。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "年度回顾",
+        "市场"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612313969055538.html",
+      "title_cn": "重磅利好催化！军工电子爆发军贸或打开空间(附股)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "受重磅利好催化，军工电子板块爆发，市场关注军贸出口可能打开的空间。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "军工",
+        "电子",
+        "政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612313969002611.html",
+      "title_cn": "微短剧迎政策东风！AI视频应用提速这6股业绩倍增可期(名单)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "微短剧行业迎来政策支持，AI视频应用加速落地，6只相关个股被提及业绩有望倍增。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "微短剧",
+        "AI",
+        "政策",
+        "传媒"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612313969033674.html",
+      "title_cn": "人形机器人走进家庭！量产交付提速多股获杠杆资金抢筹(名单)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "人形机器人加速进入家庭场景，量产交付提速，多只相关个股获杠杆资金抢筹。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "人形机器人",
+        "AI",
+        "融资"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612313969149948.html",
+      "title_cn": "特朗普签署法案禁止中国汽车进入美国市场中方：强烈不满坚决反对",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "特朗普签署法案禁止中国汽车进入美国市场，中方表示强烈不满并坚决反对。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "汽车",
+        "贸易政策",
+        "中美关系"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612313969147062.html",
+      "title_cn": "A股2026年收官！三大指数今日集体收涨全市场超4700股飘红",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "A股2026年收官日三大指数集体收涨，全市场超过4700只个股上涨。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "指数",
+        "市场"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612313968980527.html",
+      "title_cn": "谷歌代码被盗、Anthropic遇袭网安事件密集爆发行业战略机遇期已至(附股)",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "谷歌代码被盗、Anthropic遇袭等网络安全事件密集发生，行业被认为进入战略机遇期。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "网络安全",
+        "AI",
+        "科技"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612313968540252.html",
+      "title_cn": "工行、农行、中行、建行、交行、邮储银行集体发声",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "工商银行、农业银行、中国银行、建设银行、交通银行、邮储银行六大行集体发声。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "银行",
+        "国有大行"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202612313969148473.html",
+      "title_cn": "收官！一图回顾A股的2026",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "东方财富以图表形式回顾A股2026年全年市场表现。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "年度回顾"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202701013969628412.html",
+      "title_cn": "21社论丨要让城市基建更可持续，关键在价格改革",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "21世纪经济报道社论指出，城市基建要实现更可持续，关键在于推进价格改革。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "基建",
+        "价格改革",
+        "政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202701013969628733.html",
+      "title_cn": "21评论丨“两新”变化里的民生温度",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "21世纪经济报道评论关注“两新”（大规模设备更新和消费品以旧换新）政策变化中的民生影响。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "消费",
+        "民生"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-31/doc-inkfyxmq1011296.shtml",
+      "title_cn": "港股2026年收官：恒指累计跌逾11% 恒生科技指数累跌36% 防御性资产表现亮眼",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "港股2026年收官，恒生指数全年累计跌逾11%，恒生科技指数累跌36%，防御性资产表现相对亮眼。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "恒生指数",
+        "年度回顾"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-31/doc-inkfynvq4780621.shtml",
+      "title_cn": "今年港股IPO募资超4100亿港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "2026年港股IPO募资总额超过4100亿港元。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO",
+        "融资"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-31/doc-inkfyafs9104306.shtml",
+      "title_cn": "多只新股临门暂缓上市 港股IPO从“抢规模”转向“重质量”",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "多只新股在临门阶段暂缓上市，港股IPO市场从“抢规模”转向“重质量”。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO",
+        "监管"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-31/doc-inkfxvxy0680699.shtml",
+      "title_cn": "港交所新股数量募资金额双双大增",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "港交所新股发行数量与募资金额双双大幅增长。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "港交所",
+        "IPO"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/2026-12-31/doc-inkfynvq4842601.shtml",
+      "title_cn": "港股领衔“半日市”收官 全球主要市场元旦休市安排同步出炉",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "港股以“半日市”收官，全球主要市场元旦休市安排同步公布。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "休市安排",
+        "市场"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/2026-12-31/doc-inkfynvu1044947.shtml",
+      "title_cn": "华泰 | 中资券商出海：立足香港，联通世界",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "华泰证券发布报告，分析中资券商以香港为立足点推进出海、联通全球市场的路径。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "券商",
+        "港股",
+        "出海"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/observe/2026-12-31/doc-inkfzqia4738401.shtml",
+      "title_cn": "临门一脚又收回：精实测控 优艾智合港股IPO双双中止 2026年港股IPO折戟8单 中金三单在列",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "精实测控、优艾智合港股IPO双双中止，2026年港股IPO折戟8单，其中中金公司涉及三单。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO",
+        "券商"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/2026-12-31/doc-inkfzizh0389850.shtml",
+      "title_cn": "逾4100亿港元、重返全球第二：港股IPO募资创2010年以来新高，A股公司贡献六成",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "港股IPO募资逾4100亿港元，重返全球第二，创2010年以来新高，其中A股公司贡献约六成。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO",
+        "融资"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-31/doc-inkfzize4722819.shtml",
+      "title_cn": "高盛：维持万洲国际(00288)“买入”评级 目标价8.8港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "高盛维持万洲国际“买入”评级，目标价8.8港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "食品",
+        "机构评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-31/doc-inkfzizh0340811.shtml",
+      "title_cn": "美银证券：中国药企表现分化 维持翰森制药(03692)“买入”评级",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "美银证券指出中国药企表现分化，维持翰森制药“买入”评级。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "医药",
+        "机构评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-31/doc-inkfziza8857765.shtml",
+      "title_cn": "中金：单抗类生物药集采落地 予百济神州(06160)等“优于大市”评级",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "中金公司称单抗类生物药集采落地，给予百济神州等“优于大市”评级。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "医药",
+        "集采",
+        "机构评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-31/doc-inkfzizk0891947.shtml",
+      "title_cn": "瑞银：三一国际(00631)退出太阳能业务 料派息有上升空间",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "瑞银认为三一国际退出太阳能业务后，派息有上升空间。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "机械",
+        "机构评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/12/29/what-2027-has-in-store-for-prediction-markets.html",
+      "title_cn": "2026 was a pivotal year for prediction markets. What awaits them in 2027",
+      "source": "CNBC Investing",
+      "source_type": "media",
+      "date": "12/29",
+      "summary": "CNBC报道称2026年是预测市场发展的关键一年，并展望其2027年前景。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "预测市场",
+        "行业"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/asp-isotopes-updates-merger-agreement-with-endra-life-sciences-extends-deadline-93CH-5109493",
+      "title_cn": "ASP Isotopes updates merger agreement with Endra Life Sciences, extends deadline",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "ASP Isotopes更新与Endra Life Sciences的合并协议，并延长交易截止期限。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "并购",
+        "公司公告"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/ooma-cfo-sells-309853-in-company-stock-93CH-5109488",
+      "title_cn": "Ooma CFO sells $309,853 in company stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "Ooma首席财务官出售价值309,853美元的公司股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/sports-entertainment-gaming-global-receives-nasdaq-delisting-notice-enacts-reverse-stock-split-93CH-5109487",
+      "title_cn": "Sports Entertainment Gaming Global receives Nasdaq delisting notice, enacts reverse stock split",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "Sports Entertainment Gaming Global收到纳斯达克退市通知，并实施反向拆股。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "退市",
+        "拆股"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/major-holder-buys-22650-in-cv-sciences-stock-93CH-5109486",
+      "title_cn": "Major holder buys $22,650 in CV Sciences stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "CV Sciences一名主要股东买入价值22,650美元的公司股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/alphabet-director-frances-arnold-sells-22733-in-stock-93CH-5109479",
+      "title_cn": "Alphabet director Frances Arnold sells $22,733 in stock",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "Alphabet董事Frances Arnold出售价值22,733美元的公司股票。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "内部人交易",
+        "科技"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/insider-trading-news/bank-of-america-buys-12-in-pimco-municipal-income-fund-ii-93CH-5109476",
+      "title_cn": "Bank of America buys $12 in PIMCO municipal income fund II",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "美国银行买入价值12美元的PIMCO市政收益基金II份额。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "基金",
+        "持仓变动"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/zoned-properties-completes-merger-with-rellaire-new-leadership-appointed-93CH-5109458",
+      "title_cn": "Zoned Properties completes merger with Rellaire, new leadership appointed",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "Zoned Properties完成与Rellaire的合并，并任命新的管理层。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "并购",
+        "公司公告"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/some-loyal-gucci-customers-shun-brand-as-company-stands-by-ceo-5108918",
+      "title_cn": "Some loyal Gucci customers shun brand as company stands by CEO",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "报道称，在公司力挺CEO的情况下，部分古驰（Gucci）忠实客户选择疏远该品牌。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "奢侈品",
+        "消费"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/sec-filings/zspace-initiates-companywide-unpaid-furlough-including-executive-officers-93CH-5109448",
+      "title_cn": "zSpace initiates company-wide unpaid furlough, including executive officers",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "zSpace启动全公司范围的无薪休假，包括高管在内。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公司公告",
+        "科技"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/company-news/sama-resources-names-new-cfo-grants-stock-options-93CH-5109447",
+      "title_cn": "Sama Resources names new CFO, grants stock options",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "Sama Resources任命新任首席财务官，并授予股票期权。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "公司公告",
+        "人事"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    }
+  ]
+}
