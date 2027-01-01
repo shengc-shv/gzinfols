@@ -1,138 +1,42 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01",
+  "updatedAt": "2027-01-02",
   "entries": [
     {
-      "url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202612/t20261231_1410976.html",
-      "title": "国家发改委印发《广州南沙深化粤港澳全面合作发展规划》",
-      "summary": "发改委印发南沙深化粤港澳全面合作发展规划，跨境金融与政银合作空间打开，可考虑提前对接南沙相关项目。",
+      "url": "https://www.cs.com.cn/xwzx/01/2027/01/01/detail_2027010110063577.html",
+      "title": "证监会发布证券市场先行赔付指导意见",
+      "summary": "证监会发布先行赔付指导意见，投资者赔付路径更明确，代销产品的客诉处置口径值得同步更新。",
+      "section": "policy_market",
+      "date": "2027-01-02",
+      "baseScore": 82,
+      "usedOn": [
+        "2027-01-02"
+      ]
+    },
+    {
+      "url": "https://www.cs.com.cn/xwzx/01/2027/01/01/detail_2027010110063580.html",
+      "title": "证监会就上市公司证券虚假陈述行为依法作出行政处罚",
+      "summary": "证监会对证券虚假陈述作出行政处罚，提示代销与投顾环节的信息披露核查需留痕。",
+      "section": "policy_market",
+      "date": "2027-01-02",
+      "baseScore": 79,
+      "usedOn": [
+        "2027-01-02"
+      ]
+    },
+    {
+      "url": "https://news.dayoo.com/guangzhou/202701/01/139995_55038519.htm",
+      "title": "新年看广州｜城中村“握手楼”焕新颜，珠江新城黄金地块再出发",
+      "summary": "广州城中村改造与珠江新城地块再开发同步推进，城市更新项目融资与按揭需求值得提前对接。",
       "section": "gz_local",
-      "date": "2027-01-01",
-      "baseScore": 97,
+      "date": "2027-01-02",
+      "baseScore": 71,
       "usedOn": [
-        "2027-01-01"
-      ]
-    },
-    {
-      "url": "https://www.cnfin.com/yw-lb/detail/20261231/4516697_1.html",
-      "title": "国常会研究新就业群体参加社会保险等工作",
-      "summary": "国常会研究新就业群体参加社会保险，灵活就业客群保障需求上升，提示关注代发与社保卡相关服务机会。",
-      "section": "policy_market",
-      "date": "2027-01-01",
-      "baseScore": 74,
-      "usedOn": [
-        "2027-01-01"
-      ]
-    },
-    {
-      "url": "https://www.stcn.com/article/detail/4402891.html",
-      "title": "观察：楼市政策红利持续释放 制度重构推动市场走向“新平衡”",
-      "summary": "楼市政策红利持续释放，制度重构推动市场走向新平衡，提示住房金融条线关注政策落地节奏对按揭与置换需求的影响。",
-      "section": "policy_market",
-      "date": "2027-01-01",
-      "baseScore": 74,
-      "usedOn": [
-        "2027-01-01"
-      ]
-    },
-    {
-      "url": "https://www.guancha.cn/GuanJinRong/2026_12_31_914694.shtml",
-      "title": "互金协会通报11款应用违规，网易严选、转转、当当等被点名",
-      "summary": "互金协会通报11款应用违规，网易严选、转转、当当等被点名，提示关注合作渠道与",
-      "section": "policy_market",
-      "date": "2027-01-01",
-      "baseScore": 70,
-      "usedOn": [
-        "2027-01-01"
+        "2027-01-02"
       ]
     }
   ],
   "usedEvents": [
-    {
-      "date": "2026-12-30",
-      "title": "建设银行明确个人消费贷款财政贴息政策延期 每人每年贴息上限5000元",
-      "url": "https://finance.sina.com.cn/jryx/bank/2026-12-29/doc-inkfvhme1177618.shtml"
-    },
-    {
-      "date": "2026-12-30",
-      "title": "黄埔122个产业项目竣工投试产，战略性新兴产业和未来产业占比七成",
-      "url": "https://news.dayoo.com/guangzhou/202612/29/139995_55037870.htm"
-    },
-    {
-      "date": "2026-12-30",
-      "title": "跨年迎新，黄埔区年底促消费活动来了！",
-      "url": "https://news.dayoo.com/guangzhou/202612/29/139995_55037871.htm"
-    },
-    {
-      "date": "2026-12-30",
-      "title": "大额存单为何升温",
-      "url": "https://finance.cctv.com/2026/12/29/ARTIKyBPwolsAjAhgFUDSbLE261229.shtml"
-    },
-    {
-      "date": "2026-12-30",
-      "title": "2027年银行理财如何配资产 围绕稳健底仓寻找收益增量",
-      "url": "https://finance.cctv.com/2026/12/29/ARTI70Ev1HxOi9DguKIFilyQ261229.shtml"
-    },
-    {
-      "date": "2026-12-30",
-      "title": "短期开放式产品承接年末资金",
-      "url": "https://finance.sina.com.cn/jjxw/2026-12-29/doc-inkftpzw5856612.shtml"
-    },
-    {
-      "date": "2026-12-30",
-      "title": "年末银行理财募集遇冷 短期开放式产品逆势“吸金”",
-      "url": "https://finance.sina.com.cn/jjxw/2026-12-29/doc-inkftpzw5856612.shtml"
-    },
-    {
-      "date": "2026-12-30",
-      "title": "广州水网与地下管网项目铺开",
-      "url": "https://www.stcn.com/article/detail/4399837.html"
-    },
-    {
-      "date": "2026-12-30",
-      "title": "2026年广州在水网与地下管网领域开展超60个项目",
-      "url": "https://www.stcn.com/article/detail/4399837.html"
-    },
-    {
-      "date": "2026-12-30",
-      "title": "创业板做市商制度落地",
-      "url": "https://www.stcn.com/article/detail/4400930.html"
-    },
-    {
-      "date": "2026-12-30",
-      "title": "创业板做市商制度落地 稳市力量持续壮大",
-      "url": "https://www.stcn.com/article/detail/4400930.html"
-    },
-    {
-      "date": "2026-12-30",
-      "title": "2027年以旧换新政策落地",
-      "url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202612/t20261229_1410918.html"
-    },
-    {
-      "date": "2026-12-30",
-      "title": "发改委：2027年实施大规模设备更新和消费品以旧换新政策",
-      "url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202612/t20261229_1410918.html"
-    },
-    {
-      "date": "2026-12-30",
-      "title": "跨年资金面与短端理财收益",
-      "url": "https://www.guancha.cn/GuanJinRong/2026_12_29_914383.shtml"
-    },
-    {
-      "date": "2026-12-30",
-      "title": "央行1030亿隔夜逆回购落地 跨年资金面有望平稳",
-      "url": "https://www.guancha.cn/GuanJinRong/2026_12_29_914383.shtml"
-    },
-    {
-      "date": "2026-12-30",
-      "title": "朱杰进：人民币跨境支付做加法，数字货币跨境支付另建平台",
-      "url": "https://www.guancha.cn/GuanJinRong/2026_12_29_914454.shtml"
-    },
-    {
-      "date": "2026-12-30",
-      "title": "理财公司四强投资“图谱”：同守固收底盘，各寻增长新路径",
-      "url": "https://finance.sina.com.cn/money/bank/bank_hydt/2026-12-29/doc-inkftyru1387168.shtml"
-    },
     {
       "date": "2026-12-31",
       "title": "最高可得千元立减金，银行打响个人养老金年末“缴存战”！",
@@ -347,6 +251,96 @@
       "date": "2027-01-01",
       "title": "事关明年到手工资！2027年度个税专项附加扣除确认最后一天",
       "url": "https://www.guancha.cn/GuanJinRong/2026_12_31_914715.shtml"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "新年看广州｜城中村“握手楼”焕新颜，珠江新城黄金地块再出发",
+      "url": "https://news.dayoo.com/guangzhou/202701/01/139995_55038519.htm"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "“金融三法”获表决通过！专家：法律有机衔接，压缩制度套利空间",
+      "url": "https://finance.cctv.com/2027/01/01/ARTIUXOUidLssjl1dZZy7JoH270101.shtml"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "广东元旦结婚登记9408对，广州刷新结婚登记历年单日纪录",
+      "url": "https://news.dayoo.com/guangzhou/202701/01/139995_55038570.htm"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "深圳公积金新政发布 拓宽提取范围",
+      "url": "https://m.21jingji.com/article/20270101/herald/f298857351aeb4479ca0fa8b288c7da1.html"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "国内品牌金饰克价集体上调！2027年，金价还能重回巅峰吗？",
+      "url": "https://www.stcn.com/article/detail/4404848.html"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "主权基金加码亚洲的配置话题",
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkstocknews/2027-01-01/doc-inkhcxpy4116186.shtml"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "全球主权基金2026年减配美国，加码亚洲市场，对华投资翻四倍",
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkstocknews/2027-01-01/doc-inkhcxpy4116186.shtml"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "跨年消费政策转向长线",
+      "url": "https://www.yicai.com/news/103516442.html"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "跨年消费这笔账，地方开始放长线",
+      "url": "https://www.yicai.com/news/103516442.html"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "12月PMI显示产出扩张",
+      "url": "https://finance.cctv.com/2027/01/01/ARTIcD4uhaiqD7XEdhX33OXf270101.shtml"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "12月PMI出炉，我国经济总体产出较上月扩张",
+      "url": "https://finance.cctv.com/2027/01/01/ARTIcD4uhaiqD7XEdhX33OXf270101.shtml"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "财政金融协同提效红利落地",
+      "url": "https://finance.eastmoney.com/a/202701023969907851.html"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "财政金融协同提效红利可感可及",
+      "url": "https://finance.eastmoney.com/a/202701023969907851.html"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "养老金上位法明确合规边界",
+      "url": "https://finance.sina.com.cn/money/fund/fundzmt/2027-01-01/doc-inkhekcy0192505.shtml"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "金融法为养老金可持续发展提供上位法",
+      "url": "https://finance.sina.com.cn/money/fund/fundzmt/2027-01-01/doc-inkhekcy0192505.shtml"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "深圳公积金新政拓宽提取范围",
+      "url": "https://m.21jingji.com/article/20270101/herald/f298857351aeb4479ca0fa8b288c7da1.html"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "证监会就上市公司证券虚假陈述行为依法作出行政处罚",
+      "url": "https://www.cs.com.cn/xwzx/01/2027/01/01/detail_2027010110063580.html"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "证监会发布证券市场先行赔付指导意见",
+      "url": "https://www.cs.com.cn/xwzx/01/2027/01/01/detail_2027010110063577.html"
     }
   ]
 }
