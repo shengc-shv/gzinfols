@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "fetchedAt": "2027-01-01T07:08:57+08:00",
+  "fetchedAt": "2027-01-02T07:08:33+08:00",
   "generator": "local-ipo-sync",
   "windowDays": 7,
   "sourceCounts": {
     "gd-bse-audit": 7,
-    "gd-csrc-tutoring": 7,
+    "gd-csrc-tutoring": 6,
     "gd-sse-audit": 7,
-    "gd-szse-audit": 16
+    "gd-szse-audit": 17
   },
   "items": [
     {
@@ -160,6 +160,28 @@
       "publishedAt": "2026-12-31",
       "source": "上交所IPO审核动态",
       "sourceId": "gd-sse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "智岩科技：IPO问询中（拟创业板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004557",
+      "excerpt": "注册地：广东｜保荐：中金公司｜受理：2026-06-24｜状态：已问询｜更新：2026-12-31",
+      "publishedAt": "2026-12-31",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
+      "region": "gd",
+      "registeredProvince": "广东",
+      "ipoStage": "stage-reviewing"
+    },
+    {
+      "title": "鹏城新能：IPO问询中（拟创业板）",
+      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004558",
+      "excerpt": "注册地：广东｜保荐：中金公司｜受理：2026-06-22｜状态：已问询｜更新：2026-12-31",
+      "publishedAt": "2026-12-31",
+      "source": "深交所IPO审核动态",
+      "sourceId": "gd-szse-audit",
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-reviewing"
@@ -363,17 +385,6 @@
       "ipoStage": "stage-reviewing"
     },
     {
-      "title": "鹏城新能：IPO问询中（拟创业板）",
-      "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004558",
-      "excerpt": "注册地：广东｜保荐：中金公司｜受理：2026-06-22｜状态：已问询｜更新：2026-12-28",
-      "publishedAt": "2026-12-28",
-      "source": "深交所IPO审核动态",
-      "sourceId": "gd-szse-audit",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-reviewing"
-    },
-    {
       "title": "华普微：IPO注册生效（拟创业板）",
       "url": "https://www.szse.cn/listing/projectdynamic/ipo/index.html#prj1004564",
       "excerpt": "注册地：广东｜保荐：国泰海通｜受理：2026-06-30｜状态：注册生效｜更新：2026-12-28",
@@ -405,17 +416,6 @@
       "region": "gd",
       "registeredProvince": "广东",
       "ipoStage": "stage-reviewing"
-    },
-    {
-      "title": "广东邦科电子股份有限公司 (辅导备案) [广东证监局]",
-      "url": "http://eid.csrc.gov.cn/mnt/storage/stock/pre_ipo/2026/12/26/PREIPO_F0101_V01_20261226_37701_Q/B3C40BFDDBEC4226BA77FF8AA2E84BDA/关于广东邦科电子股份有限公司向不特定合格投资者公开发行股票并在北京证券交易所上市辅导备案报告.pdf",
-      "excerpt": "IPO辅导备案 | 辅导机构: 广发证券股份有限公司 | 备案时间: 2026-12-25 | 状态: 辅导备案 | 报告: 辅导备案报告 | 披露: 2026-12-26",
-      "publishedAt": "2026-12-26",
-      "source": "证监会辅导企业(csrcfd)",
-      "sourceId": "gd-csrc-tutoring",
-      "region": "gd",
-      "registeredProvince": "广东",
-      "ipoStage": "stage-tutoring"
     }
   ]
 }
