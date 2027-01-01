@@ -1,0 +1,813 @@
+{
+  "date": "2027-01-02",
+  "updatedAt": "2027-01-01T23:11:36.078Z",
+  "executive": {
+    "hero_line": "今天主要看4个方面：广州城市更新与珠江新城地块再开发；金融三法通过后制度套利空间收窄；广东元旦结婚登记9408对、广州创单日新高；品牌金饰克价集体上调。",
+    "spoken_hero": "今天主要看三个方面：金融三法表决通过，代销适当性口径收紧；主权基金对华投资翻四倍，高净值客户配置话题升温；碧桂园暂停支付境外债本息，按揭合作楼盘风险排查。",
+    "must_read": [
+      {
+        "title": "证监会发布先行赔付指导意见",
+        "why": "投资者赔付路径更明确，代销产品的客诉处置口径与责任划分面临调整。",
+        "url": "https://www.cs.com.cn/xwzx/01/2027/01/01/detail_2027010110063577.html"
+      },
+      {
+        "title": "金饰克价集体上调",
+        "why": "贵金属价格再上台阶，零售客户对黄金类产品的咨询与配置需求同步升温。",
+        "url": "https://www.stcn.com/article/detail/4404848.html"
+      },
+      {
+        "title": "深圳公积金拓宽提取范围",
+        "why": "涉深按揭与提取类客群的服务规则发生变化，跨城客群的服务口径需要同步。",
+        "url": "https://m.21jingji.com/article/20270101/herald/f298857351aeb4479ca0fa8b288c7da1.html"
+      }
+    ],
+    "spoken_must_read": "证监会发布先行赔付指导意见。投资者赔付路径更明确，代销产品的客诉处置口径与责任划分面临调整。其次，金饰克价集体上调。贵金属价格再上台阶，零售客户对黄金类产品的咨询与配置需求同步升温。此外，深圳公积金拓宽提取范围。涉深按揭与提取类客群的服务规则发生变化，跨城客群的服务口径需要同步。",
+    "insights": [
+      {
+        "topic": "贵金属咨询热度上升",
+        "impact": "零售客户对黄金类产品的咨询量上升，配置节奏与风险匹配成为沟通焦点，货架上的贵金属产品关注度提高。",
+        "tag": [
+          "财富"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "国内品牌金饰克价集体上调！2027年，金价还能重回巅峰吗？",
+            "url": "https://www.stcn.com/article/detail/4404848.html"
+          }
+        ]
+      },
+      {
+        "topic": "小微经营贷景气度改善",
+        "impact": "小微经营贷客户的经营景气度边际改善，投放节奏与客户还款能力的观察背景随之变化。",
+        "tag": [
+          "信贷"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "12月PMI出炉，我国经济总体产出较上月扩张",
+            "url": "https://finance.cctv.com/2027/01/01/ARTIcD4uhaiqD7XEdhX33OXf270101.shtml"
+          }
+        ]
+      },
+      {
+        "topic": "消费与经营贷政策窗口",
+        "impact": "消费与经营类信贷产品的政策对接窗口打开，贴息与财政协同类产品的客户覆盖面扩大。",
+        "tag": [
+          "信贷"
+        ],
+        "segments": [
+          "普惠小微贷款客户"
+        ],
+        "group": "普惠小微",
+        "sources": [
+          {
+            "title": "财政金融协同提效红利可感可及",
+            "url": "https://finance.eastmoney.com/a/202701023969907851.html"
+          }
+        ]
+      },
+      {
+        "topic": "涉深公积金客群口径变化",
+        "impact": "涉深按揭与提取类客群的提取条件放宽，跨城客群的服务话术与办理流程需要同步更新。",
+        "tag": [
+          "住房金融"
+        ],
+        "segments": [
+          "零售AUM"
+        ],
+        "group": "零售AUM",
+        "sources": [
+          {
+            "title": "深圳公积金新政发布 拓宽提取范围",
+            "url": "https://m.21jingji.com/article/20270101/herald/f298857351aeb4479ca0fa8b288c7da1.html"
+          }
+        ]
+      },
+      {
+        "topic": "房企风险涉按揭合作",
+        "impact": "涉该房企按揭合作楼盘与存量授信的客户，其还款与资产处置预期出现变化，相关客群的风险画像需要更新。",
+        "tag": [
+          "住房金融",
+          "信贷"
+        ],
+        "segments": [
+          "中高端客群(过亿资产)"
+        ],
+        "group": "高端客户",
+        "sources": [
+          {
+            "title": "碧桂园官宣暂停支付部分境外债务本息",
+            "url": "https://www.stcn.com/article/detail/4404759.html"
+          }
+        ]
+      }
+    ],
+    "spoken_insights": "第一，零售AUM方面，贵金属咨询热度上升、涉深公积金客群口径变化，零售客户对黄金类产品的咨询量上升。第二，普惠小微方面，小微经营贷景气度改善、消费与经营贷政策窗口，小微经营贷客户的经营景气度边际改善。第三，高端客户方面，房企风险涉按揭合作，涉该房企按揭合作楼盘与存量授信的客户。",
+    "risk": {
+      "topic": "证券虚假陈述行政处罚",
+      "evidence": "证监会就上市公司证券虚假陈述行为依法作出行政处罚。",
+      "impact": "代销与投顾环节的信息披露核查需留痕，财富条线涉证券类产品的销售适当性流程面临更严核查，风控需同步排查存量代销产品的披露材料。",
+      "source": "T1",
+      "sources": [
+        {
+          "title": "证监会就上市公司证券虚假陈述行为依法作出行政处罚",
+          "url": "https://www.cs.com.cn/xwzx/01/2027/01/01/detail_2027010110063580.html"
+        }
+      ]
+    },
+    "spoken_risk": "今天有 1 个需要警惕：证券虚假陈述行政处罚，代销与投顾环节的信息披露核查需留痕，财富条线涉证券类产品的销售适当性流程面临更严核查，风控需同步排查存量代销产品的披露材料。",
+    "guangdong_ipo": {
+      "push_line": "倍思奇创新科技辅导备案、鑫精诚传感技术辅导备案、大成精密设备辅导备案"
+    }
+  },
+  "stock_recap": {
+    "us": {
+      "overview": "三大指数集体收跌，道指跌0.88%，美联储加息预期升温压制风险偏好。",
+      "sectors": [
+        "比特币新年开局走弱，利率担忧升温，加密相关资产承压。",
+        "美国对华芯片限制将成法，贸易摩擦风险重燃，芯片股承压。",
+        "美国宣布15%铜关税，高盛点名铜业首选股，工业金属受关注。",
+        "2026年道指成分股思科表现最佳，耐克垫底，个股分化明显。"
+      ],
+      "spoken": "美股三大指数集体收跌，道指跌0.88%，纳指跌0.96%，标普跌0.90%。美联储加息预期升温，比特币新年开局走弱。芯片限制将成法，贸易摩擦风险重燃，芯片股承压。铜关税落地，工业金属受关注。",
+      "meta": {
+        "source": "Investing.com News",
+        "quoteSource": "新浪行情",
+        "date": "2027-01-02"
+      },
+      "indices": [
+        {
+          "name": "道琼斯",
+          "value": "49520.78",
+          "changePct": "-0.88%"
+        },
+        {
+          "name": "纳斯达克",
+          "value": "24493.17",
+          "changePct": "-0.96%"
+        },
+        {
+          "name": "标普500",
+          "value": "7265.61",
+          "changePct": "-0.90%"
+        }
+      ]
+    },
+    "aShare": {
+      "overview": "上证涨0.76%、创业板涨1.45%，工业金属关税落地带动主力抢筹。",
+      "sectors": [
+        "关税落地，重要工业金属直线拉升，主力资金抢筹受益股。",
+        "北交所打新转向市值配售，业内预计引入百亿级增量资金。",
+        "券商1月金股出炉，涉及消费、半导体等领域。",
+        "山鹰国际锁定面值退市，要约收购不终止，18万股民可部分套利。"
+      ],
+      "spoken": "A股新年首日走强，上证涨0.76%，创业板涨1.45%。关税落地，工业金属直线拉升，主力抢筹受益股。北交所打新转向市值配售，预计引入百亿级增量资金。券商1月金股聚焦消费和半导体。",
+      "meta": {
+        "source": "东方财富",
+        "quoteSource": "新浪行情",
+        "date": "2027-01-02"
+      },
+      "indices": [
+        {
+          "name": "上证指数",
+          "value": "3610.97",
+          "changePct": "+0.76%"
+        },
+        {
+          "name": "深证成指",
+          "value": "10497.77",
+          "changePct": "+1.68%"
+        },
+        {
+          "name": "创业板指",
+          "value": "2227.20",
+          "changePct": "+1.45%"
+        }
+      ]
+    },
+    "hk": {
+      "overview": "恒指收报22773.48点、涨0.22%，恒生科技涨0.09%，半日市收官。",
+      "sectors": [
+        "2026年恒指累跌逾11%，恒生科技累跌36%，防御性资产表现亮眼。",
+        "今年港股IPO募资超4100亿港元，新股数量与募资额双增。",
+        "多只新股临门暂缓上市，IPO从抢规模转向重质量。",
+        "中金看好单抗集采落地，予百济神州等优于大市评级。"
+      ],
+      "spoken": "港股半日市收官，恒指涨0.22%，恒生科技涨0.09%。2026年全年恒指累跌逾11%，恒生科技累跌36%，防御性资产表现亮眼。今年港股IPO募资超4100亿港元，新股数量与募资额双增。",
+      "meta": {
+        "source": "新浪财经·港股",
+        "quoteSource": "新浪行情",
+        "date": "2027-01-01"
+      },
+      "indices": [
+        {
+          "name": "恒生指数",
+          "value": "22773.48",
+          "changePct": "+0.22%"
+        },
+        {
+          "name": "恒生科技",
+          "value": "3528.55",
+          "changePct": "+0.09%"
+        }
+      ]
+    },
+    "quoteChannel": "新浪行情",
+    "quoteDate": "2027-01-01",
+    "marketStatus": {
+      "reportDate": "2027-01-02",
+      "markets": {
+        "aShare": {
+          "fresh": false,
+          "dataDate": "2026-12-31",
+          "reason": "数据为 12月31日（距今 2 天）"
+        },
+        "hk": {
+          "fresh": false,
+          "dataDate": "2026-12-31",
+          "reason": "数据为 12月31日（距今 2 天）"
+        },
+        "us": {
+          "fresh": false,
+          "dataDate": "2026-12-31",
+          "reason": "数据为 12月31日（距今 2 天）"
+        }
+      },
+      "allStale": true,
+      "note": "A股、港股、美股今日无隔夜行情",
+      "spokenNote": "A股、港股、美股今日无隔夜行情"
+    }
+  },
+  "stock_news": [
+    {
+      "url": "https://finance.eastmoney.com/a/202701013969722574.html",
+      "title_cn": "重磅！2026年A股市场各大榜单出炉",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "东方财富发布2026年A股市场各大榜单，汇总全年市场表现排名。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "市场回顾"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202701013969826539.html",
+      "title_cn": "“几百万资金抢一手”模式退场北交所打新迈入市值配售新阶段！业内：将引入百亿级增量资金",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "北交所打新由“几百万资金抢一手”模式转向市值配售新阶段，业内称将引入百亿级增量资金。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "北交所",
+        "新股",
+        "政策"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202701013969871172.html",
+      "title_cn": "山鹰国际锁定面值退市，要约收购不终止！18万股民可部分套利247%，55岁纸业大佬浮亏超70%",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "山鹰国际锁定面值退市，要约收购不终止；报道称18万股民可部分套利247%，55岁纸业大佬浮亏超70%。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "退市",
+        "造纸",
+        "要约收购"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202701013969633298.html",
+      "title_cn": "清晨集体跳水！美联储加息大消息！",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "报道称清晨市场集体跳水，并提及美联储加息相关消息。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美联储",
+        "市场波动"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202701013969786494.html",
+      "title_cn": "新年首日哪个板块高胜率？1月金股揭晓！",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "东方财富发布1月金股名单，讨论新年首日高胜率板块。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "金股",
+        "A股"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202701013969827285.html",
+      "title_cn": "关税突然落地重要工业金属直线拉升！主力抢筹这些受益股",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "关税政策落地后重要工业金属价格直线拉升，报道称主力资金抢筹相关受益股。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "关税",
+        "有色金属",
+        "资金流向"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202701013969811186.html",
+      "title_cn": "分化成2026年公募关键词绩优基金经理怎么看2027年投资主线？",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "报道称“分化”成为2026年公募关键词，绩优基金经理展望2027年投资主线。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "公募基金",
+        "市场展望"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202701013969826494.html",
+      "title_cn": "商务部新闻发言人就美《2026年网联汽车安全法案》成法答记者问",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "商务部新闻发言人就美国《2026年网联汽车安全法案》成法答记者问。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "政策",
+        "汽车",
+        "中美关系"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202701013969805573.html",
+      "title_cn": "跨年夜“突生变局”！交易员火速押注美联储年中前加息三次",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "报道称跨年夜交易员火速押注美联储年中前加息三次。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "美联储",
+        "利率"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202701013969833392.html",
+      "title_cn": "券商1月金股出炉涉及消费、半导体等领域",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "券商1月金股出炉，涉及消费、半导体等领域。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "金股",
+        "消费",
+        "半导体"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202701023969903510.html",
+      "title_cn": "重估渠道建设：费用驱动刹车保险深运营加速",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "01/02",
+      "summary": "报道称保险渠道建设费用驱动刹车，深度运营加速。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "保险",
+        "渠道"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.eastmoney.com/a/202701023969907986.html",
+      "title_cn": "五维支撑合力托举A股2027年结构性修复行情可期",
+      "source": "东方财富",
+      "source_type": "media",
+      "date": "01/02",
+      "summary": "报道称五维支撑合力托举A股，2027年结构性修复行情可期。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "A股",
+        "市场展望"
+      ],
+      "locale": "national",
+      "market": "a-share"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2027-01-01/doc-inkhawaq0009399.shtml",
+      "title_cn": "智通港股沽空统计|1月1日",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "智通发布1月1日港股沽空统计数据。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "沽空"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/marketalerts/2026-12-31/doc-inkfyxmq1011296.shtml",
+      "title_cn": "港股2026年收官：恒指累计跌逾11% 恒生科技指数累跌36% 防御性资产表现亮眼",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "港股2026年收官，恒指累计跌逾11%，恒生科技指数累跌36%，防御性资产表现亮眼。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "恒生指数",
+        "市场回顾"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-31/doc-inkfynvq4780621.shtml",
+      "title_cn": "今年港股IPO募资超4100亿港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "报道称今年港股IPO募资超4100亿港元。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-31/doc-inkfyafs9104306.shtml",
+      "title_cn": "多只新股临门暂缓上市 港股IPO从“抢规模”转向“重质量”",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "多只新股临门暂缓上市，港股IPO从“抢规模”转向“重质量”。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "IPO"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/jjxw/2026-12-31/doc-inkfxvxy0680699.shtml",
+      "title_cn": "港交所新股数量募资金额双双大增",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "港交所新股数量与募资金额双双大增。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港交所",
+        "IPO"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/2026-12-31/doc-inkfynvq4842601.shtml",
+      "title_cn": "港股领衔“半日市”收官 全球主要市场元旦休市安排同步出炉",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "港股以“半日市”收官，全球主要市场元旦休市安排同步出炉。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "休市安排"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/2026-12-31/doc-inkfynvu1044947.shtml",
+      "title_cn": "华泰 | 中资券商出海：立足香港，联通世界",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "华泰发布中资券商出海研究，主题为立足香港、联通世界。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "券商",
+        "港股",
+        "出海"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-31/doc-inkfzize4722819.shtml",
+      "title_cn": "高盛：维持万洲国际(00288)“买入”评级 目标价8.8港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "高盛维持万洲国际(00288)“买入”评级，目标价8.8港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "评级",
+        "食品"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-31/doc-inkfzizh0340811.shtml",
+      "title_cn": "美银证券：中国药企表现分化 维持翰森制药(03692)“买入”评级",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "美银证券称中国药企表现分化，维持翰森制药(03692)“买入”评级。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "医药",
+        "评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-31/doc-inkfziza8857765.shtml",
+      "title_cn": "中金：单抗类生物药集采落地 予百济神州(06160)等“优于大市”评级",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "中金称单抗类生物药集采落地，予百济神州(06160)等“优于大市”评级。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "医药",
+        "集采"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-31/doc-inkfzizk0891947.shtml",
+      "title_cn": "瑞银：三一国际(00631)退出太阳能业务 料派息有上升空间",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "瑞银称三一国际(00631)退出太阳能业务，料派息有上升空间。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "机械",
+        "评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-31/doc-inkfziza8831437.shtml",
+      "title_cn": "大摩：予中国中药(00570)“减持”评级 目标价0.95港元",
+      "source": "新浪财经·港股",
+      "source_type": "media",
+      "date": "12/31",
+      "summary": "大摩予中国中药(00570)“减持”评级，目标价0.95港元。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "港股",
+        "医药",
+        "评级"
+      ],
+      "locale": "national",
+      "market": "hk"
+    },
+    {
+      "url": "https://www.investing.com/news/cryptocurrency-news/bitcoin-pinned-below-50k-as-2027-heralds-more-rate-pain-5109642",
+      "title_cn": "Bitcoin kicks off 2027 with losses as new year heralds more rate pain",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "比特币以亏损开启2027年，报道称新年伴随更多利率压力。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "加密货币",
+        "利率"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/commodities-news/us-chip-curbs-on-china-set-to-become-law-risking-renewed-trade-tensions-5109685",
+      "title_cn": "US chip curbs on China set to become law, risking renewed trade tensions",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "美国对华芯片限制措施将成法，或引发新一轮贸易紧张。",
+      "importance": 3,
+      "rank": 0,
+      "tags": [
+        "半导体",
+        "中美关系",
+        "政策"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/analyst-ratings/citis-top-us-multiindustry-and-engineering-and-construction-stock-picks-5109719",
+      "title_cn": "Citi’s top U.S. multi-industry and engineering and construction stock picks",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "花旗公布其美国多元工业及工程建筑板块首选股票名单。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "评级",
+        "工业"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/analyst-ratings/goldman-sachs-names-its-top-copper-stock-after-us-announces-15-tariff-5109715",
+      "title_cn": "Goldman Sachs names its top copper stock after U.S. announces 15% tariff",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "美国宣布15%关税后，高盛点名其首选铜相关股票。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "关税",
+        "有色金属",
+        "美股"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/manufacturing-pmi-and-feds-barr-among-economic-events-due-monday-93CH-5109714",
+      "title_cn": "Manufacturing PMI and Fed’s Barr among economic events due Monday",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "周一将公布制造业PMI及美联储理事巴尔相关经济事件。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "宏观数据",
+        "美联储"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/company-news/techcreate-group-names-susan-lim-as-financial-controller-93CH-5109710",
+      "title_cn": "TechCreate Group names Susan Lim as financial controller",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "TechCreate Group任命Susan Lim为财务总监。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "公司人事",
+        "美股"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/cisco-best-performing-dow-30-stock-of-2026-while-nike-is-the-worst-5109708",
+      "title_cn": "Cisco best performing Dow 30 stock of 2026, while Nike is the worst",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "思科为2026年道指30只成分股中表现最佳，耐克表现最差。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "道指",
+        "市场回顾"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/byd-ends-2026-as-brazils-fourthlargest-automaker-nearly-doubling-market-share-5109707",
+      "title_cn": "BYD ends 2026 as Brazil’s fourth-largest automaker, nearly doubling market share",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "比亚迪2026年收官成为巴西第四大汽车制造商，市场份额接近翻倍。",
+      "importance": 2,
+      "rank": 0,
+      "tags": [
+        "汽车",
+        "比亚迪",
+        "海外市场"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/moderna-easily-the-best-sp-500-stock-performer-of-2026-fair-isaac-tops-losers-5109706",
+      "title_cn": "Moderna easily the best S&P 500 stock performer of 2026, Fair Isaac tops losers",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "Moderna为2026年标普500表现最佳个股，Fair Isaac表现最差。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "美股",
+        "医药",
+        "市场回顾"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    },
+    {
+      "url": "https://www.investing.com/news/stock-market-news/israel-stocks-lower-at-close-of-trade-ta-35-down-009-5109703",
+      "title_cn": "Israel stocks lower at close of trade; TA 35 down 0.09%",
+      "source": "Investing.com News",
+      "source_type": "media",
+      "date": "01/01",
+      "summary": "以色列股市收盘走低，TA 35指数下跌0.09%。",
+      "importance": 1,
+      "rank": 0,
+      "tags": [
+        "以色列股市",
+        "市场行情"
+      ],
+      "locale": "overseas",
+      "market": "us"
+    }
+  ]
+}
